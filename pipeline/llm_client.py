@@ -30,6 +30,14 @@ TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 _client = None  # created on first use, so importing this file needs no key
 
 
+class LLMQuotaError(RuntimeError):
+    """Google still says "too many requests" after all retries.
+
+    Usually the free DAILY limit is used up. Callers can stop cleanly and
+    continue tomorrow, without importing Google's package themselves.
+    """
+
+
 def _get_client() -> genai.Client:
     global _client
     if _client is None:
@@ -66,8 +74,10 @@ def ask_json(prompt: str, system: str = "") -> dict:
             # 429 = too many requests (free-tier rate limit), 503 = overloaded.
             if e.code in (429, 503) and attempt < MAX_ATTEMPTS:
                 wait = 15 * attempt
-                print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...")
+                print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...", flush=True)
                 time.sleep(wait)
+            elif e.code == 429:
+                raise LLMQuotaError(f"rate limit still reached after {MAX_ATTEMPTS} tries: {e}") from e
             else:
                 raise
 

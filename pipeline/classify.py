@@ -53,7 +53,7 @@ def classify(text: str) -> list[str]:
         try:
             return validate(ask_json(f"Paragraph:\n{text}", system=SYSTEM))
         except ValueError as e:
-            print(f"  invalid answer (attempt {attempt}): {e}")
+            print(f"  invalid answer (attempt {attempt}): {e}", flush=True)
     raise ValueError("LLM gave invalid answers twice")
 
 
