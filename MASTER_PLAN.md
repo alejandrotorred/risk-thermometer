@@ -31,6 +31,8 @@
 
 It is not a business; the goal is learning, impact and opportunities.
 
+**Starting level:** I am a **complete Python beginner** (as of 2026-11-14). Every step that introduces new code includes a short lesson first (5–10 minutes, tiny examples that we run), and new code is built line by line, with each line explained. Plan time for this: it is part of the goal, not a delay.
+
 **Name:** "Risk Thermometer" is a working name and may change. The display name lives in one config file so it can be renamed easily.
 
 ---

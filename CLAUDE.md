@@ -9,6 +9,7 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 
 ## Who I am and why this project exists
 - I have an economics background and I'm learning to code. My goal is an AI / automation developer role.
+- **I am a complete Python beginner.** Before any new code, give me a short lesson (5–10 minutes) on the concepts it uses, with tiny examples that you run so I see the output. Build new code line by line: I type each line, you explain it, save it and run it. Don't assume I know how to create files, use a terminal or run scripts.
 - **The main goal is to understand.** I want to learn how every part works while I build it, not just receive finished code. If I can't explain a part of the system, we haven't finished that part.
 - The project must also:
   - **Show my skills** in my portfolio and on LinkedIn (real engineering, measured results, clear documentation).
