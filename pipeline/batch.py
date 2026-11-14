@@ -11,11 +11,17 @@ For each company:
 No AI calls here: labelling with the LLM is a separate, later step.
 
 One company failing (e.g. no Risk Factors found) does not stop the others.
+Each company runs in its OWN Python process: parsing big 10-Ks uses a lot of
+memory, and on a small computer one long process ran out of memory after
+2 companies. A fresh process per company gives the memory back each time.
+Companies already done (data/processed/summary/<TICKER>.json) are skipped,
+so re-running only retries the failures.
 Writes data/processed/batch_summary.json and prints a table.
 """
 
 import json
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -68,22 +74,47 @@ def process(ticker: str) -> dict:
     }
 
 
+SUMMARY_DIR = OUT / "summary"   # one small JSON per finished company
+ERROR_DIR = OUT / "errors"      # one text file per failed company
+
+
+def run_one(ticker: str) -> None:
+    """Child process: handle ONE company, save its row or its error, then exit."""
+    SUMMARY_DIR.mkdir(parents=True, exist_ok=True)
+    ERROR_DIR.mkdir(parents=True, exist_ok=True)
+    start = time.time()
+    try:
+        row = process(ticker)
+        (SUMMARY_DIR / f"{ticker}.json").write_text(json.dumps(row, indent=2), encoding="utf-8")
+        (ERROR_DIR / f"{ticker}.txt").unlink(missing_ok=True)
+        print(f"   {row['old_year']}->{row['new_year']}  paragraphs {row['paragraphs']}, "
+              f"to LLM {row['to_llm']}, 'artificial intelligence' {row['ai_old']}->{row['ai_new']}, "
+              f"'AI' {row['ai_abbrev_old']}->{row['ai_abbrev_new']} "
+              f"({time.time() - start:.0f}s)", flush=True)
+    except Exception as e:
+        (ERROR_DIR / f"{ticker}.txt").write_text(f"{type(e).__name__}: {e}", encoding="utf-8")
+        print(f"   ERROR {type(e).__name__}: {e}", flush=True)
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["--one"]:
+        run_one(sys.argv[2].upper())
+        return
+
     tickers = [t.upper() for t in sys.argv[1:]] or list(COMPANIES)
-    summary, errors = [], {}
     for i, ticker in enumerate(tickers, 1):
+        if (SUMMARY_DIR / f"{ticker}.json").exists():
+            print(f"[{i}/{len(tickers)}] {ticker} already done, skipped", flush=True)
+            continue
         print(f"[{i}/{len(tickers)}] {ticker}", flush=True)
-        start = time.time()
-        try:
-            row = process(ticker)
-            summary.append(row)
-            print(f"   {row['old_year']}->{row['new_year']}  paragraphs {row['paragraphs']}, "
-                  f"to LLM {row['to_llm']}, 'artificial intelligence' {row['ai_old']}->{row['ai_new']}, "
-                  f"'AI' {row['ai_abbrev_old']}->{row['ai_abbrev_new']} "
-                  f"({time.time() - start:.0f}s)", flush=True)
-        except Exception as e:  # keep going; report at the end
-            errors[ticker] = f"{type(e).__name__}: {e}"
-            print(f"   ERROR {errors[ticker]}", flush=True)
+        # A fresh Python process per company: its memory is freed when it ends.
+        subprocess.run([sys.executable, "-W", "ignore::SyntaxWarning", __file__, "--one", ticker])
+
+    summary = [json.loads((SUMMARY_DIR / f"{t}.json").read_text(encoding="utf-8"))
+               for t in tickers if (SUMMARY_DIR / f"{t}.json").exists()]
+    errors = {t: (ERROR_DIR / f"{t}.txt").read_text(encoding="utf-8")
+              for t in tickers
+              if not (SUMMARY_DIR / f"{t}.json").exists() and (ERROR_DIR / f"{t}.txt").exists()}
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "batch_summary.json").write_text(

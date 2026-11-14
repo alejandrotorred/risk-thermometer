@@ -216,3 +216,10 @@ Run it: `uv run --env-file .env python pipeline/batch.py` (all 30) or `... batch
 ### Things learned
 - **Two ways to say AI.** Microsoft writes "artificial intelligence" only 1 → 2 times but **"AI" 51 → 82 times**. Apple is the opposite (6 → 45 for the full words, "AI" 0 → 1). So the batch counts both, separately. Post #1's 6 → 45 stays a "full words" number.
 - **A bug that looked like a finding:** a script turned the regex `\b` into an invisible character, so every "AI" count was 0. Always ask "is this number believable?" before trusting it.
+- **First full run: 28 of 30 failed with "not enough memory".** The computer has about 0.5 GB of free RAM, and one long Python process kept memory between companies. Proof: Coca-Cola alone, in a fresh process, worked in 25 s. **Fix:** `batch.py` now runs each company in its own process (memory is freed when it ends) and skips companies already done, so a re-run only retries failures. Results per company: `data/processed/summary/`, failures: `data/processed/errors/`.
+
+### What comes next (for the new chat)
+1. Check the batch result: `data/processed/batch_log.txt` and `batch_summary.json`. Re-run `batch.py` to retry any failures (done companies are skipped).
+2. Decide on decision 003 (the 30 companies, 2 questions).
+3. Check that `paragraphs.py` (built on Apple's format) splits other companies' texts well, e.g. page footers differ.
+4. Week 2 core: embeddings for the comparison, AI labels for the 30 (watch the free daily limit), first cross-company chart, LinkedIn post #2.
