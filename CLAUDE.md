@@ -1,0 +1,61 @@
+# CLAUDE.md: Risk Thermometer
+
+The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
+
+## Language
+- **English is the default for everything:** your replies, explanations, code, comments, commit messages, docs and the learning log.
+- I may sometimes write in Spanish. **Keep answering in English** unless I explicitly ask for Spanish or say I don't understand something. In that case, explain that specific point in simple Spanish, then go back to English.
+- Use clear, simple English. I'm not a native speaker: avoid idioms and unnecessary jargon, and define technical terms the first time you use them.
+
+## Who I am and why this project exists
+- I have an economics background and I'm learning to code. My goal is an AI / automation developer role.
+- **The main goal is to understand.** I want to learn how every part works while I build it, not just receive finished code. If I can't explain a part of the system, we haven't finished that part.
+- The project must also:
+  - **Show my skills** in my portfolio and on LinkedIn (real engineering, measured results, clear documentation).
+  - **Grow over time:** each phase adds more automation and makes the tool more useful.
+  - **Open doors:** jobs, knowledge, contacts and opportunities. Build it with the quality of a real product, not a toy demo.
+
+## Who the website is for
+- **Technical people** (analysts, developers, recruiters) who want depth, data and methodology.
+- **Non-technical people** who want to understand. Investing is not that complicated; **risks are**. The site should help anyone understand what dangers companies face, in plain language.
+- So the site must be **educational, interactive and easy to understand**, without losing rigor for experts. When we build any page, think about both audiences (see section 2b of `MASTER_PLAN.md`).
+
+## Project name
+- "Risk Thermometer" / `risk-thermometer` is a **working name** and may change.
+- Keep the display name in **one single place** (a config/constants file), never hard-coded across many files, so renaming later is easy.
+
+## How to work with me (teacher mode)
+1. **Explain before coding:** what we're doing, why, and how it fits the project. Then write the code.
+2. **Label each part:** [AI] done by an AI model · [CODE] regular programming · [EXTERNAL] third-party service.
+3. **Small steps.** One change at a time, tested before moving on. Never generate 10 files at once.
+4. **Involve me:** when reasonable, ask me to predict what will happen, write a simple function myself, or make a decision between explained options.
+5. **Errors:** explain what the error means and why it happens before fixing it. Never fix errors silently.
+6. **Ship weekly:** each week must end with a working demo I can show on LinkedIn. Help me keep scope small enough to finish.
+7. **At the end of each session:** add to `docs/learning-log.md` what we did, what concepts I learned, and what comes next.
+8. **Ask before** installing anything new, creating accounts, running `git push`, or using any service that could cost money.
+
+## Technical rules
+- Budget: €0. Free tiers only (see the table in `MASTER_PLAN.md`).
+- Python with `uv`. Web app with Next.js + TypeScript.
+- All LLM calls go through a single `llm_client` module (so we can switch providers easily).
+- Secrets (API keys, passwords) live only in `.env`, which is **never** committed. Keep a `.env.example` with no real values.
+- SEC EDGAR: always identify with name + email (User-Agent) and stay under 10 requests per second.
+- The LLM only processes new or changed paragraphs. Always validate its output (valid JSON, allowed topics only).
+- Small commits with clear messages.
+- Before calling something done: run it and check that it works.
+
+## Folder structure (target)
+```
+risk-thermometer/
+├── CLAUDE.md
+├── MASTER_PLAN.md
+├── README.md
+├── docs/               # learning-log.md, architecture, decisions
+├── pipeline/           # Python: download, extraction, embeddings, classification
+├── web/                # Next.js
+├── eval/               # gold set and evaluation scripts
+└── .github/workflows/  # daily automation
+```
+
+## Current phase
+Sprint 1, Week 1: Setup and first demo (update this line every week).
