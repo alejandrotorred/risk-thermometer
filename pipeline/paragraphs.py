@@ -8,6 +8,17 @@ import re
 # A page footer, e.g. "Apple Inc. | 2025 Form 10-K | 5"
 FOOTER = re.compile(r"\|\s*\d{4} Form 10-K\s*\|\s*\d+\s*$")
 
+# A page footer that is only a page number, e.g. "13" (Coca-Cola, American Tower).
+# "11." with a period is Alphabet's style.
+PAGE_NUMBER = re.compile(r"^\d{1,3}\.?$")
+
+# A page header: "Part I" (JPMorgan) or a "Table of Contents" link
+# (Alphabet, Exxon, Nike, Intel), e.g. "Table of Contents  Alphabet Inc."
+PAGE_HEADER = re.compile(r"^(Part [IV]+|Table of Contents\b.*)$")
+
+# Bullet characters seen at the start of list items ("▪" is Intel's).
+BULLETS = ("•", "▪")
+
 # A block that ends a sentence (so it is not cut by a page break).
 SENTENCE_END = (".", ":", ";", "?", "!", '"', "”")
 
@@ -22,15 +33,26 @@ def split_paragraphs(section_text: str) -> list[dict]:
     # 2. Drop the section title and page footers.
     blocks = [
         b for b in blocks
-        if not b.lower().startswith("item 1a") and not FOOTER.search(b)
+        if not b.lower().startswith("item 1a")
+        and not FOOTER.search(b)
+        and not PAGE_NUMBER.match(b)
+        and not PAGE_HEADER.match(b)
     ]
 
     # 3. Re-join paragraphs that a page break cut in two: if a block doesn't
     #    end a sentence and the next one starts in lowercase, they belong together.
+    #    A bullet ("•...") belongs to the paragraph that introduces it, so it is
+    #    glued on a new line, unless the block before is a heading. Without this,
+    #    JPMorgan and Meta had hundreds of one-bullet "paragraphs".
     joined: list[str] = []
     for block in blocks:
-        if joined and not joined[-1].endswith(SENTENCE_END) and block[:1].islower():
-            joined[-1] = joined[-1] + " " + block
+        previous = joined[-1] if joined else ""
+        if previous and not previous.endswith(SENTENCE_END) and block[:1].islower():
+            joined[-1] = previous + " " + block
+        elif previous and block.startswith(BULLETS) and (
+            previous.endswith(SENTENCE_END) or any(b in previous for b in BULLETS)
+        ):
+            joined[-1] = previous + "\n" + block
         else:
             joined.append(block)
 
@@ -89,4 +111,37 @@ if __name__ == "__main__":
     assert result[1]["kind"] == "body"
     assert result[1]["text"].startswith("Carriers sell") and result[1]["text"].endswith("second sentence.")
     assert "Form 10-K" not in result[1]["text"]
+
+    # A bare page number between two halves of a sentence (Coca-Cola style).
+    sample2 = (
+        "Our business faces risks.\n\n"
+        "Some ingredients are formed during the manufacturing of\n\n"
+        "16\n\n"
+        "Part I\n\n"
+        "certain types of coloring. This could hurt sales."
+    )
+    result2 = split_paragraphs(sample2)
+    assert len(result2) == 2, result2
+    assert result2[1]["text"].endswith("manufacturing of certain types of coloring. This could hurt sales.")
+    assert all(p["category"] is None for p in result2), "a page number is not a heading"
+
+    # Bullets (JPMorgan style) stay inside the paragraph that introduces them.
+    sample3 = (
+        "Cyber Risks\n\n"
+        "Attacks could come from:\n\n"
+        "•nation states, or\n\n"
+        "•cyber-criminals, or\n\n"
+        "•insiders.\n\n"
+        "Any attack could harm the Firm. This would be costly."
+    )
+    result3 = split_paragraphs(sample3)
+    assert len(result3) == 2, result3
+    assert result3[0]["text"] == "Attacks could come from:\n•nation states, or\n•cyber-criminals, or\n•insiders."
+    assert all(p["category"] == "Cyber Risks" for p in result3), "a bullet is not a heading"
+    result4 = split_paragraphs("Risks include:\n\n▪supply, and\n\n▪demand.")
+    assert len(result4) == 1, "Intel-style bullets are glued too"
+    result5 = split_paragraphs(
+        "We build products that serve\n\n11.\n\nTable of Contents  Alphabet Inc.\n\n"
+        "our users well. This matters.")
+    assert len(result5) == 1 and result5[0]["text"].endswith("serve our users well. This matters.")
     print("All tests passed!")
