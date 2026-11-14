@@ -21,32 +21,50 @@ Before posting, check: can I explain every number in the post? (If not, review l
    ```
    uv run python pipeline/compare.py AAPL 2025 2026
    ```
-3. Stop on the summary table (30% unchanged … 20% new). Caption: "Apple's risk section grew 27% this year. Most of it is reused text, so only 59% of paragraphs need AI."
+3. Stop on the summary table (30% unchanged … 20% new). Caption: "Apple's risk section grew 27% this year. Only new or changed paragraphs (59%) go to the AI."
 4. Scroll to "New risk titles in 2026". Highlight the AI title and the cybersecurity title.
-5. End caption: "Next week: 30 companies and embeddings (AI that compares meaning, not words)."
+5. Type and run (labels 5 paragraphs, about 30 seconds):
+   ```
+   uv run --env-file .env python pipeline/classify.py AAPL 2025 2026 5
+   ```
+   Caption: "[AI] Gemini labels each paragraph with topics. [CODE] My code rejects any topic outside the fixed list."
+6. Show the AI headline as a final card or caption: "'Artificial intelligence' in Apple's risks: 6 mentions (2025) → 45 (2026)."
+7. End caption: "Next week: 30 companies and embeddings (AI that compares meaning, not words)."
+
+**Careful on camera:** the `.env` file holds the API key. Never open it while recording.
 
 ---
 
-## Part 2: post text (draft)
+## Part 2: post text (draft v3, 2026-11-14)
 
-> I'm learning to code by building a real tool: one that reads what companies officially admit about their risks.
+**Images** (made with `uv run python pipeline/chart.py AAPL 2025 2026`, warm editorial style, 1080 × 1350):
+1. `images/AAPL_2026_ai_mentions.png`: first image, the 6 → 45 card.
+2. `images/AAPL_2026_topics.png`: second image, what Apple rewrote.
+
+Voice: human, first person, short sentences, little jargon. Lead with AI, say openly that I use AI too, cybersecurity as the second point.
+
+> Last year, Apple's list of risks mentioned "artificial intelligence" 6 times.
+> This year: 45.
 >
-> Every US public company must list its risks in its annual report (the 10-K, section "Item 1A. Risk Factors"). Lawyers write these texts carefully. They're not opinions; they're what the company admits.
+> Every US public company has to publish the risks it faces each year. Lawyers choose every word carefully, so when the words change, something changed.
 >
-> Day 1: I downloaded Apple's last two reports and compared them paragraph by paragraph.
+> I come from economics and I'm learning to code. So I'm building a small tool that reads these reports and spots what's new. I started with Apple.
 >
-> What I found:
-> 📈 The risk section grew 27% in one year (101 → 116 paragraphs).
-> 🤖 A brand-new risk about artificial intelligence: "Issues related to artificial intelligence may result in reputational, competitive and financial harm…"
-> 🔐 The cybersecurity risk changed tone. In 2025: losses of data "could subject the Company" to consequences. In 2026: "The Company experiences cybersecurity incidents." From "could" to "does".
+> Three things stood out:
 >
-> The engineering part: AI calls cost money (or free-tier quota), so I only send new or changed paragraphs to the AI. For Apple this year that saves 41% of the calls. Less than I expected, because Apple rewrote a lot.
+> → AI now has its own risk. Apple added a new one: "Issues related to artificial intelligence may result in reputational, competitive and financial harm…"
 >
-> One honest limitation: my first version compares *words*, not *meaning*, so some "new" risks are just rewordings. Next week I'll use embeddings (AI that compares meaning) and scale to 30 companies.
+> → Cyberattacks moved from "could" to "does." In 2025, data losses "could" hurt the company. In 2026, Apple writes: "The Company experiences cybersecurity incidents."
 >
-> I'm a Python beginner with an economics background, and I'm documenting everything I learn. Follow along if you're curious what companies are worried about.
+> → Laws and lawsuits were the biggest theme. 4 in 10 of the paragraphs Apple rewrote were about regulation, lawsuits or investigations.
 >
-> #Python #AI #LearningInPublic #Finance #DataAnalysis
+> And yes, I use AI to help read the reports. I'm careful about it. The 6 → 45 is a simple word count, anyone can check it. The AI only sorts paragraphs into a fixed list of topics, and my code checks every answer.
+>
+> Next week: 30 companies instead of one. I'm curious to see whether AI is showing up everywhere, or just at Apple.
+>
+> If you work with risk, finance or data, I'd love to hear what you would look for in these reports.
+>
+> #RiskManagement #AI #Finance #Python #LearningInPublic
 
 ---
 
@@ -54,7 +72,9 @@ Before posting, check: can I explain every number in the post? (If not, review l
 
 - **Check before posting:** the cybersecurity quote compares two *titles* that my code labelled "new" and "removed". They are really the same risk, reworded, and that rewording is the interesting part. Make sure I can explain this if someone asks.
 - **Numbers source:** `uv run python pipeline/compare.py AAPL 2025 2026` (run on 2026-11-14).
-- Put the GitHub link in the first comment, not in the post (LinkedIn shows posts with links to fewer people). The repository must be pushed first, which is my decision.
+- **AI count (6 → 45):** occurrences of "artificial intelligence" (any case) in `data/raw/AAPL/2025.txt` vs `2026.txt`, the Item 1A text. If asked: it's a word count, not the AI's opinion.
+- **Topic numbers:** `pipeline/classify.py AAPL 2025 2026 68`, 68/68 valid; regulation-legal in 27 of 68 new/changed paragraphs (40%). I checked: all 17 paragraphs labelled `artificial-intelligence` really mention AI.
+- **GitHub link:** the repository is pushed but **private**. Make it public only if I want to share the code (my decision); then put the link in the first comment, not in the post (LinkedIn shows posts with links to fewer people).
 
 ## Known issue: `�` instead of apostrophes
 

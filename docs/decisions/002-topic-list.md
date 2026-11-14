@@ -1,6 +1,6 @@
 # 002. The fixed list of risk topics
 
-- **Status:** **Proposed** (draft by Claude, 2026-11-14). I decide: accept, change or reject.
+- **Status:** **Accepted with changes** (2026-11-14). Proposed by Claude; decided by me. See "Decision" at the bottom.
 - **Phase:** needed for the first LLM call (Week 1) and the classification (Week 2)
 
 ## Context
@@ -50,3 +50,22 @@ Step 7 of the pipeline asks the LLM: "which topics does this paragraph talk abou
 ## How we'll check it works
 
 In Week 4 we hand-label 50 paragraphs. If I often hesitate between two topics, their definitions overlap and must be fixed. If many paragraphs end up in `other`, a topic is missing.
+
+## Decision (2026-11-14)
+
+My answers to the 3 questions:
+
+1. **Number of topics: keep about 15.** Detailed enough for analysts; the website can group them visually for beginners later.
+2. **`other` is internal only.** It is not shown on the site. We watch its share to find missing topics: if `other` grows, a topic is missing.
+3. **Two topics added** (now 17 + `other`):
+
+| Slug | Plain-language name | Includes | Does NOT include (goes to…) |
+|---|---|---|---|
+| `innovation-rd` | Innovation and new products | Failing to develop or launch new products and technologies, R&D spending that may not pay off, technology bets | Competitors as such (→ `competition`), AI specifically (→ `artificial-intelligence`) |
+| `energy-commodities` | Energy and raw materials | Oil, gas and electricity prices, raw-material and commodity prices and availability | Shortages of finished components (→ `supply-chain`), general inflation (→ `macroeconomy`) |
+
+**Evidence:** in the first AI run, Apple paragraph #16 (innovation and R&D investment) was labelled `competition, other`. The `other` showed a missing topic → `innovation-rd`. `energy-commodities` comes from my economics background: energy and commodity prices drive costs across sectors, and mixing them into `macroeconomy` would hide that trend.
+
+**Not added:** reputation (a consequence, not a cause, as argued above) and government debt (rare in company 10-Ks; revisit if `other` shows it).
+
+The list in code: `pipeline/topics.py`.

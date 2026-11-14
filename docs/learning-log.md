@@ -183,3 +183,17 @@ Installed (with my OK): `google-genai`.
 3. Week 1 demo: record `compare.py` + `classify.py`, rewrite LinkedIn post #1.
 4. Calibration sheet (thresholds) and the paused lessons (02 from Concept 4, then 03) when I want.
 5. Decide whether to push the local commits.
+
+### Decision 002 accepted, all 68 paragraphs labelled
+- **Decision 002:** keep about 15 topics; `other` internal only; added `innovation-rd` and `energy-commodities` (17 + `other`). Paragraph #16 moved from `other` to `innovation-rd`.
+- **Full run:** 68/68 valid answers, 0 errors, 1.88 topics per paragraph on average.
+- **Top topics among Apple's new/changed paragraphs:** regulation-legal 27 (40%), artificial-intelligence 17 (25%), competition 16, supply-chain 15, cybersecurity 12.
+- **Checked the AI labels:** all 17 `artificial-intelligence` paragraphs really mention AI. 3 of the 4 `other` are generic closing lines ("Any of the foregoing could…"), which is correct. The 4th (#65) is about acquisitions and new business strategies: a possible future topic.
+- **Demo finding:** "artificial intelligence" appears **6 times in 6 paragraphs** of Apple's 2025 risk section and **45 times in 22 paragraphs** in 2026.
+- Next: Week 1 demo + LinkedIn post #1 (this finding is a strong headline).
+
+### First charts for LinkedIn post #1
+- Installed `matplotlib` (with my OK). New `pipeline/chart.py` [CODE] makes two 1200×1200 PNGs in `docs/linkedin/images/`: AI mentions 6 → 45, and topics of the 68 new/changed paragraphs. Every number is computed from the data files.
+- New `pipeline/config.py`: the project display name lives only there. `topics.py` now also has plain-language topic names.
+- Design choices: one accent colour (blue) for the point of the chart, gray for context; "Apple" instead of "AAPL"; `other` hidden (decision 002); top 9 topics, because places 10–12 tie.
+- Bug found by looking at the image: the title overlapped the subtitle. Lesson: always open the output, not just check that the code ran.
