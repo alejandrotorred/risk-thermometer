@@ -227,3 +227,42 @@ Run it: `uv run --env-file .env python pipeline/batch.py` (all 30) or `... batch
 - `batch.py` now also records a crash as an error ("child process crashed… probably out of memory"), so failures are never silent.
 - **To finish the 26:** close other apps (browser tabs, the Claude desktop app uses about 1 GB) and re-run `batch.py`; done companies are skipped. Options to discuss: run it at night with nothing else open; ask the computer's owner to increase the page file (a Windows setting I can't change); or run it in the cloud for free (GitHub Actions, planned for Week 4).
 - Early hint from the 4 done: **all 4 mention AI more than the year before**, but in different words (Apple: full phrase; Microsoft and American Tower: "AI").
+
+---
+
+## 2026-11-14 · Sprint 1, Week 2 · Session 4: all 30 companies done, data bugs fixed (Claude worked, no lesson)
+
+No time for a lesson today, so Claude worked and explained briefly. The page file now had about 16 GB free (it was 0.8 GB), so the batch could finally run all companies.
+
+### Result
+- **All 30 companies compared** (each company's two latest 10-Ks). Dow was replaced by Linde (my choice; see below and decision 003).
+- **2,793 paragraphs; 984 (35%) would go to the LLM.** So the cheap text comparison already saves about 65% of LLM calls, before embeddings.
+- **24 of 30 companies mention AI more than the year before** (counting "artificial intelligence" and "AI" separately, as before).
+- Apple's numbers did not change (116 paragraphs, 68 to the LLM), so LinkedIn post #1 is still correct.
+
+### Bugs found by checking the numbers, not the code
+| Problem | Who | Cause | Fix |
+|---|---|---|---|
+| Sentences cut in two, fake categories like "13" | Coca-Cola, American Tower, Nvidia | Page footer is a bare page number, not Apple's "Apple Inc. \| 2025 Form 10-K \| 5" | `paragraphs.py` drops blocks that are only a number |
+| Same, with "Part I" | JPMorgan | Page header "Part I" on every page | `paragraphs.py` drops blocks that are only "Part I/II/…" |
+| One "paragraph" per bullet point; bullets used as categories (340 times at JPMorgan) | JPMorgan, Meta, Amazon, Nvidia… | Each "•" line was its own block | Bullets are glued to the paragraph that introduces them. JPMorgan 394 → 208 paragraphs, Meta 322 → 174 |
+| Only 1 year found | Tesla | Tesla files a **10-K/A** (an amendment, usually executive pay only, no Risk Factors) every April. edgartools counts it as a 10-K | `download.py` keeps only original 10-Ks |
+| Same, with "11." + "Table of Contents  Alphabet Inc." | Alphabet, Exxon, Nike, Intel | Page number with a period, plus a header linking to the table of contents | Both dropped. Alphabet 152 → 114 paragraphs |
+| Intel bullets not glued | Intel | Intel uses "▪", not "•" | Both characters count as bullets. Intel 154 → 91 paragraphs |
+| No 10-K at all | ExxonMobil | Ticker XOM now points to a **new holding company** (CIK 2115436, filed an 8-K12B) with no 10-K yet | `companies.py` has `CIK_OVERRIDES`: XOM → 34088, the old Exxon Mobil Corp |
+
+### Concepts
+- **CIK:** the SEC's permanent number for a company. A ticker can move to a new company; the CIK never changes. Looking up by CIK is safer.
+- **10-K/A:** an amendment to a 10-K. It does not replace the original, it adds to it.
+- **Unit of analysis:** what counts as "one paragraph" changes every number later (paragraph counts, % changed, LLM calls). A bullet list is one risk, not five.
+- **A believable-number check finds bugs:** JPMorgan "82% changed" and Coca-Cola "15 categories" looked wrong, and both led to real bugs.
+
+### Still open
+- **Dow → Linde (done).** edgartools reads Dow's newest 10-K (filed 2026-02-03) as almost only hidden XBRL data (machine-readable financial tags), so Item 1A is not found. I chose to replace Dow with Linde.
+- **JPMorgan:** still 185 of 208 paragraphs to the LLM. With the bugs fixed this looks like a real rewrite (e.g. "artificial intelligence" 8 → 1 but "AI" 0 → 22; "harm to JPMorganChase's reputation" → "reputational harm"). Worth a quick look by eye; embeddings should treat rewordings as "unchanged" better than word matching.
+
+### What comes next
+1. Accept or change the rest of decision 003 (2 questions still open).
+2. Embeddings for the comparison (needs `sentence-transformers`: install only with my OK; it is large, check memory first).
+3. AI labels for the ~1,000 new/changed paragraphs, in batches that stay under Gemini's free daily limit.
+4. First cross-company chart and LinkedIn post #2 ("24 of 30 companies mention AI more than last year", by sector).

@@ -21,7 +21,7 @@ About 3 companies per sector, all household names, so non-technical readers reco
 | Financials | JPMorgan Chase, Visa, Goldman Sachs |
 | Energy | ExxonMobil, Chevron |
 | Industrials | Boeing, Caterpillar, UPS |
-| Materials | Dow |
+| Materials | Linde (replaced Dow, see Changes) |
 | Utilities | NextEra Energy |
 | Real estate | American Tower |
 
@@ -34,3 +34,8 @@ About 3 companies per sector, all household names, so non-technical readers reco
 
 1. Swap any company for one I care about (for example a European company with US filings, or a bank I know)?
 2. Keep 5 tech companies, or cut to 3 for balance?
+
+## Changes
+
+- **2026-11-14, owner's choice: Linde replaces Dow.** edgartools could not find Item 1A in Dow's 10-K filed 2026-02-03: the file it reads is almost only hidden XBRL data. Linde is the largest US-listed materials company and downloads cleanly.
+- **2026-11-14: ExxonMobil is looked up by CIK 34088** (`CIK_OVERRIDES` in `pipeline/companies.py`). The ticker XOM now points to a new holding company with no 10-K yet.
