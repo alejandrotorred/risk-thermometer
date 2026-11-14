@@ -1,0 +1,72 @@
+"""Download a company's latest 10-K filings and save their Risk Factors section.
+
+Usage (from the project folder):
+    uv run --env-file .env python pipeline/download.py AAPL
+
+[EXTERNAL] SEC EDGAR, through the edgartools library. edgartools reads our
+identity (name + email) from the EDGAR_IDENTITY variable in .env and keeps
+us under the SEC limit of 10 requests per second.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+from edgar import Company
+
+# Where we save the text files. The data/ folder is in .gitignore,
+# so downloaded filings never go into git.
+DATA_DIR = Path("data/raw")
+
+
+def download_risk_factors(ticker: str, how_many: int = 2) -> list[Path]:
+    company = Company(ticker)
+    filings = company.get_filings(form="10-K").head(how_many)
+
+    saved = []
+    for filing in filings:
+        tenk = filing.obj()  # turn the raw filing into a 10-K object
+        text = tenk.risk_factors  # the "Item 1A. Risk Factors" section
+
+        if not text:
+            print(f"  ! No Risk Factors found in filing {filing.accession_no}, skipped")
+            continue
+
+        # The fiscal year is the year the reporting period ended.
+        # Apple's year ends in September: period 2026-09-26 -> fiscal year 2026.
+        fiscal_year = str(filing.period_of_report)[:4]
+
+        folder = DATA_DIR / ticker.upper()
+        folder.mkdir(parents=True, exist_ok=True)
+
+        # Save the text as UTF-8, so characters like curly quotes survive.
+        text_path = folder / f"{fiscal_year}.txt"
+        text_path.write_text(text, encoding="utf-8")
+
+        # Save where the text came from, so every number can be traced back.
+        meta = {
+            "ticker": ticker.upper(),
+            "company": company.name,
+            "cik": company.cik,
+            "form": filing.form,
+            "fiscal_year": fiscal_year,
+            "period_of_report": str(filing.period_of_report),
+            "filing_date": str(filing.filing_date),
+            "accession_no": filing.accession_no,
+            "url": filing.homepage_url,
+            "characters": len(text),
+        }
+        meta_path = folder / f"{fiscal_year}.json"
+        meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+        print(f"  Saved {text_path} ({len(text):,} characters, filed {filing.filing_date})")
+        saved.append(text_path)
+
+    return saved
+
+
+if __name__ == "__main__":
+    # sys.argv is the list of words typed after "python": [script, ticker]
+    ticker = sys.argv[1] if len(sys.argv) > 1 else "AAPL"
+    print(f"Downloading the latest 10-K Risk Factors for {ticker}...")
+    download_risk_factors(ticker)
