@@ -197,3 +197,22 @@ Installed (with my OK): `google-genai`.
 - New `pipeline/config.py`: the project display name lives only there. `topics.py` now also has plain-language topic names.
 - Design choices: one accent colour (blue) for the point of the chart, gray for context; "Apple" instead of "AAPL"; `other` hidden (decision 002); top 9 topics, because places 10–12 tie.
 - Bug found by looking at the image: the title overlapped the subtitle. Lesson: always open the output, not just check that the code ran.
+
+---
+
+## 2026-11-14 · Sprint 1, Week 2 starts · Session 3c: scaling to 30 companies (Claude worked while I was leaving)
+
+LinkedIn post #1 is **scheduled for Monday 8:30** (I posted it myself, with "Next:" instead of "Next week"). Typefully is connected (MCP, free plan, 10 posts/month) and holds an unscheduled backup draft.
+
+### What Claude built
+| File | What it does | Label |
+|---|---|---|
+| `pipeline/companies.py` | The 30 companies, about 3 per sector | [CODE] |
+| [decisions/003](decisions/003-thirty-companies.md) | **Proposed** list of 30 companies + 2 questions for me | — |
+| `pipeline/batch.py` | For each company: download 2 latest 10-Ks (skip if on disk), compare the years, count AI words. One failure doesn't stop the rest. Writes `data/processed/batch_summary.json` | [EXTERNAL] + [CODE] |
+
+Run it: `uv run --env-file .env python pipeline/batch.py` (all 30) or `... batch.py MSFT KO` (some).
+
+### Things learned
+- **Two ways to say AI.** Microsoft writes "artificial intelligence" only 1 → 2 times but **"AI" 51 → 82 times**. Apple is the opposite (6 → 45 for the full words, "AI" 0 → 1). So the batch counts both, separately. Post #1's 6 → 45 stays a "full words" number.
+- **A bug that looked like a finding:** a script turned the regex `\b` into an invisible character, so every "AI" count was 0. Always ask "is this number believable?" before trusting it.
