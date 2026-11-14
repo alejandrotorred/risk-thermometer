@@ -60,7 +60,7 @@ Voice: human, first person, short sentences, little jargon. Lead with AI, say op
 >
 > And yes, I use AI to help read the reports. I'm careful about it. The 6 → 45 is a simple word count, anyone can check it. The AI only sorts paragraphs into a fixed list of topics, and my code checks every answer.
 >
-> Next week: 30 companies instead of one. I'm curious to see whether AI is showing up everywhere, or just at Apple.
+> Next: 30 companies instead of one. I'm curious to see whether AI is showing up everywhere, or just at Apple.
 >
 > If you work with risk, finance or data, I'd love to hear what you would look for in these reports.
 >
