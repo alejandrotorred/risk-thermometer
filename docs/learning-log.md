@@ -266,3 +266,100 @@ No time for a lesson today, so Claude worked and explained briefly. The page fil
 2. Embeddings for the comparison (needs `sentence-transformers`: install only with my OK; it is large, check memory first).
 3. AI labels for the ~1,000 new/changed paragraphs, in batches that stay under Gemini's free daily limit.
 4. First cross-company chart and LinkedIn post #2 ("24 of 30 companies mention AI more than last year", by sector).
+
+### End of session 4: embeddings ready, supply chain focus
+- **Installed `sentence-transformers`** (with my OK, after checking memory, disk and Python 3.13 support). It brings PyTorch (CPU version), 24 packages, about 1 GB on disk. Recorded in `pyproject.toml` / `uv.lock`.
+- **[AI] First embedding test** with the small model `all-MiniLM-L6-v2` (vectors of 384 numbers): two reputation sentences with almost no shared words got similarity **0.70**; reputation vs tariffs got **0.35**. Used about 455 MB of memory. This is why embeddings should fix JPMorgan's "everything changed" result: they compare meaning, not words.
+- **My focus for the future:** supply chain is my main interest (CV experience, maybe a master's). Recorded in `MASTER_PLAN.md` ("Supply chain lens"): a supply chain chart in Week 2, a supply chain topic page in Week 3, and after v1 a focus group on the **AI hardware supply chain** (chips, chip equipment, robotics, data-center cables, AI). Decision 003: the broad 30 stay for Week 2.
+
+### What comes next (new chat)
+1. Use embeddings in `compare.py` (instead of, or next to, word matching); re-run the 30; compare "to LLM" numbers before/after, JPMorgan especially.
+2. AI topic labels for the new/changed paragraphs, in batches under Gemini's free daily limit.
+3. Two charts: AI and supply chain across the 30 companies, by sector. Then LinkedIn post #2.
+
+---
+
+## 2026-11-14 (night) · Sprint 1, Week 2 · Session 4b: embeddings in the comparison (Claude worked while I slept)
+
+I went to bed and left Claude working. No lesson: tomorrow, with a fresh head.
+
+### What changed in `pipeline/compare.py` (three layers, cheapest first)
+1. **[CODE] Same text** (normalized hash) → `unchanged`.
+2. **[CODE] Almost the same words** (word matching ≥ 0.95) → `minor`.
+3. **[AI - embeddings] Same meaning?** For everything left, the local model `all-MiniLM-L6-v2` turns each paragraph into 384 numbers and compares meaning:
+   - same meaning (≥ 0.90) **and** every part of this year's text has a close partner last year (coverage ≥ 0.88) → `minor` (reuse labels, no LLM)
+   - related (≥ 0.70) → `changed` (LLM) · below → `new` (LLM)
+
+**Long paragraphs:** the model reads only ~256 tokens (~1,000 characters), and some paragraphs have 6,000. So each paragraph is cut into chunks of whole sentences (≤ 800 characters). The paragraph's vector is the average of its chunks.
+
+**Coverage, one direction only:** for every chunk of THIS year's paragraph, how close is its best partner last year? The worst chunk decides. A long paragraph with one added sentence keeps a high average, but its new chunk has no partner, so it goes to the LLM. Deleted text does not count: it cannot hide a new risk.
+
+### How the thresholds were chosen (by reading real pairs, Apple + JPMorgan)
+- **Rule:** a wrong `minor` hides a new risk (bad); a wrong `changed` costs one free LLM call (cheap). So when unsure, choose `changed`.
+- **Coverage 0.88:** between 0.80 and 0.87, real new sentences slipped through as `minor`: Apple's new ERP-system risk (the company's core business software), JPMorgan on higher rates and loan repayment, unemployment and consumer credit. Above 0.88 the added text repeated the same idea.
+- **Changed vs new 0.70:** pairs at 0.60–0.64 were different subjects (e.g. a definition of "applicable law" vs risk management). 0.69–0.76 was mixed. Both go to the LLM, so this only decides what we CALL a new risk. To re-check with the Week 4 gold set.
+
+### Result: LLM calls before → after (all 30 companies)
+| | Word matching | + Embeddings |
+|---|---|---|
+| Paragraphs | 2,793 | 2,793 |
+| Sent to the LLM | 984 (35%) | **614 (22%)** |
+
+38% fewer LLM calls, and every company went down or stayed the same. Biggest drops: JPMorgan 185 → 88 (its rewording, e.g. "harm to reputation" → "reputational harm", is now seen as the same meaning), UPS 37 → 9, Apple 68 → 47, Alphabet 45 → 26. **Overall, 78% of paragraphs never need the LLM.** (Good material for the technical lesson in LinkedIn post #2.)
+
+Supply chain detail seen while checking: Apple added "Global supply chains can be highly concentrated…" and "supply constraints and rising costs for key components such as advanced semiconductors, memory and storage". Both were correctly sent to the LLM.
+
+### New script: `pipeline/label_all.py`
+Labels the new/changed paragraphs of all companies (reuses `classify()`), **saves after every paragraph** to `data/processed/topics/<TICKER>.json`, skips what is already done, and **stops cleanly** when Google's free daily limit is reached (`llm_client.py` now raises its own `LLMQuotaError`, so no other file imports Google's package). Re-run it to continue.
+
+### Session 4c: a less obvious supply chain angle, and a new chart style
+- **My doubt:** "Most companies mention supply chain" is obvious, not news. The data agreed: **"supply chain" barely moved (163 → 170 mentions, +4%)**, and the total text grew only 1%.
+- **The real story: supply chain risk changed shape** [CODE, plain word counts, 30 companies, previous vs latest 10-K]:
+
+| Theme | Mentions before → after |
+|---|---|
+| Supply chain | 163 → 170 (flat) |
+| Pandemic / COVID | 130 → 109 (−16%) |
+| Tariffs | 117 → 152 (+30%) |
+| Data centers | 89 → 128 (+44%) |
+| Export controls | 59 → 71 (+20%) |
+| Critical minerals / rare earths | 1 → 4 companies (new: Intel, Tesla, Goldman Sachs) |
+| Memory chips | 2 → 4 companies (new: Apple, Tesla) |
+
+- **Checked by eye:** the matches are real. Apple: memory/storage shortages it "expects to intensify". Intel and Goldman: China's limits on critical minerals / rare earths. Exxon: AI data centers as new energy demand. Caveat: Tesla's "memory" is about AI compute resources, not a chip shortage, so it's borderline for the "memory chips" line.
+- **Why count mentions, not companies:** almost all 30 mention COVID and tariffs in both years (28 → 27, 28 → 29), so counting companies hides the change.
+- **New style** (`pipeline/chart_supply_shift.py` → `docs/linkedin/images/week2_supply-chain-shift.png`): I found the old style (cream paper, red all-caps label, serif headline) too "AI-template". The new one uses white paper, one font (Segoe UI), gray = before, blue = latest, a faint 0–150 scale, and plain-sentence titles. Chart form: a **dumbbell** (two dots per row joined by a line), the standard form for "before → after per item".
+- **Next:** decide whether this is post #2's main image (it fits the AI hardware supply chain focus). If yes, restyle the AI chart the same way once the AI labels are done.
+- **Simpler version (same session):** I found the dumbbell chart too technical. The image is now a list anyone can read in 5 seconds: a big arrow + % per theme (blue = more, gray = less or same), the theme name, and a plain explanation ("tariffs: taxes on imported goods"). No axes or scales. Lesson: for a general audience, a big number with plain words beats a chart; keep the detailed chart for the website's Expert view.
+- **Look chosen: warm.** I compared three looks made from the same numbers (light, dark, warm) and picked **warm**: cream background, rounder font (Century Gothic), green ▲ for "more", coral ▼ for "less". `chart_supply_shift.py` draws it by default (`DEFAULT_LOOK = "warm"`); the others stay available (`... chart_supply_shift.py dark`). Green/red can read as good/bad news (more tariff talk is not good news), but I chose to **keep green and coral**: they are friendlier, and the words and arrows already say "more" and "less".
+
+### First AI labels for the 30 companies: 360 of 614 done
+- `label_all.py` labelled **353 paragraphs tonight**, then Google stopped it: **the free tier allows 500 requests per day for `gemini-3.5-flash-lite`** (the limit resets about 9 hours later). It stopped cleanly and saved everything, as designed. Total now: **360 of 614 (59%)**. 9 companies complete, 21 not yet (JPMorgan 88 and Visa 35 have not started).
+- **Not done on purpose:** switching to another Gemini model to get around the limit. Two models = two different "judges" in the same chart, which is bad methodology.
+- **Problem seen:** 13 paragraphs got 4–5 topics twice (we allow 1–3), so they count as errors. Each retry also uses a request from the daily 500. They will be retried in the next run. If it happens again, consider a stricter prompt.
+- **Hidden waiting:** the run looked slow at times (40 s per paragraph instead of ~5 s). Google was making us wait, but `llm_client.py` printed its "waiting" message without `flush`, so it stayed in a buffer. Now fixed (`flush=True`).
+
+### Week 2 charts and post draft (previews only)
+- New `pipeline/chart_week2.py` [CODE]: one image per topic (AI, supply chain), all companies grouped by sector, **two columns** (30 companies + 11 sector headings don't fit in one). Tested with 30 rows using fake numbers. It prints a **WARNING** when companies are not fully labelled. Today's images use partial data: **do not post them**.
+- Draft of LinkedIn post #2: `docs/linkedin/week-2-draft.md` (AI answer + my supply chain angle + the embeddings lesson). Numbers in [brackets] wait for the final labels. Not scheduled.
+
+### Concepts (to review in tomorrow's lesson)
+- **Embedding / vector:** a text turned into a list of numbers that captures its meaning.
+- **Cosine similarity:** how close two vectors point (1 = same meaning). With length-1 vectors it is just a dot product.
+- **Chunking:** cutting long text into pieces a model can read whole.
+- **Threshold calibration:** choosing a cut-off by reading real borderline examples, with the cost of each mistake in mind.
+- **Rate limit vs daily quota:** per-minute limits (wait and retry) vs per-day limits (stop and continue tomorrow).
+- **Resumable job:** save after every step, skip what is done. A stopped run loses nothing.
+
+### What comes next (morning)
+1. Finish the labels (254 left, fits in one day's 500): `uv run --env-file .env python pipeline/label_all.py`
+2. Re-make the charts with no warning: `uv run python pipeline/chart_week2.py`. Fill the [brackets] in `docs/linkedin/week-2-draft.md`.
+3. Lesson on tonight's concepts (embeddings, thresholds, resumable jobs).
+4. Review and commit (nothing from tonight is committed).
+
+### Session 4c (cont.): AI labels hit the daily limit, AI chart made from word counts
+- **[AI] Labels:** 361 of 614 new/changed paragraphs are labelled (18 companies started, Pfizer half done). The re-run stopped at once: Gemini's free tier allows **500 requests per day** for `gemini-3.5-flash-lite`, and it resets about 9 hours later. What is left (253 + 10 to retry) fits in one day. Run `uv run --env-file .env python pipeline/label_all.py` tomorrow; the log goes to `data/processed/label_log.txt` if redirected.
+- **10 paragraphs failed validation** ("LLM gave invalid answers twice"). The real reason is only printed in the run's output, not saved. `label_all.py` retries them automatically. Possible cause to check: long paragraphs getting more than 3 topics.
+- **New image `pipeline/chart_ai_spread.py` → `docs/linkedin/images/week2_ai-spread.png`** (warm look, no LLM needed): "AI is now a risk for oil, power and burger companies". NextEra (electricity) 1 → 11, McDonald's 2 → 7, Chevron 0 → 6, UPS 1 → 5, ExxonMobil 0 → 4. Companies are picked by a rule, not by hand: outside tech/media, at most 2 mentions last year, at least 4 now. Checked by eye: all are real AI risks (Chevron and UPS use AI in operations, McDonald's names AI tools and deepfakes, NextEra names AI productivity plans).
+- **Counting fix:** "artificial intelligence (AI)" was counted twice in `batch.py` (once per spelling). Counted once, it's **23 of 30** companies mentioning AI more, not 24 (UnitedHealth's "increase" was only the double count). Total AI mentions: 420 → 642 (+53%). Use 23 in post #2.
+- **Next:** finish the labels tomorrow; write post #2 with the two images (AI spread + supply chain shift).

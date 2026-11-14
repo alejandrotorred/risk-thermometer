@@ -183,6 +183,9 @@ The `pipeline_runs` table tracks the system's health: if something fails, it's r
 Each release adds one meaningful improvement and gets its own LinkedIn post. Suggested order (flexible):
 
 1. **Scale:** the whole S&P 500 and 5 years of history (batched to respect free limits).
+   - **Focus group first (owner's interest): the AI hardware supply chain.** Chips and semiconductors, chip equipment, robotics, data-center cables and connectors, AI. A deeper look at one area, next to the broad view. Note: TSMC and ASML file a 20-F (foreign company), not a 10-K, so they need extra download code.
+
+> **Supply chain lens (owner's main interest, 2026-11-14).** I have supply chain experience and may do a master's in it, so supply chain gets a visible place from Week 2 on: a supply chain chart next to the AI one, a deep Topics page for `supply-chain` (later with sub-topics such as tariffs, single suppliers, shipping, critical materials), and the AI supply chain focus group above.
 2. **Emerging risks:** detect topics that are growing fast and show who mentioned them first.
 3. **Sectors:** heatmap of risks by sector, and a Home page with the daily summary.
 4. **For everyone:** a "What does this mean?" explainer card per topic, glossary with tooltips, Simple / Expert toggle, guided tour.
