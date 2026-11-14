@@ -122,3 +122,64 @@ uv run python pipeline/compare.py AAPL 2025 2026
 3. Decide on the topic list (decision 002).
 4. **Create a free Gemini API key** (Google AI Studio), still needed for the first LLM call. Then: lesson on `llm_client` and JSON output, and we build it line by line. (Installing Google's Python package will need my OK.)
 5. Record the demo, rewrite the post, decide whether to push (now 10 local commits).
+
+---
+
+## 2026-11-14 · Sprint 1, Week 1 · Session 3: Gemini key, Lesson 02 (Concepts 1–3)
+
+### What I did (with Claude)
+- **Created my free Gemini API key** (Google AI Studio) and saved it in `.env`. Claude tested it without printing it: a free "list models" request returned **HTTP 200** (OK). `.env` is ignored by git.
+- Started [Lesson 02](lessons/02-reading-paragraphs-py.md) (`paragraphs.py`). Did Concepts 1–3, which together explain **line 20**:
+  `blocks = [b.strip() for b in text.split("\n\n") if b.strip()]`
+
+### Concepts I learned
+- **API key:** a password for a program. It tells Google who is calling, and the free limits are counted against it. It lives only in `.env`, never in chat or git.
+- **HTTP status code:** a short number the server sends back. 200 = OK.
+- **`.split("\n\n")`:** cuts text at every empty line. `\n` is one invisible character (a line break). **pieces = separators + 1.** Extra empty lines create empty pieces `''`.
+- **List comprehension:** `[WHAT for ITEM in LIST if CONDITION]`. WHAT changes each item; `if` is a gate that decides which items stay (it never changes values).
+- **`.strip()`:** removes spaces and line breaks at the start and end only, never in the middle.
+- **Truthy / falsy:** `''` is False, any other text is True, even `' '` and `'0'`. So `if b.strip()` drops blocks that are empty *after cleaning*; `if b` would let space-only blocks through.
+- **Python details:** one space after commas is the standard style (spaces between items are ignored); use straight quotes `'` or `"`, never curly `‘ ’` from Word or chat apps (SyntaxError).
+
+### Where I struggled (to review)
+- Counting separators vs. pieces: I first counted 6 line breaks as 6 separators (it's 3 pairs).
+- I first thought `if n < 12` changes the values; it only filters.
+- **Not finished:** explaining line 20 in plain words. I matched each job to the right code (cut = `split`, clean = `strip`, drop = `if b.strip()`), but still need to say it without code: "cut at every empty line, remove the spaces at the start and end, drop blocks that are empty after cleaning".
+
+### What comes next
+1. Say line 20 in plain words (1 minute), then Lesson 02 Concepts 4–9 and the review questions.
+2. Lesson 03 (`compare.py`).
+3. Calibration sheet → thresholds (decision 001). Topic list (decision 002).
+4. Lesson on `llm_client` + JSON output; install Google's Python package (needs my OK); first LLM call.
+5. Record the demo, rewrite LinkedIn post #1, decide whether to push.
+
+### Later in session 3: lessons paused, first LLM call built (Claude wrote, I reviewed)
+I chose to pause the lessons and move the project forward. Claude writes the code and explains it briefly; I review.
+
+| File | What it does | Label |
+|---|---|---|
+| `pipeline/topics.py` | The 15 topics + `other` (DRAFT copy of decision 002). One single source for prompt and validation | [CODE] |
+| `pipeline/llm_client.py` | The only file that talks to the LLM. `ask_json(prompt, system)` → a Python dict. JSON mode, temperature 0, retries on 429/503, 60 s time limit | [EXTERNAL] Gemini |
+| `pipeline/classify.py` | Sends only `new`/`changed` paragraphs to the LLM, validates the answer (JSON, 1–3 topics, allowed slugs only), retries once, saves `data/processed/AAPL_2026_topics.json` | [AI] + [CODE] |
+
+Run it: `uv run --env-file .env python pipeline/classify.py AAPL 2025 2026 5`
+Installed (with my OK): `google-genai`.
+
+**Result:** 5 of 68 new/changed paragraphs labelled, **5/5 valid answers**.
+
+### Problems we hit, and what they taught
+- **404 NOT_FOUND on `gemini-2.5-flash`:** the model still appears in the list but is closed to new API keys. Lesson: a model being listed doesn't mean you can use it.
+- **The newest models hung** (`gemini-3.8-flash`, `3.7-flash`: no answer in 45–90 s). We timed each model with `curl` (a tiny command-line tool) to separate "Google problem" from "our code problem". `gemini-3.5-flash-lite` answered in 1.3 s → chosen. Added a 60 s time limit so it can never hang silently.
+- **MemoryError:** the computer had only 0.3 GB of free RAM (of 5.8 GB). Not a code bug. Close other apps/tabs if it happens again.
+- **Output hidden by `| tail`:** a pipe can hold back all output until the program ends, so a slow program looks dead.
+
+### First AI labels: worth a look
+- #16 (innovation and R&D spending) got `competition, other`. **`other` = a possible missing topic** ("innovation / R&D"?). Input for decision 002.
+- #94 got `cybersecurity` and `competition` mostly from consequence words ("privacy and security", "loss of competitive advantage"). The prompt says to ignore generic closing phrases, but this shows the line between *cause* and *consequence* is hard, even for the AI.
+
+### What comes next
+1. Look at the 5 labels in `data/processed/AAPL_2026_topics.json`: do I agree?
+2. Decide on decision 002 (add "innovation"? the 3 questions), then label all 68 paragraphs (about 5 minutes).
+3. Week 1 demo: record `compare.py` + `classify.py`, rewrite LinkedIn post #1.
+4. Calibration sheet (thresholds) and the paused lessons (02 from Concept 4, then 03) when I want.
+5. Decide whether to push the local commits.

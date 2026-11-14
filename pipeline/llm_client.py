@@ -1,0 +1,86 @@
+"""The ONE place where the project talks to an LLM.
+
+[EXTERNAL] Google Gemini (free tier) through the `google-genai` package.
+
+Every other file calls `ask_json(...)` and never imports Google's package.
+So if we switch provider later (Claude, OpenAI, a local model), only this
+file changes.
+
+Needs GEMINI_API_KEY in the environment. Run scripts with:
+    uv run --env-file .env python pipeline/<script>.py
+"""
+
+import json
+import os
+import time
+
+from google import genai
+from google.genai import errors, types
+
+# Model choice (tested 2026-11-14 with a tiny JSON request):
+#   gemini-2.5-flash       -> 404, closed to new API keys
+#   gemini-3.8-flash / 3.7 -> no answer within 45-90 s
+#   gemini-3.5-flash       -> works, but 25 s
+#   gemini-3.5-flash-lite  -> works, 1.3 s  <- good enough to pick topics from a list
+# To see what your key can use: client.models.list()
+MODEL = "gemini-3.5-flash-lite"
+MAX_ATTEMPTS = 4            # retry when Google says "too many requests"
+TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
+
+_client = None  # created on first use, so importing this file needs no key
+
+
+def _get_client() -> genai.Client:
+    global _client
+    if _client is None:
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is missing. Put it in .env and run with: "
+                "uv run --env-file .env python ..."
+            )
+        _client = genai.Client(
+            api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS)
+        )
+    return _client
+
+
+def ask_json(prompt: str, system: str = "") -> dict:
+    """Send a prompt, get back the answer parsed as JSON (a Python dict).
+
+    Raises ValueError if the model's answer is not valid JSON.
+    The caller must still check the CONTENT (e.g. allowed topics only).
+    """
+    config = types.GenerateContentConfig(
+        system_instruction=system or None,
+        response_mime_type="application/json",  # ask Gemini to answer in JSON
+        temperature=0,                          # same input -> (almost) same answer
+    )
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            response = _get_client().models.generate_content(
+                model=MODEL, contents=prompt, config=config
+            )
+            break
+        except errors.APIError as e:
+            # 429 = too many requests (free-tier rate limit), 503 = overloaded.
+            if e.code in (429, 503) and attempt < MAX_ATTEMPTS:
+                wait = 15 * attempt
+                print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...")
+                time.sleep(wait)
+            else:
+                raise
+
+    text = response.text or ""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"LLM answer is not valid JSON: {text[:200]!r}") from e
+
+
+if __name__ == "__main__":
+    # Smoke test: one tiny call.
+    answer = ask_json('Reply with this JSON exactly: {"ok": true}')
+    print("Answer:", answer)
+    assert answer == {"ok": True}, answer
+    print("llm_client works!")
