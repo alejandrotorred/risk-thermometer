@@ -6,4 +6,5 @@ dependencies = [
     "edgartools>=6.1.0",
     "google-genai>=3.3.0",
     "matplotlib>=3.11.2",
+    "sentence-transformers>=6.3.0",
 ]
