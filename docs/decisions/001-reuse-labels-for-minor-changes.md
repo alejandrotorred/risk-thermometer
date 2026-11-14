@@ -28,7 +28,8 @@ We decide whether a paragraph needs a new LLM call in two layers:
 
 **Risks and how we handle them**
 - **Small wording, big meaning.** "may affect us" → "has affected us" means a risk became reality. The topic stays the same, so reusing labels is still correct. But the change matters to readers. So we **keep the "minor change" status and both texts** in the database, and the Company page can show them. Reusing labels must never hide a change.
-- **Numbers that matter.** "$1 billion" → "$10 billion" is hidden by layer 1. Same handling: the topic is still valid; showing number changes is a separate, later feature.
+- **Numbers that matter (known limitation).** Layer 1 turns *every* number into `NUM`, so "lost $5 million" → "lost $500 million" gets the same hash and counts as **unchanged**. The topic is still valid, so reusing labels is fine, but a big change in an amount is invisible today. Showing number changes is a separate, later feature.
+  - *Why the order of the steps in `normalize()` matters for this:* years are replaced (`YEAR`) **before** other numbers (`NUM`). If the order were swapped, years would also become `NUM` and the hash would still work, but we would lose the difference between a **date change** (ignore) and an **amount change** (maybe flag). Keeping them apart leaves the door open for that later feature: compare the real numbers of two "unchanged" paragraphs and flag large differences. (Found by me while reviewing `normalize.py`, 2026-11-14.)
 - **Wrong threshold.** 0.95 is a guess. Before trusting it, we manually review real pairs near the threshold (e.g. 0.90–0.98) from Apple's filings and tune it. We record the final value and the evidence here.
 
 ## Alternatives considered
