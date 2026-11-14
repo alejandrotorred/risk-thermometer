@@ -36,15 +36,29 @@ def split_paragraphs(section_text: str) -> list[dict]:
 
     # 4. Label each block. Headings (e.g. "Business Risks") don't end with
     #    punctuation: we keep them as the category of the paragraphs below them.
+    def is_heading(block: str) -> bool:
+        return not block.endswith(SENTENCE_END) and len(block) < 100
+
+    def is_one_short_sentence(block: str) -> bool:
+        return len(block) < 300 and ". " not in block[:-1]
+
     paragraphs = []
     category = None
-    for block in joined:
-        if not block.endswith(SENTENCE_END) and len(block) < 100:
+    for k, block in enumerate(joined):
+        if is_heading(block):
             category = block
             continue
-        # A risk title is one short sentence; a body paragraph is longer.
-        # (A simple rule of thumb: the original bold/italic formatting is lost.)
-        is_title = len(block) < 300 and ". " not in block[:-1]
+        # A risk title is one short sentence AND is followed by a body paragraph.
+        # This rejects closing lines like "Any of the foregoing could materially
+        # adversely affect...", which are followed by the next title instead.
+        # (A rule of thumb: the original bold/italic formatting is lost.)
+        next_block = joined[k + 1] if k + 1 < len(joined) else ""
+        is_title = (
+            is_one_short_sentence(block)
+            and bool(next_block)
+            and not is_heading(next_block)
+            and not is_one_short_sentence(next_block)
+        )
         paragraphs.append({
             "position": len(paragraphs),
             "category": category,
@@ -61,10 +75,15 @@ if __name__ == "__main__":
         "The Company depends on carriers.\n\n"
         "Carriers sell many of the Company's products, and if they\n\n"
         "Apple Inc. | 2026 Form 10-K | 9\n\n"
-        "stop, sales could fall. This is a second sentence."
+        "stop, sales could fall. This is a second sentence.\n\n"
+        "Any of the foregoing could adversely affect the Company.\n\n"
+        "The Company faces competition.\n\n"
+        "Competitors are many. They are aggressive and well funded."
     )
     result = split_paragraphs(sample)
-    assert len(result) == 2, result
+    assert len(result) == 5, result
+    assert result[2]["kind"] == "body", "closing line is not a title"
+    assert result[3]["kind"] == "title"
     assert result[0] == {"position": 0, "category": "Business Risks", "kind": "title",
                          "text": "The Company depends on carriers."}
     assert result[1]["kind"] == "body"
