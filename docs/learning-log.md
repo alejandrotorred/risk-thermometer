@@ -82,3 +82,43 @@ uv run python pipeline/compare.py AAPL 2025 2026
 3. **I must create a free Gemini API key** (Google AI Studio). Claude can't create accounts for me. Then: the `llm_client` module and the first LLM call to label paragraphs.
 4. **Week 1 demo:** record the `compare.py` output ("what Apple added to its risks this year") and write LinkedIn post #1.
 5. Decide whether to push the 4 local commits.
+
+---
+
+## 2026-11-14 · Sprint 1, Week 1 · Session 2: Reviewing `normalize.py`, then Claude worked overnight
+
+### What I did (with Claude)
+- Re-read the plan and the log. Started item 1 of "What comes next": reviewing the code.
+- Short lesson on **regular expressions** (regex), with examples run in Python.
+- Predicted three regex results. **All three correct**, with the right reasons.
+- Explained why `normalize()` replaces years **before** other numbers.
+
+### Concepts I learned
+- **Regex basics:** `\d` (a digit), `+` (one or more), `{2}` (exactly two), `\b` (word boundary), `\s` (whitespace), `(?:19|20)` (19 or 20), `[.,]` (a dot or a comma), `*` (zero or more). `re.sub(pattern, replacement, text)` replaces every match.
+- **`\b` protects longer numbers:** in `"phone 1999555"`, `1999` is not a year because more digits follow. Step 3 turns the whole number into `NUM`.
+- **My own insight: step order keeps information.** If numbers were replaced first, years would also become `NUM`. The hash would still work, but we would lose the difference between a *date change* (ignore) and an *amount change* (maybe flag). Added to decision 001 as a known limitation and a door for a future feature.
+
+`normalize.py` review: ✅ done.
+
+### What Claude prepared while I slept (all local, nothing pushed, nothing installed)
+| File | What it is | What I need to do |
+|---|---|---|
+| [decisions/001](decisions/001-reuse-labels-for-minor-changes.md) | Added my amount-change limitation | Read it, check it says what I meant |
+| [lessons/02-reading-paragraphs-py.md](lessons/02-reading-paragraphs-py.md) | Guided review of `paragraphs.py`: 9 concepts with examples, questions, answer key | Do it in `>>>` (30–40 min) |
+| [lessons/03-reading-compare-py.md](lessons/03-reading-compare-py.md) | Guided review of `compare.py`: 10 concepts, questions, and a small coding exercise (rewrite line 116) | Do it after lesson 02 (40 min) |
+| [calibration/AAPL_2025_2026.md](calibration/AAPL_2025_2026.md) | 20 pairs near `MINOR` (0.95), 8 near `CHANGED` (0.50), 8 "new" paragraphs with their closest old one, each with a word diff and tick boxes | Be the judge: tick the boxes, then choose the thresholds |
+| [decisions/002-topic-list.md](decisions/002-topic-list.md) | **Proposed** list of 15 topics + `other` for the LLM | Accept, change or reject; answer the 3 questions |
+| [linkedin/week-1-draft.md](linkedin/week-1-draft.md) | Demo recording script + post #1 draft | Rewrite in my words; post only when I can explain every number |
+
+### Things Claude noticed (not fixed, for me to look at)
+- **A wrong match, found by the calibration sheet.** Look at Part B, pair 4 (score 0.582). Why did the code pair those two paragraphs? Hint: in 2026 Apple split one paragraph into two. Which part of the text do they share? (Ties to Lesson 03, question 4: greedy matching.)
+- **Short texts move a lot.** "this may affect us" → "this has affected us" scores exactly 0.50 with our word similarity. Titles are short, so a few changed words drop them below 0.50 and they become "new". This explains part of the 20% "new".
+- **`�` instead of `’`** when the script's output goes through a pipe. It's a text-encoding issue on Windows, explained at the bottom of the LinkedIn draft. Probably fine in a normal PowerShell window.
+- **A great story for post #1:** Apple's cybersecurity title moved from "could subject the Company" (2025) to "The Company experiences cybersecurity incidents" (2026). From "could" to "does".
+
+### What comes next
+1. Lesson 02 (`paragraphs.py`), then Lesson 03 (`compare.py`).
+2. Fill in the calibration sheet → update `MINOR` / `CHANGED` and record the evidence in decision 001.
+3. Decide on the topic list (decision 002).
+4. **Create a free Gemini API key** (Google AI Studio), still needed for the first LLM call. Then: lesson on `llm_client` and JSON output, and we build it line by line. (Installing Google's Python package will need my OK.)
+5. Record the demo, rewrite the post, decide whether to push (now 10 local commits).
