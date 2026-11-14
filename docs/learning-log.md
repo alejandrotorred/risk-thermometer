@@ -223,3 +223,7 @@ Run it: `uv run --env-file .env python pipeline/batch.py` (all 30) or `... batch
 2. Decide on decision 003 (the 30 companies, 2 questions).
 3. Check that `paragraphs.py` (built on Apple's format) splits other companies' texts well, e.g. page footers differ.
 4. Week 2 core: embeddings for the comparison, AI labels for the 30 (watch the free daily limit), first cross-company chart, LinkedIn post #2.
+- **Second run: 4 of 30 done (AAPL, MSFT, KO, AMT), 26 crashed.** This time Windows itself said *"the paging file is too small to complete the operation"*: the computer was out of memory even to **load** the libraries (pyarrow, OpenBLAS). Free RAM 0.7 GB, free page file 0.8 GB. The **page file** is space on the disk that Windows uses as extra memory when RAM is full; both were nearly empty. This is a limit of the computer, not of the code.
+- `batch.py` now also records a crash as an error ("child process crashed… probably out of memory"), so failures are never silent.
+- **To finish the 26:** close other apps (browser tabs, the Claude desktop app uses about 1 GB) and re-run `batch.py`; done companies are skipped. Options to discuss: run it at night with nothing else open; ask the computer's owner to increase the page file (a Windows setting I can't change); or run it in the cloud for free (GitHub Actions, planned for Week 4).
+- Early hint from the 4 done: **all 4 mention AI more than the year before**, but in different words (Apple: full phrase; Microsoft and American Tower: "AI").

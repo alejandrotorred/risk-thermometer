@@ -108,7 +108,14 @@ def main() -> None:
             continue
         print(f"[{i}/{len(tickers)}] {ticker}", flush=True)
         # A fresh Python process per company: its memory is freed when it ends.
-        subprocess.run([sys.executable, "-W", "ignore::SyntaxWarning", __file__, "--one", ticker])
+        child = subprocess.run([sys.executable, "-W", "ignore::SyntaxWarning", __file__, "--one", ticker])
+        if not (SUMMARY_DIR / f"{ticker}.json").exists() and not (ERROR_DIR / f"{ticker}.txt").exists():
+            # The child died before it could save anything (e.g. Windows ran out of memory
+            # while loading libraries). Record it so it shows up as an error, not silence.
+            ERROR_DIR.mkdir(parents=True, exist_ok=True)
+            (ERROR_DIR / f"{ticker}.txt").write_text(
+                f"Child process crashed (exit code {child.returncode}) before saving; "
+                "probably out of memory. See batch_log.txt.", encoding="utf-8")
 
     summary = [json.loads((SUMMARY_DIR / f"{t}.json").read_text(encoding="utf-8"))
                for t in tickers if (SUMMARY_DIR / f"{t}.json").exists()]
