@@ -110,7 +110,7 @@ Legend: **[CODE]** = regular programming · **[AI]** = done by an AI model · **
 
 | Need | Choice | Why | Free-tier limit |
 |---|---|---|---|
-| Processing language | **Python 3.12** + `uv` | Standard for data and AI | — |
+| Processing language | **Python 3.13** + `uv` | Standard for data and AI. (3.13 = the system Python; a uv-managed 3.12 failed inside the Claude app, see learning log 2026-11-14) | — |
 | SEC data | **edgartools** (MIT) | Downloads 10-Ks, extracts Item 1A, and handles SEC rate limits | The SEC requires identification (name + email) and max 10 requests/second |
 | Embeddings | **sentence-transformers** (small local model) | Free and unlimited | Runs on CPU |
 | LLM | **Gemini Flash** (free tier), behind an `llm_client` module | Generous free tier. The module lets us switch providers (Groq, OpenRouter) by changing one line | Daily limits: process the history gradually |

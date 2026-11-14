@@ -10,7 +10,7 @@ Risk Thermometer reads these texts with AI, classifies each risk by topic (tarif
 
 ## Status
 
-🚧 **Sprint 1, Week 1: setup.** Nothing to run yet. Follow the progress in [`docs/learning-log.md`](docs/learning-log.md).
+🚧 **Sprint 1, Week 1.** The pipeline can download a company's 10-K risk section and compare it with last year's. Follow the progress in [`docs/learning-log.md`](docs/learning-log.md).
 
 ## How it will work
 
@@ -26,7 +26,7 @@ Only **new or changed** paragraphs are sent to the LLM, which keeps the project 
 
 | Part | Technology |
 |---|---|
-| Data pipeline | Python 3.12, `uv`, edgartools |
+| Data pipeline | Python 3.13, `uv`, edgartools |
 | AI | sentence-transformers (embeddings), Gemini Flash (classification) |
 | Database | Supabase (Postgres + pgvector) |
 | Website | Next.js, TypeScript, Tailwind, Recharts, hosted on Vercel |
