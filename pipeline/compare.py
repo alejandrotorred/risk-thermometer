@@ -3,43 +3,134 @@
 Usage (from the project folder):
     uv run python pipeline/compare.py AAPL 2025 2026
 
-Follows decision 001:
-  1. [CODE] Same normalized hash        -> "unchanged" (reuse labels)
-  2. [CODE] Very similar (>= MINOR)     -> "minor"     (reuse labels)
-  3. [CODE] Somewhat similar (>= CHANGED) -> "changed" (send to LLM)
-  4. Nothing similar                    -> "new"       (send to LLM)
+Follows decision 001, in three layers (cheapest first):
+  1. [CODE] Same normalized hash              -> "unchanged" (reuse labels)
+  2. [CODE] Almost the same words (>= MINOR)  -> "minor"     (reuse labels)
+  3. [AI - embeddings] For what is left, compare MEANING:
+       same meaning (>= EMB_MINOR) and every part covered -> "minor"   (reuse labels)
+       related      (>= EMB_CHANGED)                      -> "changed" (send to LLM)
+       nothing related                                    -> "new"     (send to LLM)
   Last year's paragraphs left without a match -> "removed"
 
-Week 1 version: similarity = share of words in common, in order (Python's
-difflib). It measures wording, not meaning. In Week 2 we replace it with
-embeddings [AI], which measure meaning. Thresholds are first guesses.
+Embeddings: the small local model all-MiniLM-L6-v2 turns a text into 384
+numbers. Texts with the same meaning get similar numbers, even with
+different words ("harm to our reputation" ~ "reputational harm").
+
+Long paragraphs: the model reads only the first ~256 tokens (about 1,000
+characters), and some paragraphs have 6,000 characters. So we cut each
+paragraph into CHUNKS of whole sentences (at most CHUNK_CHARS), embed every
+chunk, and use them twice:
+  - the paragraph's vector = the average of its chunk vectors. It is used to
+    pair this year's paragraphs with last year's.
+  - "coverage" = how close the WORST-matched chunk (on either side) is to its
+    best partner on the other side. A long paragraph with one new sentence
+    (e.g. about AI) keeps a high average but gets a low coverage, so it goes
+    to the LLM instead of silently reusing last year's labels.
 """
 
 import json
+import re
 import sys
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import numpy as np
+
 from normalize import normalize, paragraph_hash
 from paragraphs import split_paragraphs
 
-MINOR = 0.95    # first guess, to calibrate (decision 001)
-CHANGED = 0.50  # first guess, to calibrate
+MINOR = 0.95        # word matching: almost identical wording (decision 001)
+EMB_MINOR = 0.90    # embeddings: same meaning -> reuse labels
+# Related but changed -> LLM; below this -> "new". Both go to the LLM, so this
+# only decides what we CALL a new risk. Pairs at 0.60-0.64 were different
+# subjects; 0.69-0.76 was mixed. To re-check with the Week 4 gold set.
+EMB_CHANGED = 0.70
+# For "minor", every chunk of THIS year must have a partner at least this close.
+# Set by looking at Apple + JPMorgan pairs (learning log, session 4b): between
+# 0.80 and 0.87 real new sentences slipped through (Apple's ERP system,
+# JPMorgan's loan payments); above 0.88 the added text repeated the same idea.
+# A wrong "minor" hides a new risk; a wrong "changed" costs one free LLM call.
+COVER = 0.88
+CHUNK_CHARS = 800   # safely under the model's ~256-token limit
+MODEL_NAME = "all-MiniLM-L6-v2"
 
 RAW_DIR = Path("data/raw")
 OUT_DIR = Path("data/processed")
 
+_model = None
 
-def similarity(a: str, b: str) -> float:
-    # Compare word lists (not letters) of the normalized texts. 1.0 = identical.
-    return SequenceMatcher(None, normalize(a).split(), normalize(b).split()).ratio()
+
+def get_model():
+    # Load the model once per process, and only when needed (it uses ~450 MB).
+    global _model
+    if _model is None:
+        from sentence_transformers import SentenceTransformer
+        _model = SentenceTransformer(MODEL_NAME, device="cpu")
+    return _model
+
+
+def chunks(text: str) -> list[str]:
+    # Cut a paragraph into pieces of whole sentences, each at most CHUNK_CHARS.
+    sentences = [s.strip() for s in re.split(r"(?<=[.;:!?])\s+|\n", text) if s.strip()]
+    pieces: list[str] = []
+    for sentence in sentences:
+        # A single sentence longer than the limit: cut it between words.
+        while len(sentence) > CHUNK_CHARS:
+            cut = sentence.rfind(" ", 0, CHUNK_CHARS)
+            cut = cut if cut > 0 else CHUNK_CHARS
+            pieces.append(sentence[:cut])
+            sentence = sentence[cut:].strip()
+        if pieces and len(pieces[-1]) + 1 + len(sentence) <= CHUNK_CHARS:
+            pieces[-1] += " " + sentence
+        elif sentence:
+            pieces.append(sentence)
+    return pieces or [text]
+
+
+def embed(texts: list[str]) -> tuple[np.ndarray, list[np.ndarray]]:
+    """Return (one vector per paragraph, the chunk vectors of each paragraph)."""
+    if not texts:
+        return np.zeros((0, 384)), []
+    pieces, owner = [], []
+    for k, text in enumerate(texts):
+        for piece in chunks(text):
+            pieces.append(piece)
+            owner.append(k)
+    vectors = get_model().encode(pieces, batch_size=32, normalize_embeddings=True)
+    owner = np.array(owner)
+    chunk_vecs = [vectors[owner == k] for k in range(len(texts))]
+    para_vecs = np.array([v.mean(axis=0) for v in chunk_vecs])
+    # Back to length 1, so a dot product = cosine similarity (1.0 = same meaning).
+    para_vecs /= np.linalg.norm(para_vecs, axis=1, keepdims=True)
+    return para_vecs, chunk_vecs
+
+
+def coverage(new_chunks: np.ndarray, old_chunks: np.ndarray) -> float:
+    # For every chunk of THIS year's paragraph, its closest chunk last year.
+    # Return the WORST of those: one new chunk with no partner (an added
+    # sentence) is enough to lower it. Only this direction counts: deleted
+    # text can't hide a new risk, added text can.
+    return float((new_chunks @ old_chunks.T).max(axis=1).min())
+
+
+def pair_up(scored: list[tuple[float, int, int]], threshold: float):
+    # Best score first, so each paragraph is used at most once.
+    used_new, used_old = set(), set()
+    for score, j, i in sorted(scored, reverse=True):
+        if score < threshold:
+            break  # sorted, so every remaining pair is below the threshold too
+        if j in used_new or i in used_old:
+            continue
+        used_new.add(j)
+        used_old.add(i)
+        yield score, j, i
 
 
 def compare(old: list[dict], new: list[dict]) -> list[dict]:
     results = []
     old_left = list(range(len(old)))  # positions of last year's paragraphs not matched yet
 
-    # Step 1: exact matches by normalized hash.
+    # Layer 1: exact matches by normalized hash.
     old_by_hash: dict[str, list[int]] = {}
     for i in old_left:
         old_by_hash.setdefault(paragraph_hash(old[i]["text"]), []).append(i)
@@ -50,33 +141,47 @@ def compare(old: list[dict], new: list[dict]) -> list[dict]:
         if candidates:
             i = candidates.pop(0)
             old_left.remove(i)
-            results.append({"status": "unchanged", "similarity": 1.0, "new": p, "old": old[i]})
+            results.append({"status": "unchanged", "method": "hash", "similarity": 1.0,
+                            "new": p, "old": old[i]})
         else:
             new_left.append(j)
 
-    # Step 2: for the rest, score every (new, old) pair and pair them up,
-    # best score first, so each old paragraph is used at most once.
-    pairs = sorted(
-        ((similarity(new[j]["text"], old[i]["text"]), j, i) for j in new_left for i in old_left),
-        reverse=True,
-    )
-    matched_new, matched_old = set(), set()
-    for score, j, i in pairs:
-        if score < CHANGED:
-            break  # sorted, so every remaining pair is below the threshold too
-        if j in matched_new or i in matched_old:
-            continue
-        matched_new.add(j)
-        matched_old.add(i)
-        status = "minor" if score >= MINOR else "changed"
-        results.append({"status": status, "similarity": round(score, 3), "new": new[j], "old": old[i]})
-
+    # Layer 2: almost the same words. quick_ratio() is a cheap upper bound of
+    # ratio(), so we skip the slow exact score when a pair can't reach MINOR.
+    old_words = {i: normalize(old[i]["text"]).split() for i in old_left}
+    word_pairs = []
     for j in new_left:
-        if j not in matched_new:
-            results.append({"status": "new", "similarity": None, "new": new[j], "old": None})
-    for i in old_left:
-        if i not in matched_old:
-            results.append({"status": "removed", "similarity": None, "new": None, "old": old[i]})
+        words = normalize(new[j]["text"]).split()
+        for i in old_left:
+            sm = SequenceMatcher(None, words, old_words[i])
+            if sm.quick_ratio() >= MINOR and (score := sm.ratio()) >= MINOR:
+                word_pairs.append((score, j, i))
+    for score, j, i in pair_up(word_pairs, MINOR):
+        results.append({"status": "minor", "method": "words", "similarity": round(score, 3),
+                        "new": new[j], "old": old[i]})
+        new_left.remove(j)
+        old_left.remove(i)
+
+    # Layer 3: embeddings for everything still unmatched.
+    new_vecs, new_chunks = embed([new[j]["text"] for j in new_left])
+    old_vecs, old_chunks = embed([old[i]["text"] for i in old_left])
+    sims = new_vecs @ old_vecs.T
+    scored = [(float(sims[a, b]), a, b) for a in range(len(new_left)) for b in range(len(old_left))]
+    matched_new, matched_old = set(), set()
+    for score, a, b in pair_up(scored, EMB_CHANGED):
+        matched_new.add(a)
+        matched_old.add(b)
+        cover = coverage(new_chunks[a], old_chunks[b])
+        status = "minor" if score >= EMB_MINOR and cover >= COVER else "changed"
+        results.append({"status": status, "method": "embeddings", "similarity": round(score, 3),
+                        "coverage": round(cover, 3), "new": new[new_left[a]], "old": old[old_left[b]]})
+
+    for a, j in enumerate(new_left):
+        if a not in matched_new:
+            results.append({"status": "new", "method": None, "similarity": None, "new": new[j], "old": None})
+    for b, i in enumerate(old_left):
+        if b not in matched_old:
+            results.append({"status": "removed", "method": None, "similarity": None, "new": None, "old": old[i]})
 
     return results
 
