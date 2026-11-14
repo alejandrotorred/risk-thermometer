@@ -14,14 +14,20 @@ from pathlib import Path
 
 from edgar import Company
 
+from companies import CIK_OVERRIDES
+
 # Where we save the text files. The data/ folder is in .gitignore,
 # so downloaded filings never go into git.
 DATA_DIR = Path("data/raw")
 
 
 def download_risk_factors(ticker: str, how_many: int = 2) -> list[Path]:
-    company = Company(ticker)
-    filings = company.get_filings(form="10-K").head(how_many)
+    company = Company(CIK_OVERRIDES.get(ticker.upper(), ticker))
+    # Keep only original 10-Ks. A "10-K/A" is an amendment: it usually adds
+    # only missing parts (e.g. executive pay), with no Risk Factors. Tesla files
+    # one every April, so without this filter "the 2 latest" were 1 year only.
+    filings = [f for f in company.get_filings(form="10-K").head(how_many * 3)
+               if f.form == "10-K"][:how_many]
 
     saved = []
     for filing in filings:

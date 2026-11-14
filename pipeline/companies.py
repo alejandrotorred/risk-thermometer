@@ -33,7 +33,15 @@ COMPANIES: dict[str, tuple[str, str]] = {
     "BA": ("Boeing", "Industrials"),
     "CAT": ("Caterpillar", "Industrials"),
     "UPS": ("UPS", "Industrials"),
-    "DOW": ("Dow", "Materials"),
+    # Linde replaces Dow: edgartools can't read Item 1A in Dow's 2025 10-K.
+    "LIN": ("Linde", "Materials"),
     "NEE": ("NextEra Energy", "Utilities"),
     "AMT": ("American Tower", "Real estate"),
+}
+
+# Tickers that must be looked up by CIK (the SEC's permanent company number).
+# XOM now points to "ExxonMobil Holdings Corp", a new holding company with no
+# 10-K yet; the 10-K history belongs to the old "Exxon Mobil Corp".
+CIK_OVERRIDES: dict[str, int] = {
+    "XOM": 34088,
 }
