@@ -23,11 +23,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from chart import ACCENT, CONTEXT, DPI, INK, INK_2, MUTED, OUT, SANS, SERIF, SIZE, frame
+from classify import SEND_TO_LLM
 from companies import COMPANIES
+from normalize import paragraph_hash
 from topics import DISPLAY_NAMES
 
-TOPICS_DIR = Path("data/processed/topics")
-SUMMARY_DIR = Path("data/processed/summary")
+PROCESSED = Path("data/processed")
+TOPICS_DIR = PROCESSED / "topics"
+SUMMARY_DIR = PROCESSED / "summary"
 
 # Headline per topic (plain language). {n} and {total} are filled in from the data.
 HEADLINES = {
@@ -47,8 +50,14 @@ def counts_for(topic: str) -> dict[str, int]:
             continue
         paragraphs = json.loads(path.read_text(encoding="utf-8"))["paragraphs"].values()
         counts[ticker] = sum(1 for p in paragraphs if topic in p["topics"])
+        # Labels are stored per unique text (hash), so a sentence repeated in
+        # the 10-K has ONE entry: compare with unique texts, not paragraphs.
         summary = json.loads((SUMMARY_DIR / f"{ticker}.json").read_text(encoding="utf-8"))
-        if sum(1 for p in paragraphs if not p["error"]) < summary["to_llm"]:
+        comparison = json.loads((PROCESSED / f"{ticker}_{summary['old_year']}_"
+                                 f"{summary['new_year']}.json").read_text(encoding="utf-8"))
+        unique_texts = {paragraph_hash(r["new"]["text"])
+                        for r in comparison if r["status"] in SEND_TO_LLM}
+        if sum(1 for p in paragraphs if not p["error"]) < len(unique_texts):
             incomplete.append(ticker)
     if incomplete:
         print(f"  WARNING: not fully labelled yet ({len(incomplete)}): {', '.join(incomplete)}. "
