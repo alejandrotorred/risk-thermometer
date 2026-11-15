@@ -418,3 +418,23 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Each day: `uv run --env-file .env python pipeline/label_all.py --all` until nothing is left, then `uv run --env-file .env python pipeline/load_db.py`.
 2. Website: connect to Supabase with the public read-only key (needs the `@supabase/supabase-js` package: ask first) and show real data on a first **Company** page.
 3. Then the **Topics** page, Vercel deploy, and LinkedIn post #3.
+
+### Session 6b: the website reads Supabase, first Company page
+- **Mini-lesson:** Server Components (the query runs on the server, only HTML reaches the visitor), two keys and **least privilege** (`DATABASE_URL` can write and stays in Python; the **publishable key** can only read, because of RLS), `async`/`await`, caching (`"use cache"` + `cacheLife("hours")`).
+- **Installed (with my OK):** `@supabase/supabase-js` 2.119. Keys in `web/.env.local` (never committed); `web/.env.example` documents them. I pasted the key into the file myself, not into the chat.
+- **RLS tested from outside** with the publishable key: read works; insert refused ("violates row-level security policy"); delete gives no error but removes **0 rows** (RLS hides the rows from it).
+- **Code:** `web/lib/supabase.ts` (the one connection), `web/lib/data.ts` (every query in one place, with types), home page = the 30 companies by sector, `web/app/company/[ticker]/page.tsx` = one page per company: a plain-language takeaway, the top 5 topics in new/rewritten text, then New / Rewritten (last year vs this year, side by side) / Removed. Paragraphs start closed (`<details>`).
+- **Checked:** Apple's numbers match the JSON exactly (18 new, 21 rewritten, 31 minor + 21 unchanged = 52 the same, 4 removed; the "47 to the LLM" also counted 8 headings). `npm run build` made 35 pages; Apple's page loads in 0.06 s. Works at phone width.
+- **Errors met:**
+  - TypeScript: `Property 'text' does not exist on type '{ text: any; }[]'`. Without our table types, supabase-js guesses every linked row is a **list**; a comparison row's old paragraph is really **one** object. Fixed with a small `one()` helper that accepts both.
+  - Next.js tip "URL data accessed outside of `<Suspense>`": the page waited for `AAPL` from the address before showing anything. Fixed: the frame shows at once, the company part streams in (`<Suspense fallback="Loading…">`).
+  - `/company/ZZZZ` answers 200, not 404 (a "soft 404": with streaming, "200 OK" is sent before the page knows ZZZZ doesn't exist). `dynamicParams = false` is not allowed with Cache Components. Accepted: visitors see "This page could not be found" and the page has `noindex`, so search engines skip it.
+- **Data bug found by looking at the page:** Nike's "new" paragraphs start with `2026 FORM 10-K   15 attacks…`: page footers glued into the text, paragraphs cut at page breaks. Search of all 30: **Nike 13, Pfizer 5** paragraphs (Pfizer: `Pfizer Inc.  2025 Form 10-K  25`). Not fixed yet.
+
+### Concepts
+- **Server vs browser code**, **least privilege**, **streaming / Suspense**, **soft 404**, **prerendering** (pages built ahead of time).
+
+### What comes next
+1. Fix the page-footer bug in `paragraphs.py` for Nike and Pfizer, re-run their comparison and labels, reload the database.
+2. Each day: `uv run --env-file .env python pipeline/label_all.py --all`, then `load_db.py`.
+3. Topics page; deploy on Vercel (needs an account: ask first); LinkedIn post #3.
