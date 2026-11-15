@@ -40,25 +40,33 @@ HEADLINES = {
 DEFAULT_HEADLINE = "{n} of {total} big US companies\nadded or rewrote risks about\n{name} this year"
 
 
+def current_labels(ticker: str) -> tuple[list[dict], int]:
+    """Labels of the company's CURRENT new/changed paragraphs, and how many are missing.
+
+    The labels file can hold more than that: labels for unchanged/minor paragraphs
+    (label_all.py --all) and old labels for text that no longer exists (e.g. page-break
+    fragments removed by a fix). So we start from the comparison, not from the file.
+    Labels are stored per unique text (hash): a sentence repeated in the 10-K counts once.
+    """
+    path = TOPICS_DIR / f"{ticker}.json"
+    labels = json.loads(path.read_text(encoding="utf-8"))["paragraphs"] if path.exists() else {}
+    summary = json.loads((SUMMARY_DIR / f"{ticker}.json").read_text(encoding="utf-8"))
+    comparison = json.loads((PROCESSED / f"{ticker}_{summary['old_year']}_"
+                             f"{summary['new_year']}.json").read_text(encoding="utf-8"))
+    unique_texts = {paragraph_hash(r["new"]["text"])
+                    for r in comparison if r["status"] in SEND_TO_LLM}
+    found = [labels[h] for h in unique_texts if h in labels and not labels[h]["error"]]
+    return found, len(unique_texts) - len(found)
+
+
 def counts_for(topic: str) -> dict[str, int]:
     """ticker -> number of new/changed paragraphs labelled with `topic`."""
     counts, incomplete = {}, []
     for ticker in COMPANIES:
-        path = TOPICS_DIR / f"{ticker}.json"
-        if not path.exists():
-            incomplete.append(ticker)
-            continue
-        paragraphs = json.loads(path.read_text(encoding="utf-8"))["paragraphs"].values()
+        paragraphs, missing = current_labels(ticker)
         counts[ticker] = sum(1 for p in paragraphs if topic in p["topics"])
-        # Labels are stored per unique text (hash), so a sentence repeated in
-        # the 10-K has ONE entry: compare with unique texts, not paragraphs.
-        summary = json.loads((SUMMARY_DIR / f"{ticker}.json").read_text(encoding="utf-8"))
-        comparison = json.loads((PROCESSED / f"{ticker}_{summary['old_year']}_"
-                                 f"{summary['new_year']}.json").read_text(encoding="utf-8"))
-        unique_texts = {paragraph_hash(r["new"]["text"])
-                        for r in comparison if r["status"] in SEND_TO_LLM}
-        if sum(1 for p in paragraphs if not p["error"]) < len(unique_texts):
-            incomplete.append(ticker)
+        if missing:
+            incomplete.append(f"{ticker} ({missing})")
     if incomplete:
         print(f"  WARNING: not fully labelled yet ({len(incomplete)}): {', '.join(incomplete)}. "
               "Run label_all.py first; do NOT post this image.")

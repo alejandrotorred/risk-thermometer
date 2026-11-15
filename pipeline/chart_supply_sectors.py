@@ -10,7 +10,6 @@ new or rewritten risk paragraphs that are about supply chain), and under it
 each company with its own count. Every number is read from the data files.
 """
 
-import json
 import sys
 from pathlib import Path
 
@@ -20,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from chart_supply_shift import DEFAULT_LOOK, LOOKS, OUT
-from chart_week2 import TOPICS_DIR, counts_for
+from chart_week2 import counts_for, current_labels
 from companies import COMPANIES
 from config import PROJECT_NAME
 
@@ -33,8 +32,8 @@ TWIST_SECTORS = ("Financials", "Health care")
 
 
 def paragraphs(ticker: str) -> list[dict]:
-    return list(json.loads((TOPICS_DIR / f"{ticker}.json").read_text(encoding="utf-8"))
-                ["paragraphs"].values())
+    """Labels of the company's current new/changed paragraphs (see current_labels)."""
+    return current_labels(ticker)[0]
 
 
 def collect():

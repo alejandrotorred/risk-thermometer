@@ -2,7 +2,9 @@
 
 Written by Claude on 2026-11-14, for me to rewrite in my own words. Posting is my decision.
 
-**All numbers are final.** Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels, finished on 2026-11-15 (614 of 614). Before posting, check: can I explain every number? (See "Where each number comes from" below.)
+> ⚠️ **2026-11-15 (session 6c): image 3 and its numbers are OUT OF DATE. Do not post them yet.** A page-footer bug split Nike's and Pfizer's paragraphs at page breaks ("2026 FORM 10-K 15 attacks…"), so fragments counted as new/rewritten paragraphs. A second fix re-joins sentences cut before a "(" (Nike, Boeing). After both fixes (provisional): **Consumer 26% → 17% (8 of 46), Nike 10 of 26 → 2 of 11** (and Nike has 0 truly new paragraphs, only 11 rewritten), Industrials 25% → 23% (Boeing 6 of 16, 1 label missing), Health care 2 of 47 → 1 of 36 (4 Pfizer labels missing). Technology (25%, Intel 12) is unchanged. All-30 average 16% → 14%. **"Shoe makers" probably no longer belongs in the headline.** Next: run `label_all.py --all`, then `uv run python pipeline/chart_supply_sectors.py` (no WARNING), then re-check the headline "Chip, shoe and plane makers…" and the "about 1 in 4" line below. Images 1 and 2 (word counts) are NOT affected: re-run after the fix, they came out identical (23 of 30, 420 → 642, same theme numbers).
+
+**All numbers are final** (except image 3, see above). Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels, finished on 2026-11-15 (614 of 614). Before posting, check: can I explain every number? (See "Where each number comes from" below.)
 
 **Images** (in this order, warm look, 1080 × 1350):
 1. `images/week2_ai-spread.png`: "AI is now a risk for oil, power and burger companies". Answers post #1's question. Made by `uv run python pipeline/chart_ai_spread.py`.
