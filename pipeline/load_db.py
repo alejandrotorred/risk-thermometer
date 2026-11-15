@@ -1,0 +1,169 @@
+"""Copy our JSON files into the Supabase (Postgres) database.
+
+Usage (from the project folder):
+    uv run --env-file .env python pipeline/load_db.py            # all companies
+    uv run --env-file .env python pipeline/load_db.py NKE AAPL   # some
+
+[CODE] No AI here. Reads what the pipeline already made:
+  data/raw/<T>/<year>.json             -> companies, filings
+  data/processed/<T>_<old>_<new>.json  -> paragraphs, paragraph_diff
+  data/processed/topics/<T>.json       -> paragraph_topics
+  pipeline/topics.py                   -> topics
+
+Safe to run again (lesson 05): every insert is an "upsert", and each company
+is saved as ONE transaction, so a failure never leaves half a company behind.
+The tables must exist first (pipeline/schema.sql).
+"""
+
+import json
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+import psycopg
+
+from companies import COMPANIES
+from llm_client import MODEL  # the model that made the labels (one place only)
+from normalize import paragraph_hash
+from topics import DISPLAY_NAMES, TOPICS
+
+RAW = Path("data/raw")
+PROCESSED = Path("data/processed")
+
+# Upserts (lesson 05): insert, or update if the row already exists; give back the id.
+UPSERT_COMPANY = """
+    insert into companies (ticker, name, sector, cik) values (%s, %s, %s, %s)
+    on conflict (ticker) do update
+        set name = excluded.name, sector = excluded.sector, cik = excluded.cik
+    returning id"""
+UPSERT_FILING = """
+    insert into filings (company_id, form, fiscal_year, period_of_report, filed_at,
+                         accession_no, url)
+    values (%s, %s, %s, %s, %s, %s, %s)
+    on conflict (company_id, fiscal_year) do update
+        set form = excluded.form, period_of_report = excluded.period_of_report,
+            filed_at = excluded.filed_at, accession_no = excluded.accession_no,
+            url = excluded.url
+    returning id"""
+UPSERT_PARAGRAPH = """
+    insert into paragraphs (filing_id, position, kind, category, text, text_hash)
+    values (%s, %s, %s, %s, %s, %s)
+    on conflict (filing_id, position) do update
+        set kind = excluded.kind, category = excluded.category,
+            text = excluded.text, text_hash = excluded.text_hash
+    returning id"""
+INSERT_DIFF = """
+    insert into paragraph_diff (old_paragraph_id, new_paragraph_id, status, method,
+                                similarity, coverage)
+    values (%s, %s, %s, %s, %s, %s)"""
+INSERT_LABEL = """
+    insert into paragraph_topics (paragraph_id, topic, model) values (%s, %s, %s)
+    on conflict do nothing"""
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_topics(conn: psycopg.Connection) -> None:
+    """The fixed topic list, always from topics.py (never typed in the database)."""
+    with conn.cursor() as cur:
+        cur.executemany(
+            """insert into topics (slug, name, description) values (%s, %s, %s)
+               on conflict (slug) do update
+                   set name = excluded.name, description = excluded.description""",
+            [(slug, DISPLAY_NAMES[slug], desc) for slug, desc in TOPICS.items()])
+
+
+def upsert_many(cur: psycopg.Cursor, sql: str, rows: list[tuple]) -> list[int]:
+    """Send many upserts in one go and collect the id each one returns.
+
+    One round trip per row to Ireland would take minutes; executemany batches them.
+    """
+    cur.executemany(sql, rows, returning=True)
+    ids = []
+    while True:
+        ids.append(cur.fetchone()[0])
+        if not cur.nextset():
+            return ids
+
+
+def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
+    name, sector = COMPANIES[ticker]
+    summary = read_json(PROCESSED / "summary" / f"{ticker}.json")
+    old_year, new_year = summary["old_year"], summary["new_year"]
+    meta = {y: read_json(RAW / ticker / f"{y}.json") for y in (old_year, new_year)}
+    comparison = read_json(PROCESSED / f"{ticker}_{old_year}_{new_year}.json")
+
+    with conn.cursor() as cur:
+        # 1. The company -> its id (the start of the id chain).
+        cur.execute(UPSERT_COMPANY, (ticker, name, sector, meta[new_year]["cik"]))
+        company_id = cur.fetchone()[0]
+
+        # 2. Its two 10-Ks -> their ids. "old"/"new" = the sides of the comparison.
+        filing_id = {}
+        for side, year in (("old", old_year), ("new", new_year)):
+            m = meta[year]
+            cur.execute(UPSERT_FILING, (
+                company_id, m["form"], int(m["fiscal_year"]),
+                date.fromisoformat(m["period_of_report"]),
+                date.fromisoformat(m["filing_date"]), m["accession_no"], m["url"]))
+            filing_id[side] = cur.fetchone()[0]
+
+        # 3. Every paragraph of both years -> their ids, remembered by (side, position).
+        keys, rows = [], []
+        for r in comparison:
+            for side in ("old", "new"):
+                p = r[side]
+                if p:
+                    keys.append((side, int(p["position"])))
+                    rows.append((filing_id[side], int(p["position"]), p["kind"],
+                                 p["category"], p["text"], paragraph_hash(p["text"])))
+        paragraph_id = dict(zip(keys, upsert_many(cur, UPSERT_PARAGRAPH, rows)))
+
+        # 4. The comparison results. They have no natural unique key, so: delete this
+        #    company's old results, then insert them again (same transaction).
+        ids = list(paragraph_id.values())
+        cur.execute("""delete from paragraph_diff
+                       where old_paragraph_id = any(%s) or new_paragraph_id = any(%s)""",
+                    (ids, ids))
+        cur.executemany(INSERT_DIFF, [(
+            paragraph_id[("old", int(r["old"]["position"]))] if r["old"] else None,
+            paragraph_id[("new", int(r["new"]["position"]))] if r["new"] else None,
+            r["status"], r["method"], r["similarity"], r.get("coverage"),
+        ) for r in comparison])
+
+        # 5. The AI labels. They are saved per unique TEXT (hash), so a sentence the
+        #    10-K repeats gets the label on every paragraph with that text.
+        labels_file = PROCESSED / "topics" / f"{ticker}.json"
+        labels = read_json(labels_file)["paragraphs"] if labels_file.exists() else {}
+        by_hash: dict[str, list[int]] = {}
+        for r in comparison:
+            if r["new"]:
+                by_hash.setdefault(paragraph_hash(r["new"]["text"]), []).append(
+                    paragraph_id[("new", int(r["new"]["position"]))])
+        label_rows = [(pid, topic, MODEL)
+                      for key, rec in labels.items() if not rec["error"]
+                      for pid in by_hash.get(key, [])
+                      for topic in rec["topics"]]
+        cur.executemany(INSERT_LABEL, label_rows)
+
+    return {"paragraphs": len(rows), "diff": len(comparison), "labels": len(label_rows)}
+
+
+def main() -> None:
+    tickers = [t.upper() for t in sys.argv[1:]] or list(COMPANIES)
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        load_topics(conn)
+        conn.commit()
+        for i, ticker in enumerate(tickers, 1):
+            # One transaction per company (lesson 05): all of it is saved, or none.
+            with conn.transaction():
+                n = load_company(conn, ticker)
+            print(f"[{i}/{len(tickers)}] {ticker}: {n['paragraphs']} paragraphs, "
+                  f"{n['diff']} comparison rows, {n['labels']} labels", flush=True)
+
+
+if __name__ == "__main__":
+    main()
