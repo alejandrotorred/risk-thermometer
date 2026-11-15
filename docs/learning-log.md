@@ -390,3 +390,31 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **`pipeline/load_db.py`** [CODE]: loads the JSON files with upserts, one transaction per company, batched (`executemany`) because each round trip to Ireland is slow. Tested on Nike first, then **re-ran Nike: same counts, no duplicates**. All 30 loaded: 30 companies, 60 filings, **5,555 paragraphs, 2,947 comparison rows**, 18 topics, 1,236 labels.
 - **Proof:** one SQL query re-creates the sector chart: 91 supply chain paragraphs, same per sector. Only difference: Technology has 147 rewritten paragraphs, not 146, because Apple's repeated sentence is now 2 rows (one per paragraph), not 1 text.
 - **Next:** label the 2,179 unchanged/minor paragraphs (about 5 days of free quota) so the Topics page can show "% of companies"; then start the Next.js website in `web/`.
+
+## 2026-11-15 · Sprint 1, Week 3 · Session 6: all-paragraph labels started, website created
+
+### Labels for every paragraph [CODE + AI]
+- **Why:** the Topics page will say "X% of companies disclose this risk". That needs topics for *every* paragraph of the latest 10-K, not only the 614 new/changed ones. Left: 1,340 unchanged + 839 minor = **2,179** (last year's paragraphs were never labelled, so there is nothing to copy).
+- **Mini-lesson: command-line options.** `sys.argv` = the words typed after the script name. An option ("flag") starts with `--` by convention. `"--all" in words` gives True/False.
+- **I wrote the two key lines myself** in `label_all.py`: `statuses = (...) if all_mode else SEND_TO_LLM` (one-line if/else) and the `tickers` list comprehension that skips options.
+- **My prediction was right:** without the filter, `--all` would become a fake company `"--ALL"`, which gets skipped, and the `or list(COMPANIES)` fallback never runs. Result: the script does **nothing**, with no error. Silent bugs are the worst kind.
+- `removed` is never labelled: it only exists in LAST year's 10-K.
+- Same prompt and same model as the first 614 labels: one "judge" for the whole chart.
+- Tested for free first (`--all FAKE`, and `KO` without `--all` → 0 calls). Then the real run: **205 labelled today, 0 errors**, stopped cleanly at the 500/day limit. About 1,974 left (~4 days).
+
+### Website created [CODE]
+- **Mini-lesson:** HTML, React components (data in → piece of page out), Next.js (framework; one file = one page), TypeScript types (caught `aiMentions: "seven"` before running), npm = Node's `uv`, `node_modules` never committed.
+- **Installed (with my OK):** `create-next-app` → Next.js 16.4.6, React 19.3, TypeScript, Tailwind, ESLint. `web/node_modules` is **462 MB** (estimate was 300–400).
+- `npm audit`: 7 "moderate" warnings, all in `minimatch` inside the ESLint tools (only run on my laptop, not shipped to visitors). Left as they are for now.
+- **My decision: the name lives in `web/site.config.json`.** Next.js does not read files outside `web/` (unless told to watch the whole project, including the big `data/` folder). The website imports the JSON directly; `pipeline/config.py` reads the same file. One place, two languages.
+- Home page placeholder shows the name and tagline from that file. Checked: Python prints "Risk Thermometer", TypeScript and ESLint have no errors, browser tab title = the name.
+- Start it locally: `npm --prefix web run dev`, then open http://localhost:3000
+
+### Concepts
+- **Command-line argument / option**, **conditional expression** (`A if cond else B`), **list comprehension with a filter**.
+- **Component**, **framework**, **type**, **package / lockfile** (`package-lock.json` = the exact versions, like `uv.lock`).
+
+### What comes next
+1. Each day: `uv run --env-file .env python pipeline/label_all.py --all` until nothing is left, then `uv run --env-file .env python pipeline/load_db.py`.
+2. Website: connect to Supabase with the public read-only key (needs the `@supabase/supabase-js` package: ask first) and show real data on a first **Company** page.
+3. Then the **Topics** page, Vercel deploy, and LinkedIn post #3.
