@@ -11,6 +11,7 @@ reuse last year's labels). The last number = how many paragraphs to label
   1. [CODE] pick new/changed paragraphs
   2. [AI]   ask the LLM for 1-3 topics from the fixed list (topics.py)
   3. [CODE] validate the answer: valid JSON, a list, 1-3 items, allowed topics only
+            (if it gave too many topics, the retry asks for the 3 most important)
   4. [CODE] save the results to data/processed/
 """
 
@@ -47,13 +48,23 @@ def validate(answer: dict) -> list[str]:
     return topics
 
 
+# Added to the 2nd attempt ONLY, so normal paragraphs keep the exact same prompt.
+TOO_MANY_HINT = (
+    f"\n\nYour previous answer listed more than {MAX_TOPICS} topics. This paragraph "
+    f"touches many subjects: choose ONLY the {MAX_TOPICS} it is MOST about."
+)
+
+
 def classify(text: str) -> list[str]:
     """Ask the LLM; if the answer is invalid, try once more, then give up."""
+    prompt = f"Paragraph:\n{text}"
     for attempt in (1, 2):
         try:
-            return validate(ask_json(f"Paragraph:\n{text}", system=SYSTEM))
+            return validate(ask_json(prompt, system=SYSTEM))
         except ValueError as e:
             print(f"  invalid answer (attempt {attempt}): {e}", flush=True)
+            if "expected a list" in str(e):
+                prompt += TOO_MANY_HINT
     raise ValueError("LLM gave invalid answers twice")
 
 
