@@ -59,4 +59,4 @@ risk-thermometer/
 ```
 
 ## Current phase
-Sprint 1, Week 2: 30 companies and a first finding (update this line every week).
+Sprint 1, Week 3: database and first website online (update this line every week).
