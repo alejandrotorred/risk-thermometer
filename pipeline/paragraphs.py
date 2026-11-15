@@ -8,6 +8,11 @@ import re
 # A page footer, e.g. "Apple Inc. | 2025 Form 10-K | 5"
 FOOTER = re.compile(r"\|\s*\d{4} Form 10-K\s*\|\s*\d+\s*$")
 
+# The same footer without "|" bars: "2026 FORM 10-K   15" (Nike) or
+# "Pfizer Inc.  2025 Form 10-K  16" (Pfizer). The WHOLE block must be the footer,
+# so a sentence that only mentions "our 2025 Form 10-K" is never dropped.
+FOOTER_PLAIN = re.compile(r"^(?:[A-Z][\w.,&' ]*\s+)?\d{4}\s+Form\s+10-K\s+\d{1,3}$", re.IGNORECASE)
+
 # A page footer that is only a page number, e.g. "13" (Coca-Cola, American Tower).
 # "11." with a period is Alphabet's style.
 PAGE_NUMBER = re.compile(r"^\d{1,3}\.?$")
@@ -35,6 +40,7 @@ def split_paragraphs(section_text: str) -> list[dict]:
         b for b in blocks
         if not b.lower().startswith("item 1a")
         and not FOOTER.search(b)
+        and not FOOTER_PLAIN.match(b)
         and not PAGE_NUMBER.match(b)
         and not PAGE_HEADER.match(b)
     ]
@@ -47,7 +53,11 @@ def split_paragraphs(section_text: str) -> list[dict]:
     joined: list[str] = []
     for block in blocks:
         previous = joined[-1] if joined else ""
-        if previous and not previous.endswith(SENTENCE_END) and block[:1].islower():
+        # A continuation can also start with "(" (Nike: '("Information Technology
+        # Systems"), may not be...'). Only after a long block, so a short heading is
+        # never glued to a paragraph.
+        continues = block[:1].islower() or (block.startswith("(") and len(previous) >= 100)
+        if previous and not previous.endswith(SENTENCE_END) and continues:
             joined[-1] = previous + " " + block
         elif previous and block.startswith(BULLETS) and (
             previous.endswith(SENTENCE_END) or any(b in previous for b in BULLETS)
@@ -144,4 +154,25 @@ if __name__ == "__main__":
         "We build products that serve\n\n11.\n\nTable of Contents  Alphabet Inc.\n\n"
         "our users well. This matters.")
     assert len(result5) == 1 and result5[0]["text"].endswith("serve our users well. This matters.")
+    # Footers without "|" bars (Nike, Pfizer) are dropped, and the cut sentence re-joined.
+    for footer in ("2026 FORM 10-K   15", "Pfizer Inc.  2025 Form 10-K  16"):
+        result6 = split_paragraphs(
+            f"Risks.\n\nOur systems could fail because of cyber\n\n{footer}\n\n"
+            "attacks, natural disasters or other causes. This is costly.")
+        assert len(result6) == 2, (footer, result6)
+        assert result6[1]["text"] == ("Our systems could fail because of cyber attacks, "
+                                      "natural disasters or other causes. This is costly.")
+        assert all(p["category"] is None for p in result6), "a footer is not a heading"
+    # A continuation that starts with "(" after a page break is re-joined too.
+    long_start = "Our systems, including our information technology systems and networks " * 2
+    result8 = split_paragraphs(
+        f"{long_start}\n\n2026 FORM 10-K   11\n\n"
+        '("Information Technology Systems"), may not be sufficient. This is costly.')
+    assert len(result8) == 1 and "networks (\"Information" in result8[0]["text"], result8
+    # ...but a short heading followed by "(" stays a heading.
+    result9 = split_paragraphs("Legal Risks\n\n(a) We face lawsuits. They are costly.")
+    assert len(result9) == 1 and result9[0]["category"] == "Legal Risks", result9
+    # A real sentence that mentions the 10-K is kept.
+    result7 = split_paragraphs("As described in our 2025 Form 10-K 4 times, risks exist.")
+    assert len(result7) == 1
     print("All tests passed!")

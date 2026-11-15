@@ -10,7 +10,7 @@ Usage (from the project folder):
   data/processed/topics/<T>.json       -> paragraph_topics
   pipeline/topics.py                   -> topics
 
-Safe to run again (lesson 05): every insert is an "upsert", and each company
+Safe to run again (lesson 05): upserts, a clean slate per company (step 2b), and each company
 is saved as ONE transaction, so a failure never leaves half a company behind.
 The tables must exist first (pipeline/schema.sql).
 """
@@ -111,6 +111,20 @@ def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
                 date.fromisoformat(m["filing_date"]), m["accession_no"], m["url"]))
             filing_id[side] = cur.fetchone()[0]
 
+        # 2b. Start this company's paragraphs from a clean slate. Paragraphs are
+        #     matched by POSITION, so after a fix (e.g. a dropped page footer) the
+        #     same position can hold different text: its old labels would be wrong,
+        #     and positions past the new end would stay behind. Children first
+        #     (labels, comparison rows), then the paragraphs. Same transaction, so
+        #     a failure rolls everything back and nothing is lost.
+        filings = list(filing_id.values())
+        old_ids = "select id from paragraphs where filing_id = any(%s)"
+        cur.execute(f"delete from paragraph_topics where paragraph_id in ({old_ids})", (filings,))
+        cur.execute(f"""delete from paragraph_diff
+                        where old_paragraph_id in ({old_ids}) or new_paragraph_id in ({old_ids})""",
+                    (filings, filings))
+        cur.execute("delete from paragraphs where filing_id = any(%s)", (filings,))
+
         # 3. Every paragraph of both years -> their ids, remembered by (side, position).
         keys, rows = [], []
         for r in comparison:
@@ -122,12 +136,7 @@ def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
                                  p["category"], p["text"], paragraph_hash(p["text"])))
         paragraph_id = dict(zip(keys, upsert_many(cur, UPSERT_PARAGRAPH, rows)))
 
-        # 4. The comparison results. They have no natural unique key, so: delete this
-        #    company's old results, then insert them again (same transaction).
-        ids = list(paragraph_id.values())
-        cur.execute("""delete from paragraph_diff
-                       where old_paragraph_id = any(%s) or new_paragraph_id = any(%s)""",
-                    (ids, ids))
+        # 4. The comparison results (the old ones were deleted in step 2b).
         cur.executemany(INSERT_DIFF, [(
             paragraph_id[("old", int(r["old"]["position"]))] if r["old"] else None,
             paragraph_id[("new", int(r["new"]["position"]))] if r["new"] else None,
