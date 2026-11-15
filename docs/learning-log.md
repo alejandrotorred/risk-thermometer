@@ -438,3 +438,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Fix the page-footer bug in `paragraphs.py` for Nike and Pfizer, re-run their comparison and labels, reload the database.
 2. Each day: `uv run --env-file .env python pipeline/label_all.py --all`, then `load_db.py`.
 3. Topics page; deploy on Vercel (needs an account: ask first); LinkedIn post #3.
+
+### Session 6c: page-footer bug fixed (Nike, Pfizer, Boeing), plus two hidden bugs
+- **The bug:** Nike writes its page footer as `2026 FORM 10-K   15` and Pfizer as `Pfizer Inc.  2025 Form 10-K  16`. Our `FOOTER` rule only knew Apple's style with `|` bars. The surviving footer then (a) was glued to the second half of a sentence cut by the page break (re-join rule: "no full stop + next starts lowercase"), giving paragraphs like `2026 FORM 10-K 15 attacks, natural…`, or (b) looked like a heading (short, no full stop) and became the **category** of the paragraphs below it.
+- **Fix 1 (`paragraphs.py`):** `FOOTER_PLAIN`. The WHOLE block must be the footer, so a sentence that mentions "our 2025 Form 10-K" is kept. New tests for both styles.
+- **Fix 2:** a continuation can also start with `(`: Nike `("Information Technology Systems"), may not be…`, Boeing `(including with Society of Professional Engineering Employees…)`. Only after a long block (≥ 100 characters), so a short heading followed by "(a) …" stays a heading (tested).
+- **How I checked nothing else broke:** split all 60 filings with the old and the new code, and compared. Fix 1 changed only Nike and Pfizer; fix 2 only Nike and Boeing. Goldman Sachs also has footers, but they were already removed (identical output).
+- **Effect:** Nike new 7 → **0**, changed 19 → 11, removed 7 → 1 (its "new risks" were page-break fragments). Pfizer new 9 → 5, changed 21 → 18. Database 5,555 → 5,529 paragraphs.
+- **Hidden bug A, `load_db.py`:** paragraphs are matched by POSITION. After a fix, a position can hold different text but KEEP its old labels (`on conflict do nothing`), and positions past the new end stay behind. Never seen before, because we only reloaded identical data. Fix: a clean slate per company (delete its labels, comparison rows and paragraphs, then insert), inside the same transaction. Checked from outside: Nike 116/116, Pfizer 72/75 paragraphs, 0 footers, 0 footer categories.
+- **Hidden bug B, `chart_week2.counts_for()` (caused by today's `--all` run):** it counted EVERY label in a company's file. That was correct when the file held only new/changed labels; now it also holds unchanged/minor labels and old labels of deleted fragments. Technology jumped from 36/146 to 81/359. Fix: `current_labels()` starts from the current comparison, not from the file. Technology back to exactly 36/146.
+- **Post #2 is affected:** image 3 (sectors): Consumer 26% → 17%, Nike 10/26 → 2/11. Images 1 and 2 (word counts) came out identical. Warning added at the top of `docs/linkedin/week-2-draft.md`. **Do not post image 3** until the last 5 labels (Pfizer 4, Boeing 1) are done tomorrow.
+- **Cache lesson:** after reloading the database, the website still showed Nike's OLD page: `"use cache"` kept the answer for up to an hour. In production that's acceptable (≤ 1 hour, and every deploy starts fresh). Locally: restart the dev server.
+- Small fix: "1 new risk paragraphs" → "1 new risk paragraph".
+
+### What comes next
+1. Tomorrow: `uv run --env-file .env python pipeline/label_all.py --all`, then `load_db.py`, then `chart_supply_sectors.py` (no WARNING) and rewrite post #2's image 3 / headline.
+2. Topics page; Vercel deploy (needs an account: ask first); LinkedIn post #3.

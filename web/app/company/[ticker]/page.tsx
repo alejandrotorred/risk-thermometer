@@ -74,9 +74,10 @@ async function Report({ ticker }: { ticker: string }) {
       {/* Plain-language takeaway first, numbers after. */}
       <section className="flex flex-col gap-4">
         <p className="text-xl leading-relaxed">
-          {company.name} wrote <strong>{added.length}</strong> new risk paragraphs and rewrote{" "}
-          <strong>{changed.length}</strong>. That is {share}% of its risk section. The other{" "}
-          {same.length} paragraphs say the same as last year.
+          {company.name} wrote <strong>{added.length}</strong> new risk{" "}
+          {plural(added.length, "paragraph")} and rewrote <strong>{changed.length}</strong>. That
+          is {share}% of its risk section. The other {same.length}{" "}
+          {plural(same.length, "paragraph")} say the same as last year.
         </p>
         {topTopics.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -115,6 +116,11 @@ async function Report({ ticker }: { ticker: string }) {
       />
     </>
   );
+}
+
+// "1 paragraph", "2 paragraphs".
+function plural(n: number, word: string): string {
+  return n === 1 ? word : `${word}s`;
 }
 
 // One list of paragraphs. Each paragraph starts closed, showing only its first words;
