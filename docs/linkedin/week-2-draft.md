@@ -2,11 +2,12 @@
 
 Written by Claude on 2026-11-14, for me to rewrite in my own words. Posting is my decision.
 
-**All numbers are final.** They are plain word counts and need no AI labels, so I don't have to wait for `label_all.py`. Before posting, check: can I explain every number? (See "Where each number comes from" below.)
+**All numbers are final.** Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels, finished on 2026-11-15 (614 of 614). Before posting, check: can I explain every number? (See "Where each number comes from" below.)
 
 **Images** (in this order, warm look, 1080 × 1350):
 1. `images/week2_ai-spread.png`: "AI is now a risk for oil, power and burger companies". Answers post #1's question. Made by `uv run python pipeline/chart_ai_spread.py`.
 2. `images/week2_supply-chain-shift.png`: "Big US companies are worried about new things". My own angle. Made by `uv run python pipeline/chart_supply_shift.py`.
+3. `images/week2_supply-chain-sectors.png`: "Chip, shoe and plane makers rewrote their supply chain risks. Banks and drug makers barely did." Uses the AI labels. Made by `uv run python pipeline/chart_supply_sectors.py`.
 
 Voice: same as post #1. Human, first person, short sentences, little jargon.
 
@@ -34,6 +35,8 @@ Voice: same as post #1. Human, first person, short sentences, little jargon.
 > → Rare earths and critical minerals: from 1 company to 4
 >
 > Apple even writes that it expects shortages to intensify for memory and storage components.
+>
+> Who rewrote their supply chain risks? Chip, shoe and plane makers: about 1 in 4 of their new or rewritten paragraphs. Banks and drug makers: about 1 in 20. About half of theirs were about laws and rules instead.
 >
 > Put the two together and you get one story: AI isn't just software. It runs on chips, memory, power and minerals, and companies are starting to list that as a risk.
 >
@@ -63,12 +66,17 @@ Voice: same as post #1. Human, first person, short sentences, little jargon.
 | COVID −16%, tariffs +30%, export controls +20%, data centers +44% | Same script, mentions across the 30 companies. |
 | Rare earths / critical minerals 1 → 4 companies | Same script. New: Intel, Tesla, Goldman Sachs. |
 | Apple "expects these trends to intensify for memory and storage components" | Apple's 2026 10-K, Item 1A (`data/raw/AAPL/2026.txt`). |
+| Chip, shoe and plane makers: about 1 in 4 | `chart_supply_sectors.py`, AI labels: share of each sector's new/rewritten paragraphs labelled `supply-chain`. Consumer 26% (Nike 10), Industrials 25% (Boeing 7), Technology 25% (Intel 12, Apple 11). |
+| Banks and drug makers: about 1 in 20 | Same script. Financials 5% (7 of 140), Health care 4% (2 of 47). |
+| About half about laws and rules | Same script. 98 of their 187 rewritten paragraphs labelled `regulation-legal` (financials 74/140, health care 24/47). |
 | 78% never needs the AI | `compare.py` with embeddings: 614 of 2,793 paragraphs go to the LLM (22%). |
 
 ## Notes for me
 
 - **Don't use the old "24 of 30".** The earlier number counted "artificial intelligence (AI)" twice. 23 is correct.
-- **If someone asks "is this the AI's opinion?":** no. Every number in this post is a word count anyone can check. The AI (Gemini) only sorts paragraphs into topics, and those labels are not used in this post.
+- **If someone asks "is this the AI's opinion?":** the numbers in images 1 and 2 are word counts anyone can check. The sector numbers (image 3) use topics the AI (Gemini) chose, from a fixed list of topics, with every answer checked by code (valid JSON, allowed topics only). I checked some by hand (e.g. Pfizer's "supply" mentions really are passing mentions). The proper accuracy test (hand-labelled paragraphs) comes in week 4: say so honestly.
+- **"Plane makers" = Boeing alone.** UPS and Caterpillar had 0 (Caterpillar had only 1 rewritten paragraph). Be ready to say so.
+- **"1 in 4" is of the rewritten paragraphs**, not of all risk text. A company that rewrote little (IBM, Linde: 1 paragraph each) can't show much either way.
 - **Data centers +44%** mixes two meanings: data centers as a risk to run (Apple) and AI data centers as new energy demand (ExxonMobil). Both fit "AI runs on physical things", but be ready to explain.
 - **Small numbers** (0 → 4, 1 → 4): say "signals" if someone pushes back; it's 30 companies, not the whole market.
 - **Links:** if I share the GitHub link, put it in the first comment, not in the post.
