@@ -3,6 +3,8 @@
 Usage (from the project folder):
     uv run --env-file .env python pipeline/label_all.py            # all companies
     uv run --env-file .env python pipeline/label_all.py KO MSFT    # some
+    uv run --env-file .env python pipeline/label_all.py --all      # ALL paragraphs of
+        the latest 10-K (also unchanged/minor), needed for "% of companies" per topic
 
   1. [CODE] read each company's comparison (made by batch.py)
   2. [AI]   label each "new"/"changed" paragraph, using classify() from classify.py
@@ -26,13 +28,16 @@ PROCESSED = Path("data/processed")
 TOPICS_DIR = PROCESSED / "topics"
 
 
-def label_company(ticker: str) -> tuple[int, int]:
-    """Label what is missing for one company. Returns (newly labelled, still missing)."""
+def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int]:
+    """Label what is missing for one company. Returns (newly labelled, still missing).
+
+    statuses: which comparison statuses to label, e.g. ("new", "changed").
+    """
     summary = json.loads((PROCESSED / "summary" / f"{ticker}.json").read_text(encoding="utf-8"))
     old_year, new_year = summary["old_year"], summary["new_year"]
     comparison = json.loads(
         (PROCESSED / f"{ticker}_{old_year}_{new_year}.json").read_text(encoding="utf-8"))
-    to_label = [r for r in comparison if r["status"] in SEND_TO_LLM]
+    to_label = [r for r in comparison if r["status"] in statuses]
 
     out = TOPICS_DIR / f"{ticker}.json"
     saved = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
@@ -56,7 +61,7 @@ def label_company(ticker: str) -> tuple[int, int]:
                      "text": p["text"]}
         out.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
         labelled += 1
-        print(f"  #{p['position']:<4} {r['status']:<8} {', '.join(topics) or 'ERROR'}", flush=True)
+        print(f"  #{p['position']:<4} {r['status']:<9} {', '.join(topics) or 'ERROR'}", flush=True)
         time.sleep(PAUSE_SECONDS)
 
     missing = sum(1 for r in to_label
@@ -67,7 +72,12 @@ def label_company(ticker: str) -> tuple[int, int]:
 
 def main() -> None:
     TOPICS_DIR.mkdir(parents=True, exist_ok=True)
-    tickers = [t.upper() for t in sys.argv[1:]] or list(COMPANIES)
+    words = sys.argv[1:]
+    all_mode = "--all" in words
+    # "removed" is never labelled: it only exists in LAST year's 10-K.
+    statuses = ("new", "changed", "unchanged", "minor") if all_mode else SEND_TO_LLM
+    tickers = [w.upper() for w in words if not w.startswith("--")] or list(COMPANIES)
+    print(f"Labelling statuses: {', '.join(statuses)}", flush=True)
     total = 0
     for i, ticker in enumerate(tickers, 1):
         if not (PROCESSED / "summary" / f"{ticker}.json").exists():
@@ -75,7 +85,7 @@ def main() -> None:
             continue
         print(f"[{i}/{len(tickers)}] {ticker}", flush=True)
         try:
-            labelled, missing = label_company(ticker)
+            labelled, missing = label_company(ticker, statuses)
         except LLMQuotaError as e:
             print(f"\nStopped: {e}\nProbably the free daily limit. Everything so far is saved; "
                   f"run this again tomorrow to continue.")
