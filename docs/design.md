@@ -3,7 +3,7 @@
 > One page that guides every page of the website. Started on 2026-11-16 (Sprint 1, Week 3).
 > If a design question comes up, check here first. If the answer changes, update this file.
 >
-> **Status:** direction chosen = **preview v2** (`docs/design-preview-v2.html`). Moodboard decisions are in section 8b; dark mode comes later (light is the main look).
+> **Status (updated 2026-11-16):** direction = **dark "thermal camera" look**, preview v3 (`docs/design-preview-v3-dark.html`), chosen by the owner. It replaces the light v2 as the main look. See section 8c.
 > History: `docs/design-preview.html` (v1, a calm newspaper look) was judged correct but "boring": cream paper + serif headline + orange-brown accent is a look many generated sites share.
 
 ## 1. Vision
@@ -88,6 +88,16 @@ Supply chain is selected first in the grid and marked with a star. Later it gets
 | Dark mode as the main look (Linear, Mercury) | **Decided (2026-11-16): light now, dark later.** Light fits "official filing paper" and lets us ship week 3. Dark mode comes in a later release; the heat colours must be re-checked on a dark background then. | Later release |
 | Playful, young tone (Cleo) | **Skip for now.** Plain and clear beats jokes on a page about risk. | — |
 
+## 8c. Dark thermal look (2026-11-16)
+
+- **Idea:** the site is a thermometer, so the colours copy an infrared (thermal) camera. This is the one bold element; everything else stays quiet.
+- **Base:** night `#080c1c` (background), panel `#0e1430`, line `#1c2448`, frost `#e9edf7` (text), muted `#8790ae`, off `#121a3a` (square that does not mention a topic).
+- **Heat scale:** cold `#2f2385` indigo, cool `#6f2a9e` violet, warm `#c2306a` magenta, hot `#f2702a` orange, very hot `#ffd66b` amber. Steps 4 and 5 take dark text, steps 1 to 3 take light text.
+- **Not green/red:** those mean price moves; our colours mean risk.
+- **Motion:** one moment only, a scan line that repaints the grid on load and on topic change. Respect reduced motion.
+- **Fonts:** unchanged (Bricolage Grotesque condensed for big headlines, Public Sans for text).
+- **Next:** install Framer Motion + shadcn/ui (owner approval needed), rebuild the grid with the scan and an "All risks" view, restyle Home and company pages.
+
 ## 9. Building it (small steps)
 
 0. Owner shares reference websites → update this brief. Done (section 8b).
@@ -99,6 +109,6 @@ Supply chain is selected first in the grid and marked with a star. Later it gets
 ## 10. Open questions
 
 - Reference websites from the owner: `docs/design-moodboard.md`. Done: decisions in section 8b.
-- Dark mode: decided, light now and dark later (section 8b). Still to design when we get there.
+- Dark mode: done, dark is now the only look (section 8c).
 - Final project name (still a working name).
 - Exact heat band limits (after looking at real data).
