@@ -70,7 +70,7 @@ def draw(look: str, rows, average: float, rules: int, rules_total: int) -> Path:
     fig = plt.figure(figsize=(7.2, 9.0), dpi=150)  # 1080 x 1350 px
     L, R = 0.075, 0.925
 
-    fig.text(L, 0.94, "Chip, shoe and plane makers\nrewrote their supply chain\nrisks. Banks and drug makers\nbarely did.",
+    fig.text(L, 0.94, "Plane and chip makers\nrewrote their supply chain\nrisks. Banks and drug makers\nbarely did.",
              fontsize=24, weight="semibold", va="top", linespacing=1.12)
     fig.text(L, 0.745, "Share of each sector's new or rewritten risk paragraphs\n"
                        "that are about supply chain, this year vs last year.",

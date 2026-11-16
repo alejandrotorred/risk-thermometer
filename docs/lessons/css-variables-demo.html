@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Lesson demo: CSS variables. Open this file in a browser. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSS variables demo</title>
+<style>
+  /* 1. DEFINE the variables once, on :root (= the whole page). */
+  :root {
+    --heat-1: #3b6fd8;   /* cold: blue */
+    --heat-4: #ec5f2b;   /* hot: orange-red */
+    --ink: #14213d;      /* text: deep navy */
+  }
+
+  /* 2. USE them anywhere with var(--name). */
+  body  { font-family: sans-serif; color: var(--ink); padding: 24px; }
+  .cold { background: var(--heat-1); color: white; padding: 12px; margin: 8px 0; }
+  .hot  { background: var(--heat-4); color: white; padding: 12px; margin: 8px 0; }
+
+  /* 3. OVERRIDE: inside .dark-box, --ink means something else. */
+  .dark-box { --ink: #f3f5f8; background: #14213d; padding: 12px; }
+  .dark-box p { color: var(--ink); }
+</style>
+</head>
+<body>
+  <p>This text uses <code>var(--ink)</code>.</p>
+  <div class="cold">Cold square: var(--heat-1)</div>
+  <div class="hot">Hot square: var(--heat-4)</div>
+  <div class="dark-box"><p>Same var(--ink), but overridden inside this box: now it is light.</p></div>
+</body>
+</html>

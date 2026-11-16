@@ -2,14 +2,14 @@
 
 Written by Claude on 2026-11-14, for me to rewrite in my own words. Posting is my decision.
 
-> ⚠️ **2026-11-15 (session 6c): image 3 and its numbers are OUT OF DATE. Do not post them yet.** A page-footer bug split Nike's and Pfizer's paragraphs at page breaks ("2026 FORM 10-K 15 attacks…"), so fragments counted as new/rewritten paragraphs. A second fix re-joins sentences cut before a "(" (Nike, Boeing). After both fixes (provisional): **Consumer 26% → 17% (8 of 46), Nike 10 of 26 → 2 of 11** (and Nike has 0 truly new paragraphs, only 11 rewritten), Industrials 25% → 23% (Boeing 6 of 16, 1 label missing), Health care 2 of 47 → 1 of 36 (4 Pfizer labels missing). Technology (25%, Intel 12) is unchanged. All-30 average 16% → 14%. **"Shoe makers" probably no longer belongs in the headline.** Next: run `label_all.py --all`, then `uv run python pipeline/chart_supply_sectors.py` (no WARNING), then re-check the headline "Chip, shoe and plane makers…" and the "about 1 in 4" line below. Images 1 and 2 (word counts) are NOT affected: re-run after the fix, they came out identical (23 of 30, 420 → 642, same theme numbers).
+> ✅ **2026-11-16: image 3 is fixed and final.** After the page-footer fixes and the last 4 labels (Pfizer 3, Boeing 1), `chart_supply_sectors.py` runs with no WARNING. Headline changed from "Chip, shoe and plane makers…" to **"Plane and chip makers…"**: Consumer fell to 17% (Nike 10 → 2) once page-break fragments were removed.
 
-**All numbers are final** (except image 3, see above). Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels, finished on 2026-11-15 (614 of 614). Before posting, check: can I explain every number? (See "Where each number comes from" below.)
+**All numbers are final.** Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels (all new/changed paragraphs labelled, 2026-11-16). Before posting, check: can I explain every number? (See "Where each number comes from" below.)
 
 **Images** (in this order, warm look, 1080 × 1350):
 1. `images/week2_ai-spread.png`: "AI is now a risk for oil, power and burger companies". Answers post #1's question. Made by `uv run python pipeline/chart_ai_spread.py`.
 2. `images/week2_supply-chain-shift.png`: "Big US companies are worried about new things". My own angle. Made by `uv run python pipeline/chart_supply_shift.py`.
-3. `images/week2_supply-chain-sectors.png`: "Chip, shoe and plane makers rewrote their supply chain risks. Banks and drug makers barely did." Uses the AI labels. Made by `uv run python pipeline/chart_supply_sectors.py`.
+3. `images/week2_supply-chain-sectors.png`: "Plane and chip makers rewrote their supply chain risks. Banks and drug makers barely did." Uses the AI labels. Made by `uv run python pipeline/chart_supply_sectors.py`.
 
 Voice: same as post #1. Human, first person, short sentences, little jargon.
 
@@ -38,7 +38,7 @@ Voice: same as post #1. Human, first person, short sentences, little jargon.
 >
 > Apple even writes that it expects shortages to intensify for memory and storage components.
 >
-> Who rewrote their supply chain risks? Chip, shoe and plane makers: about 1 in 4 of their new or rewritten paragraphs. Banks and drug makers: about 1 in 20. About half of theirs were about laws and rules instead.
+> Who rewrote their supply chain risks? Plane and chip makers: about 1 in 4 of their new or rewritten paragraphs. Banks: about 1 in 20. Drug makers: about 1 in 40. About half of theirs were about laws and rules instead.
 >
 > Put the two together and you get one story: AI isn't just software. It runs on chips, memory, power and minerals, and companies are starting to list that as a risk.
 >
@@ -68,9 +68,9 @@ Voice: same as post #1. Human, first person, short sentences, little jargon.
 | COVID −16%, tariffs +30%, export controls +20%, data centers +44% | Same script, mentions across the 30 companies. |
 | Rare earths / critical minerals 1 → 4 companies | Same script. New: Intel, Tesla, Goldman Sachs. |
 | Apple "expects these trends to intensify for memory and storage components" | Apple's 2026 10-K, Item 1A (`data/raw/AAPL/2026.txt`). |
-| Chip, shoe and plane makers: about 1 in 4 | `chart_supply_sectors.py`, AI labels: share of each sector's new/rewritten paragraphs labelled `supply-chain`. Consumer 26% (Nike 10), Industrials 25% (Boeing 7), Technology 25% (Intel 12, Apple 11). |
-| Banks and drug makers: about 1 in 20 | Same script. Financials 5% (7 of 140), Health care 4% (2 of 47). |
-| About half about laws and rules | Same script. 98 of their 187 rewritten paragraphs labelled `regulation-legal` (financials 74/140, health care 24/47). |
+| Plane and chip makers: about 1 in 4 | `chart_supply_sectors.py`, AI labels: share of each sector's new/rewritten paragraphs labelled `supply-chain`. Industrials 26% (7 of 27, all Boeing), Technology 25% (36 of 146; Intel 12, Apple 11). |
+| Banks 1 in 20, drug makers 1 in 40 | Same script. Financials 5% (7 of 140), Health care 2% (1 of 40). |
+| About half about laws and rules | Same script. 97 of their 180 rewritten paragraphs labelled `regulation-legal` (54%). |
 | 78% never needs the AI | `compare.py` with embeddings: 614 of 2,793 paragraphs go to the LLM (22%). |
 
 ## Notes for me
