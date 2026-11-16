@@ -1,5 +1,6 @@
 // [CODE] The heat scale from docs/design.md, section 3: share of companies -> step.
 // The band limits live ONLY here; the colours live in globals.css (--heat-1 ... --heat-5).
+import type { CSSProperties } from "react";
 
 export type Heat = { step: 1 | 2 | 3 | 4 | 5; word: string };
 
@@ -19,12 +20,18 @@ export function heatOf(share: number): Heat {
 
 /** For the legend: every step with its colour variable and its range in words. */
 export const LEGEND = [
-  { step: 1, label: "Cold, under 10%" },
-  { step: 2, label: "Cool, 10 to 25%" },
-  { step: 3, label: "Warm, 25 to 50%" },
-  { step: 4, label: "Hot, 50 to 75%" },
-  { step: 5, label: "Very hot, 75% or more" },
+  { step: 1, word: "Cold", range: "under 10%" },
+  { step: 2, word: "Cool", range: "10–25%" },
+  { step: 3, word: "Warm", range: "25–50%" },
+  { step: 4, word: "Hot", range: "50–75%" },
+  { step: 5, word: "Very hot", range: "75%+" },
 ] as const;
 
-/** Thermal scale: the bright steps (4 orange, 5 amber) need dark text; the dark steps need light text. */
-export const needsDarkText = (step: number) => step >= 4;
+/** The tinted-tile look for one heat step: 10% background, 30% border, text in the full colour. */
+export function tileStyle(step: number): CSSProperties {
+  return {
+    background: `var(--heat-${step}-bg)`,
+    borderColor: `var(--heat-${step}-border)`,
+    color: `var(--heat-${step})`,
+  };
+}

@@ -1,26 +1,19 @@
 // The Topics page: /topics. Server Component: the data is fetched here, on the
 // server, and handed to the grid (a Client Component) as plain data.
 import type { Metadata } from "next";
-import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
+import ProgressNote from "@/components/ProgressNote";
 import { getTopicGrid } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Topics" };
+export const metadata: Metadata = { title: "Risks" };
 
 export default async function TopicsPage() {
   const grid = await getTopicGrid();
-  // The page keeps its data up to an hour, while labels keep arriving. So we round
-  // DOWN to the hundred and say "at least": that sentence stays true while the cache is old.
-  const atLeast = Math.floor(grid.labelled / 100) * 100;
 
   return (
-    <main className="mx-auto flex w-full max-w-[980px] flex-col gap-7 px-4 py-12 sm:px-6">
-      <Link href="/" className="text-sm text-ink-soft hover:underline">
-        ← Home
-      </Link>
-
+    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-8 px-4 pt-14 pb-20 sm:px-6">
       <header className="flex flex-col gap-4">
-        <h1 className="max-w-[14ch] text-[clamp(36px,7vw,72px)] leading-[0.98] tracking-[-0.035em]">
+        <h1 className="font-condensed max-w-[16ch] text-[clamp(44px,8vw,96px)] leading-[0.9] tracking-[-0.03em]">
           What are big companies worried about?
         </h1>
         <p className="max-w-[58ch] text-lg text-ink-soft">
@@ -31,18 +24,7 @@ export default async function TopicsPage() {
       </header>
 
       <CompanyGrid {...grid} />
-
-      {/* Honest about limits (master plan, 2b): the counts are a minimum until every paragraph is labelled. */}
-      {grid.labelled < grid.total && (
-        <p className="max-w-[60ch] rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink-soft">
-          <b className="text-ink">Work in progress.</b> Our AI has read at least{" "}
-          <span className="tabular-nums">
-            {atLeast.toLocaleString("en")} of {grid.total.toLocaleString("en")}
-          </span>{" "}
-          risk paragraphs so far, starting with the new and rewritten ones. So each count is a
-          minimum: it can only go up as the rest are read.
-        </p>
-      )}
+      <ProgressNote labelled={grid.labelled} total={grid.total} />
     </main>
   );
 }

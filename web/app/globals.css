@@ -20,12 +20,23 @@
   --line: #1c2448;
   --off: #121a3a; /* a company square that does not mention the topic */
 
-  /* Heat scale, thermal-camera colours: share of companies that disclose a risk */
-  --heat-1: #2f2385; /* cold: deep indigo */
-  --heat-2: #6f2a9e; /* cool: violet */
-  --heat-3: #c2306a; /* warm: magenta */
-  --heat-4: #f2702a; /* hot: orange */
-  --heat-5: #ffd66b; /* very hot: amber-white */
+  /* Heat scale (owner's palette, 2026-11-16): share of companies that disclose a risk.
+     Each step has a full colour (text, marks), a 10% tint (tile background) and a 30% border. */
+  --heat-1: #10b981; /* cold = risk-safe: green */
+  --heat-1-bg: rgba(16, 185, 129, 0.1);
+  --heat-1-border: rgba(16, 185, 129, 0.3);
+  --heat-2: #0ea5e9; /* cool = risk-low: sky blue */
+  --heat-2-bg: rgba(14, 165, 233, 0.1);
+  --heat-2-border: rgba(14, 165, 233, 0.3);
+  --heat-3: #eab308; /* warm = risk-medium: yellow */
+  --heat-3-bg: rgba(234, 179, 8, 0.1);
+  --heat-3-border: rgba(234, 179, 8, 0.3);
+  --heat-4: #f97316; /* hot = risk-high: orange */
+  --heat-4-bg: rgba(249, 115, 22, 0.1);
+  --heat-4-border: rgba(249, 115, 22, 0.3);
+  --heat-5: #ef4444; /* very hot = risk-critical: red */
+  --heat-5-bg: rgba(239, 68, 68, 0.1);
+  --heat-5-border: rgba(239, 68, 68, 0.3);
 
   /* 2) shadcn tokens, mapped to ours */
   --background: var(--paper);
@@ -45,7 +56,7 @@
   --destructive: var(--heat-3);
   --border: var(--line);
   --input: var(--line);
-  --ring: var(--heat-5); /* keyboard focus outline */
+  --ring: var(--ink-soft); /* keyboard focus outline */
   --chart-1: var(--heat-1);
   --chart-2: var(--heat-2);
   --chart-3: var(--heat-3);
@@ -67,6 +78,8 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
   --color-heat-5: var(--heat-5);
+  --color-heat-1-bg: var(--heat-1-bg);
+  --color-heat-5-bg: var(--heat-5-bg);
 
   /* shadcn colour names as Tailwind classes: bg-card, text-muted-foreground ... */
   --color-background: var(--background);
@@ -123,4 +136,10 @@
     font-weight: 800;
     letter-spacing: -0.02em;
   }
+}
+
+/* Big condensed headline: Bricolage Grotesque at 75% width, optical size for display. */
+@utility font-condensed {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 75, "opsz" 96;
 }

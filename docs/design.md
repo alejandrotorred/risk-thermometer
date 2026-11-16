@@ -92,8 +92,8 @@ Supply chain is selected first in the grid and marked with a star. Later it gets
 
 - **Idea:** the site is a thermometer, so the colours copy an infrared (thermal) camera. This is the one bold element; everything else stays quiet.
 - **Base:** night `#080c1c` (background), panel `#0e1430`, line `#1c2448`, frost `#e9edf7` (text), muted `#8790ae`, off `#121a3a` (square that does not mention a topic).
-- **Heat scale:** cold `#2f2385` indigo, cool `#6f2a9e` violet, warm `#c2306a` magenta, hot `#f2702a` orange, very hot `#ffd66b` amber. Steps 4 and 5 take dark text, steps 1 to 3 take light text.
-- **Not green/red:** those mean price moves; our colours mean risk.
+- **Heat scale (owner's palette, replaces the thermal colours):** cold = safe `#10B981` green, cool = low `#0EA5E9` sky, warm = medium `#EAB308` yellow, hot = high `#F97316` orange, very hot = critical `#EF4444` red. Tiles are tinted: 10% background, 30% border, text in the full colour (`tileStyle()` in `web/lib/heat.ts`). The words stay Cold ... Very hot.
+- **Status colours stay neutral** (new = white, rewritten = grey), so they never look like a risk level. Word diff: added = green, removed = red (the usual convention).
 - **Motion:** one moment only, a scan line that repaints the grid on load and on topic change. Respect reduced motion.
 - **Fonts:** unchanged (Bricolage Grotesque condensed for big headlines, Public Sans for text).
 - **Next:** install Framer Motion + shadcn/ui (owner approval needed), rebuild the grid with the scan and an "All risks" view, restyle Home and company pages.
