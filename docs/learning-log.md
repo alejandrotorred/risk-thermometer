@@ -454,3 +454,20 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Tomorrow: `uv run --env-file .env python pipeline/label_all.py --all`, then `load_db.py`, then `chart_supply_sectors.py` (no WARNING) and rewrite post #2's image 3 / headline.
 2. Topics page; Vercel deploy (needs an account: ask first); LinkedIn post #3.
+
+## 2026-11-16
+
+### Session 7: daily labels (the run started too early)
+- **Ran** `label_all.py --all` at 00:25 UTC. It stopped almost at once with `429 RESOURCE_EXHAUSTED` (free daily limit): only **4 labels** (Intel), **0 errors**.
+- **Why:** Google's free daily quota resets at **midnight Pacific time = 08:00 UTC** (09:00 in Spain), not at our midnight. Yesterday's run (ended 17:40 UTC) had used the "Google day" of 15 Nov, and at 00:25 UTC it was still 15 Nov in California. Both error messages said "retry in 7h33m", which points exactly to 08:00 UTC. Lesson: start the daily run **after 09:00 (Spain time)**.
+- **Order problem found:** the script goes company by company in a fixed order. About **1,969 paragraphs are still missing**; 500 a day reaches only about Tesla (#11). Pfizer is #18 and Boeing #25, so `--all` alone would reach them only in 2–4 days. Better: first `label_all.py PFE BA` (only new/changed, about 4 requests), then `--all`. Tried it today: 1 Pfizer label before the same limit.
+- **Small bug seen (not fixed):** when the limit stops the run in the middle of a company, the labels already saved for that company are not added to "Labelled in this run" (it printed 0 although 4 and 1 were saved).
+- **Still missing for post #2 image 3:** Pfizer 3, Boeing 1. `load_db.py` reloaded all 30 companies (OK). `chart_supply_sectors.py` still shows the WARNING, so the committed image was restored. Provisional numbers unchanged except Health care 1 of 37 (was 1 of 36): Technology 25%, Industrials 23%, Consumer 17%, all 30 companies 14% (81 of 586).
+
+### Concepts
+- **Quota windows** follow the provider's clock (Pacific time here), not ours. A 429 error tells you when to retry: read it.
+- **Run order matters** when you have a daily budget: put the most urgent work first.
+
+### What comes next
+1. After 09:00 (Spain time): `uv run --env-file .env python pipeline/label_all.py PFE BA`, then `label_all.py --all`, then `load_db.py`, then `chart_supply_sectors.py` (no WARNING) and update post #2's image 3 note.
+2. Maybe: fix the "Labelled in this run" count when the limit stops a company halfway.
