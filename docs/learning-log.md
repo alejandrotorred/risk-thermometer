@@ -471,3 +471,20 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. After 08:00 Irish time: `uv run --env-file .env python pipeline/label_all.py PFE BA`, then `label_all.py --all`, then `load_db.py`, then `chart_supply_sectors.py` (no WARNING) and update post #2's image 3 note.
 2. Maybe: fix the "Labelled in this run" count when the limit stops a company halfway.
+
+### Session 8: design brief and two previews [CODE]
+- **Why now:** the Topics page comes next and post #3 shows the live site. Deciding the look first avoids building pages twice.
+- **My decisions:** the "thermometer" is a cold-to-hot **colour scale** (not a drawn thermometer), takeaway sentence first on every page, supply chain = featured topic.
+- **v1** (`docs/design-preview.html`): calm newspaper look. I liked it but found it boring. Lesson: cream paper + serif headline + orange-brown accent is a "default" look that many AI-generated sites share.
+- **v2** (`docs/design-preview-v2.html`), **chosen**: a grid of 30 squares (one per company) that light up for the selected topic ("22 of 30 companies mention supply chain risks"), thermometer bars with a bulb, bold *Bricolage Grotesque* headlines, *Public Sans* text (the US government's typeface), blue-to-crimson heat scale.
+- The brief lives in `docs/design.md`.
+
+### Concepts
+- **Design token / CSS variable:** a named value (`--heat-4: #ec5f2b`) defined once and reused everywhere. Change it in one place, every page changes.
+- **Colour is never alone:** always show the number or word too (colour blindness). Blue-to-red is safer than green-to-red.
+- **One memorable thing per page**, everything else quiet.
+
+### What comes next
+1. I send websites I like → update `docs/design.md`.
+2. Lesson on CSS variables, then put the colours and fonts into `web/app/globals.css`.
+3. Daily labels after 08:00 Irish time: `label_all.py PFE BA`, then `--all`, then `load_db.py`.

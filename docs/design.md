@@ -1,7 +1,10 @@
 # Design brief
 
-> One page that guides every page of the website. Decided on 2026-11-16 (Sprint 1, Week 3).
+> One page that guides every page of the website. Started on 2026-11-16 (Sprint 1, Week 3).
 > If a design question comes up, check here first. If the answer changes, update this file.
+>
+> **Status:** direction chosen = **preview v2** (`docs/design-preview-v2.html`). The owner will add websites they like as references; this brief gets updated after that, before the design goes into the real website.
+> History: `docs/design-preview.html` (v1, a calm newspaper look) was judged correct but "boring": cream paper + serif headline + orange-brown accent is a look many generated sites share.
 
 ## 1. Vision
 
@@ -11,74 +14,76 @@
 - An expert finds the exact numbers, the method and the original 10-K paragraph.
 - Everyone can check the evidence: every claim links to the text the company wrote.
 
-## 2. Feeling: a calm newspaper
+## 2. Feeling: bold and clear, with proof underneath
 
-Like a quality data-journalism page, not a trading screen and not a children's site.
+Creative and confident at the top (big type, colour, something to click), calm and precise underneath (numbers, sources, real paragraphs).
 
-- Lots of white space, one idea per section, few colours.
-- Serious but friendly: short sentences, no hype, no alarm.
-- **Colour means something.** Grey and ink for text and structure; colour is used almost only for the heat scale (section 3).
-- Not wanted: stock photos, 3D charts, blinking numbers, emojis in the interface, red "danger" banners.
+- **One memorable thing per page** (section 5); everything around it stays quiet.
+- **Colour means something.** Navy and grey for text and structure; colour is used almost only for the heat scale.
+- Not wanted: stock photos, 3D charts, decoration without meaning, red "danger" banners, all-caps labels above every heading.
 
 ## 3. The thermometer = one colour scale
 
-We don't draw a thermometer. The "thermometer" is a **cold-to-hot colour scale** that means the same thing everywhere (bars, badges, heatmaps):
+**Heat = share of companies that disclose a risk.** Same scale everywhere: grid squares, thermometer bars, badges, heatmaps.
 
-**Heat = share of companies that disclose a risk.**
-
-| Step | Word | Share of companies | Colour (light mode) |
+| Step | Word | Share of companies | Colour |
 |---|---|---|---|
-| 1 | Cold | under 10% | `#dbe4ec` pale blue-grey |
-| 2 | Cool | 10–25% | `#f3e3c3` sand |
-| 3 | Warm | 25–50% | `#f2b36b` amber |
-| 4 | Hot | 50–75% | `#e0703a` orange |
-| 5 | Very hot | 75% or more | `#b8322a` deep red |
+| 1 | Cold | under 10% | `#4a74c9` blue |
+| 2 | Cool | 10–25% | `#8fb3d9` light blue |
+| 3 | Warm | 25–50% | `#f2a93b` amber |
+| 4 | Hot | 50–75% | `#ec5f2b` orange |
+| 5 | Very hot | 75% or more | `#c8102e` crimson |
 
 Rules:
-- **Colour is never alone.** Every coloured mark also shows the number and/or the word ("58% · Hot"). About 1 in 12 men has some colour blindness; the text keeps the meaning.
-- **Change over time is shown with arrows and words, not colour** ("▲ up 6 points since last year"), so it never gets mixed up with heat.
-- The band limits above are a first guess. Check them against the real data when the Topics page is built; if almost every topic is "Cold", change the limits here.
-- Dark-mode colours and contrast are checked when the colours go into the code (step 1 in section 8).
+- **Colour is never alone.** Every coloured mark also shows the number and/or the word ("73% Hot"). About 1 in 12 men has some colour blindness; the text keeps the meaning. (Blue-to-red is also safer than green-to-red for colour-blind visitors.)
+- **Change over time is shown with arrows and words, not colour** ("▲ 2 more companies than last year").
+- The band limits are a first guess. Check them against the real data when the Topics page is built.
 
 ## 4. Look
 
-- **Headlines:** a serif font, *Source Serif 4* (free, Google Fonts). Gives the "newspaper" feeling.
-- **Body text and numbers:** *Geist Sans* (already loaded). Numbers in tables use equal-width digits so columns line up.
-- **Neutral colours:** background `#fbfaf7` (warm off-white), text `#1c1b19`, secondary text `#5f5b54`, lines `#e6e2da`. Dark mode: background `#141413`, text `#ecebe7`.
-- **Width:** text columns are at most ~70 characters wide (easy to read); charts can be wider.
-- **Light and dark mode** both work. Phone width (375 px) always works.
+- **Headlines:** *Bricolage Grotesque* (free, Google Fonts), heavy weight, tight spacing, very large on the hero.
+- **Text and numbers:** *Public Sans* (free, Google Fonts), the US government's official typeface: a quiet link to official filings. Numbers use equal-width digits so columns line up.
+- **Neutral colours:** background `#f3f5f8` (cool "filing paper"), text `#14213d` (deep navy), secondary text `#5a6478`, lines `#d6dce6`, "off" squares `#e3e8ef`.
+- **Logo:** a tiny thermometer drawn in CSS (bulb + tube), filled crimson.
+- **Dark mode:** still to design for v2.
+- Phone width (375 px) always works; visible keyboard focus; animations turn off for people who ask their system for reduced motion.
 - All colours and fonts live in **one place** (`web/app/globals.css`, as CSS variables), like the name lives in `site.config.json`. Pages never write a colour code directly.
 
-## 5. Page pattern: takeaway first
+## 5. Signature pieces
 
-Every page and every chart follows the same order:
+1. **The 30-company grid (Topics hero).** One square per company. Pick a topic and the companies that mention it light up in that topic's heat colour, with the answer as a sentence: *"22 of 30 companies mention supply chain risks. That is hot."* Counting companies is easier to understand than a percentage. When we cover the whole S&P 500, the squares get smaller (or group by sector).
+2. **Thermometer bars.** Ranking bars with a round "bulb" at the start, filled with the heat colour.
+3. **Evidence as a page.** The real paragraph on a white "page", key phrase highlighted, link to the original filing.
+
+## 6. Page pattern: takeaway first
 
 1. **Takeaway:** one plain-English sentence with the main finding.
-   Pattern: *"[X] of [N] companies mention [topic] risks, [up/down] from [Y] last year."*
-2. **Chart:** the evidence for that sentence, simple (sorted horizontal bars before anything fancy).
-3. **Why it matters:** two or three sentences for non-experts (what the risk is, a real example).
-4. **Evidence:** the real 10-K paragraphs, closed by default, each with company, year and a link to the original filing.
+2. **The interactive piece / chart:** the evidence for that sentence.
+3. **Why it matters:** two or three sentences for non-experts (what it is, a real example, why you should care).
+4. **In their own words:** the real 10-K paragraphs, each with company, year and a link to the filing.
 5. **For experts** (later, with the Simple / Expert toggle): full tables, exact numbers, method notes.
 
 Writing rules: short sentences, define a term the first time ("10-K: the annual report US companies must file"), say "companies mention" not "companies face" (we measure what they *write*, not what happens).
 
-## 6. Navigation
+## 7. Navigation
 
-Main menu, kept short: **Home · Topics · Companies · Methodology**. Emerging risks and Sectors join the menu when they are built (growth releases).
+Main menu, kept short: **Home · Topics · Companies · Methodology**. Emerging risks and Sectors join the menu when they are built.
 
-## 7. Supply chain: the featured topic
+## 8. Supply chain: the featured topic
 
-Supply chain is a topic like the others, but **always shown first and highlighted** on Home and Topics. Later it gets its own deep page (sub-topics such as tariffs, single suppliers, shipping, critical materials) and the AI-hardware focus group (chips, chip equipment, data-centre cables, robotics).
+Supply chain is selected first in the grid and marked with a star. Later it gets its own deep page (sub-topics such as tariffs, single suppliers, shipping, critical materials) and the AI-hardware focus group.
 
-## 8. Building it (small steps)
+## 9. Building it (small steps)
 
-1. Put the colours and fonts from sections 3–4 into `globals.css` (also fixes a small bug: `body` uses Arial although Geist is loaded).
-2. Build reusable pieces: `Takeaway`, `HeatBadge` ("58% · Hot"), `HeatBar`, `Evidence`.
-3. Build the **Topics** page with them, then restyle Home and Company to match.
+0. Owner shares reference websites → update this brief.
+1. Put the colours and fonts into `globals.css` (also fixes a small bug: `body` uses Arial although Geist is loaded).
+2. Build reusable pieces: `Takeaway`, `CompanyGrid`, `ThermometerBar`, `Evidence`.
+3. Build the **Topics** page with them and real data, then restyle Home and Company to match.
 4. Later releases: "What does this mean?" cards, glossary tooltips, Simple / Expert toggle, guided tour (master plan, section 2b).
 
-## 9. Open questions (decide later, not now)
+## 10. Open questions
 
+- Reference websites from the owner (coming).
+- Dark mode for v2.
 - Final project name (still a working name).
-- A logo or icon.
 - Exact heat band limits (after looking at real data).
