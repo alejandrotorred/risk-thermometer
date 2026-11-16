@@ -12,7 +12,7 @@ export default async function Home() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-16 sm:px-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-4xl">{site.name}</h1>
-        <p className="text-lg text-ink-soft dark:text-zinc-400">{site.tagline}</p>
+        <p className="text-lg text-ink-soft">{site.tagline}</p>
         <Link href="/topics" className="font-semibold underline underline-offset-4">
           Which risks do they mention? See the topics →
         </Link>
@@ -20,7 +20,7 @@ export default async function Home() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-xl">Pick a company</h2>
-        <p className="text-ink-soft dark:text-zinc-400">
+        <p className="text-ink-soft">
           See what each company added, removed or rewrote in the risk section of its latest
           annual report (10-K).
         </p>
@@ -32,7 +32,7 @@ export default async function Home() {
                 <li key={c.ticker}>
                   <Link
                     href={`/company/${c.ticker}`}
-                    className="inline-block rounded-md border border-line px-3 py-1.5 hover:bg-off dark:border-zinc-800 dark:hover:bg-zinc-900"
+                    className="inline-block rounded-md border border-line px-3 py-1.5 hover:bg-off"
                   >
                     {c.name}
                   </Link>

@@ -47,7 +47,7 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
             type="button"
             aria-pressed={t.slug === selected}
             onClick={() => setSelected(t.slug)}
-            className="rounded-full border-[1.5px] border-line bg-white px-3.5 py-1.5 text-[15px] font-medium text-ink hover:border-ink-soft aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="rounded-full border-[1.5px] border-line bg-transparent px-3.5 py-1.5 text-[15px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
           >
             {t.name}
             {t.slug === FEATURED && (
@@ -95,7 +95,7 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
                   transitionDelay: `${(i % 10) * 0.03 + Math.floor(i / 10) * 0.05}s`,
                 }}
                 className={`flex aspect-square items-end rounded-lg p-1.5 text-xs font-semibold transition-colors duration-300 hover:ring-2 hover:ring-ink motion-reduce:transition-none ${
-                  on ? (needsDarkText(heat.step) ? "text-ink" : "text-white") : "bg-off text-ink-soft"
+                  on ? (needsDarkText(heat.step) ? "text-paper" : "text-ink") : "bg-off text-ink-soft"
                 }`}
               >
                 {c.ticker}

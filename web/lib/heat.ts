@@ -26,5 +26,5 @@ export const LEGEND = [
   { step: 5, label: "Very hot, 75% or more" },
 ] as const;
 
-/** Light steps (2 and 3) need dark text on top; dark steps need white text. */
-export const needsDarkText = (step: number) => step === 2 || step === 3;
+/** Thermal scale: the bright steps (4 orange, 5 amber) need dark text; the dark steps need light text. */
+export const needsDarkText = (step: number) => step >= 4;

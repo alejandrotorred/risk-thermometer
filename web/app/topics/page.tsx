@@ -34,7 +34,7 @@ export default async function TopicsPage() {
 
       {/* Honest about limits (master plan, 2b): the counts are a minimum until every paragraph is labelled. */}
       {grid.labelled < grid.total && (
-        <p className="max-w-[60ch] rounded-md border border-line bg-white px-3 py-2 text-sm text-ink-soft">
+        <p className="max-w-[60ch] rounded-md border border-line bg-panel px-3 py-2 text-sm text-ink-soft">
           <b className="text-ink">Work in progress.</b> Our AI has read at least{" "}
           <span className="tabular-nums">
             {atLeast.toLocaleString("en")} of {grid.total.toLocaleString("en")}

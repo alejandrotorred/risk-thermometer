@@ -1,28 +1,63 @@
 @import "tailwindcss";
+@import "tw-animate-css"; /* small animation helpers used by shadcn components */
+@import "shadcn/tailwind.css";
 
+/* `dark:` classes apply inside an element with class "dark" (set on <html> in layout.tsx). */
+@custom-variant dark (&:is(.dark *));
+
+/* Dark "thermal camera" look, decided 2026-11-16 (docs/design.md, section 8c).
+   1) OUR tokens: the only place where colours are chosen.
+   2) shadcn tokens: the names shadcn components expect, pointing at our tokens.
+   "paper" = page background, "ink" = main text (light on dark). */
 :root {
-  --paper: #f3f5f8;
-  --ink: #14213d;
-  --ink-soft: #5a6478;
-  --line: #d6dce6;
-  --off: #e3e8ef;
+  color-scheme: dark; /* dark scrollbars and form controls */
 
-  /* Heat scale: share of companies that disclose a risk */
-  --heat-1: #4a74c9;
-  --heat-2: #8fb3d9;
-  --heat-3: #f2a93b;
-  --heat-4: #ec5f2b;
-  --heat-5: #c8102e;
+  /* 1) Our tokens */
+  --paper: #080c1c; /* night */
+  --panel: #0e1430; /* raised surfaces: boxes, the grid frame */
+  --ink: #e9edf7; /* frost: main text */
+  --ink-soft: #8790ae; /* muted text */
+  --line: #1c2448;
+  --off: #121a3a; /* a company square that does not mention the topic */
 
+  /* Heat scale, thermal-camera colours: share of companies that disclose a risk */
+  --heat-1: #2f2385; /* cold: deep indigo */
+  --heat-2: #6f2a9e; /* cool: violet */
+  --heat-3: #c2306a; /* warm: magenta */
+  --heat-4: #f2702a; /* hot: orange */
+  --heat-5: #ffd66b; /* very hot: amber-white */
+
+  /* 2) shadcn tokens, mapped to ours */
   --background: var(--paper);
   --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink); /* main buttons: light button, dark text */
+  --primary-foreground: var(--paper);
+  --secondary: var(--off);
+  --secondary-foreground: var(--ink);
+  --muted: var(--off);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--off);
+  --accent-foreground: var(--ink);
+  --destructive: var(--heat-3);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--heat-5); /* keyboard focus outline */
+  --chart-1: var(--heat-1);
+  --chart-2: var(--heat-2);
+  --chart-3: var(--heat-3);
+  --chart-4: var(--heat-4);
+  --chart-5: var(--heat-5);
+  --radius: 0.625rem;
 }
 
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Our colour names as Tailwind classes: bg-paper, text-ink, bg-heat-5 ... */
   --color-paper: var(--paper);
+  --color-panel: var(--panel);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
@@ -32,22 +67,56 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
   --color-heat-5: var(--heat-5);
+
+  /* shadcn colour names as Tailwind classes: bg-card, text-muted-foreground ... */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Fonts (loaded in layout.tsx): Public Sans for text, Bricolage Grotesque for headlines */
   --font-sans: var(--font-body-face);
   --font-display: var(--font-display-face);
+  --font-heading: var(--font-display-face);
+
+  /* Corner sizes, all derived from --radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark mode: decided 2026-11-16, light now and dark later (docs/design.md 8b).
-   When we build it, it goes here as one block that redefines the variables above. */
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
-
-/* Headlines use the display font (Bricolage Grotesque), heavy and tight.
-   Inside @layer base, so a Tailwind class on one heading can still override it. */
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  /* Headlines use the display font (Bricolage Grotesque), heavy and tight.
+     Inside @layer base, so a Tailwind class on one heading can still override it. */
   h1,
   h2 {
     font-family: var(--font-display);

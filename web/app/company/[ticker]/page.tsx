@@ -88,7 +88,7 @@ async function Report({ ticker }: { ticker: string }) {
               {topTopics.map(([slug, n]) => (
                 <li
                   key={slug}
-                  className="rounded-full bg-off px-3 py-1 text-sm dark:bg-zinc-900"
+                  className="rounded-full bg-off px-3 py-1 text-sm"
                 >
                   {topicNames[slug] ?? slug} · {n}
                 </li>
@@ -143,7 +143,7 @@ function ParagraphList({
       {paragraphs.map((p) => (
         <details
           key={p.position}
-          className="rounded-md border border-line p-3 dark:border-zinc-800"
+          className="rounded-md border border-line p-3"
         >
           <summary className="cursor-pointer">
             <span>{p.text.slice(0, 160)}{p.text.length > 160 ? "…" : ""}</span>
