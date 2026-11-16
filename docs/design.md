@@ -83,7 +83,7 @@ Supply chain is selected first in the grid and marked with a star. Later it gets
 
 ## 10. Open questions
 
-- Reference websites from the owner (coming).
+- Reference websites from the owner: `docs/design-moodboard.md` (12 sites, in Spanish, added 2026-11-16). Next step: update this brief from it.
 - Dark mode for v2.
 - Final project name (still a working name).
 - Exact heat band limits (after looking at real data).
