@@ -13,6 +13,9 @@ export default async function Home() {
       <header className="flex flex-col gap-2">
         <h1 className="text-4xl">{site.name}</h1>
         <p className="text-lg text-ink-soft dark:text-zinc-400">{site.tagline}</p>
+        <Link href="/topics" className="font-semibold underline underline-offset-4">
+          Which risks do they mention? See the topics →
+        </Link>
       </header>
 
       <section className="flex flex-col gap-4">

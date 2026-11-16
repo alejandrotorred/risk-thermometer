@@ -61,6 +61,81 @@ export async function getTopicNames(): Promise<Record<string, string>> {
   return Object.fromEntries(data.map((t) => [t.slug, t.name]));
 }
 
+/** For the Topics grid: which topics each company mentions in its latest 10-K. */
+export type TopicGrid = {
+  companies: Company[];
+  topics: { slug: string; name: string }[];
+  mentions: Record<string, string[]>; // topic slug -> tickers that mention it
+  labelled: number; // risk paragraphs with a topic label so far...
+  total: number; // ...out of all risk paragraphs in these reports (honesty note)
+};
+
+export async function getTopicGrid(): Promise<TopicGrid> {
+  "use cache";
+  cacheLife("hours");
+
+  // 1. Every filing, to find each company's LATEST one.
+  const { data: filings, error: e1 } = await db
+    .from("filings")
+    .select("id, fiscal_year, companies(ticker)");
+  if (e1) throw new Error(`getTopicGrid filings: ${e1.message}`);
+  const latest = new Map<string, { id: number; year: number }>(); // ticker -> filing
+  for (const f of filings) {
+    const ticker = one(f.companies)?.ticker;
+    if (!ticker) continue;
+    const seen = latest.get(ticker);
+    if (!seen || f.fiscal_year > seen.year) latest.set(ticker, { id: f.id, year: f.fiscal_year });
+  }
+  const tickerOf = new Map([...latest].map(([ticker, f]) => [f.id, ticker])); // filing id -> ticker
+
+  // 2. Every label on a paragraph of those filings. The database sends at most
+  //    1,000 rows per answer, so we ask page by page (.range) until a page is short.
+  const PAGE = 1000;
+  const mentions: Record<string, Set<string>> = {};
+  const labelledIds = new Set<number>(); // a paragraph can have up to 3 labels: count it once
+  for (let from = 0; ; from += PAGE) {
+    const { data: rows, error: e2 } = await db
+      .from("paragraph_topics")
+      .select("paragraph_id, topic, paragraphs!inner(filing_id, kind)")
+      .in("paragraphs.filing_id", [...tickerOf.keys()])
+      .eq("paragraphs.kind", "body") // headings don't count: same rule as the total below
+      .neq("topic", "other") // internal only (decision 002)
+      .order("paragraph_id")
+      .order("topic")
+      .range(from, from + PAGE - 1);
+    if (e2) throw new Error(`getTopicGrid labels: ${e2.message}`);
+    for (const r of rows) {
+      const ticker = tickerOf.get(one(r.paragraphs)!.filing_id)!;
+      (mentions[r.topic] ??= new Set()).add(ticker);
+      labelledIds.add(r.paragraph_id);
+    }
+    if (rows.length < PAGE) break;
+  }
+
+  // 3. How many risk paragraphs exist in total. head: true = "send only the count, no rows".
+  const { count: total, error: e3 } = await db
+    .from("paragraphs")
+    .select("id", { count: "exact", head: true })
+    .eq("kind", "body")
+    .in("filing_id", [...tickerOf.keys()]);
+  if (e3) throw new Error(`getTopicGrid count: ${e3.message}`);
+
+  const names = await getTopicNames();
+  return {
+    // A to Z by ticker, so a visitor can find a company quickly (sectors aren't shown here).
+    companies: (await getCompanies()).toSorted((a, b) => a.ticker.localeCompare(b.ticker)),
+    // "other" is internal only (decision 002), so it never reaches the website.
+    topics: Object.entries(names)
+      .filter(([slug]) => slug !== "other")
+      .map(([slug, name]) => ({ slug, name })),
+    mentions: Object.fromEntries(
+      Object.entries(mentions).map(([slug, set]) => [slug, [...set]]),
+    ),
+    labelled: labelledIds.size,
+    total: total ?? 0,
+  };
+}
+
 /** One company's two latest 10-Ks, compared paragraph by paragraph. null = unknown ticker. */
 export async function getCompanyReport(ticker: string): Promise<CompanyReport | null> {
   "use cache";

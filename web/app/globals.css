@@ -36,12 +36,8 @@
   --font-display: var(--font-display-face);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* Dark mode: decided 2026-11-16, light now and dark later (docs/design.md 8b).
+   When we build it, it goes here as one block that redefines the variables above. */
 
 body {
   background: var(--background);
