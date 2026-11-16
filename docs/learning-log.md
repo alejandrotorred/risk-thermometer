@@ -509,3 +509,18 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Look at http://localhost:3000/topics yourself (click topics, try phone width).
 2. Thermometer bars (ranking of all topics) under the grid.
 3. Vercel deploy (needs an account: ask first), LinkedIn post #3.
+
+### Session 10: thermometer bars on the Risks page [CODE]
+- **Why:** the Risks page (`/topics`) showed the same grid as Home. Now each page has its own job: Home = *which companies* mention a risk (grid), Risks = *which risks are hottest* (ranking).
+- **New:** `web/components/ThermometerBars.tsx`: one thermometer per topic (bulb + tube), hottest first, ties A to Z. Length = share of companies, colour = heat step from `lib/heat.ts`, plus the count and heat word (colour is never alone). The bars fill once when scrolled into view (`whileInView`), off for reduced motion.
+- **Risks page:** the takeaway sentence is computed from the data ("The most mentioned risk is Artificial intelligence: 27 of 30 companies. That is very hot."), then the bars, then the progress note. No new database query: it reuses `getTopicGrid()`.
+- **Checked:** `tsc` and ESLint pass; looked at it in the browser pane at desktop and phone width (no sideways scroll, no console errors). Widened the name column so long names stay on one line.
+- **Seen:** 5 topics are already "very hot" and only 3 are "warm", even with labelling unfinished. The band limits in `lib/heat.ts` may need to change once all paragraphs are labelled (open question in `docs/design.md`).
+
+### Concepts
+- **`Object.entries` → `map` → `sort`:** turn an object into a list, reshape each item, order the list (`b.n - a.n` = biggest first).
+- **A bar is just a CSS width in %**: `width: 77%`. The animation uses `scaleX` from 0 to 1 with `origin-left`, so it grows from the bulb.
+
+### What comes next
+1. Topic detail panel: click a bar → what the risk means (the `description` in the topics table), who mentions it, 2–3 real 10-K paragraphs.
+2. Daily labels after 08:00 Irish time, then `load_db.py`.
