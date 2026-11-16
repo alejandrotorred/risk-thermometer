@@ -24,7 +24,9 @@ Creative and confident at the top (big type, colour, something to click), calm a
 
 ## 3. The thermometer = one colour scale
 
-**Heat = share of companies that disclose a risk.** Same scale everywhere: grid squares, thermometer bars, badges, heatmaps.
+**Heat = share of companies that ADDED a new paragraph about a risk in their latest 10-K** (decided 2026-11-16, replaces "share of companies that disclose a risk"). Same scale everywhere: grid squares, thermometer bars, badges, heatmaps. Code: `topicHeat()` in `web/lib/heat.ts`.
+
+Why the change: almost every 10-K mentions almost every risk. With "mentions it", all 17 topics were 37–90% (5 very hot, 9 hot, 3 warm, none cool or cold) and would reach 26–30 of 30 once the unchanged paragraphs are labelled (a ceiling effect). "Added new text" spreads over 0–67% and uses all five steps with the same band limits, and it was already 90% labelled because new paragraphs were labelled first. How many companies mention a risk is still shown, as a plain number without colour. Caveat shown on the Risks page: small sample (147 new paragraphs, 25 of 30 companies added any), so one company can move a topic by one step.
 
 | Step | Word | Share of companies | Colour |
 |---|---|---|---|
@@ -37,7 +39,7 @@ Creative and confident at the top (big type, colour, something to click), calm a
 Rules:
 - **Colour is never alone.** Every coloured mark also shows the number and/or the word ("73% Hot"). About 1 in 12 men has some colour blindness; the text keeps the meaning. (Blue-to-red is also safer than green-to-red for colour-blind visitors.)
 - **Change over time is shown with arrows and words, not colour** ("▲ 2 more companies than last year").
-- The band limits are a first guess. Check them against the real data when the Topics page is built.
+- The band limits were checked against real data on 2026-11-16 and kept; what changed is the measure (see above). Check again when more years are loaded.
 
 ## 4. Look
 

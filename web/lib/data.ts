@@ -66,6 +66,10 @@ export type TopicGrid = {
   companies: Company[];
   topics: { slug: string; name: string }[];
   mentions: Record<string, string[]>; // topic slug -> tickers that mention it
+  // topic slug -> tickers that ADDED a new paragraph about it this year. This is the heat
+  // (design.md, section 3): almost every 10-K mentions almost every risk, but new text
+  // shows what companies are worried about NOW.
+  added: Record<string, string[]>;
   labelled: number; // risk paragraphs with a topic label so far...
   total: number; // ...out of all risk paragraphs in these reports (honesty note)
 };
@@ -100,11 +104,14 @@ export async function getTopicGrid(): Promise<TopicGrid> {
   //    1,000 rows per answer, so we ask page by page (.range) until a page is short.
   const PAGE = 1000;
   const mentions: Record<string, Set<string>> = {};
+  const added: Record<string, Set<string>> = {};
   const labelledIds = new Set<number>(); // a paragraph can have up to 3 labels: count it once
   for (let from = 0; ; from += PAGE) {
     const { data: rows, error: e2 } = await db
       .from("paragraph_topics")
-      .select("paragraph_id, topic, paragraphs!inner(filing_id, kind)")
+      .select(
+        "paragraph_id, topic, paragraphs!inner(filing_id, kind, diff:paragraph_diff!new_paragraph_id(status))",
+      )
       .in("paragraphs.filing_id", [...tickerOf.keys()])
       .eq("paragraphs.kind", "body") // headings don't count: same rule as the total below
       .neq("topic", "other") // internal only (decision 002)
@@ -113,8 +120,10 @@ export async function getTopicGrid(): Promise<TopicGrid> {
       .range(from, from + PAGE - 1);
     if (e2) throw new Error(`getTopicGrid labels: ${e2.message}`);
     for (const r of rows) {
-      const ticker = tickerOf.get(one(r.paragraphs)!.filing_id)!;
+      const p = one(r.paragraphs)!;
+      const ticker = tickerOf.get(p.filing_id)!;
       (mentions[r.topic] ??= new Set()).add(ticker);
+      if (one(p.diff)?.status === "new") (added[r.topic] ??= new Set()).add(ticker);
       labelledIds.add(r.paragraph_id);
     }
     if (rows.length < PAGE) break;
@@ -139,6 +148,7 @@ export async function getTopicGrid(): Promise<TopicGrid> {
     mentions: Object.fromEntries(
       Object.entries(mentions).map(([slug, set]) => [slug, [...set]]),
     ),
+    added: Object.fromEntries(Object.entries(added).map(([slug, set]) => [slug, [...set]])),
     labelled: labelledIds.size,
     total: total ?? 0,
   };

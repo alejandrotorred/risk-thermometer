@@ -1,7 +1,9 @@
 "use client";
 // [CODE] The thermal grid (docs/design.md, sections 5.1 and 8c): one square per company.
 // Pick a topic and the companies that mention it light up in that topic's heat colour.
-// "All risks" shows, per company, how many of the risk topics it mentions.
+// The heat = how many companies ADDED new text about the topic this year (lib/heat.ts,
+// topicHeat); a white dot marks those companies (white = "new", design.md 8c).
+// "All risks" shows, per company, how many of the risk topics it added new text about.
 // When the choice changes, a scan line sweeps across and repaints each column as it passes.
 //
 // "use client" = this component also runs in the visitor's browser, because it
@@ -10,7 +12,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { TopicGrid } from "@/lib/data";
-import { heatOf, LEGEND, tileStyle } from "@/lib/heat";
+import { heatOf, LEGEND, tileStyle, topicHeat } from "@/lib/heat";
 
 const ALL = "all"; // the overview: not a topic slug
 const FEATURED = "supply-chain"; // design.md, section 8: selected first, with a star
@@ -20,7 +22,7 @@ const SCAN_SECONDS = 1.1;
 // "Artificial intelligence" stays capitalised inside a sentence; other names go lowercase.
 const inSentence = (name: string) => (name.startsWith("Artificial") ? name : name.toLowerCase());
 
-export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) {
+export default function CompanyGrid({ companies, topics, mentions, added }: TopicGrid) {
   // useState = a value React remembers; changing it redraws the component.
   const [selected, setSelected] = useState(FEATURED);
   const [showAll, setShowAll] = useState(false);
@@ -44,8 +46,9 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
     return () => ro.disconnect();
   }, []);
 
-  const count = (slug: string) => mentions[slug]?.length ?? 0;
-  // "All risks", then the featured topic, then the most mentioned topics.
+  // Hottest first: most "added new text", then most mentioned.
+  const count = (slug: string) => (added[slug]?.length ?? 0) * 100 + (mentions[slug]?.length ?? 0);
+  // "All risks", then the featured topic, then the hottest topics.
   const ordered = [
     { slug: ALL, name: "All risks" },
     ...[...topics].sort(
@@ -56,32 +59,39 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
   const shown = showAll ? ordered : ordered.filter((t, i) => i < FIRST_SHOWN || t.slug === selected);
   const hiddenCount = ordered.length - shown.length;
 
-  // Per company: how many topics it mentions (used by "All risks").
+  // Per company: how many topics it mentions (to find companies not read yet), and how
+  // many it added new text about (the colour in "All risks").
   const perCompany = new Map(companies.map((c) => [c.ticker, 0]));
   for (const list of Object.values(mentions)) {
     for (const t of list) perCompany.set(t, (perCompany.get(t) ?? 0) + 1);
+  }
+  const newPerCompany = new Map(companies.map((c) => [c.ticker, 0]));
+  for (const list of Object.values(added)) {
+    for (const t of list) newPerCompany.set(t, (newPerCompany.get(t) ?? 0) + 1);
   }
 
   const isAll = selected === ALL;
   const topic = topics.find((t) => t.slug === selected);
   const lit = new Set(isAll ? [] : (mentions[selected] ?? []));
-  const topicHeat = heatOf((lit.size / companies.length) * 100);
+  const fresh = new Set(isAll ? [] : (added[selected] ?? [])); // added new text this year
+  const heat = topicHeat(added, selected, companies.length);
 
   // Heat step for one square: 0 = dark (not mentioned / nothing read yet).
   const stepOf = (ticker: string) => {
     if (isAll) {
-      const n = perCompany.get(ticker) ?? 0;
-      return n === 0 ? 0 : heatOf((n / topics.length) * 100).step;
+      if ((perCompany.get(ticker) ?? 0) === 0) return 0; // not read yet
+      return heatOf(((newPerCompany.get(ticker) ?? 0) / topics.length) * 100).step;
     }
-    return lit.has(ticker) ? topicHeat.step : 0;
+    return lit.has(ticker) ? heat.step : 0;
   };
   const labelOf = (ticker: string) =>
-    isAll ? `${perCompany.get(ticker) ?? 0}/${topics.length}` : "";
+    isAll ? `${newPerCompany.get(ticker) ?? 0}/${topics.length}` : "";
 
   // The sentence under the grid.
-  const counts = [...perCompany.values()];
-  const read = counts.filter((n) => n > 0).length;
-  const average = read ? Math.round(counts.reduce((a, b) => a + b, 0) / read) : 0;
+  const readTickers = companies.filter((c) => (perCompany.get(c.ticker) ?? 0) > 0).map((c) => c.ticker);
+  const newTotal = readTickers.reduce((sum, t) => sum + (newPerCompany.get(t) ?? 0), 0);
+  // One decimal: the averages are small (about 4), so rounding to a whole number hides a lot.
+  const average = readTickers.length ? (newTotal / readTickers.length).toFixed(1) : "0";
   const notRead = companies.filter((c) => (perCompany.get(c.ticker) ?? 0) === 0);
 
   const pick = (slug: string) => {
@@ -141,15 +151,24 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
                   title={`${c.name} (${c.sector})`}
                   aria-label={
                     isAll
-                      ? `${c.name}: mentions ${perCompany.get(c.ticker) ?? 0} of ${topics.length} risk topics`
-                      : `${c.name}: ${lit.has(c.ticker) ? "mentions" : "does not mention"} ${inSentence(topic!.name)}`
+                      ? `${c.name}: added new text about ${newPerCompany.get(c.ticker) ?? 0} of ${topics.length} risk topics`
+                      : `${c.name}: ${lit.has(c.ticker) ? "mentions" : "does not mention"} ${inSentence(topic!.name)}${
+                          fresh.has(c.ticker) ? ", with new text this year" : ""
+                        }`
                   }
                   // Tinted tile in the heat colour (10% background, 30% border, coloured text).
                   style={{ ...(step ? tileStyle(step) : {}), transitionDelay: `${delay}s` }}
-                  className={`flex aspect-square flex-col justify-end rounded-md border p-1.5 transition-[background-color,border-color,color,translate] duration-500 hover:-translate-y-0.5 hover:brightness-125 motion-reduce:transition-none sm:rounded-[10px] sm:p-2.5 ${
+                  className={`relative flex aspect-square flex-col justify-end rounded-md border p-1.5 transition-[background-color,border-color,color,translate] duration-500 hover:-translate-y-0.5 hover:brightness-125 motion-reduce:transition-none sm:rounded-[10px] sm:p-2.5 ${
                     step === 0 ? "border-transparent bg-off/60 text-ink-soft/70" : ""
                   }`}
                 >
+                  {/* White dot = added new text about this topic this year. */}
+                  {fresh.has(c.ticker) && (
+                    <span
+                      aria-hidden
+                      className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-ink sm:top-2.5 sm:right-2.5 sm:size-2"
+                    />
+                  )}
                   <span className="text-[11px] font-semibold tracking-wide sm:text-[13px]">{c.ticker}</span>
                   {label && <span className="hidden text-xs tabular-nums opacity-80 md:block">{label}</span>}
                 </Link>
@@ -174,7 +193,7 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
       {/* The reading: the answer as a sentence, plus the scale with the current step marked. */}
       <div className="flex flex-col gap-6 pt-2 md:flex-row md:items-end md:justify-between">
         {/* aria-live: screen readers read it again when it changes. */}
-        <div aria-live="polite" className="min-h-[2.3em] max-w-[34ch] md:flex-1">
+        <div aria-live="polite" className="min-h-[2.3em] max-w-[40ch] md:flex-1">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={selected}
@@ -186,11 +205,11 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
             >
               {isAll ? (
                 <>
-                  On average, a company mentions{" "}
+                  On average, a company added new text about{" "}
                   <span className="tabular-nums">
                     {average} of {topics.length}
                   </span>{" "}
-                  risk topics.
+                  risk topics this year.
                   {notRead.length > 0 && (
                     <span className="text-ink-soft">
                       {" "}
@@ -204,7 +223,8 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
                     {lit.size} of {companies.length}
                   </span>{" "}
                   companies mention {inSentence(topic!.name)}.{" "}
-                  <span className="text-ink-soft">That is {topicHeat.word}.</span>
+                  <span className="tabular-nums">{fresh.size}</span> added new text about it this year.{" "}
+                  <span className="text-ink-soft">That is {heat.word}.</span>
                 </>
               )}
             </motion.p>
@@ -214,7 +234,7 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
         {/* Colour is never alone (design.md, section 3): the scale names every step. */}
         <ol aria-label="Heat scale" className="grid shrink-0 grid-cols-5 gap-1 text-xs text-ink-soft sm:w-[360px]">
           {LEGEND.map((l) => {
-            const on = !isAll && l.step === topicHeat.step;
+            const on = !isAll && l.step === heat.step;
             return (
               <li key={l.step} className="flex flex-col gap-1.5">
                 <span
@@ -228,11 +248,20 @@ export default function CompanyGrid({ companies, topics, mentions }: TopicGrid) 
           })}
         </ol>
       </div>
-      {isAll && (
-        <p className="-mt-2 text-sm text-ink-soft">
-          In this view the colour is each company&apos;s share of the {topics.length} risk topics.
-        </p>
-      )}
+      <p className="-mt-2 text-sm text-ink-soft">
+        {isAll ? (
+          <>
+            In this view the colour is the share of the {topics.length} risk topics each company
+            added new text about this year.
+          </>
+        ) : (
+          <>
+            <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-ink align-middle" />
+            White dot: the company added new text about this risk this year. The colour comes from
+            how many did.
+          </>
+        )}
+      </p>
     </section>
   );
 }

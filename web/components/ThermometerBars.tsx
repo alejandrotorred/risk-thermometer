@@ -1,7 +1,8 @@
 "use client";
 // [CODE] The thermometer bars (docs/design.md, section 9, step 2): every risk topic
 // as one thermometer, hottest first. The bar's length = the share of companies that
-// mention the topic; its colour = the heat step for that share (lib/heat.ts).
+// ADDED a new paragraph about the topic this year; its colour = the heat step for that
+// share (lib/heat.ts). How many mention it at all is shown in grey under the name.
 // The bars fill once, when they scroll into view (off for reduced motion).
 //
 // Click a bar to open its detail panel (design.md, section 6): what the risk is, why it
@@ -17,36 +18,51 @@ import { EXPLAINERS } from "@/lib/topic-explainers";
 
 const FEATURED = "supply-chain"; // design.md, section 8: marked with a star, open first
 
-type Row = { slug: string; name: string; n: number; share: number; heat: Heat };
+// n = companies that added new text (the heat), m = companies that mention it at all.
+type Row = { slug: string; name: string; n: number; m: number; share: number; heat: Heat };
 
 export default function ThermometerBars({
   companies,
   topics,
   mentions,
+  added,
   examples,
 }: TopicGrid & { examples: Record<string, Example[]> }) {
   const reduce = useReducedMotion();
   const total = companies.length;
   const [open, setOpen] = useState<string | null>(FEATURED);
 
-  // 1. map: one row per topic with its count, share and heat.
-  // 2. sort: most mentioned first; ties A to Z so the order never jumps around.
+  // 1. map: one row per topic with its counts, share and heat.
+  // 2. sort: most "added new text" first, then most mentioned, then A to Z,
+  //    so the order never jumps around.
   const rows: Row[] = topics
     .map((t) => {
-      const n = mentions[t.slug]?.length ?? 0;
+      const n = added[t.slug]?.length ?? 0;
       const share = total ? (n / total) * 100 : 0;
-      return { ...t, n, share, heat: heatOf(share) };
+      return { ...t, n, m: mentions[t.slug]?.length ?? 0, share, heat: heatOf(share) };
     })
-    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    .sort((a, b) => b.n - a.n || b.m - a.m || a.name.localeCompare(b.name));
 
   const openRow = rows.find((r) => r.slug === open);
   const panelFor = (r: Row) => (
-    <TopicPanel row={r} total={total} companies={companies} mentions={mentions[r.slug] ?? []} examples={examples[r.slug] ?? []} />
+    <TopicPanel
+      row={r}
+      total={total}
+      companies={companies}
+      mentions={mentions[r.slug] ?? []}
+      added={added[r.slug] ?? []}
+      examples={examples[r.slug] ?? []}
+    />
   );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-      <ol className="flex flex-col gap-1 rounded-2xl border border-line bg-panel p-2 sm:p-4">
+      <div className="rounded-2xl border border-line bg-panel p-2 sm:p-4">
+      <p className="flex justify-between gap-4 border-b border-line px-2 pt-1 pb-3 text-xs text-ink-soft">
+        <span>Risk topic</span>
+        <span className="text-right">Companies that added new text about it this year</span>
+      </p>
+      <ol className="flex flex-col gap-1 pt-2">
         {rows.map((r, i) => {
           const isOpen = r.slug === open;
           return (
@@ -74,6 +90,9 @@ export default function ThermometerBars({
                       ★
                     </span>
                   )}
+                  <span aria-hidden className="block pl-7 text-xs font-normal text-ink-soft">
+                    mentioned by {r.m} of {total}
+                  </span>
                 </span>
 
                 {/* The thermometer: a round bulb, then the tube. Both take the heat colour. */}
@@ -98,7 +117,7 @@ export default function ThermometerBars({
                 </span>
 
                 {/* Colour is never alone (design.md, section 3): the count and the heat word. */}
-                <span className="col-start-2 row-start-1 flex items-baseline justify-end gap-2 text-sm sm:col-start-3 lg:col-start-2">
+                <span className="col-start-2 row-start-1 flex items-baseline justify-end gap-2 self-start text-sm sm:col-start-3 sm:self-center lg:col-start-2 lg:self-start">
                   <span className="tabular-nums text-ink">
                     {r.n}
                     <span className="text-ink-soft">/{total}</span>
@@ -108,7 +127,8 @@ export default function ThermometerBars({
                   </span>
                 </span>
                 <span className="sr-only">
-                  {r.n} of {total} companies mention {r.name}: {r.heat.word}.
+                  {r.n} of {total} companies added new text about {r.name} this year: {r.heat.word}.{" "}
+                  {r.m} mention it.
                 </span>
               </button>
 
@@ -122,6 +142,7 @@ export default function ThermometerBars({
           );
         })}
       </ol>
+      </div>
 
       {/* Wide screens only: the panel on the right, sticky while you scroll the bars. */}
       <aside className="sticky top-6 hidden lg:block" aria-live="polite">
@@ -153,17 +174,22 @@ function TopicPanel({
   total,
   companies,
   mentions,
+  added,
   examples,
 }: {
   row: Row;
   total: number;
   companies: Company[];
   mentions: string[];
+  added: string[];
   examples: Example[];
 }) {
   const explainer = EXPLAINERS[row.slug];
   const nameOf = new Map(companies.map((c) => [c.ticker, c.name]));
-  const who = companies.filter((c) => mentions.includes(c.ticker)); // A to Z by ticker already
+  // Companies that added new text first, then the ones that only mention it (A to Z inside each).
+  const who = companies
+    .filter((c) => mentions.includes(c.ticker))
+    .toSorted((a, b) => Number(added.includes(b.ticker)) - Number(added.includes(a.ticker)));
 
   return (
     <article className="flex flex-col gap-6 rounded-2xl border border-line bg-panel p-5 sm:p-6">
@@ -172,7 +198,7 @@ function TopicPanel({
           className="w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase"
           style={tileStyle(row.heat.step)}
         >
-          {row.heat.word} · {row.n} of {total} companies
+          {row.heat.word} · {row.n} of {total} added new text
         </span>
         <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
       </header>
@@ -191,21 +217,30 @@ function TopicPanel({
       )}
 
       <section>
-        <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-soft uppercase">Who mentions it</h3>
+        <h3 className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">Who mentions it</h3>
+        <p className="mb-2.5 text-xs text-ink-soft">
+          {row.m} of {total} companies. In colour: the {row.n} that added new text about it this year.
+        </p>
         {who.length ? (
           <ul className="flex flex-wrap gap-1.5">
-            {who.map((c) => (
-              <li key={c.ticker}>
-                <Link
-                  href={`/company/${c.ticker}`}
-                  title={c.name}
-                  className="block rounded-md border px-2 py-1 text-xs font-semibold tracking-wide hover:brightness-125"
-                  style={tileStyle(row.heat.step)}
-                >
-                  {c.ticker}
-                </Link>
-              </li>
-            ))}
+            {who.map((c) => {
+              const isNew = added.includes(c.ticker);
+              return (
+                <li key={c.ticker}>
+                  <Link
+                    href={`/company/${c.ticker}`}
+                    title={`${c.name}${isNew ? ": added new text this year" : ""}`}
+                    className={`block rounded-md border px-2 py-1 text-xs font-semibold tracking-wide hover:brightness-125 ${
+                      isNew ? "" : "border-line text-ink-soft"
+                    }`}
+                    style={isNew && row.n ? tileStyle(row.heat.step) : undefined}
+                  >
+                    {c.ticker}
+                    {isNew && <span className="sr-only"> (added new text)</span>}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-sm text-ink-soft">No company yet (labelling is still running).</p>

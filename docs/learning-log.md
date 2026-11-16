@@ -542,3 +542,22 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Owner reviews the 17 explainer texts in `web/lib/topic-explainers.ts`.
 2. Look again at the heat band limits: 5 topics are "very hot" and none is "cool" or "cold".
 3. Vercel deploy (needs an account: ask first), LinkedIn post #3.
+
+### Session 10c: what the heat measures (decision) [CODE]
+- **Problem found by measuring:** with heat = "share of companies that mention a risk", all 17 topics were 37–90% (5 very hot, 9 hot, 3 warm, none cool or cold). It would only get worse: only 29% of unchanged paragraphs are labelled yet, and once they are, most topics reach 26–30 of 30. A **ceiling effect**: a 10-K lists almost every risk, so "mentions it" is close to 100% for nearly everything.
+- **Measured alternative:** companies that ADDED a new paragraph about the topic this year: 0 to 20 of 30 (0–67%), all five steps with the SAME band limits. Already 90% labelled (new paragraphs went first). Top: laws/lawsuits 20, money and markets 17, AI 16 (45 paragraphs). Pandemics 0.
+- **My decision:** heat = "added new text this year". "Mentioned by N of 30" stays as a plain grey number.
+- **Changed everywhere the colour appears:** `added` in `getTopicGrid()` and `topicHeat()` in `lib/heat.ts` (one place); Risks page bars, ranking, takeaway and panel (coloured chips = added new text); Home grid (white dot = added new text; "All risks" = topics each company added new text about); company page tiles ("new at 30% of companies"); Home wording; `docs/design.md` section 3.
+- **Honesty note on the Risks page:** small sample (25 of 30 companies added any new paragraph), so one company can move a topic one step.
+- **Checked:** `tsc` + ESLint; numbers on the page match the scratch script; Home, Risks and a company page in the browser pane. A "hydration mismatch" error appeared once: the server's HTML had the old wording and the browser had my new code because I edited while the page was open. A fresh load fixed it.
+- **Seen, not yet explained:** Apple added new text on 13 of 17 topics. Maybe it reorganised its risk section, so moved text counts as "new". Worth checking on the Apple page.
+
+### Concepts
+- **Ceiling effect:** when almost everyone scores near the maximum, the measure can no longer tell them apart.
+- **Measure before deciding:** a small read-only script answered "what would each option look like?" with real numbers.
+- **Hydration:** the server sends ready HTML, then React in the browser takes it over; if the two texts differ, React complains and redraws.
+
+### What comes next
+1. Check Apple's "new" paragraphs (real new risks, or reorganised text?).
+2. Owner reviews the 17 explainer texts in `web/lib/topic-explainers.ts`.
+3. Vercel deploy (needs an account: ask first), LinkedIn post #3 ("which risks companies ADDED this year").

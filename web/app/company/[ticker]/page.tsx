@@ -33,7 +33,7 @@ export default function CompanyPage({ params }: PageProps<"/company/[ticker]">) 
 async function Report({ ticker }: { ticker: string }) {
   const report = await getCompanyReport(ticker);
   if (!report) notFound(); // unknown ticker -> the 404 page
-  const grid = await getTopicGrid(); // cached: how many companies mention each topic
+  const grid = await getTopicGrid(); // cached: per topic, who mentions it and who added new text
 
   const { company, newYear, oldYear, paragraphs, removed } = report;
   const body = paragraphs.filter((p) => p.kind === "body");
@@ -43,12 +43,13 @@ async function Report({ ticker }: { ticker: string }) {
   const same = body.length - added.length - changed.length;
   const share = body.length ? Math.round((100 * (added.length + changed.length)) / body.length) : 0;
 
-  // Risk profile: per topic, this company's paragraphs on it + how common it is across all 30.
+  // Risk profile: per topic, this company's paragraphs on it + its heat across all 30
+  // (share of companies that added new text about it this year).
   const here = new Map<string, number>();
   for (const p of body) for (const t of p.topics) here.set(t, (here.get(t) ?? 0) + 1);
   const tiles: TopicTile[] = grid.topics
     .map((t) => {
-      const pct = ((grid.mentions[t.slug]?.length ?? 0) / grid.companies.length) * 100;
+      const pct = ((grid.added[t.slug]?.length ?? 0) / grid.companies.length) * 100;
       return { slug: t.slug, name: t.name, step: heatOf(pct).step, share: Math.round(pct), here: here.get(t.slug) ?? 0 };
     })
     .sort((a, b) => b.here - a.here || b.share - a.share);

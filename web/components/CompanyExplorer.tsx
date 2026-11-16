@@ -1,6 +1,7 @@
 "use client";
 // [CODE] The interactive part of a company page:
-//  1. Risk profile: one tile per topic, coloured by how many of the 30 companies mention it.
+//  1. Risk profile: one tile per topic, coloured by the topic's heat: how many of the 30
+//     companies added new text about it this year (lib/heat.ts, topicHeat).
 //     Click a tile to follow that topic through the strip and the paragraphs.
 //  2. Change strip: every risk paragraph in reading order. Hover to preview, click to open it.
 //  3. Paragraph list with tabs (New / Rewritten / Removed / Same). Rewritten paragraphs show
@@ -16,7 +17,7 @@ export type TopicTile = {
   slug: string;
   name: string;
   step: 1 | 2 | 3 | 4 | 5; // heat across all 30 companies
-  share: number; // % of the 30 companies that mention it
+  share: number; // % of the 30 companies that added new text about it this year
   here: number; // how many of THIS company's labelled paragraphs mention it
 };
 
@@ -88,8 +89,8 @@ export default function CompanyExplorer({
           <h2 className="text-[26px] tracking-tight">Risk profile</h2>
           <p className="max-w-[62ch] text-sm text-ink-soft">
             Each tile is a risk this company writes about, with the number of its paragraphs on it.
-            The colour shows how common the risk is across all 30 companies. Click one to follow it
-            below.
+            The colour is the risk&apos;s heat across all 30 companies: how many added new text about
+            it this year. Click one to follow it below.
           </p>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -109,7 +110,7 @@ export default function CompanyExplorer({
                   <span className="text-sm leading-snug font-medium">{t.name}</span>
                   <span className="flex w-full items-end justify-between gap-2">
                     <span className="font-display text-3xl leading-none font-bold tabular-nums">{t.here}</span>
-                    <span className="text-[11px] opacity-80">{t.share}% of companies</span>
+                    <span className="text-[11px] opacity-80">new at {t.share}% of companies</span>
                   </span>
                 </button>
               </li>

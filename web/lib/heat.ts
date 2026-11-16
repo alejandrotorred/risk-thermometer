@@ -18,6 +18,15 @@ export function heatOf(share: number): Heat {
   return BANDS.find((b) => share >= b.min)!.heat;
 }
 
+/**
+ * The heat of one TOPIC: the share of companies that added a NEW paragraph about it
+ * in their latest 10-K (decided 2026-11-16, design.md section 3). Not "mentions it at
+ * all": nearly every 10-K mentions nearly every risk, so that number sits near 100%.
+ */
+export function topicHeat(added: Record<string, string[]>, slug: string, companies: number): Heat {
+  return heatOf(companies ? ((added[slug]?.length ?? 0) / companies) * 100 : 0);
+}
+
 /** For the legend: every step with its colour variable and its range in words. */
 export const LEGEND = [
   { step: 1, word: "Cold", range: "under 10%" },

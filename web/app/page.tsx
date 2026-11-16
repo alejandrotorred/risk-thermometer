@@ -9,7 +9,7 @@ const STEPS = [
   ["Download", "Each company's latest 10-K comes straight from the SEC, the US market regulator."],
   ["Compare", "Every risk paragraph is matched with last year's report: new, rewritten or the same."],
   ["Label", "An AI model tags each new or rewritten paragraph with the risks it talks about."],
-  ["Measure", "We count how many companies mention each risk. More companies, hotter colour."],
+  ["Measure", "We count how many companies wrote something new about each risk. More companies, hotter colour."],
 ];
 
 export default async function Home() {
@@ -32,7 +32,7 @@ export default async function Home() {
           Every year, big US companies must list what could hurt them in their annual report (the
           10‑K). We read the risk sections of{" "}
           <b className="font-medium text-ink">{grid.companies.length} companies</b> and measure how
-          many worry about each risk.
+          many wrote something new about each risk this year.
         </p>
       </section>
 
