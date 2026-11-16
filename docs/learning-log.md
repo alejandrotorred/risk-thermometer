@@ -524,3 +524,21 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Topic detail panel: click a bar → what the risk means (the `description` in the topics table), who mentions it, 2–3 real 10-K paragraphs.
 2. Daily labels after 08:00 Irish time, then `load_db.py`.
+
+### Session 10b: topic detail panel on the Risks page [CODE]
+- **What:** click a thermometer bar → a panel with *What it is*, *Why it matters*, *Who mentions it* (ticker chips, linked to company pages) and *In their own words* (up to 3 real 10-K paragraphs, each from a different company, with fiscal year, "New this year" and a link to the SEC filing). Wide screens: the panel sits on the right and stays visible while scrolling (`sticky`). Phones: it opens under the bar you clicked. Supply chain is open first.
+- **New query:** `getTopicExamples()` in `web/lib/data.ts`. How it picks quotes: readable length first (250–900 characters), then fresh (new this year, then rewritten), then a fixed order so the page never shuffles. The "find each company's latest 10-K" step moved into a helper, `latestFilings()`, now shared with `getTopicGrid()`.
+- **New text file:** `web/lib/topic-explainers.ts`, plain-English text per topic. The `description` in the database is written for the AI model ("Not currency (-> financial)"), not for readers. **Draft by Claude: owner to review the wording.**
+- **Bugs caught while checking:** (1) with the panel on the right, the bars were squeezed to a few pixels → in that column the bars use the phone layout (full width under the name). (2) Some filings start a paragraph with a bullet "▪" → removed when shown as a quote.
+- **Checked:** `tsc` + ESLint pass; page answers 200; clicked "Tariffs and trade" in the browser pane (quotes from Nvidia, Intel, Johnson & Johnson); phone width, no sideways scroll. The console showed errors from the other session's hot reload while files were half-edited, not from the finished code.
+
+### Concepts
+- **`Promise.all`:** ask two questions at the same time instead of waiting for the first answer.
+- **Choosing examples with a score:** turn "what makes a good quote" into numbers (lower = better), then sort.
+- **`sticky`:** an element that scrolls normally until it reaches the top, then stays there.
+- **`aria-expanded` / `aria-controls`:** tell screen-reader users that a button opens a panel, and which one.
+
+### What comes next
+1. Owner reviews the 17 explainer texts in `web/lib/topic-explainers.ts`.
+2. Look again at the heat band limits: 5 topics are "very hot" and none is "cool" or "cold".
+3. Vercel deploy (needs an account: ask first), LinkedIn post #3.

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
 import ThermometerBars from "@/components/ThermometerBars";
-import { getTopicGrid } from "@/lib/data";
+import { getTopicExamples, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
 
 export const metadata: Metadata = { title: "Risks" };
@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Risks" };
 const inSentence = (name: string) => (name.startsWith("Artificial") ? name : name.toLowerCase());
 
 export default async function TopicsPage() {
-  const grid = await getTopicGrid();
+  // Promise.all: ask both questions at the same time instead of one after the other.
+  const [grid, examples] = await Promise.all([getTopicGrid(), getTopicExamples()]);
   const total = grid.companies.length;
 
   // The takeaway (design.md, section 6): the hottest topic, said as a sentence.
@@ -41,7 +42,8 @@ export default async function TopicsPage() {
         <p className="max-w-[60ch] text-ink-soft">
           Every risk topic as a thermometer. The longer and hotter the bar, the more of our{" "}
           {total} large US companies mention that risk in their latest annual report (the
-          10‑K). To see which companies, use the{" "}
+          10‑K). Click a risk to see what it means, who mentions it and what they wrote. For
+          all companies at once, use the{" "}
           <Link href="/" className="text-ink underline underline-offset-4">
             company grid
           </Link>
@@ -49,9 +51,7 @@ export default async function TopicsPage() {
         </p>
       </header>
 
-      <section className="rounded-2xl border border-line bg-panel p-4 sm:p-7">
-        <ThermometerBars {...grid} />
-      </section>
+      <ThermometerBars {...grid} examples={examples} />
 
       <ProgressNote labelled={grid.labelled} total={grid.total} />
     </main>

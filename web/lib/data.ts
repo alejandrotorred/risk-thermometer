@@ -70,23 +70,31 @@ export type TopicGrid = {
   total: number; // ...out of all risk paragraphs in these reports (honesty note)
 };
 
-export async function getTopicGrid(): Promise<TopicGrid> {
-  "use cache";
-  cacheLife("hours");
+type Filing = { id: number; year: number; url: string | null };
 
-  // 1. Every filing, to find each company's LATEST one.
-  const { data: filings, error: e1 } = await db
+/** Each company's LATEST filing, keyed by filing id: filing id -> ticker + filing. */
+async function latestFilings(): Promise<Map<number, { ticker: string; filing: Filing }>> {
+  const { data: filings, error } = await db
     .from("filings")
-    .select("id, fiscal_year, companies(ticker)");
-  if (e1) throw new Error(`getTopicGrid filings: ${e1.message}`);
-  const latest = new Map<string, { id: number; year: number }>(); // ticker -> filing
+    .select("id, fiscal_year, url, companies(ticker)");
+  if (error) throw new Error(`latestFilings: ${error.message}`);
+  const latest = new Map<string, Filing>(); // ticker -> filing
   for (const f of filings) {
     const ticker = one(f.companies)?.ticker;
     if (!ticker) continue;
     const seen = latest.get(ticker);
-    if (!seen || f.fiscal_year > seen.year) latest.set(ticker, { id: f.id, year: f.fiscal_year });
+    if (!seen || f.fiscal_year > seen.year) latest.set(ticker, { id: f.id, year: f.fiscal_year, url: f.url });
   }
-  const tickerOf = new Map([...latest].map(([ticker, f]) => [f.id, ticker])); // filing id -> ticker
+  return new Map([...latest].map(([ticker, filing]) => [filing.id, { ticker, filing }]));
+}
+
+export async function getTopicGrid(): Promise<TopicGrid> {
+  "use cache";
+  cacheLife("hours");
+
+  // 1. Each company's LATEST filing.
+  const byFiling = await latestFilings();
+  const tickerOf = new Map([...byFiling].map(([id, f]) => [id, f.ticker])); // filing id -> ticker
 
   // 2. Every label on a paragraph of those filings. The database sends at most
   //    1,000 rows per answer, so we ask page by page (.range) until a page is short.
@@ -134,6 +142,84 @@ export async function getTopicGrid(): Promise<TopicGrid> {
     labelled: labelledIds.size,
     total: total ?? 0,
   };
+}
+
+/** One real 10-K paragraph that shows a topic ("In their own words", design.md section 6). */
+export type Example = {
+  ticker: string;
+  year: number;
+  url: string | null; // the filing on the SEC website
+  text: string;
+  status: Status | null; // "new" = added this year
+};
+
+const EXAMPLES_PER_TOPIC = 3;
+
+/**
+ * For the Risks page: up to 3 example paragraphs per topic, each from a different company.
+ * Which ones? Fresh first (new, then rewritten this year), then a readable length
+ * (250-900 characters), then a fixed order (paragraph id) so the page never shuffles.
+ */
+export async function getTopicExamples(): Promise<Record<string, Example[]>> {
+  "use cache";
+  cacheLife("hours");
+
+  const byFiling = await latestFilings();
+  type Candidate = Example & { id: number; score: number };
+  const candidates: Record<string, Candidate[]> = {};
+
+  // Same paging as getTopicGrid, but this time we also bring the text and the
+  // comparison status (paragraph_diff, through new_paragraph_id = "this year's side").
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data: rows, error } = await db
+      .from("paragraph_topics")
+      .select(
+        `topic, paragraphs!inner(id, filing_id, kind, text,
+         diff:paragraph_diff!new_paragraph_id(status))`,
+      )
+      .in("paragraphs.filing_id", [...byFiling.keys()])
+      .eq("paragraphs.kind", "body")
+      .neq("topic", "other")
+      .order("paragraph_id")
+      .order("topic")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`getTopicExamples: ${error.message}`);
+    for (const r of rows) {
+      const p = one(r.paragraphs)!;
+      const { ticker, filing } = byFiling.get(p.filing_id)!;
+      const status: Status | null = one(p.diff)?.status ?? null;
+      // Lower score = better example.
+      const fresh = status === "new" ? 0 : status === "changed" ? 1 : 2;
+      const readable = p.text.length >= 250 && p.text.length <= 900 ? 0 : 1;
+      (candidates[r.topic] ??= []).push({
+        id: p.id,
+        score: readable * 10 + fresh, // readable matters most, then fresh
+        ticker,
+        year: filing.year,
+        url: filing.url,
+        text: p.text,
+        status,
+      });
+    }
+    if (rows.length < PAGE) break;
+  }
+
+  // Best first, then keep the first paragraph of each company until we have 3.
+  const result: Record<string, Example[]> = {};
+  for (const [topic, list] of Object.entries(candidates)) {
+    list.sort((a, b) => a.score - b.score || a.id - b.id);
+    const seen = new Set<string>();
+    const picked: Example[] = [];
+    for (const c of list) {
+      if (seen.has(c.ticker)) continue;
+      seen.add(c.ticker);
+      picked.push({ ticker: c.ticker, year: c.year, url: c.url, text: c.text, status: c.status });
+      if (picked.length === EXAMPLES_PER_TOPIC) break;
+    }
+    result[topic] = picked;
+  }
+  return result;
 }
 
 /** One company's two latest 10-Ks, compared paragraph by paragraph. null = unknown ticker. */
