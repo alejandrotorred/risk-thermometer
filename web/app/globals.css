@@ -1,15 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f3f5f8;
+  --ink: #14213d;
+  --ink-soft: #5a6478;
+  --line: #d6dce6;
+  --off: #e3e8ef;
+
+  /* Heat scale: share of companies that disclose a risk */
+  --heat-1: #4a74c9;
+  --heat-2: #8fb3d9;
+  --heat-3: #f2a93b;
+  --heat-4: #ec5f2b;
+  --heat-5: #c8102e;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
 }
+
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-off: var(--off);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-5: var(--heat-5);
+  --font-sans: var(--font-body-face);
+  --font-display: var(--font-display-face);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +46,16 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Headlines use the display font (Bricolage Grotesque), heavy and tight.
+   Inside @layer base, so a Tailwind class on one heading can still override it. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
 }

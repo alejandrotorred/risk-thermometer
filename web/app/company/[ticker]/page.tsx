@@ -21,10 +21,10 @@ export async function generateStaticParams() {
 export default function CompanyPage({ params }: PageProps<"/company/[ticker]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-12 sm:px-6">
-      <Link href="/" className="-mb-8 text-sm text-zinc-500 hover:underline">
+      <Link href="/" className="-mb-8 text-sm text-ink-soft hover:underline">
         ← All companies
       </Link>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
         {params.then(({ ticker }) => (
           <Report ticker={ticker} />
         ))}
@@ -56,8 +56,8 @@ async function Report({ ticker }: { ticker: string }) {
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{company.name}</h1>
-        <p className="text-zinc-500">
+        <h1 className="text-3xl">{company.name}</h1>
+        <p className="text-ink-soft">
           {company.sector} · Risk factors in the {newYear} annual report
           {oldYear ? `, compared with ${oldYear}` : ""}
           {report.url && (
@@ -81,14 +81,14 @@ async function Report({ ticker }: { ticker: string }) {
         </p>
         {topTopics.length > 0 && (
           <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-zinc-500">
+            <h2 className="text-sm font-medium text-ink-soft">
               What the new and rewritten paragraphs are about
             </h2>
             <ul className="flex flex-wrap gap-2">
               {topTopics.map(([slug, n]) => (
                 <li
                   key={slug}
-                  className="rounded-full bg-zinc-100 px-3 py-1 text-sm dark:bg-zinc-900"
+                  className="rounded-full bg-off px-3 py-1 text-sm dark:bg-zinc-900"
                 >
                   {topicNames[slug] ?? slug} · {n}
                 </li>
@@ -139,16 +139,16 @@ function ParagraphList({
   if (paragraphs.length === 0) return null;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="text-xl">{title}</h2>
       {paragraphs.map((p) => (
         <details
           key={p.position}
-          className="rounded-md border border-zinc-200 p-3 dark:border-zinc-800"
+          className="rounded-md border border-line p-3 dark:border-zinc-800"
         >
           <summary className="cursor-pointer">
             <span>{p.text.slice(0, 160)}{p.text.length > 160 ? "…" : ""}</span>
             {p.topics.length > 0 && (
-              <span className="mt-1 block text-xs text-zinc-500">
+              <span className="mt-1 block text-xs text-ink-soft">
                 {p.topics.map((t) => topicNames[t] ?? t).join(" · ")}
               </span>
             )}
@@ -156,11 +156,11 @@ function ParagraphList({
           {showOld && p.oldText ? (
             <div className="mt-3 grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <h3 className="mb-1 font-medium text-zinc-500">Last year</h3>
+                <h3 className="mb-1 font-medium text-ink-soft">Last year</h3>
                 <p className="whitespace-pre-line">{p.oldText}</p>
               </div>
               <div>
-                <h3 className="mb-1 font-medium text-zinc-500">This year</h3>
+                <h3 className="mb-1 font-medium text-ink-soft">This year</h3>
                 <p className="whitespace-pre-line">{p.text}</p>
               </div>
             </div>
