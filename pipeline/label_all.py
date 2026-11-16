@@ -28,9 +28,12 @@ PROCESSED = Path("data/processed")
 TOPICS_DIR = PROCESSED / "topics"
 
 
-def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int]:
-    """Label what is missing for one company. Returns (newly labelled, still missing).
+def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int, LLMQuotaError | None]:
+    """Label what is missing for one company.
 
+    Returns (newly labelled, still missing, quota error or None).
+    If Google's limit is reached halfway, we stop here but STILL return the count,
+    so labels saved before the stop are counted too.
     statuses: which comparison statuses to label, e.g. ("new", "changed").
     """
     summary = json.loads((PROCESSED / "summary" / f"{ticker}.json").read_text(encoding="utf-8"))
@@ -46,7 +49,7 @@ def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int]:
         saved = {"ticker": ticker, "old_year": old_year, "new_year": new_year, "paragraphs": {}}
     done = saved["paragraphs"]  # text hash -> label record
 
-    labelled = 0
+    labelled, stopped = 0, None
     for r in to_label:
         p = r["new"]
         key = paragraph_hash(p["text"])
@@ -56,6 +59,9 @@ def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int]:
             topics, error = classify(p["text"]), None
         except ValueError as e:
             topics, error = [], str(e)
+        except LLMQuotaError as e:
+            stopped = e  # remember why, leave the loop, count below as usual
+            break
         done[key] = {"position": p["position"], "status": r["status"], "kind": p["kind"],
                      "category": p["category"], "topics": topics, "error": error,
                      "text": p["text"]}
@@ -67,7 +73,7 @@ def label_company(ticker: str, statuses: tuple[str, ...]) -> tuple[int, int]:
     missing = sum(1 for r in to_label
                   if paragraph_hash(r["new"]["text"]) not in done
                   or done[paragraph_hash(r["new"]["text"])]["error"])
-    return labelled, missing
+    return labelled, missing, stopped
 
 
 def main() -> None:
@@ -84,14 +90,13 @@ def main() -> None:
             print(f"[{i}/{len(tickers)}] {ticker}: no comparison yet (run batch.py), skipped")
             continue
         print(f"[{i}/{len(tickers)}] {ticker}", flush=True)
-        try:
-            labelled, missing = label_company(ticker, statuses)
-        except LLMQuotaError as e:
-            print(f"\nStopped: {e}\nProbably the free daily limit. Everything so far is saved; "
-                  f"run this again tomorrow to continue.")
-            break
+        labelled, missing, stopped = label_company(ticker, statuses)
         total += labelled
         print(f"  {ticker}: {labelled} labelled now, {missing} still missing", flush=True)
+        if stopped:
+            print(f"\nStopped: {stopped}\nProbably the free daily limit. Everything so far is saved; "
+                  f"run this again tomorrow to continue.")
+            break
     print(f"\nLabelled in this run: {total}")
 
 
