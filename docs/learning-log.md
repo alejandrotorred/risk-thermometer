@@ -488,3 +488,24 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. I send websites I like → update `docs/design.md`.
 2. Lesson on CSS variables, then put the colours and fonts into `web/app/globals.css`.
 3. Daily labels after 08:00 Irish time: `label_all.py PFE BA`, then `--all`, then `load_db.py`.
+
+### Session 9: the 30-company grid on a real Topics page [CODE]
+- **Moodboard → decisions:** `docs/design.md` section 8b says, for each moodboard idea, take / skip / open. Taken: big type and space, data as the hero, movement with a purpose, one meaningful accent (our heat scale). Skipped: green/red price colours (we show risk, not prices, and it breaks the colour-blind rule). **Open: dark mode** as the main look or later.
+- **New files:** `web/lib/heat.ts` (heat band limits in ONE place), `web/components/CompanyGrid.tsx` (the grid, a Client Component), `web/app/topics/page.tsx` (the page, a Server Component), `getTopicGrid()` in `web/lib/data.ts`. Home links to `/topics`.
+- **How "mentions" is counted:** a company mentions a topic if at least one body paragraph of its LATEST 10-K has that label. The database sends at most 1,000 rows per answer, so the query asks page by page (`.range`).
+- **Honesty note on the page:** only part of the paragraphs have labels yet (1,057 of 2,113 at the time of writing, still growing with the daily `--all` runs), so every count is a minimum. The page shows this and the note disappears when labelling is complete.
+- **Bug caught while checking:** the website counted labelled headings too, but the total counted only body paragraphs (809 vs 697). Fixed: both count body paragraphs only. The internal "other" topic is no longer sent to the browser.
+- **My own mistake (Claude):** a test command started with `cat > file` with no input, so it waited for the keyboard forever. Lesson: a command that reads input with nothing to read just hangs.
+- **Checked:** `/topics` answers 200, Supply chain starts selected, `tsc` and ESLint pass. Not checked by eye in the browser pane: another session's dev server owned port 3000.
+- **Decision (owner):** light is the main look now, dark mode later (`docs/design.md` 8b). Removed the starter dark-background block from `globals.css`, so dark-mode computers no longer get a half-dark page.
+- **After looking at the real page (3 fixes):** (1) 17 topic buttons pushed the grid a whole screen down on a phone: now Supply chain + the 6 most mentioned, the rest behind "More topics" (the selected topic always stays visible). (2) Companies were in sector order, which looks random when sectors are not shown: now A to Z by ticker. (3) The note showed an exact count that the 1-hour cache made old: now "at least 1,000", rounded DOWN, so it stays true.
+
+### Concepts
+- **Client vs Server Component:** the server fetches the data; only the clickable grid runs in the browser (`"use client"`, `useState`).
+- **Pagination:** asking for a big result in pages of 1,000 rows.
+- **`aria-pressed` / `aria-live`:** tell screen-reader users which button is on and read the new sentence aloud.
+
+### What comes next
+1. Look at http://localhost:3000/topics yourself (click topics, try phone width).
+2. Thermometer bars (ranking of all topics) under the grid.
+3. Vercel deploy (needs an account: ask first), LinkedIn post #3.

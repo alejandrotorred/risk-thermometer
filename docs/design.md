@@ -3,7 +3,7 @@
 > One page that guides every page of the website. Started on 2026-11-16 (Sprint 1, Week 3).
 > If a design question comes up, check here first. If the answer changes, update this file.
 >
-> **Status:** direction chosen = **preview v2** (`docs/design-preview-v2.html`). The owner will add websites they like as references; this brief gets updated after that, before the design goes into the real website.
+> **Status:** direction chosen = **preview v2** (`docs/design-preview-v2.html`). Moodboard decisions are in section 8b; dark mode comes later (light is the main look).
 > History: `docs/design-preview.html` (v1, a calm newspaper look) was judged correct but "boring": cream paper + serif headline + orange-brown accent is a look many generated sites share.
 
 ## 1. Vision
@@ -45,7 +45,7 @@ Rules:
 - **Text and numbers:** *Public Sans* (free, Google Fonts), the US government's official typeface: a quiet link to official filings. Numbers use equal-width digits so columns line up.
 - **Neutral colours:** background `#f3f5f8` (cool "filing paper"), text `#14213d` (deep navy), secondary text `#5a6478`, lines `#d6dce6`, "off" squares `#e3e8ef`.
 - **Logo:** a tiny thermometer drawn in CSS (bulb + tube), filled crimson.
-- **Dark mode:** still to design for v2.
+- **Dark mode:** decided 2026-11-16: **light is the main look now, dark comes later** (a growth release). Until then, keep every colour in `globals.css` tokens so dark mode is one extra block of variables; re-check the heat colours on a dark background when we build it.
 - Phone width (375 px) always works; visible keyboard focus; animations turn off for people who ask their system for reduced motion.
 - All colours and fonts live in **one place** (`web/app/globals.css`, as CSS variables), like the name lives in `site.config.json`. Pages never write a colour code directly.
 
@@ -73,17 +73,32 @@ Main menu, kept short: **Home · Topics · Companies · Methodology**. Emerging 
 
 Supply chain is selected first in the grid and marked with a star. Later it gets its own deep page (sub-topics such as tariffs, single suppliers, shipping, critical materials) and the AI-hardware focus group.
 
+## 8b. What we take from the moodboard
+
+`docs/design-moodboard.md` (12 sites, 2026-11-16) was written for a general finance / stock-price site. Our site measures **risk**, not prices, so not every idea fits.
+
+| Moodboard idea | Decision | Where |
+|---|---|---|
+| Premium, lots of space, big type (Mercury, Robinhood) | **Take.** Already in v2: huge Bricolage headline, few things per screen. | Every page |
+| The data is the hero, no stock photos (Revolut, Public.com) | **Take.** The 30-company grid *is* the hero of Topics. | Topics, later Home |
+| Movement with a purpose (Stripe, Ramp) | **Take.** Squares light up in a wave when you pick a topic; off for reduced motion. Later: thermometer bars fill when scrolled into view. | Grid, bars |
+| Dense data with a visible grid and a mono font (Koyfin, Vercel) | **Take, small.** Tickers and numbers can use a monospaced font; the company grid already makes the structure visible. | Grid labels, tables |
+| One meaningful accent colour (Nothing) | **Take the idea, not the colours.** Our "accent" is the heat scale; everything else stays navy/grey. | Everywhere |
+| Green/red for price moves (Nothing) | **Skip.** We don't show prices. Green/red would also break the colour-blind rule (section 3). Change uses arrows and words. | — |
+| Dark mode as the main look (Linear, Mercury) | **Decided (2026-11-16): light now, dark later.** Light fits "official filing paper" and lets us ship week 3. Dark mode comes in a later release; the heat colours must be re-checked on a dark background then. | Later release |
+| Playful, young tone (Cleo) | **Skip for now.** Plain and clear beats jokes on a page about risk. | — |
+
 ## 9. Building it (small steps)
 
-0. Owner shares reference websites → update this brief.
+0. Owner shares reference websites → update this brief. Done (section 8b).
 1. Put the colours and fonts into `globals.css` (also fixes a small bug: `body` uses Arial although Geist is loaded).
-2. Build reusable pieces: `Takeaway`, `CompanyGrid`, `ThermometerBar`, `Evidence`.
+2. Build reusable pieces: `CompanyGrid` (done, `web/components/CompanyGrid.tsx`), `Takeaway`, `ThermometerBar`, `Evidence`.
 3. Build the **Topics** page with them and real data, then restyle Home and Company to match.
 4. Later releases: "What does this mean?" cards, glossary tooltips, Simple / Expert toggle, guided tour (master plan, section 2b).
 
 ## 10. Open questions
 
-- Reference websites from the owner: `docs/design-moodboard.md` (12 sites, in Spanish, added 2026-11-16). Next step: update this brief from it.
-- Dark mode for v2.
+- Reference websites from the owner: `docs/design-moodboard.md`. Done: decisions in section 8b.
+- Dark mode: decided, light now and dark later (section 8b). Still to design when we get there.
 - Final project name (still a working name).
 - Exact heat band limits (after looking at real data).
