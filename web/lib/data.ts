@@ -5,6 +5,7 @@
 // Next.js keeps each answer for hours instead of asking Ireland on every visit.
 import { cacheLife } from "next/cache";
 import { db } from "./supabase";
+import { SUPPLY_THEMES } from "./supply-themes";
 
 // Types = the shape of the data each function returns (like a table's columns).
 export type Company = { ticker: string; name: string; sector: string };
@@ -293,5 +294,63 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
       };
     }),
     removed,
+  };
+}
+
+/** One theme on the Supply chain page: mentions in last year's 10-Ks vs this year's. */
+export type ThemeShift = { name: string; plain: string; before: number; after: number };
+
+/**
+ * For the Supply chain page, "How the worry changed": how many times each theme's words
+ * appear in the risk sections of all companies, previous 10-K vs latest 10-K.
+ * [CODE] Plain word counts (regular expressions in lib/supply-themes.ts), no AI.
+ * Why count mentions, not companies: almost every company mentions COVID and tariffs in
+ * both years, so counting companies would hide the change (learning log, session 4c).
+ */
+export async function getSupplyShift(): Promise<{ themes: ThemeShift[]; companies: number }> {
+  "use cache";
+  cacheLife("hours");
+
+  // 1. Each company's latest and previous filing.
+  const { data: cos, error } = await db.from("companies").select("filings(id, fiscal_year)");
+  if (error) throw new Error(`getSupplyShift: ${error.message}`);
+  const latest: number[] = [];
+  const previous: number[] = [];
+  for (const c of cos) {
+    const [now, before] = c.filings.toSorted((a, b) => b.fiscal_year - a.fiscal_year);
+    if (now && before) {
+      latest.push(now.id); // only companies with BOTH years, so the comparison is fair
+      previous.push(before.id);
+    }
+  }
+
+  // 2. All paragraph texts of those filings, 1,000 rows per request (Supabase's limit).
+  async function allText(ids: number[]): Promise<string> {
+    const parts: string[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db
+        .from("paragraphs")
+        .select("text")
+        .in("filing_id", ids)
+        .order("id")
+        .range(from, from + 999);
+      if (error) throw new Error(`getSupplyShift paragraphs: ${error.message}`);
+      parts.push(...data.map((r) => r.text));
+      if (data.length < 1000) break;
+    }
+    return parts.join("\n");
+  }
+  const [before, after] = await Promise.all([allText(previous), allText(latest)]);
+
+  // 3. Count the matches of each pattern in each year.
+  const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
+  return {
+    companies: latest.length,
+    themes: SUPPLY_THEMES.map((t) => ({
+      name: t.name,
+      plain: t.plain,
+      before: count(before, t.pattern),
+      after: count(after, t.pattern),
+    })),
   };
 }

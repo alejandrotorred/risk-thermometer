@@ -575,6 +575,23 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Ranking with a number:** `rank()` turns "added / mentions / no" into 2 / 1 / 0, so one sort puts the companies in the right order.
 
 ### What comes next
-1. Step 2: "How the worry changed" chart (data centers +44%, tariffs +30%, export controls +20%, COVID −16%): a new query that counts words in both years of each 10-K, plus a short lesson on regular expressions.
+1. ~~Step 2: "How the worry changed" chart~~ (done, session 11b).
 2. Step 3: more real quotes, grouped by theme.
 3. Vercel deploy (needs an account: ask first).
+
+### Session 11b: Supply chain page, step 2: "How the worry changed" [CODE]
+- **Lesson first:** regular expressions, run in Node: `tariffs?` (optional s), `data cent(?:er|re)s?` (US or UK spelling), `pandemic|COVID` (OR), flags `g` (all matches) and `i` (ignore case). Surprise in the demo: `/tariff/` also matches inside "Tariffs", because a pattern finds text anywhere, not whole words.
+- **Measured before building:** a read-only scratch script counted the same patterns from Supabase. Same numbers as Week 2 (data centers 89 → 128, tariffs 117 → 152, export controls 59 → 71, "supply chain" 163 → 170). Only COVID differs a little (128 → 107 instead of 130 → 109), probably mentions in headings that are not stored as paragraphs.
+- **New:** `web/lib/supply-themes.ts` (the patterns, one place, same as `pipeline/chart_supply_shift.py`), `getSupplyShift()` in `web/lib/data.ts` (all paragraph texts of each company's two latest 10-Ks, counted per year; only companies with both years), `web/components/ShiftChart.tsx` (dumbbell chart: hollow grey dot = last year, solid dot = this year; change in arrows + words, not colour; biggest rise first).
+- **Second takeaway, built from the numbers:** "The words “supply chain” barely moved (+4%), but what companies worry about inside it did: data centers +44%, tariffs +30% and export controls +20%, while COVID / pandemic fell 16%."
+- **Bug caught:** on phones the name and the % swapped sides, because grid items without a fixed cell fill the first free cell. Fixed by giving each part its cell (`col-start` / `row-start`).
+- **Checked:** `tsc` + ESLint; 1280 px and 390 px, no sideways scroll, no console errors.
+
+### Concepts
+- **Regular expression:** a small pattern language for finding text. Counting matches = `(text.match(re) ?? []).length`.
+- **Dumbbell chart:** two dots per row joined by a line, the clearest form for "before → after" per item.
+- **Fair comparison:** count only companies that have BOTH years, or a missing year looks like a drop.
+
+### What comes next
+1. Step 3: more real quotes, grouped by theme (a data center quote, a tariff quote...).
+2. Vercel deploy (needs an account: ask first). LinkedIn post idea: "supply chain talk is flat, but the worry moved".

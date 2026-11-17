@@ -1,11 +1,12 @@
 // The Supply chain page: /topics/supply-chain (the folder path IS the web address).
 // The first topic with its own deep page (design.md, section 8; MASTER_PLAN "Supply chain lens").
 // Step 1: takeaway, what it is, and who, with ALL 30 companies visible at once.
-// Step 2 adds "how the worry changed"; step 3 adds more quotes.
+// Step 2: "how the worry changed" (word counts, last year vs this year). Step 3 adds more quotes.
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
-import { getTopicGrid, type Company } from "@/lib/data";
+import ShiftChart, { changeOf } from "@/components/ShiftChart";
+import { getSupplyShift, getTopicGrid, type Company } from "@/lib/data";
 import { tileStyle, topicHeat } from "@/lib/heat";
 import { EXPLAINERS } from "@/lib/topic-explainers";
 
@@ -14,12 +15,20 @@ const SLUG = "supply-chain";
 export const metadata: Metadata = { title: "Supply chain" };
 
 export default async function SupplyChainPage() {
-  const grid = await getTopicGrid(); // the same (cached) data as Home and the Risks page
+  // Promise.all: both questions at the same time. getTopicGrid is the same (cached) data as Home.
+  const [grid, shift] = await Promise.all([getTopicGrid(), getSupplyShift()]);
   const total = grid.companies.length;
   const mentions = grid.mentions[SLUG] ?? [];
   const added = grid.added[SLUG] ?? [];
   const heat = topicHeat(grid.added, SLUG, total);
   const explainer = EXPLAINERS[SLUG];
+
+  // For the second takeaway: the words "supply chain" (the 4th theme) vs the biggest rise and fall.
+  const words = shift.themes.find((t) => t.name.includes("Supply chain"));
+  const byChange = shift.themes.filter((t) => t !== words).toSorted((a, b) => changeOf(b).pct - changeOf(a).pct);
+  const up = byChange.filter((t) => changeOf(t).pct >= 5);
+  const down = byChange.filter((t) => changeOf(t).pct <= -5);
+  const lower = (name: string) => (name.startsWith("COVID") ? name : name.toLowerCase());
 
   // Group the companies by sector, sectors with the most new text first.
   const bySector = [...Map.groupBy(grid.companies, (c: Company) => c.sector)]
@@ -61,6 +70,26 @@ export default async function SupplyChainPage() {
           </span>{" "}
           wrote something new about them this year.
         </p>
+        {words && up.length > 0 && (
+          <p className="max-w-[60ch] text-lg text-ink-soft">
+            The words “supply chain” barely moved ({changeOf(words).pct >= 0 ? "+" : "−"}{Math.abs(changeOf(words).pct)}%),
+            but what companies worry about inside it did:{" "}
+            {up.map((t, i) => (
+              <span key={t.name}>
+                {i > 0 && (i === up.length - 1 ? " and " : ", ")}
+                <b className="font-semibold text-ink">
+                  {lower(t.name)} {changeOf(t).label}
+                </b>
+              </span>
+            ))}
+            {down.map((t) => (
+              <span key={t.name}>
+                {", "}while <b className="font-semibold text-ink">{lower(t.name)} fell {changeOf(t).label.replace("−", "")}</b>
+              </span>
+            ))}
+            .
+          </p>
+        )}
       </header>
 
       {explainer && (
@@ -75,6 +104,20 @@ export default async function SupplyChainPage() {
           </div>
         </dl>
       )}
+
+      <section aria-labelledby="shift" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="shift" className="text-[clamp(32px,5vw,48px)] leading-none">
+            How the worry changed
+          </h2>
+          <p className="max-w-[62ch] text-ink-soft">
+            How often some words appear in the risk sections of the same {shift.companies} companies,
+            last year&apos;s 10‑K against this year&apos;s. A plain word count, no AI: every number can be
+            checked in the filings.
+          </p>
+        </div>
+        <ShiftChart themes={shift.themes} />
+      </section>
 
       <section aria-labelledby="who" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
