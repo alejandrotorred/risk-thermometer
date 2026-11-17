@@ -43,7 +43,11 @@ def days_to_check(conn: psycopg.Connection, today: date) -> list[str]:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     problems = []
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+    # autocommit=True: a plain query (days_to_check) does not leave a transaction open.
+    # Without it, that open transaction lasted the whole SEC download: every "one day"
+    # block below became a part of it (saved only at the very end, all lost on a crash)
+    # and it blocked other changes to the tables (found 2026-11-17).
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
         with conn.transaction(), conn.cursor() as cur:
             cur.executemany(UPSERT_TYPE, list(RISK_ITEMS.values()))
         days = days_to_check(conn, date.today())
