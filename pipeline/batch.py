@@ -3,6 +3,7 @@
 Usage (from the project folder):
     uv run --env-file .env python pipeline/batch.py            # all 30 in companies.py
     uv run --env-file .env python pipeline/batch.py MSFT KO    # only some
+    uv run --env-file .env python pipeline/batch.py --group ai-hardware   # a group of companies.csv
 
 For each company:
   1. [EXTERNAL] download its 2 latest 10-K Risk Factors (skipped if already on disk)
@@ -26,7 +27,7 @@ import sys
 import time
 from pathlib import Path
 
-from companies import COMPANIES
+from companies import COMPANIES, in_group
 from compare import compare, load
 from download import DATA_DIR, download_risk_factors
 
@@ -101,7 +102,12 @@ def main() -> None:
         run_one(sys.argv[2].upper())
         return
 
-    tickers = [t.upper() for t in sys.argv[1:]] or list(COMPANIES)
+    if sys.argv[1:2] == ["--group"]:
+        tickers = in_group(sys.argv[2])
+        if not tickers:
+            sys.exit(f"No companies in group {sys.argv[2]!r} (see pipeline/companies.csv)")
+    else:
+        tickers = [t.upper() for t in sys.argv[1:]] or list(COMPANIES)
     for i, ticker in enumerate(tickers, 1):
         if (SUMMARY_DIR / f"{ticker}.json").exists():
             print(f"[{i}/{len(tickers)}] {ticker} already done, skipped", flush=True)

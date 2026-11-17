@@ -23,7 +23,7 @@ from pathlib import Path
 
 import psycopg
 
-from companies import COMPANIES
+from companies import ALL_COMPANIES, COMPANIES
 from llm_client import MODEL  # the model that made the labels (one place only)
 from normalize import paragraph_hash
 from topics import DISPLAY_NAMES, TOPICS
@@ -90,7 +90,7 @@ def upsert_many(cur: psycopg.Cursor, sql: str, rows: list[tuple]) -> list[int]:
 
 
 def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
-    name, sector = COMPANIES[ticker]
+    name, sector = ALL_COMPANIES[ticker]  # any company in companies.csv
     summary = read_json(PROCESSED / "summary" / f"{ticker}.json")
     old_year, new_year = summary["old_year"], summary["new_year"]
     meta = {y: read_json(RAW / ticker / f"{y}.json") for y in (old_year, new_year)}

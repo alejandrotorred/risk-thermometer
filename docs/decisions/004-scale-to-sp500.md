@@ -106,6 +106,36 @@ The pages also need a new **design** for 500: a grid of 30 company dots works, 5
 
 **[AI] A batch labelling test, with no new companies.** Take 50 paragraphs that already have labels, send them to Gemini in 5 requests of 10, and compare the answers with the labels we have. Result: "the batch answer agrees with the single answer for X% of paragraphs". It uses **5 requests** (of 500 a day), touches no database and no website, and its answer decides whether stage 3 takes 9 days or 90. It is also a good lesson: lists in a prompt, matching answers back to paragraphs, and measuring agreement.
 
+## Progress (2026-11-17, built by Claude while the owner was away; to review)
+
+Choices Claude made, all easy to change:
+
+- **Company list as a file:** `pipeline/companies.csv` (100 lines: the 30 + 34 `ai-hardware` + 36 `large`). `COMPANIES` in `companies.py` still means only the 30 that are live on the website, so charts, `label_all.py` and `load_db.py` behave exactly as before unless a ticker or group is named on purpose. New: `batch.py --group ai-hardware`.
+- **The AI hardware group (34):** chips (AMD, Broadcom, Qualcomm, Micron, Texas Instruments, Analog Devices, NXP, ON Semi, Microchip, Monolithic Power), chip equipment (Applied Materials, Lam Research, KLA, Teradyne), chip design software (Synopsys, Cadence), networking, cables and connectors (Arista, Cisco, Amphenol, Corning, TE Connectivity), servers and assembly (Jabil, Super Micro, Dell, HPE), cloud (Oracle), data-center power and cooling (Vertiv, Eaton, GE Vernova), robotics and automation (Rockwell, Zebra, Intuitive Surgical), data-center buildings (Equinix, Digital Realty). Only companies that file a 10-K.
+- **The `large` group (36):** the biggest other S&P 500 names, plus Prologis and Duke Energy so real estate and utilities have more than one company each.
+- **Health check:** `pipeline/health.py` (limits set from the 30; all 30 pass, Dow is flagged as expected).
+- **Batch labelling:** `classify_many()` in `pipeline/classify.py` (answers are matched back to paragraphs by id, never by position) and the test `eval/batch_test.py`.
+- **Nothing was loaded into Supabase** and nothing in `web/` changed. The new companies exist only on the laptop (`data/`).
+
+### Batch labelling test: first result (incomplete)
+
+50 already-labelled paragraphs from 16 companies, labelled again in 5 requests of 10 (`eval/results/batch_test.json`):
+
+| | batch of 10 vs stored labels |
+|---|---|
+| Exact same topics | 60% |
+| Main (first) topic kept | **90%** |
+| At least one topic shared | 98% |
+| Average Jaccard (shared ÷ all topics, 1 = identical) | 0.80 |
+| Missing answer | 1 of 50 |
+| Topics per paragraph | 1.8 (stored: 2.0) |
+
+What it means: in a batch the model keeps the main topic but **drops secondary topics** more often, most of all `regulation-legal` (6 times) and `supply-chain` / `financial` (3 each). Fewer secondary labels would lower "% of companies that mention X" a little, so this matters for our charts.
+
+**Not decided yet:** the same model, asked twice the normal way, does not always agree with itself either. The "single" re-run measures that, but today's free quota ran out during the test (it had been mostly used before the test started). Next run: after 08:00 Irish time, `uv run --env-file .env python eval/batch_test.py` (~57 requests). Rule proposed: **use batches if batch-vs-stored is within ~5 points of single-vs-stored** on "exact" and "main kept".
+
+Also learned: when Google answers 429, `llm_client` waits and retries up to 4 times, and those failed tries probably also count against the daily 500. **Fixed:** `llm_client` now stops at the first 429 whose message names the *daily* limit (`PerDay`); per-minute 429s still wait and retry.
+
 ## Questions for me (the owner)
 
 1. Accept the order 30 → 100 → 500, with the website fix before 500?

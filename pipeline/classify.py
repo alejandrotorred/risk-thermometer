@@ -68,6 +68,51 @@ def classify(text: str) -> list[str]:
     raise ValueError("LLM gave invalid answers twice")
 
 
+# ---------------------------------------------------------------------------
+# Batch labelling (decision 004): several paragraphs in ONE request.
+# Gemini's free tier counts REQUESTS per day (500), not paragraphs, so 10
+# paragraphs per request = 10x more paragraphs per day. Measured against
+# single-paragraph labels by eval/batch_test.py before we rely on it.
+# ---------------------------------------------------------------------------
+
+SYSTEM_BATCH = SYSTEM.replace(
+    "Choose the 1 to 3 topics the paragraph is mainly about",
+    "You get several numbered paragraphs. Judge EACH paragraph on its own, as if "
+    "it were the only one. For each, choose the 1 to 3 topics it is mainly about",
+).replace(
+    'Answer with JSON only, in this shape: {"topics": ["slug", ...]}',
+    "Answer with JSON only, one entry per paragraph, same ids, in this shape: "
+    '{"labels": [{"id": 1, "topics": ["slug", ...]}, {"id": 2, "topics": [...]}]}',
+)
+
+
+def classify_many(texts: list[str]) -> list[list[str] | None]:
+    """Label many paragraphs with ONE request. Same order as `texts`.
+
+    An entry is None when the answer for that paragraph was missing or invalid;
+    the caller decides what to do (e.g. retry it alone with classify()).
+    Raises ValueError only when the whole answer is unusable.
+    """
+    prompt = "\n\n".join(f"Paragraph {i}:\n{t}" for i, t in enumerate(texts, 1))
+    answer = ask_json(prompt, system=SYSTEM_BATCH)
+    labels = answer.get("labels") if isinstance(answer, dict) else None
+    if not isinstance(labels, list):
+        raise ValueError(f"expected {{'labels': [...]}}, got {str(answer)[:200]!r}")
+
+    results: list[list[str] | None] = [None] * len(texts)
+    for item in labels:
+        # Match each answer back to its paragraph by id, never by position in the
+        # list: the model may skip one, and then every later answer would shift.
+        pid = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(pid, int) or not 1 <= pid <= len(texts) or results[pid - 1]:
+            continue  # unknown or repeated id: ignore it
+        try:
+            results[pid - 1] = validate(item)
+        except ValueError:
+            pass  # stays None
+    return results
+
+
 def main() -> None:
     ticker, old_year, new_year = sys.argv[1].upper(), sys.argv[2], sys.argv[3]
     limit = int(sys.argv[4]) if len(sys.argv) > 4 else 5

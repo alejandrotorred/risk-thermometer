@@ -595,3 +595,23 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Step 3: more real quotes, grouped by theme (a data center quote, a tariff quote...).
 2. Vercel deploy (needs an account: ask first). LinkedIn post idea: "supply chain talk is flat, but the worry moved".
+
+### Session 12: plan to scale to the S&P 500 + first steps (built by Claude while I was away) [CODE] [AI] [EXTERNAL]
+- **Plan:** `docs/decisions/004-scale-to-sp500.md` (proposed). Measured: database 21 MB of 500 MB (our data ~0.35 MB per company for 2 years), ~93 paragraphs per company per year, 21% need the LLM. Estimates for 500 companies: ~210 MB (fits), but labelling everything one paragraph per request = ~90 days of free quota, and the website's current queries would download ~150 MB per refresh. Path: 30 → 100 → fix the website queries → 500.
+- **[CODE] `pipeline/companies.csv`:** the company list is now a table file (100 lines: core30, ai-hardware, large). `COMPANIES` still means only the 30 live ones, so nothing else changed. `batch.py --group ai-hardware` runs one group.
+- **[CODE] `pipeline/health.py`:** flags companies whose data looks wrong (too short, not split into paragraphs, years not next to each other, too much "new"). All 30 pass; Dow is flagged.
+- **[AI] Batch labelling:** `classify_many()` sends 10 paragraphs in one request; answers are matched back by id. First test (`eval/batch_test.py`): main topic kept in 90%, exact same topics in 60%, fewer secondary topics (1.8 vs 2.0 per paragraph). Not decided: the baseline run ("single", how much the model disagrees with itself) was stopped by the daily limit.
+- **[CODE] `llm_client` fix:** a 429 that names the DAILY limit now stops at once. Before, it retried 4 times, and retries probably use up requests too.
+- **[EXTERNAL] Stage 1 downloads:** the 70 new companies were downloaded and compared on the laptop only (not in Supabase). Results: see "Stage 1 results" below.
+
+### Concepts
+- **CSV file:** a plain table, one line per row, values separated by commas. `csv.DictReader` turns each line into a dict.
+- **Batching requests:** a free tier that counts requests (not words) rewards packing several items into one request, if the quality stays the same. Always measure that first.
+- **Baseline:** to judge a new method, first measure how much the OLD method disagrees with itself. An LLM asked twice does not always answer the same.
+- **Health check / sanity check:** simple rules that catch broken data automatically, so a person only looks at the flagged cases.
+
+### What comes next
+1. After 08:00 Irish time: `uv run --env-file .env python eval/batch_test.py` (~57 requests) to finish the batch test, then decide batch vs single (rule in decision 004).
+2. Look at the companies flagged by `uv run python pipeline/health.py`.
+3. Answer the 4 questions in decision 004.
+4. Read `docs/security-review-2026-11-17.md` (no serious problems; fix A = remove unused write grants, 5 minutes) and `docs/ideas-value-2026-11-17.md` (top 5 ideas: search by meaning, My companies, AI hardware page, Methodology with accuracy, share cards). Pick what to do.
