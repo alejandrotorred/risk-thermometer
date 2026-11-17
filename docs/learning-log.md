@@ -628,3 +628,20 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Internationalization (i18n):** making a site work in several languages. "i18n" = i, 18 letters, n.
 - **Rewrite vs redirect:** a rewrite shows another page at the same address; a redirect sends the browser to a new address.
 - **Hydration:** the browser "waking up" the server's HTML so it reacts to clicks. Server and browser must draw the same thing.
+
+### Session 13: Supply chain page, step 3: "In their own words" [CODE]
+- **Lesson first (run in Node):** (1) a pattern with the `g` flag remembers where its last match ended (`lastIndex`), so `.test()` on the next text can wrongly say `false`; the fix is a copy of the pattern without `g`. (2) `split()` with a capture group `( )` keeps the matched words in the list: text, match, text, match... so the matches are always at odd positions, which is how the highlight works.
+- **What:** under the "How the worry changed" chart, two real 10-K paragraphs per theme (data centers, tariffs, export controls), each from a different company, with the counted words highlighted. `getSupplyQuotes()` in `web/lib/data.ts` picks them (readable length first, then new > rewritten > same; when equal, the company used less wins, so Nvidia does not fill the whole section). `web/components/ThemeQuotes.tsx` shows them.
+- **Language:** the component was written before the EN / ES switch, so it was updated to take `lang`: labels from `lib/i18n.tsx` (reused the Risks page words, added `quotesText` and `rewritten`), company links keep `/es`, quotes stay in English with `lang="en"`.
+- **Checked:** `tsc` + ESLint clean; English at desktop width and Spanish at 375 px: 6 quotes, 10 highlights, no sideways scroll, no console errors.
+- **Found:** Intel's "data centers" quote is about hackers, not supply chains. Word matching finds words, not meaning.
+
+### Concepts
+- **`lastIndex`:** the memory of a `g` pattern. Useful for "find every match", a trap for "does this text match?".
+- **Capture group in `split()`:** brackets keep what was matched.
+- **Words vs meaning:** a word count is easy to check, but a matching word can sit in an unrelated paragraph. Meaning needs the topic labels (LLM) or embeddings.
+
+### What comes next
+1. Decide on the off-topic quotes (see above).
+2. Vercel deploy (needs an account: ask first).
+3. After 08:00 Irish time: finish the batch labelling test.

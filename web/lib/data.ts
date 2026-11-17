@@ -354,3 +354,70 @@ export async function getSupplyShift(): Promise<{ themes: ThemeShift[]; companie
     })),
   };
 }
+
+/** One theme's quotes on the Supply chain page ("In their own words", step 3). */
+export type ThemeQuotes = { name: string; plain: string; quotes: Example[] };
+
+const QUOTES_PER_THEME = 2;
+
+/**
+ * For the Supply chain page: up to 2 real paragraphs per theme (data centers, tariffs,
+ * export controls), from each company's latest 10-K, each from a different company.
+ * [CODE] Same word patterns as "How the worry changed" (lib/supply-themes.ts), no AI.
+ * Which ones? Same score as getTopicExamples (readable length, then fresh). When two
+ * paragraphs are equally good, the company we have used LESS wins: Nvidia matches every
+ * theme, and without this it would fill the whole section.
+ */
+export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
+  "use cache";
+  cacheLife("hours");
+
+  const byFiling = await latestFilings();
+
+  // 1. All body paragraphs of the latest 10-Ks, with this year's comparison status.
+  type Row = { id: number; filing_id: number; text: string; status: Status | null };
+  const rows: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("paragraphs")
+      .select("id, filing_id, text, diff:paragraph_diff!new_paragraph_id(status)")
+      .in("filing_id", [...byFiling.keys()])
+      .eq("kind", "body")
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw new Error(`getSupplyQuotes: ${error.message}`);
+    rows.push(...data.map((r) => ({ id: r.id, filing_id: r.filing_id, text: r.text, status: one(r.diff)?.status ?? null })));
+    if (data.length < 1000) break;
+  }
+
+  // 2. For each theme, pick the best paragraphs. `used` counts quotes per company across themes.
+  const used = new Map<string, number>();
+  const result: ThemeQuotes[] = [];
+  for (const theme of SUPPLY_THEMES.filter((t) => t.quotes)) {
+    // A new RegExp WITHOUT the "g" flag: a "g" pattern remembers where its last match ended
+    // (lastIndex), so calling .test() again on the next paragraph can wrongly say "no".
+    const re = new RegExp(theme.pattern.source, "i");
+    const candidates = rows
+      .filter((r) => re.test(r.text))
+      .map((r) => {
+        const fresh = r.status === "new" ? 0 : r.status === "changed" ? 1 : 2;
+        const readable = r.text.length >= 250 && r.text.length <= 900 ? 0 : 1;
+        return { ...r, ticker: byFiling.get(r.filing_id)!.ticker, score: readable * 10 + fresh };
+      });
+
+    const picked: Example[] = [];
+    while (picked.length < QUOTES_PER_THEME) {
+      const left = candidates.filter((c) => !picked.some((p) => p.ticker === c.ticker));
+      if (left.length === 0) break;
+      // Lowest first: better score, then company used less, then fixed order (never shuffles).
+      const best = left.toSorted(
+        (a, b) => a.score - b.score || (used.get(a.ticker) ?? 0) - (used.get(b.ticker) ?? 0) || a.id - b.id,
+      )[0];
+      const { filing } = byFiling.get(best.filing_id)!;
+      picked.push({ ticker: best.ticker, year: filing.year, url: filing.url, text: best.text, status: best.status });
+      used.set(best.ticker, (used.get(best.ticker) ?? 0) + 1);
+    }
+    result.push({ name: theme.name, plain: theme.plain, quotes: picked });
+  }
+  return result;
+}

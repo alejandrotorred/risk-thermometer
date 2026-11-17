@@ -238,6 +238,9 @@ const en = {
     legendNot: (n: number) => `Does not mention it (${n})`,
     sectorNew: (n: number, of: number) => `${n} of ${of} new`,
     what: ["does not mention it", "mentions it, nothing new", "added new text this year"],
+    quotesText:
+      "Real paragraphs from this year's 10‑Ks, two per theme, each from a different company. The highlighted words are the ones counted in the chart above.",
+    rewritten: "Rewritten this year",
     nothingNew: (
       <>
         {b("What “nothing new” means.")} The company did not add a new supply chain paragraph this
@@ -494,6 +497,9 @@ const es: Dict = {
     legendNot: (n: number) => `No lo menciona (${n})`,
     sectorNew: (n: number, of: number) => `${n} de ${of} con texto nuevo`,
     what: ["no lo menciona", "lo menciona, nada nuevo", "agregó texto nuevo este año"],
+    quotesText:
+      "Párrafos reales de los 10‑K de este año, dos por tema, cada uno de una empresa distinta. Las palabras resaltadas son las que se cuentan en el gráfico de arriba.",
+    rewritten: "Reescrito este año",
     nothingNew: (
       <>
         {b("Qué significa «nada nuevo».")} La empresa no agregó un párrafo nuevo sobre su cadena de

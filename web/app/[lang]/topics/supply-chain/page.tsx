@@ -1,12 +1,14 @@
 // The Supply chain page: /topics/supply-chain (the folder path IS the web address).
 // The first topic with its own deep page (design.md, section 8; MASTER_PLAN "Supply chain lens").
 // Step 1: takeaway, what it is, and who, with ALL 30 companies visible at once.
-// Step 2: "how the worry changed" (word counts, last year vs this year). Step 3 adds more quotes.
+// Step 2: "how the worry changed" (word counts, last year vs this year).
+// Step 3: "in their own words" (real quotes per theme, the counted words highlighted).
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
 import ShiftChart, { changeOf } from "@/components/ShiftChart";
-import { getSupplyShift, getTopicGrid, type Company } from "@/lib/data";
+import ThemeQuotes from "@/components/ThemeQuotes";
+import { getSupplyQuotes, getSupplyShift, getTopicGrid, type Company } from "@/lib/data";
 import { tileStyle, topicHeat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
 import { dict, localePath, sectorName } from "@/lib/i18n";
@@ -20,7 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SupplyChainPage() {
   // Promise.all: the questions at the same time. getTopicGrid is the same (cached) data as Home.
-  const [grid, shiftEn, lang] = await Promise.all([getTopicGrid(), getSupplyShift(), getLang()]);
+  const [grid, shiftEn, quotes, lang] = await Promise.all([
+    getTopicGrid(),
+    getSupplyShift(),
+    getSupplyQuotes(),
+    getLang(),
+  ]);
+  const nameOf = new Map(grid.companies.map((c) => [c.ticker, c.name]));
   const d = dict(lang);
   const t = d.supply;
   // Theme names and descriptions in the page's language (lib/supply-themes.ts has the English ones).
@@ -120,6 +128,19 @@ export default async function SupplyChainPage() {
           <p className="max-w-[62ch] text-ink-soft">{t.shiftText(shift.companies)}</p>
         </div>
         <ShiftChart themes={shift.themes} />
+      </section>
+
+      {/* Step 3: the chart says HOW MUCH the words grew; the quotes show WHAT companies wrote. */}
+      <section aria-labelledby="quotes" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="quotes" className="text-[clamp(32px,5vw,48px)] leading-none">
+            {d.bars.ownWords}
+          </h2>
+          <p className="max-w-[62ch] text-ink-soft">
+            {t.quotesText} {d.bars.quotesNote}
+          </p>
+        </div>
+        <ThemeQuotes themes={quotes} nameOf={nameOf} lang={lang} />
       </section>
 
       <section aria-labelledby="who" className="flex flex-col gap-6">
