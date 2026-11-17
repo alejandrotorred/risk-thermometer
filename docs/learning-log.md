@@ -635,13 +635,16 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Language:** the component was written before the EN / ES switch, so it was updated to take `lang`: labels from `lib/i18n.tsx` (reused the Risks page words, added `quotesText` and `rewritten`), company links keep `/es`, quotes stay in English with `lang="en"`.
 - **Checked:** `tsc` + ESLint clean; English at desktop width and Spanish at 375 px: 6 quotes, 10 highlights, no sideways scroll, no console errors.
 - **Found:** Intel's "data centers" quote is about hackers, not supply chains. Word matching finds words, not meaning.
+- **Fixed with the topic labels [AI], measured first:** of the paragraphs that match a theme word, only some are labelled `supply-chain` (data centers 23 of 69, tariffs 17 of 92, export controls 10 of 47; many are not labelled yet). Surprise: the Intel hacker paragraph IS labelled `supply-chain` (next to `cybersecurity`), and no paragraph has `supply-chain` as its only label, so "fewer labels wins" would not help. The database also does not say which label is the main one. **Decision (mine):** a quote needs the `supply-chain` label and must NOT have `cybersecurity`. Each theme still has 6-8 companies to choose from. New quotes: Nvidia + American Tower (power for data centers), Amazon + Apple (tariffs), P&G + Nvidia (export controls).
 
 ### Concepts
 - **`lastIndex`:** the memory of a `g` pattern. Useful for "find every match", a trap for "does this text match?".
 - **Capture group in `split()`:** brackets keep what was matched.
 - **Words vs meaning:** a word count is easy to check, but a matching word can sit in an unrelated paragraph. Meaning needs the topic labels (LLM) or embeddings.
+- **Combining [CODE] and [AI] filters:** the word pattern says WHICH theme, the AI label says the paragraph is really ABOUT supply chains. Each one alone makes mistakes the other catches.
+- **Multi-label without a main label:** "has label X" is weaker than "is mainly about X". A later improvement: ask the AI to put the main topic first and store it.
 
 ### What comes next
-1. Decide on the off-topic quotes (see above).
-2. Vercel deploy (needs an account: ask first).
-3. After 08:00 Irish time: finish the batch labelling test.
+1. Vercel deploy (needs an account: ask first).
+2. After 08:00 Irish time: finish the batch labelling test.
+3. Later: store a "main topic" per paragraph (prompt change + new column), for better quotes and examples.

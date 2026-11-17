@@ -363,7 +363,8 @@ const QUOTES_PER_THEME = 2;
 /**
  * For the Supply chain page: up to 2 real paragraphs per theme (data centers, tariffs,
  * export controls), from each company's latest 10-K, each from a different company.
- * [CODE] Same word patterns as "How the worry changed" (lib/supply-themes.ts), no AI.
+ * [CODE] Same word patterns as "How the worry changed" (lib/supply-themes.ts), plus the
+ * [AI] supply-chain label, so the quote is really about supply chains (step 1b).
  * Which ones? Same score as getTopicExamples (readable length, then fresh). When two
  * paragraphs are equally good, the company we have used LESS wins: Nvidia matches every
  * theme, and without this it would fill the whole section.
@@ -374,21 +375,37 @@ export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
 
   const byFiling = await latestFilings();
 
-  // 1. All body paragraphs of the latest 10-Ks, with this year's comparison status.
-  type Row = { id: number; filing_id: number; text: string; status: Status | null };
+  // 1. All body paragraphs of the latest 10-Ks, with this year's comparison status and
+  //    their topic labels [AI].
+  type Row = { id: number; filing_id: number; text: string; status: Status | null; topics: string[] };
   const rows: Row[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
       .from("paragraphs")
-      .select("id, filing_id, text, diff:paragraph_diff!new_paragraph_id(status)")
+      .select("id, filing_id, text, paragraph_topics(topic), diff:paragraph_diff!new_paragraph_id(status)")
       .in("filing_id", [...byFiling.keys()])
       .eq("kind", "body")
       .order("id")
       .range(from, from + 999);
     if (error) throw new Error(`getSupplyQuotes: ${error.message}`);
-    rows.push(...data.map((r) => ({ id: r.id, filing_id: r.filing_id, text: r.text, status: one(r.diff)?.status ?? null })));
+    rows.push(
+      ...data.map((r) => ({
+        id: r.id,
+        filing_id: r.filing_id,
+        text: r.text,
+        status: one(r.diff)?.status ?? null,
+        topics: r.paragraph_topics.map((t) => t.topic),
+      })),
+    );
     if (data.length < 1000) break;
   }
+
+  // 1b. A matching WORD is not enough: "data centers" also appears in paragraphs about hackers.
+  //     So a quote must also be labelled supply-chain by the AI. The label alone is not enough
+  //     either (Intel's hacker paragraph has it, next to cybersecurity, and the database does not
+  //     say which label is the main one), so cybersecurity paragraphs are skipped.
+  //     Measured 2026-11-17: each theme still has 6-8 companies to choose from.
+  const onTopic = rows.filter((r) => r.topics.includes("supply-chain") && !r.topics.includes("cybersecurity"));
 
   // 2. For each theme, pick the best paragraphs. `used` counts quotes per company across themes.
   const used = new Map<string, number>();
@@ -397,7 +414,7 @@ export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
     // A new RegExp WITHOUT the "g" flag: a "g" pattern remembers where its last match ended
     // (lastIndex), so calling .test() again on the next paragraph can wrongly say "no".
     const re = new RegExp(theme.pattern.source, "i");
-    const candidates = rows
+    const candidates = onTopic
       .filter((r) => re.test(r.text))
       .map((r) => {
         const fresh = r.status === "new" ? 0 : r.status === "changed" ? 1 : 2;
