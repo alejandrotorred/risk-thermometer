@@ -10,7 +10,9 @@ Risk Thermometer reads these texts with AI, classifies each risk by topic (tarif
 
 ## Status
 
-🚧 **Sprint 1, Week 1.** The pipeline can download a company's 10-K risk section and compare it with last year's. Follow the progress in [`docs/learning-log.md`](docs/learning-log.md).
+**Live: [risk-thermometer.vercel.app](https://risk-thermometer.vercel.app)** (English and Español).
+
+🚧 **Sprint 1, Week 3.** 30 large US companies, their two latest 10-Ks compared paragraph by paragraph, risks labelled by topic with AI, and a website with Risks, Company and Supply chain pages. Next: a live feed of risk events from 8-K filings, and scaling to the S&P 500. Follow the progress in [`docs/learning-log.md`](docs/learning-log.md).
 
 ## How it will work
 

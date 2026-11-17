@@ -674,3 +674,12 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Pushed** the 25 local commits to the private GitHub repo; Vercel builds from there.
 - **Vercel setup (by me):** Hobby account, access to this one repository only, Root Directory = `web` (Vercel first suggested a "multi-service" setup with our Python pipeline: not needed, the pipeline does not run on Vercel), two environment variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, type Config).
 - **Error met: "Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL".** The code compiled fine; the build failed when a page first asked the database, because the URL value in Vercel was not a clean link. Fix: delete both variables and add them again with the exact values from `web/.env.local`. Lesson: "Secret" variables can't be read back, so a typo is invisible; non-secret values (a URL, a read-only key) can be "Config".
+- **Result:** second build passed (1 min 11 s). **Live at https://risk-thermometer.vercel.app.** Checked: Home, Risks, Supply chain and a company page in English and Spanish all answer 200, a fake company gives 404, phone width (375 px) has no sideways scroll. Every `git push` to `main` now deploys automatically.
+
+### Concepts
+- **Build time vs run time:** Next.js builds the pages in advance on Vercel's machine, so the database must be reachable DURING the build; a wrong variable breaks the build, not only the visit.
+- **Continuous deployment:** push → Vercel builds → live in about a minute.
+
+### What comes next
+1. LinkedIn post #3: the live link + a short video.
+2. 8-K feed step 2: Supabase table `risk_events` + loader.

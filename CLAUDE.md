@@ -59,4 +59,4 @@ risk-thermometer/
 ```
 
 ## Current phase
-Sprint 1, Week 3: database and first website online (update this line every week).
+Sprint 1, Week 3: database and first website online (live since 2026-11-17 at risk-thermometer.vercel.app). Update this line every week.
