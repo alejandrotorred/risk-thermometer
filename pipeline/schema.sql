@@ -2,6 +2,7 @@
 --
 -- How to run it (once): Supabase dashboard -> SQL Editor -> New query ->
 -- paste this whole file -> Run. Design explained in docs/lessons/04-databases-sql.md.
+-- The 8-K risk events tables are in schema_events.sql.
 --
 --   companies --< filings --< paragraphs --< paragraph_topics >-- topics
 --                                  |

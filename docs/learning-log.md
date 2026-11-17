@@ -683,3 +683,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. LinkedIn post #3: the live link + a short video.
 2. 8-K feed step 2: Supabase table `risk_events` + loader.
+
+### Session 16: 8-K feed step 2, the Supabase tables and loader [CODE]
+- **What:** three new tables (`pipeline/schema_events.sql`): `event_types` (item → label, filled from `RISK_ITEMS` in `events.py`, like `topics`), `risk_events` (one row per 8-K, unique on the SEC accession number, item numbers stored as an array like `{1.02,4.02}`), `event_days` (how many 8-Ks we checked each day, how many failed). `pipeline/load_events.py` copies `data/processed/events/*.json` into them: upserts, one transaction per day.
+- **Choice:** no ticker column. The website joins `risk_events.cik` to `companies.cik` (all 30 of our companies have a CIK in the database), so the link to "our" companies can never go stale.
+- **Security:** RLS with a read-only rule, and the public roles get only `SELECT` on these tables (fix A from the security review, for the new tables only; the old tables still have the extra grants).
+- **Checked:** 70 events loaded; a second run gave the same 70 (no duplicates); counts per item match decision 005 exactly; acting as the public role, reading works and inserting is refused ("permission denied").
+
+### Concepts
+- **Array column (`text[]`):** a list inside one cell. `items && '{4.02,1.03}'` means "shares any item with this list"; a GIN index makes that fast.
+- **Join instead of copy:** keep a fact in one place (the ticker in `companies`) and connect tables by a shared ID (CIK) when reading.
+- **Testing permissions:** `set local role anon` inside a transaction that is rolled back = "pretend to be the website" without changing anything.
+
+### What comes next
+1. 8-K feed step 3: "Risk events: live" on Home, a timeline on company pages, "they warned us" for our companies.
+2. Apply fix A (revoke write grants) to the old six tables too.
+3. LinkedIn post #3: the live link + a short video.

@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted** (2026-11-17). Scope chosen by the owner: **all US public companies**.
 - **Idea:** E1 in `docs/ideas-value-2026-11-17.md`.
-- **Built so far:** `pipeline/events.py` (step 1 below). Nothing in Supabase or the website yet.
+- **Built so far:** `pipeline/events.py` (step 1) and the Supabase tables + loader (step 2: `pipeline/schema_events.sql`, `pipeline/load_events.py`). Nothing on the website yet.
 
 ## In one paragraph
 
@@ -53,7 +53,7 @@ Choices:
 ## Next steps
 
 1. ~~`pipeline/events.py`: find and save the risk events per day~~ (done, 2026-11-17).
-2. Supabase table `risk_events` (company name, CIK, ticker if we cover it, filed date, items, link) + loader.
+2. ~~Supabase tables `event_types`, `risk_events` (one row per 8-K, items as an array), `event_days` (8-Ks checked per day) + loader~~ (done, 2026-11-17: 70 events, 4 days). No ticker column: the site joins `risk_events.cik` to `companies.cik`, so it never goes stale.
 3. Website: feed on Home ("Risk events: live"), timeline on company pages, "they warned us" link for covered companies (needs a CIK for each of our companies: `companies.csv` has a `cik` column, mostly empty today).
 4. GitHub Action every hour (with the nightly pipeline, Week 4 plan).
 5. Later: 8.01 with AI, and the event study with share prices (idea E2).
