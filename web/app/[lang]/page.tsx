@@ -1,13 +1,15 @@
-// The Home page: /. The thermal grid is the hero; then how a reading is made; then every company.
+// The Home page: /. The thermal grid is the hero; then the live 8-K risk events; then how a
+// reading is made; then every company.
 import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
+import EventFeed from "@/components/EventFeed";
 import ProgressNote from "@/components/ProgressNote";
-import { getTopicGrid, type Company } from "@/lib/data";
+import { getEventFeed, getTopicGrid, type Company } from "@/lib/data";
 import { dict, localePath, sectorName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
 export default async function Home() {
-  const [grid, lang] = await Promise.all([getTopicGrid(), getLang()]);
+  const [grid, feed, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getLang()]);
   const t = dict(lang).home;
   // A real sequence (it is the pipeline), so numbering the steps is honest here.
   const STEPS = t.steps;
@@ -31,6 +33,11 @@ export default async function Home() {
       <div className="mt-6">
         <ProgressNote labelled={grid.labelled} total={grid.total} />
       </div>
+
+      <section id="events" className="mt-24 scroll-mt-8 border-t border-line pt-10">
+        <h2 className="mb-3 text-[28px] tracking-tight">{dict(lang).events.title}</h2>
+        <EventFeed feed={feed} lang={lang} />
+      </section>
 
       <section id="how" className="mt-24 scroll-mt-8 border-t border-line pt-10">
         <h2 className="mb-8 text-[28px] tracking-tight">{t.howTitle}</h2>

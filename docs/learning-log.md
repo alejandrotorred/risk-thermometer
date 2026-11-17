@@ -699,3 +699,14 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. 8-K feed step 3: "Risk events: live" on Home, a timeline on company pages, "they warned us" for our companies.
 2. Apply fix A (revoke write grants) to the old six tables too.
 3. LinkedIn post #3: the live link + a short video.
+
+### Session 16b: the 8-K feed on Home [CODE]
+- **What:** a new Home section, "Risk events: what just happened" (`web/components/EventFeed.tsx`, data from `getEventFeed()` in `web/lib/data.ts`). It has one chip per event type with its count (click a chip to filter), the newest events first, 8 at a time, and a link to each filing on the SEC site. When the company is one of ours (matched by CIK), it also links to our company page. It has English and Spanish text (`events` in `web/lib/i18n.tsx`) and an honesty note (checked once a day for now; 3.01 can be a simple move to another exchange; 1.05 counts only material cyberattacks).
+- **Choice to review:** the chip colours rank how serious each event type is (red: bankruptcy, "past numbers can't be trusted", material cyberattack; blue: a contract ended). This is an editorial choice, written down in `HEAT` in the component. Green is never used, because none of these events is good news.
+- **Small fixes:** SEC names are often in capitals with a state tag ("CENTURY CASINOS INC /CO/"), so the feed shows "Century Casinos Inc", and the exact SEC name appears when you hover. Dates are read in UTC, so the server and the browser show the same day (no hydration error).
+- **Checked:** the feed shows 70 events in 1,649 filings, the "Bankruptcy" filter shows ESS Tech and Mercer, the Spanish page has no sideways scroll at 375 px (one Spanish label shortened), there are no console errors, and `next build` passes. Not seen yet: the "Our list" link, because none of our 30 companies had an event these days.
+
+### What comes next
+1. Push, so Vercel deploys the feed (ask first).
+2. A GitHub Action that runs `events.py` + `load_events.py` every day (then every hour).
+3. A timeline on company pages + "they warned us".

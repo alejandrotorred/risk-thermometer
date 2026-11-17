@@ -438,3 +438,57 @@ export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
   }
   return result;
 }
+
+// ---- Live 8-K risk events (decision 005) ----
+
+export type RiskEvent = {
+  accession: string;
+  company: string; // as the SEC writes it, e.g. "CENTURY CASINOS INC /CO/"
+  filed: string; // "2026-11-16"
+  items: string[]; // item numbers, e.g. ["1.02", "4.02"]
+  url: string;
+  ticker: string | null; // set when it is one of OUR companies (matched by CIK)
+};
+
+export type EventFeed = {
+  events: RiskEvent[]; // newest first
+  types: { item: string; label: string }[]; // English labels from event_types
+  days: { day: string; n8k: number }[]; // the days we checked, newest first
+};
+
+/** The risk events of the last `daysBack` days we checked, plus what was checked. */
+export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
+  "use cache";
+  cacheLife("hours");
+  const [days, types, companies] = await Promise.all([
+    db.from("event_days").select("day, n_8k").order("day", { ascending: false }).limit(daysBack),
+    db.from("event_types").select("item, label").order("item"),
+    db.from("companies").select("ticker, cik"),
+  ]);
+  for (const r of [days, types, companies]) if (r.error) throw new Error(`getEventFeed: ${r.error.message}`);
+  const since = days.data!.at(-1)?.day;
+  if (!since) return { events: [], types: types.data!, days: [] };
+
+  const { data, error } = await db
+    .from("risk_events")
+    .select("accession_no, cik, company, filed_at, items, url")
+    .gte("filed_at", since)
+    .order("filed_at", { ascending: false })
+    .order("company");
+  if (error) throw new Error(`getEventFeed: ${error.message}`);
+
+  // CIK -> ticker for our companies: the join the database design promised (no copied ticker).
+  const tickerOf = new Map(companies.data!.map((c) => [c.cik, c.ticker]));
+  return {
+    events: data.map((e) => ({
+      accession: e.accession_no,
+      company: e.company,
+      filed: e.filed_at,
+      items: e.items,
+      url: e.url,
+      ticker: tickerOf.get(e.cik) ?? null,
+    })),
+    types: types.data!,
+    days: days.data!.map((d) => ({ day: d.day, n8k: d.n_8k })),
+  };
+}

@@ -251,6 +251,25 @@ const en = {
     // Theme names and plain words come from lib/supply-themes.ts (English).
     themes: {} as Record<string, { name: string; plain: string }>,
   },
+  events: {
+    title: "Risk events: what just happened",
+    intro: (events: number, filings: string, days: number) => (
+      <>
+        The annual report says what <em>could</em> happen. A different filing, the{" "}
+        <b className="font-medium text-ink">8‑K</b>, says what <em>did</em> happen, within 4 working
+        days. We check every 8‑K from every US public company and keep the risk events:{" "}
+        {num(events)} in {num(filings)} filings over the last {days} working days we checked.
+      </>
+    ),
+    all: "All",
+    filter: "Filter by type of event",
+    more: (n: number) => `Show ${n} more`,
+    ours: "Our list",
+    source: "SEC filing",
+    empty: "No events of this type in these days.",
+    note: "Checked once a day for now. A “listing problem or move” can also be a simple move to another stock exchange. A company can report a smaller cyberattack under another item, so “material cyberattack” counts only the serious ones.",
+    itemNames: {} as Record<string, string>, // English labels come from the database
+  },
   shift: {
     lastYear: "Last year's 10‑Ks",
     thisYear: "This year's 10‑Ks",
@@ -513,6 +532,35 @@ const es: Dict = {
       "Export controls": { name: "Controles de exportación", plain: "límites para vender chips y tecnología al exterior" },
       "“Supply chain” itself": { name: "La frase «supply chain»", plain: "las palabras «supply chain» (cadena de suministro)" },
       "COVID / pandemic": { name: "COVID / pandemia", plain: "el último gran golpe a las cadenas de suministro" },
+    },
+  },
+  events: {
+    title: "Eventos de riesgo: lo que acaba de pasar",
+    intro: (events: number, filings: string, days: number) => (
+      <>
+        El informe anual dice lo que <em>podría</em> pasar. Otro documento, el{" "}
+        <b className="font-medium text-ink">8‑K</b>, dice lo que <em>pasó</em>, en un plazo de 4 días
+        hábiles. Revisamos cada 8‑K de cada empresa que cotiza en EE. UU. y guardamos los eventos de
+        riesgo: {num(events)} en {num(filings)} documentos en los últimos {days} días hábiles revisados.
+      </>
+    ),
+    all: "Todos",
+    filter: "Filtrar por tipo de evento",
+    more: (n: number) => `Ver ${n} más`,
+    ours: "En nuestra lista",
+    source: "Documento en la SEC",
+    empty: "No hay eventos de este tipo en estos días.",
+    note: "Por ahora se revisa una vez al día. Un “problema o cambio de bolsa” también puede ser un simple traslado a otra bolsa. Una empresa puede informar un ciberataque menor bajo otro apartado, así que “ciberataque grave” cuenta solo los serios.",
+    itemNames: {
+      "1.02": "Terminó un contrato importante",
+      "1.03": "Quiebra",
+      "1.05": "Ciberataque grave",
+      "2.04": "Una deuda venció antes de tiempo",
+      "2.05": "Reestructuración o cierre",
+      "2.06": "Gran pérdida de valor de algo que posee",
+      "3.01": "Problema o cambio de bolsa",
+      "4.01": "Cambio de auditor",
+      "4.02": "Cuentas pasadas no confiables",
     },
   },
   shift: {
