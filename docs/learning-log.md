@@ -602,7 +602,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **[CODE] `pipeline/health.py`:** flags companies whose data looks wrong (too short, not split into paragraphs, years not next to each other, too much "new"). All 30 pass; Dow is flagged.
 - **[AI] Batch labelling:** `classify_many()` sends 10 paragraphs in one request; answers are matched back by id. First test (`eval/batch_test.py`): main topic kept in 90%, exact same topics in 60%, fewer secondary topics (1.8 vs 2.0 per paragraph). Not decided: the baseline run ("single", how much the model disagrees with itself) was stopped by the daily limit.
 - **[CODE] `llm_client` fix:** a 429 that names the DAILY limit now stops at once. Before, it retried 4 times, and retries probably use up requests too.
-- **[EXTERNAL] Stage 1 downloads:** the 70 new companies were downloaded and compared on the laptop only (not in Supabase). Results: see "Stage 1 results" below.
+- **[EXTERNAL] Stage 1 downloads:** the 70 new companies were downloaded and compared on the laptop only (not in Supabase): 70 of 70 ok in ~70 minutes, 7,668 paragraphs, 23% new or changed. Health check: 97 of 101 healthy; Wells Fargo keeps its risks in a separate exhibit (needs new code), Eaton and Union Pacific need a look. Details in decision 004.
 
 ### Concepts
 - **CSV file:** a plain table, one line per row, values separated by commas. `csv.DictReader` turns each line into a dict.
@@ -612,7 +612,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### What comes next
 1. After 08:00 Irish time: `uv run --env-file .env python eval/batch_test.py` (~57 requests) to finish the batch test, then decide batch vs single (rule in decision 004).
-2. Look at the companies flagged by `uv run python pipeline/health.py`.
+2. Look at the companies flagged by `uv run python pipeline/health.py` (WFC, ETN, UNP), then decide whether to load the 100 companies into Supabase (`load_db.py --group` does not exist yet; pass tickers).
 3. Answer the 4 questions in decision 004.
 4. Read `docs/security-review-2026-11-17.md` (no serious problems; fix A = remove unused write grants, 5 minutes) and `docs/ideas-value-2026-11-17.md` (top 5 ideas: search by meaning, My companies, AI hardware page, Methodology with accuracy, share cards). Pick what to do.
 

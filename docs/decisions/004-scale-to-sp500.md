@@ -117,6 +117,23 @@ Choices Claude made, all easy to change:
 - **Batch labelling:** `classify_many()` in `pipeline/classify.py` (answers are matched back to paragraphs by id, never by position) and the test `eval/batch_test.py`.
 - **Nothing was loaded into Supabase** and nothing in `web/` changed. The new companies exist only on the laptop (`data/`).
 
+### Stage 1 downloads: results (2026-11-17, laptop only, nothing in Supabase)
+
+| | ai-hardware (34) | large (36) |
+|---|---|---|
+| Downloaded and compared | 34, 0 errors | 36, 0 errors |
+| Paragraphs (latest 10-K) | 4,295 (avg 126: chip companies write long risk sections) | 3,373 (avg 94) |
+| New + changed (need the LLM) | 1,043 (24%) | 730 (22%) |
+| Mention AI more than the year before | 28 of 34 | 30 of 36 |
+
+- **Time:** ~70 minutes for 70 companies (~1 minute each, one at a time, SEC limit never close). So 400 more ≈ 7 hours overnight.
+- **Disk:** `data/raw` 17 MB + `data/processed` 23 MB for all 100 companies.
+- **LLM work for the 70 new companies:** 1,773 new/changed paragraphs (~4 days single, <1 day in batches of 10); all 7,668 paragraphs for "% of companies" ≈ 15 days single, ~2 days in batches.
+- **Health check (`pipeline/health.py`): 97 of 101 healthy.** Needs a look:
+  - **WFC (Wells Fargo):** its 10-K only says the risks are "incorporated by reference" from the *Annual Report to Shareholders* (exhibit 13). Needs extra download code (read the exhibit). Some other banks do the same, so expect a few more at 500.
+  - **ETN (Eaton), UNP (Union Pacific):** more than half the paragraphs are "new"; the risk section about doubled (ETN 14k → 27k characters, UNP 33k → 60k). Maybe real (UNP: merger risks), maybe the older year was cut short. Read both before loading them.
+  - **DOW:** known failure from Week 2.
+
 ### Batch labelling test: first result (incomplete)
 
 50 already-labelled paragraphs from 16 companies, labelled again in 5 requests of 10 (`eval/results/batch_test.json`):
