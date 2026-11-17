@@ -2,15 +2,31 @@
   "model": "gemini-3.5-flash-lite",
   "seed": 42,
   "date": "2026-11-17",
-  "stopped": "batch25: rate limit still reached after 4 tries: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 5h45m58.248424104s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '20758s'}]}}",
+  "stopped": null,
   "scores": {
     "batch10": {
       "paragraphs": 50,
       "missing_or_invalid": 1,
-      "exact_same_topics_pct": 60.0,
+      "exact_same_topics_pct": 58.0,
       "main_topic_kept_pct": 90.0,
-      "at_least_one_shared_pct": 98.0,
-      "avg_jaccard": 0.796
+      "at_least_one_shared_pct": 96.0,
+      "avg_jaccard": 0.787
+    },
+    "batch25": {
+      "paragraphs": 50,
+      "missing_or_invalid": 1,
+      "exact_same_topics_pct": 52.0,
+      "main_topic_kept_pct": 92.0,
+      "at_least_one_shared_pct": 96.0,
+      "avg_jaccard": 0.741
+    },
+    "single": {
+      "paragraphs": 50,
+      "missing_or_invalid": 0,
+      "exact_same_topics_pct": 80.0,
+      "main_topic_kept_pct": 100.0,
+      "at_least_one_shared_pct": 100.0,
+      "avg_jaccard": 0.913
     }
   },
   "paragraphs": [
@@ -27,6 +43,16 @@
         "geopolitics",
         "tariffs-trade"
       ],
+      "batch25": [
+        "regulation-legal",
+        "tariffs-trade",
+        "geopolitics"
+      ],
+      "single": [
+        "regulation-legal",
+        "tariffs-trade",
+        "geopolitics"
+      ],
       "text": "Laws and regulations in any of these and other areas and changes in judicial and agency interpretation or regulatory priorities, actions or initiatives (or, if applicable, private litigation to enforce such laws and regulations), as well as an increasingly unpredictable regulatory landscape, require"
     },
     {
@@ -37,6 +63,13 @@
       ],
       "batch10": [
         "financial"
+      ],
+      "batch25": [
+        "financial"
+      ],
+      "single": [
+        "financial",
+        "competition"
       ],
       "text": "The weakening of foreign currencies relative to the U.S. dollar adversely affects the U.S. dollar value of the Company’s foreign currency–denominated sales and earnings, and generally leads the Company to raise international pricing, potentially reducing demand for the Company’s products. In some ci"
     },
@@ -49,7 +82,14 @@
       ],
       "batch10": [
         "competition",
-        "supply-chain",
+        "supply-chain"
+      ],
+      "batch25": [
+        "competition",
+        "supply-chain"
+      ],
+      "single": [
+        "competition",
         "financial"
       ],
       "text": "The substantial majority of our revenue is generated from advertising on mobile devices. There is no guarantee that popular mobile devices will continue to feature our products, or that mobile device users will continue to use our products rather than competing products. We are dependent on the inte"
@@ -61,6 +101,12 @@
         "regulation-legal"
       ],
       "batch10": [
+        "regulation-legal"
+      ],
+      "batch25": [
+        "regulation-legal"
+      ],
+      "single": [
         "regulation-legal"
       ],
       "text": "A failure or perceived failure to appropriately address conflicts of interest or fiduciary obligations could result in customer dissatisfaction, litigation and penalties, as well as heightened regulatory scrutiny and enforcement actions, all of which could lead to lost revenue, higher operating cost"
@@ -76,6 +122,14 @@
         "regulation-legal",
         "financial"
       ],
+      "batch25": [
+        "regulation-legal",
+        "financial"
+      ],
+      "single": [
+        "regulation-legal",
+        "financial"
+      ],
       "text": "Regulatory initiatives outside the U.S. have required and could in the future require JPMorganChase to significantly modify its operations or legal entity structure in the places in which those initiatives are implemented, such as requirements for:\n•establishing locally-based intermediate holding co"
     },
     {
@@ -85,6 +139,12 @@
         "talent-labor"
       ],
       "batch10": [
+        "talent-labor"
+      ],
+      "batch25": [
+        "talent-labor"
+      ],
+      "single": [
         "talent-labor"
       ],
       "text": "Our performance and future success depends in large part upon the continued service of key technical leads as well as members of our senior management team. For instance, Sundar Pichai is critical to the overall management of Alphabet and its subsidiaries and plays an important role in the developme"
@@ -97,7 +157,15 @@
         "competition"
       ],
       "batch10": [
-        "innovation-rd",
+        "financial",
+        "innovation-rd"
+      ],
+      "batch25": [
+        "financial",
+        "competition"
+      ],
+      "single": [
+        "financial",
         "competition"
       ],
       "text": "We also make investments in existing or new businesses, including investments in international expansion of our business and in new business lines. For example, in recent years, we have expanded our fleet of cruise ships, with announced plans for further fleet expansion, and increased investment in "
@@ -115,6 +183,16 @@
         "product-quality",
         "talent-labor"
       ],
+      "batch25": [
+        "product-quality",
+        "supply-chain",
+        "talent-labor"
+      ],
+      "single": [
+        "innovation-rd",
+        "supply-chain",
+        "regulation-legal"
+      ],
       "text": "The introduction of new aircraft programs and/or derivatives, such as the 777X, 737-7 and 737-10, takes years and involves significant risks associated with meeting development, testing, certification, and production schedules. We follow the lead of the FAA as we work through the certification proce"
     },
     {
@@ -130,6 +208,12 @@
         "artificial-intelligence",
         "geopolitics"
       ],
+      "batch25": null,
+      "single": [
+        "cybersecurity",
+        "artificial-intelligence",
+        "geopolitics"
+      ],
       "text": "Individuals, groups of hackers and sophisticated organizations, including nation-states and nation-state-supported actors, and other threat actors have engaged and are expected to continue to engage in cyber-attacks. Additionally, some actors are using AI technology to launch more automated, targete"
     },
     {
@@ -139,6 +223,12 @@
         "tax"
       ],
       "batch10": [
+        "tax"
+      ],
+      "batch25": [
+        "tax"
+      ],
+      "single": [
         "tax"
       ],
       "text": "The Company is subject to changes in tax rates, the adoption of new U.S. or international tax legislation and exposure to additional tax liabilities."
@@ -154,6 +244,14 @@
         "supply-chain",
         "energy-commodities"
       ],
+      "batch25": [
+        "supply-chain",
+        "energy-commodities"
+      ],
+      "single": [
+        "supply-chain",
+        "energy-commodities"
+      ],
       "text": "The Company currently obtains certain components from single or limited sources, which exposes it to significant supply and pricing risks. In addition, many components, including those that are available from multiple sources, are at times subject to industry-wide shortages and significant commodity"
     },
     {
@@ -163,7 +261,17 @@
         "talent-labor"
       ],
       "batch10": [
-        "talent-labor"
+        "talent-labor",
+        "financial"
+      ],
+      "batch25": [
+        "talent-labor",
+        "macroeconomy",
+        "regulation-legal"
+      ],
+      "single": [
+        "talent-labor",
+        "financial"
       ],
       "text": "With approximately 231,000 employees, the success of our businesses is substantially affected by our ability to attract and retain a workforce with the necessary skills for our varied businesses, including executing successfully on succession planning for the talent at all levels necessary to advanc"
     },
@@ -177,6 +285,14 @@
       "batch10": [
         "intellectual-property"
       ],
+      "batch25": [
+        "intellectual-property",
+        "product-quality"
+      ],
+      "single": [
+        "intellectual-property",
+        "regulation-legal"
+      ],
       "text": "We are typically engaged in a number of disputes involving IP rights. Claims that our products, technologies or processes infringe the IP rights of others, regardless of their merits, cause us to incur large costs to respond to, defend and resolve the claims, and they divert the efforts and attentio"
     },
     {
@@ -187,8 +303,16 @@
         "macroeconomy"
       ],
       "batch10": [
+        "financial",
+        "macroeconomy"
+      ],
+      "batch25": [
         "macroeconomy",
         "financial"
+      ],
+      "single": [
+        "financial",
+        "macroeconomy"
       ],
       "text": "Furthermore, any significant and sustained deterioration in market conditions could reduce fee revenue due to lower transaction volumes, including when clients are unwilling or unable to refinance their outstanding debt obligations. Additionally, the profitability of JPMorganChase’s capital markets "
     },
@@ -202,6 +326,15 @@
       "batch10": [
         "regulation-legal",
         "climate-environment"
+      ],
+      "batch25": [
+        "regulation-legal",
+        "climate-environment"
+      ],
+      "single": [
+        "climate-environment",
+        "regulation-legal",
+        "supply-chain"
       ],
       "text": "Our ability to achieve, or make sufficient progress toward, any of our CRS objectives is subject to numerous risks, many of which are outside of our control, including the evolving legal and regulatory landscape for CRS tracking, reporting and disclosure as well as the actions of suppliers, partners"
     },
@@ -217,6 +350,15 @@
         "competition",
         "macroeconomy"
       ],
+      "batch25": [
+        "competition",
+        "macroeconomy"
+      ],
+      "single": [
+        "competition",
+        "macroeconomy",
+        "other"
+      ],
       "text": "The Company has invested and will continue to invest in programs to enhance reseller sales, including staffing selected resellers’ stores with Company employees and contractors, improving product placement displays, and developing and making digital marketing assets available to resellers. These pro"
     },
     {
@@ -229,6 +371,15 @@
       ],
       "batch10": [
         "cybersecurity",
+        "tariffs-trade"
+      ],
+      "batch25": [
+        "cybersecurity",
+        "tariffs-trade"
+      ],
+      "single": [
+        "cybersecurity",
+        "supply-chain",
         "tariffs-trade"
       ],
       "text": "Mitigation techniques designed to address security vulnerabilities in our products, including software and firmware updates or other preventative measures, are not always available on a timely basis—or at all—and at times do not operate as intended or effectively resolve vulnerabilities for all appl"
@@ -244,6 +395,15 @@
         "tariffs-trade",
         "geopolitics"
       ],
+      "batch25": [
+        "tariffs-trade",
+        "geopolitics"
+      ],
+      "single": [
+        "tariffs-trade",
+        "geopolitics",
+        "regulation-legal"
+      ],
       "text": "In August 2025, the USG granted licenses that would allow us to ship certain H20 products to certain China-based customers. We generated approximately $60 million in H20 revenue under those licenses. USG officials expressed an expectation that the USG will receive 15% or more of the revenue generate"
     },
     {
@@ -253,6 +413,12 @@
         "financial"
       ],
       "batch10": [
+        "financial"
+      ],
+      "batch25": [
+        "financial"
+      ],
+      "single": [
         "financial"
       ],
       "text": "The Company cannot predict the effect of the planned separation on the trading price of shares of its common stock, and market value of shares of its common stock may be less than, equal to or greater than the market value of shares of its common stock prior to the planned separation. In addition, t"
@@ -270,6 +436,15 @@
         "supply-chain",
         "competition"
       ],
+      "batch25": [
+        "tariffs-trade",
+        "supply-chain"
+      ],
+      "single": [
+        "tariffs-trade",
+        "supply-chain",
+        "competition"
+      ],
       "text": "The USG already imposed export controls restricting certain gaming GPUs, and if the USG expands such controls to restrict additional gaming products, it may disrupt a significant portion of our supply and distribution chain and negatively impact sales of such products to markets outside China, inclu"
     },
     {
@@ -279,6 +454,13 @@
         "financial"
       ],
       "batch10": [
+        "financial"
+      ],
+      "batch25": [
+        "financial",
+        "talent-labor"
+      ],
+      "single": [
         "financial"
       ],
       "text": "We may pay substantial amounts of cash or incur debt to pay for acquisitions or other strategic transactions, which has occurred in the past and could adversely affect our liquidity. The incurrence of indebtedness also results in increased fixed obligations and increased interest expense, and could "
@@ -294,6 +476,14 @@
         "supply-chain",
         "energy-commodities"
       ],
+      "batch25": [
+        "supply-chain",
+        "energy-commodities"
+      ],
+      "single": [
+        "supply-chain",
+        "energy-commodities"
+      ],
       "text": "Any of the foregoing can result in supply shortages and price increases that can materially adversely affect the Company’s business, revenue, costs, gross margin, results of operations, financial condition and stock price."
     },
     {
@@ -305,6 +495,15 @@
         "energy-commodities"
       ],
       "batch10": [
+        "supply-chain",
+        "artificial-intelligence"
+      ],
+      "batch25": [
+        "energy-commodities",
+        "supply-chain",
+        "artificial-intelligence"
+      ],
+      "single": [
         "supply-chain",
         "artificial-intelligence",
         "energy-commodities"
@@ -323,6 +522,15 @@
         "geopolitics",
         "tariffs-trade"
       ],
+      "batch25": [
+        "supply-chain",
+        "tariffs-trade",
+        "geopolitics"
+      ],
+      "single": [
+        "supply-chain",
+        "geopolitics"
+      ],
       "text": "Finally, our business depends on our ability to receive consistent and reliable supply from our overseas partners, especially in Taiwan and South Korea. Any new restrictions that negatively impact our ability to receive supply of components, parts, or services from Taiwan and South Korea, would nega"
     },
     {
@@ -333,6 +541,14 @@
         "regulation-legal"
       ],
       "batch10": [
+        "cybersecurity",
+        "regulation-legal"
+      ],
+      "batch25": [
+        "cybersecurity",
+        "regulation-legal"
+      ],
+      "single": [
         "cybersecurity",
         "regulation-legal"
       ],
@@ -347,6 +563,14 @@
         "regulation-legal"
       ],
       "batch10": [
+        "financial",
+        "regulation-legal"
+      ],
+      "batch25": [
+        "financial",
+        "regulation-legal"
+      ],
+      "single": [
         "financial",
         "regulation-legal",
         "talent-labor"
@@ -366,6 +590,16 @@
         "supply-chain",
         "talent-labor"
       ],
+      "batch25": [
+        "competition",
+        "talent-labor",
+        "supply-chain"
+      ],
+      "single": [
+        "competition",
+        "supply-chain",
+        "talent-labor"
+      ],
       "text": "We have limited experience in the highly competitive and capital-intensive third-party foundry business. As we pursue our strategy to establish Intel Foundry as a major provider of foundry capacity to manufacture semiconductors for others, we face intense competition from well-established competitor"
     },
     {
@@ -376,6 +610,13 @@
         "cybersecurity"
       ],
       "batch10": [
+        "cybersecurity"
+      ],
+      "batch25": [
+        "cybersecurity"
+      ],
+      "single": [
+        "supply-chain",
         "cybersecurity"
       ],
       "text": "Our products operate in conjunction with and are dependent on products and components across a broad ecosystem of third parties. If there is a security vulnerability in one of these components, and if there is a security exploit targeting it, we could experience adverse impacts to our results of ope"
@@ -389,6 +630,13 @@
       "batch10": [
         "regulation-legal"
       ],
+      "batch25": [
+        "regulation-legal",
+        "financial"
+      ],
+      "single": [
+        "regulation-legal"
+      ],
       "text": "Actual and threatened proceedings and investigations increase our costs, divert management resources and disrupt business operations and may negatively impact our reputation and brands. The outcomes of such matters are inherently unpredictable, and determining legal reserves or potential losses from"
     },
     {
@@ -398,8 +646,15 @@
         "competition"
       ],
       "batch10": [
+        "competition"
+      ],
+      "batch25": [
         "competition",
-        "talent-labor"
+        "innovation-rd"
+      ],
+      "single": [
+        "competition",
+        "innovation-rd"
       ],
       "text": "We must continually add new members both to replace canceled memberships and to grow our business beyond our current membership base. Our ability to continue to attract and retain members will depend in part on our ability to consistently provide our members in countries around the globe with compel"
     },
@@ -410,6 +665,12 @@
         "other"
       ],
       "batch10": [
+        "other"
+      ],
+      "batch25": [
+        "other"
+      ],
+      "single": [
         "other"
       ],
       "text": "For an enterprise as large and complex as the Company, a wide range of factors could materially affect future developments and performance. In addition to the factors affecting specific business operations identified in connection with the description of these operations and the financial results of"
@@ -423,6 +684,15 @@
         "regulation-legal"
       ],
       "batch10": null,
+      "batch25": [
+        "financial",
+        "regulation-legal",
+        "talent-labor"
+      ],
+      "single": [
+        "financial",
+        "artificial-intelligence"
+      ],
       "text": "Acquisitions, joint ventures, and strategic alliances could have an adverse effect on our business. We expect to continue making acquisitions and entering into joint ventures and strategic alliances as part of our long-term business strategy. For example, in October 2023 we completed our acquisition"
     },
     {
@@ -437,6 +707,16 @@
         "geopolitics",
         "supply-chain"
       ],
+      "batch25": [
+        "geopolitics",
+        "supply-chain",
+        "regulation-legal"
+      ],
+      "single": [
+        "geopolitics",
+        "tariffs-trade",
+        "supply-chain"
+      ],
       "text": "Abrupt political change, terrorist activity, and armed conflict, such as the conflicts in Ukraine and the Middle East, pose economic and other risks, which may negatively impact our ability to sell to and collect from customers, increase our operating costs, or otherwise disrupt our operations in ma"
     },
     {
@@ -447,8 +727,15 @@
         "macroeconomy"
       ],
       "batch10": [
+        "financial"
+      ],
+      "batch25": [
         "financial",
         "competition"
+      ],
+      "single": [
+        "competition",
+        "macroeconomy"
       ],
       "text": "From time to time, certain of these factors have adversely affected our advertising revenue to varying degrees. The occurrence of any of these or other factors in the future, including our enforcement efforts, could result in a reduction in marketer spend or demand for our ads, which may reduce the "
     },
@@ -462,8 +749,18 @@
       ],
       "batch10": [
         "artificial-intelligence",
+        "cybersecurity",
+        "regulation-legal"
+      ],
+      "batch25": [
+        "artificial-intelligence",
         "regulation-legal",
         "cybersecurity"
+      ],
+      "single": [
+        "artificial-intelligence",
+        "cybersecurity",
+        "regulation-legal"
       ],
       "text": "Third-party developers may also engage in fraudulent, deceptive or illegal conduct that could harm the Company’s business, customers and reputation. Despite the Company’s significant investment in review processes, security measures and other controls designed to prevent abuse of its platforms, some"
     },
@@ -477,7 +774,16 @@
       ],
       "batch10": [
         "health-crises",
-        "macroeconomy"
+        "regulation-legal"
+      ],
+      "batch25": [
+        "health-crises",
+        "regulation-legal"
+      ],
+      "single": [
+        "health-crises",
+        "regulation-legal",
+        "innovation-rd"
       ],
       "text": "We face risks and uncertainties related to our COVID-19 products, including Comirnaty and Paxlovid or any potential future COVID-19 vaccines, treatments or combinations, including, among others, the risk that as the market for COVID-19 products remains endemic and seasonal and/or COVID-19 infection "
     },
@@ -488,6 +794,12 @@
         "tax"
       ],
       "batch10": [
+        "tax"
+      ],
+      "batch25": [
+        "tax"
+      ],
+      "single": [
         "tax"
       ],
       "text": "Further, due to shifting economic and political conditions, tax policies, laws, or rates in various jurisdictions may be subject to significant changes in ways that could harm our financial condition and operating results. For example, various jurisdictions around the world have enacted or are consi"
@@ -502,6 +814,13 @@
       "batch10": [
         "talent-labor"
       ],
+      "batch25": [
+        "talent-labor"
+      ],
+      "single": [
+        "talent-labor",
+        "competition"
+      ],
       "text": "We rely on the continued service of our senior management, including our Co-Chief Executive Officers, Ted Sarandos and Greg Peters, members of our executive team and other key employees.  In our industry, there is substantial and continuous competition for highly-skilled business, product developmen"
     },
     {
@@ -511,6 +830,12 @@
         "intellectual-property"
       ],
       "batch10": [
+        "intellectual-property"
+      ],
+      "batch25": [
+        "intellectual-property"
+      ],
+      "single": [
         "intellectual-property"
       ],
       "text": "We are not always able to discover or determine the extent of any unauthorized use of our proprietary rights. Actions taken by third parties that license our proprietary rights may materially diminish the value of our proprietary rights or reputation. The protection of our intellectual property requ"
@@ -526,6 +851,14 @@
         "regulation-legal",
         "artificial-intelligence"
       ],
+      "batch25": [
+        "regulation-legal",
+        "cybersecurity"
+      ],
+      "single": [
+        "regulation-legal",
+        "artificial-intelligence"
+      ],
       "text": "DMA, DSA, OSA, EU AI Act, the Korean Personal Information Protection Act, and the Indian Digital Personal Data Protection Act. In particular, we are maintaining a comprehensive privacy program in connection with the FTC consent order that includes substantial management and board of directors oversi"
     },
     {
@@ -537,6 +870,12 @@
       "batch10": [
         "tax"
       ],
+      "batch25": [
+        "tax"
+      ],
+      "single": [
+        "tax"
+      ],
       "text": "We may have additional tax liabilities. We are subject to income taxes in the U.S. and many foreign jurisdictions. Significant judgment is required in determining our worldwide provision for income taxes. In the course of our business, there are many transactions and calculations where the ultimate "
     },
     {
@@ -546,6 +885,12 @@
         "talent-labor"
       ],
       "batch10": [
+        "talent-labor"
+      ],
+      "batch25": [
+        "talent-labor"
+      ],
+      "single": [
         "talent-labor"
       ],
       "text": "Changes in our management team, especially those that are unplanned and occur abruptly, can also disrupt our business and adversely affect our results of operations given the long development cycle for semiconductor process technologies and products and the large capital investments over a long time"
@@ -562,6 +907,14 @@
         "macroeconomy",
         "supply-chain"
       ],
+      "batch25": [
+        "supply-chain",
+        "macroeconomy"
+      ],
+      "single": [
+        "supply-chain",
+        "macroeconomy"
+      ],
       "text": "Failures to adequately predict customer demand and consumer spending patterns or otherwise optimize and operate our fulfillment network and data centers successfully from time to time result in excess or insufficient fulfillment or data center capacity, service interruptions, increased costs, and im"
     },
     {
@@ -573,6 +926,13 @@
       "batch10": [
         "competition"
       ],
+      "batch25": [
+        "other"
+      ],
+      "single": [
+        "competition",
+        "other"
+      ],
       "text": "The following is a list of significant customers (representing at least 10% of revenue in any of the last three years) and the percentage of our total revenues for the specified time periods received from these customers:"
     },
     {
@@ -583,6 +943,14 @@
         "regulation-legal"
       ],
       "batch10": [
+        "competition",
+        "regulation-legal"
+      ],
+      "batch25": [
+        "competition",
+        "regulation-legal"
+      ],
+      "single": [
         "competition",
         "regulation-legal"
       ],
@@ -599,7 +967,17 @@
       "batch10": [
         "artificial-intelligence",
         "cybersecurity",
+        "product-quality"
+      ],
+      "batch25": [
+        "artificial-intelligence",
+        "cybersecurity",
         "regulation-legal"
+      ],
+      "single": [
+        "cybersecurity",
+        "artificial-intelligence",
+        "product-quality"
       ],
       "text": "Our products and internal systems rely on software and hardware, including software and hardware developed or maintained internally and/or by third parties (including public cloud providers, AI technologies and services, open source software, and the operating systems and browsers which users rely o"
     },
@@ -616,6 +994,16 @@
         "talent-labor",
         "product-quality"
       ],
+      "batch25": [
+        "supply-chain",
+        "talent-labor",
+        "regulation-legal"
+      ],
+      "single": [
+        "supply-chain",
+        "talent-labor",
+        "regulation-legal"
+      ],
       "text": "The commercial aircraft business is extremely complex, involving extensive coordination and integration with suppliers, highly-skilled labor performed by thousands of employees, and stringent and evolving regulatory requirements and performance and reliability standards. As a result, our ability to "
     },
     {
@@ -626,6 +1014,13 @@
       ],
       "batch10": [
         "financial"
+      ],
+      "batch25": [
+        "financial"
+      ],
+      "single": [
+        "financial",
+        "health-crises"
       ],
       "text": "Our borrowing costs have been and can be affected by short- and long-term debt ratings assigned by nationally recognized ratings agencies that are based, in part, on the Company’s performance as measured by credit metrics such as leverage and interest coverage ratios. For example, our elevated indeb"
     },
@@ -639,6 +1034,13 @@
       "batch10": [
         "tariffs-trade"
       ],
+      "batch25": [
+        "tariffs-trade"
+      ],
+      "single": [
+        "tariffs-trade",
+        "regulation-legal"
+      ],
       "text": "The increasingly complex export controls impose complex and burdensome compliance obligations on our partners, suppliers, and customers. While we seek to strictly comply with all applicable export control regulators, reports of diversion of controlled products, even when unsubstantiated and untrue, "
     },
     {
@@ -650,8 +1052,18 @@
         "tax"
       ],
       "batch10": [
+        "regulation-legal",
+        "tax"
+      ],
+      "batch25": [
+        "regulation-legal",
         "tax",
-        "regulation-legal"
+        "financial"
+      ],
+      "single": [
+        "regulation-legal",
+        "financial",
+        "tax"
       ],
       "text": "If any development project or construction or capital improvement project is not completed, is delayed or is subject to cost overruns, certain associated costs may not be approved for recovery or otherwise be recoverable through regulatory mechanisms that may be available, and NEE and FPL could beco"
     }
