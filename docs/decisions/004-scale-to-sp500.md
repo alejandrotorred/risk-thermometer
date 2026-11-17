@@ -1,8 +1,7 @@
 # 004. Scale from 30 companies to the S&P 500
 
-- **Status:** **Proposed** (draft by Claude, 2026-11-17). I decide: accept, change or reject.
+- **Status:** **Accepted** (2026-11-17, owner's answers below). Draft by Claude, same day.
 - **Phase:** after Sprint 1 (growth release 1 in `MASTER_PLAN.md`)
-- **No code yet.** This is a plan only.
 
 ## In one paragraph
 
@@ -159,3 +158,25 @@ Also learned: when Google answers 429, `llm_client` waits and retries up to 4 ti
 2. For stage 1, which mix: the AI hardware group first, or the largest S&P companies first?
 3. History: 2 years for everyone (fits for free), or more years only for the focus group?
 4. If batch labelling is not accurate enough: wait longer (~90 days), or allow a second free provider (needs an account)?
+
+## Owner's decisions (2026-11-17)
+
+1. **Order:** accepted. 30 → 100 → 500, and the website's heavy queries are fixed before the jump to 500.
+2. **Stage 1:** the **AI hardware group (34) goes into the database and website first**; the `large` group follows.
+3. **History:** **2 years for every company** (fits the free 500 MB).
+4. **If batch labelling is not accurate enough:** **add a second free provider** (for example Groq) behind `llm_client`, used when Gemini's daily limit is reached. Creating that account is still a separate step: Claude asks first and walks me through it.
+
+## Batch labelling test: final result (2026-11-17, after the quota reset)
+
+Same 50 paragraphs, compared with the stored labels (`eval/results/batch_test.json`):
+
+| run | exact | main kept | shared | Jaccard | missing |
+|---|---|---|---|---|---|
+| **single** (today's method, asked again) | **80%** | **100%** | 100% | 0.91 | 0 |
+| batch10 | 58% | 90% | 96% | 0.79 | 1 |
+| batch25 | 52% | 92% | 96% | 0.74 | 1 |
+
+- **Baseline:** the model agrees with itself on the exact topics only 80% of the time.
+- **Rule (within ~5 points of single): batches FAIL** (−22 points exact, −10 points main kept). They mostly drop secondary topics, which would lower "% of companies" on the charts.
+- **So, per decision 4 above:** keep 1 paragraph per request, label new/changed paragraphs first, and add a **second free provider** behind `llm_client` for when Gemini's daily limit runs out (account: ask first).
+- 503 errors ("Google is busy") appeared 5 times; `llm_client`'s wait-and-retry handled them all.

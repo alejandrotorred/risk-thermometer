@@ -49,6 +49,37 @@ S = a morning, M = 1–2 free days, L = a week or more.
 - **Visitor numbers:** a free, privacy-friendly analytics tool (Vercel Web Analytics has a free Hobby tier) gives me a real number to show ("X visitors in month 1"). Ask first.
 - **Engineering signals:** tests, the nightly GitHub Action with a public "last updated" badge, Langfuse monitoring (already planned).
 
+### E. LIVE data and market prices (added later the same day, after the owner asked)
+
+**E1. "Risk events: live" from 8-K filings (Claude's top pick in this section).**
+- **What an 8-K is:** a short report a US public company must file within **4 business days** of an important event. The 10-K says *"this could happen"*; the 8-K says *"this happened"*.
+- **The risk-related 8-K items** (the item number is in the filing data, so **no AI is needed** to know the type):
+
+  | Item | Event | In plain words |
+  |---|---|---|
+  | 1.05 | Material cybersecurity incident (required since December 2023) | "We were hacked, and it matters" |
+  | 2.06 | Material impairment | "Something we own is suddenly worth much less" |
+  | 4.01 | Change of auditor | "Our accountant left or was replaced" |
+  | 4.02 | Non-reliance on past financial statements | "Don't trust numbers we published before" |
+  | 1.03 | Bankruptcy or receivership | "We can't pay our debts" |
+  | 2.05 | Costs of exit or disposal (restructuring, layoffs) | "We are closing or cutting something" |
+
+- **Where the data comes from [EXTERNAL]:** SEC EDGAR, the same free source and rules we use (name + email, under 10 requests per second). Each company's filing list (`data.sec.gov/submissions/CIK….json`) already includes the 8-K item numbers.
+- **How "live" it is:** a GitHub Action can check every hour (free for public repositories). So the site is **near-live, about 1 hour behind the SEC**, not to the second. Honest and good enough for this kind of news.
+- **What the visitor sees:** a feed on Home ("3 hours ago: Company X reported a cybersecurity incident (8-K, Item 1.05). Source ↗"), and on each company page a timeline of its risk events.
+- **The unique part: "they warned us."** Each event is linked to the same company's 10-K risk factors: *"In its last 10-K, Company X wrote 4 paragraphs about cyberattacks. 5 months later it reported one."* This connects **what companies admit** with **what actually happens**. Nobody else shows this in plain words.
+- **Careful with:** (1) since 2024 the SEC asks companies to report cyber incidents that are *not* (yet) material under Item 8.01 instead, so the feed should say "material incident" only for 1.05; (2) one 8-K can be amended later (8-K/A); (3) "warned us" must be shown as a fact ("it had written about X"), not as a claim that the 10-K predicted the event.
+- **Effort:** M (1-2 free days for the first version). **Cost:** €0. **Ask first:** nothing new; uses the existing SEC identity.
+- **For my portfolio:** a real event-driven pipeline (polling, deduplication, "what is new since the last check"), not only a yearly batch.
+
+**E2. Share prices: an "event study", not a live ticker.**
+- **Why not live prices:** our risk data changes once a year, so a price moving every second adds noise, not meaning. And many free price services limit requests and **do not allow showing their data on a public website** on the free plan: read the terms before choosing one.
+- **What instead:** the **event study**, a classic method in financial economics. Did the share price move in the few days around (a) the 10-K that added a new risk, or (b) a risk event 8-K (E1)? It compares the stock with the market on the same days ("abnormal return"), using **daily closing prices only**.
+- **Why it is valuable:** it plays to my economics background, and the result is interesting either way ("markets ignore new risk paragraphs" is a finding too).
+- **Careful with:** this must never look like a buy/sell signal. Show averages across many companies, not tips about one stock.
+- **Effort:** M-L. **Cost:** €0 if a price source with suitable terms exists. **Ask first:** the price source (account / terms).
+- **When:** after the S&P 500 (needs many events to say anything) and after E1.
+
 ## What I would NOT build (and why)
 
 - **"Buy/sell" signals or risk scores per stock:** they would look like investment advice and would mean inventing numbers. The site shows what companies *say*, with proof.
@@ -61,4 +92,4 @@ S = a morning, M = 1–2 free days, L = a week or more.
 2. **Methodology with accuracy** (#4), together with the gold set (Week 4 plan).
 3. **My companies** (#2) after the website queries are fixed (decision 004, stage 2).
 4. **Search by meaning** (#1): the "wow" demo for LinkedIn and interviews.
-5. Then pick from B–D, one idea per growth release.
+5. Then pick from B–E, one idea per growth release. **E1 (live 8-K risk events) is a strong candidate to move up**: it is cheap, live and unique. E2 (event study with prices) comes after the S&P 500.

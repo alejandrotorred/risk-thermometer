@@ -648,3 +648,23 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Vercel deploy (needs an account: ask first).
 2. After 08:00 Irish time: finish the batch labelling test.
 3. Later: store a "main topic" per paragraph (prompt change + new column), for better quotes and examples.
+
+### Session 14: S&P 500 decisions, batch test result, first step of the live 8-K feed [AI] [CODE] [EXTERNAL]
+- **Decision 004 accepted (my answers):** 30 → 100 → 500 with the website fix before 500; the AI hardware group goes in first; 2 years of history for everyone; if batches fail, add a second free provider (account: ask first).
+- **[AI] Batch test finished:** single (asked again) 80% exact / 100% main topic; batch of 10: 58% / 90%; batch of 25: 52% / 92%. Rule was "within ~5 points", so **batches fail**: keep 1 paragraph per request, new/changed first, plus a second provider later. The model agrees with ITSELF only 80% of the time: that is the baseline any new method is judged against.
+- **New ideas (section E of the ideas doc):** E1 a live feed of risk events from 8-K filings (top pick), E2 an "event study" with share prices later. Live prices left out: they change every second while our data changes once a year, and many free price services don't allow public display.
+- **Measured before building the 8-K feed:** our 30 companies had ~5 real risk events a year (0 cyber, 0 "don't trust our numbers"), so a feed of only our companies would look empty. **My decision: watch all US companies** (decision 005). One week of all 8-Ks: 1,647 filings, ~18 risk events per working day.
+- **[CODE] `pipeline/events.py`:** for each day, the SEC's list of all 8-Ks [EXTERNAL] → each header's item names → keep the risk items → `data/processed/events/<day>.json`. No AI: the item says what kind of event it is. Saved days are skipped (never counted twice); days with 0 filings are tried again.
+- **Bug caught by measuring first:** the SEC header says "Cost Associated with Exit..." while I had typed "Costs". Restructurings would have been missed silently. Fix: forgiving matching (lower case, no plural "s").
+- **First run (10-16 Nov):** 70 events, same as the measurement, 0 failures. Examples: Mercer International and ESS Tech (bankruptcy), 9 companies saying their past financial statements can't be trusted.
+- **How we work:** from today, "explain mode": Claude builds and explains the key points; lessons and quizzes come back when I say so.
+
+### Concepts
+- **8-K vs 10-K:** the 10-K is the yearly warning ("this could happen"), the 8-K is the event ("this happened"), within 4 business days.
+- **Measure the data before designing the feature:** the count changed the scope (all companies) and caught a bug.
+- **Idempotent job:** running it twice gives the same result and costs nothing. Needed before running it every hour.
+
+### What comes next
+1. 8-K feed step 2: Supabase table `risk_events` + loader.
+2. Step 3: "Risk events: live" on Home, a timeline on company pages, and "they warned us" for our companies (needs their CIKs).
+3. Vercel deploy (needs an account: ask first).
