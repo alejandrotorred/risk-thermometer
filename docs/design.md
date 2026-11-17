@@ -100,6 +100,13 @@ Supply chain is selected first in the grid and marked with a star. Later it gets
 - **Fonts:** unchanged (Bricolage Grotesque condensed for big headlines, Public Sans for text).
 - **Next:** install Framer Motion + shadcn/ui (owner approval needed), rebuild the grid with the scan and an "All risks" view, restyle Home and company pages.
 
+## 8d. Saved for later: the 3D risk ring (2026-11-17)
+
+- **What:** `docs/design-preview-ring.html`, a ring of cards in 3D: drag to spin it (inertia + spring that stops on the nearest card), floor reflection, warm spotlight on the front card, "06 / 17" counter, click a card to bring it forward and open a detail panel, ghost cursor that shows the drag once, pause when off screen, reduced-motion support. Each card's "photo" is a thermal-camera heat spot (contour rings) in the topic's heat colour. Real numbers from 2026-11-17, not connected to the database.
+- **Owner's verdict:** looks very good, but **not for the topic overview**: the ring shows one topic at a time, and the overview works best when you see the whole picture at once (grid, bars). Kept as a design the owner likes, for later.
+- **Where it could fit:** browsing things you read **one at a time**, for example the real 10-K quotes ("In their own words"), the companies in the AI-hardware focus group, or a short demo video for LinkedIn.
+- **Checked:** 1280 px (intro, ghost cursor, drag, detail panel). Not yet checked at 390 px: do that before using it anywhere.
+
 ## 9. Building it (small steps)
 
 0. Owner shares reference websites → update this brief. Done (section 8b).
