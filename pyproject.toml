@@ -9,3 +9,12 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "sentence-transformers>=6.3.0",
 ]
+
+[dependency-groups]
+# Only what the daily 8-K job (.github/workflows/events-daily.yml) needs, so GitHub
+# installs these two from uv.lock (exact versions + hashes) instead of the full
+# project (sentence-transformers + PyTorch = several GB).
+events = [
+    "edgartools>=6.1.0",
+    "psycopg[binary]>=3.3.9",
+]

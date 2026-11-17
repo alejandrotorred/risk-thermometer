@@ -1,0 +1,58 @@
+# [CODE] + [EXTERNAL] Every morning: find yesterday's 8-K risk events and load them into
+# Supabase (decision 005, step 4). The website then shows them within an hour (cache).
+#
+# Needs two repository secrets (GitHub -> Settings -> Secrets and variables -> Actions):
+#   EDGAR_IDENTITY  "Your Name your.email@example.com" (the SEC asks every client for this)
+#   DATABASE_URL    the Supabase "Session pooler" connection string (same as in .env)
+# If the job fails, GitHub emails the repository owner.
+
+# Actions are pinned to an exact commit (not a tag like v7): this job holds the database
+# password, and a tag can be moved to other code later. The comment says which version.
+
+name: Daily 8-K risk events
+
+on:
+  schedule:
+    # 09:00 UTC = 04:00 in New York (winter), after the SEC's nightly index update.
+    # GitHub may start scheduled jobs some minutes late; that is fine here.
+    - cron: "0 9 * * *"
+  workflow_dispatch: # a "Run workflow" button, to run it by hand
+
+permissions:
+  contents: read # the job only reads the code
+
+concurrency:
+  group: events-daily # never two runs at the same time
+  cancel-in-progress: false
+
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+
+      # Only the "events" group from pyproject.toml (edgartools + psycopg), with EVERY
+      # package, including their own dependencies, at the exact version and hash in
+      # uv.lock. --frozen = never update the lock: if a package on PyPI changes, this
+      # job does not pick it up. The full project would also install PyTorch (GBs).
+      # DATABASE_URL logs in as events_loader (pipeline/roles_events.sql), a user that
+      # can only read and upsert the three 8-K tables, never the owner "postgres".
+      - name: Find, fetch and load the missing days
+        env:
+          EDGAR_IDENTITY: ${{ secrets.EDGAR_IDENTITY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --frozen --only-group events python pipeline/events_daily.py
+
+      # The day files, kept 7 days as a download on the run's page (for debugging).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: events
+          path: data/processed/events/
+          retention-days: 7
+          if-no-files-found: ignore
