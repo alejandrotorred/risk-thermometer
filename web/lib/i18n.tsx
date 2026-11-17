@@ -45,8 +45,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain" },
-  nav: { main: "Main", risks: "Risks", companies: "Companies", how: "How it works", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", about: "About" },
+  nav: { main: "Main", risks: "Risks", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -84,6 +84,7 @@ const en = {
     ] as [string, string][],
     readTitle: "Read one company",
     readText: "See what each company added, removed or rewrote in the risk section of its latest annual report.",
+    aboutLink: "New here? What this site is, and what it is not →",
   },
   topics: {
     h1: "Which risks are running hottest?",
@@ -279,6 +280,72 @@ const en = {
       `${name}: ${before} mentions last year, ${after} this year (${label}).`,
     axis: (n: number) => `${n} mentions`,
   },
+  about: {
+    h1: "Investing is not that complicated. Risks are.",
+    lead: (name: string) =>
+      `${name} shows, in plain words, which dangers big US companies say they face, and what changed this year.`,
+    whyTitle: "Why it exists",
+    why: [
+      <>
+        By law, every US public company must list what could hurt its business in its annual report,
+        the {b("10‑K")}. The list has its own section: {b("Item 1A, “Risk Factors”")}.
+      </>,
+      <>
+        These sections are long, written by lawyers, and often say almost the same as last year. Almost
+        nobody reads them all. So we read them, compare them with last year, and point at what is{" "}
+        <em>new</em>.
+      </>,
+    ],
+    doTitle: "What you can do here",
+    // Same order as the links in app/[lang]/about/page.tsx.
+    do: [
+      {
+        title: "See which risks are running hot",
+        text: "The thermometer ranks the risks by how many companies wrote something new about them this year.",
+        cta: "Open the thermometer",
+      },
+      {
+        title: "Read one company",
+        text: "Pick a company and see what it added, removed or rewrote in its risk section, next to last year's words.",
+        cta: "Choose a company",
+      },
+      {
+        title: "Follow risk events",
+        text: "The 8‑K feed lists events that companies must report within 4 working days, like a bankruptcy or a serious cyberattack.",
+        cta: "See the live feed",
+      },
+    ],
+    notTitle: "What it is not",
+    notLead: "Please read this before you use anything on this site.",
+    not: [
+      [
+        "Not investment advice.",
+        "Nothing here tells you to buy or sell anything. A risk in a 10‑K is not a forecast, and a “hot” risk is not a reason to sell a stock.",
+      ],
+      [
+        "Not news.",
+        "We do not follow the press. We only use what companies file with the SEC: annual reports once a year, and 8‑Ks checked once a day.",
+      ],
+      [
+        "Not the full story of a company.",
+        "We count what companies officially say. A company can face a danger it does not write about, and write about a danger that never happens.",
+      ],
+    ] as [string, string][],
+    howTitle: "How it works, in three lines",
+    how: [
+      ["Download", "Each company's filings come straight from the SEC, the US market regulator."],
+      ["Compare", "Every risk paragraph is matched with last year's report: new, rewritten or the same."],
+      ["Label", "An AI model tags each new or rewritten paragraph with the risks it talks about. Plain code does the counting."],
+    ] as [string, string][],
+    methodNote:
+      "A full Methodology page is coming: what the AI does, how often it is right, and what it can get wrong. Until then, every quote on the site links to the original filing.",
+    whoTitle: "Who made it",
+    // TODO(owner): replace this placeholder with your own short bio (2–3 sentences),
+    // and put your contact link in web/site.config.json ("contact"). Empty = no link shown.
+    whoPlaceholder:
+      "Placeholder: the owner will write a short bio here (who they are and why they built this), with a contact link.",
+    contact: "Get in touch",
+  },
 };
 
 export type Dict = typeof en;
@@ -291,8 +358,16 @@ const es: Dict = {
     description: "Lo que las grandes empresas de EE. UU. admiten oficialmente sobre sus riesgos",
     risks: "Riesgos",
     supply: "Cadena de suministro",
+    about: "Acerca de",
   },
-  nav: { main: "Principal", risks: "Riesgos", companies: "Empresas", how: "Cómo funciona", language: "Idioma" },
+  nav: {
+    main: "Principal",
+    risks: "Riesgos",
+    companies: "Empresas",
+    how: "Cómo funciona",
+    about: "Acerca de",
+    language: "Idioma",
+  },
   heat: {
     word: { 1: "frío", 2: "fresco", 3: "templado", 4: "caliente", 5: "muy caliente" },
     legend: { 1: "Frío", 2: "Fresco", 3: "Templado", 4: "Caliente", 5: "Muy caliente" },
@@ -360,6 +435,7 @@ const es: Dict = {
     ],
     readTitle: "Lee una empresa",
     readText: "Mira qué agregó, eliminó o reescribió cada empresa en la sección de riesgos de su último informe anual.",
+    aboutLink: "¿Primera visita? Qué es este sitio, y qué no es →",
   },
   topics: {
     h1: "¿Qué riesgos están más calientes?",
@@ -571,6 +647,71 @@ const es: Dict = {
     sentence: (name: string, before: number, after: number, label: string) =>
       `${name}: ${before} menciones el año pasado, ${after} este año (${label}).`,
     axis: (n: number) => `${n} menciones`,
+  },
+  about: {
+    h1: "Invertir no es tan complicado. Los riesgos sí.",
+    lead: (name: string) =>
+      `${name} muestra, en palabras simples, qué peligros dicen enfrentar las grandes empresas de EE. UU. y qué cambió este año.`,
+    whyTitle: "Por qué existe",
+    why: [
+      <>
+        Por ley, cada empresa que cotiza en EE. UU. debe contar en su informe anual, el {b("10‑K")}, qué
+        podría perjudicar su negocio. Esa lista tiene su propia sección: {b("Item 1A, “Risk Factors”")}{" "}
+        (factores de riesgo).
+      </>,
+      <>
+        Estas secciones son largas, las escriben abogados y muchas veces dicen casi lo mismo que el año
+        pasado. Casi nadie las lee todas. Por eso nosotros las leemos, las comparamos con el año pasado y
+        señalamos lo <em>nuevo</em>.
+      </>,
+    ],
+    doTitle: "Qué puedes hacer aquí",
+    do: [
+      {
+        title: "Ver qué riesgos están calientes",
+        text: "El termómetro ordena los riesgos según cuántas empresas escribieron algo nuevo sobre ellos este año.",
+        cta: "Abrir el termómetro",
+      },
+      {
+        title: "Leer una empresa",
+        text: "Elige una empresa y mira qué agregó, eliminó o reescribió en su sección de riesgos, junto al texto del año pasado.",
+        cta: "Elegir una empresa",
+      },
+      {
+        title: "Seguir los eventos de riesgo",
+        text: "La lista de 8‑K muestra hechos que las empresas deben informar en 4 días hábiles, como una quiebra o un ciberataque grave.",
+        cta: "Ver los eventos",
+      },
+    ],
+    notTitle: "Qué no es",
+    notLead: "Por favor, lee esto antes de usar cualquier cosa de este sitio.",
+    not: [
+      [
+        "No es una recomendación de inversión.",
+        "Nada aquí te dice que compres o vendas algo. Un riesgo en un 10‑K no es un pronóstico, y un riesgo «caliente» no es una razón para vender una acción.",
+      ],
+      [
+        "No son noticias.",
+        "No seguimos la prensa. Solo usamos lo que las empresas presentan ante la SEC: informes anuales una vez al año y 8‑K revisados una vez al día.",
+      ],
+      [
+        "No es toda la historia de una empresa.",
+        "Contamos lo que las empresas dicen oficialmente. Una empresa puede enfrentar un peligro del que no escribe, y escribir sobre un peligro que nunca ocurre.",
+      ],
+    ],
+    howTitle: "Cómo funciona, en tres líneas",
+    how: [
+      ["Descargar", "Los documentos de cada empresa llegan directo de la SEC, el regulador del mercado de EE. UU."],
+      ["Comparar", "Cada párrafo de riesgo se compara con el informe del año pasado: nuevo, reescrito o igual."],
+      ["Etiquetar", "Un modelo de IA marca cada párrafo nuevo o reescrito con los riesgos de los que habla. El conteo lo hace código normal."],
+    ],
+    methodNote:
+      "Pronto habrá una página de Metodología completa: qué hace la IA, cuántas veces acierta y en qué se puede equivocar. Mientras tanto, cada cita del sitio enlaza al documento original.",
+    whoTitle: "Quién lo hizo",
+    // TODO(owner): reemplazar con tu biografía corta.
+    whoPlaceholder:
+      "Espacio reservado: aquí irá una biografía corta de quien creó este sitio (y por qué lo hizo), con un enlace de contacto.",
+    contact: "Contacto",
   },
 };
 

@@ -26,7 +26,15 @@ export default async function Home() {
         <h1 className="font-condensed text-[clamp(56px,10vw,132px)] leading-[0.86] tracking-[-0.03em]">
           {t.h1}
         </h1>
-        <p className="max-w-[40ch] text-ink-soft">{t.intro(grid.companies.length)}</p>
+        <div className="flex max-w-[40ch] flex-col gap-3">
+          <p className="text-ink-soft">{t.intro(grid.companies.length)}</p>
+          <Link
+            href={localePath(lang, "/about")}
+            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+          >
+            {t.aboutLink}
+          </Link>
+        </div>
       </section>
 
       <CompanyGrid {...grid} lang={lang} />

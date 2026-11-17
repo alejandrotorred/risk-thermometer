@@ -710,3 +710,18 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Push, so Vercel deploys the feed (ask first).
 2. A GitHub Action that runs `events.py` + `load_events.py` every day (then every hour).
 3. A timeline on company pages + "they warned us".
+
+### Session 16c: the About page [CODE]
+- **What:** a new page, `/about` (English) and `/es/about` (Spanish), in `web/app/[lang]/about/page.tsx`. Five sections: why the site exists (10-K Item 1A, nobody reads them all), what you can do here (three cards: the thermometer, one company, the live 8-K feed), **what it is not** (not investment advice, not news, not the full story; in a strong frame so nobody misses it), how it works in three lines (a full Methodology page comes later), and who made it. All text is in `about` in `web/lib/i18n.tsx`. It is linked from the header ("About" / "Acerca de", desktop only, like the other extra links) and from one line under the Home intro, which phone visitors also see.
+- **For the owner to do:** "Who made it" is a dashed placeholder box. Write your short bio in `about.whoPlaceholder` (both languages) and put your contact link in `web/site.config.json` (`"contact"`). While it is empty, no link is shown.
+- **Small choice:** at 375 px, a second header link made the site name and "Acerca de" wrap onto two lines, so the phone header still shows only "Risks".
+- **Checked:** `tsc`, ESLint and `next build` pass; both languages at desktop and 375 px with no sideways scroll and no console errors; all card links go to the right page in each language.
+- **Problem seen:** the first two builds failed with "canceling statement due to statement timeout" on the 8-K tables (`event_days`, `event_types`, `risk_events`), while `companies` and `topics` answered in about 60 ms. That pattern suggests another job was holding a lock on those tables at that moment (probably the daily-loader work). A few minutes later the build passed with no change to the code.
+
+### Concepts
+- **Lock:** while a database transaction changes a table, other queries on that table may have to wait. If they wait longer than the "statement timeout", the database cancels them.
+- **Static page:** the About page has no data, so `next build` makes it once as plain HTML (`○` in the build output). Visitors get it instantly.
+
+### What comes next
+1. Owner writes the bio and contact link.
+2. Methodology page (what the AI does, how accurate it is, what it gets wrong).

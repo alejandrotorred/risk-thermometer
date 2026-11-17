@@ -13,6 +13,7 @@ export default async function SiteHeader() {
     { href: "/topics", label: t.risks },
     { href: "/#companies", label: t.companies },
     { href: "/#how", label: t.how },
+    { href: "/about", label: t.about },
   ];
 
   return (
@@ -32,7 +33,7 @@ export default async function SiteHeader() {
               <Link
                 key={l.href}
                 href={localePath(lang, l.href)}
-                // On a phone only the first link fits; the others are on the home page anyway.
+                // On a phone only the first link fits; Home links to the others (sections and About).
                 className={`hover:text-ink ${i > 0 ? "hidden sm:inline" : ""}`}
               >
                 {l.label}
