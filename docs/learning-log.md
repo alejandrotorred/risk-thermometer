@@ -668,3 +668,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. 8-K feed step 2: Supabase table `risk_events` + loader.
 2. Step 3: "Risk events: live" on Home, a timeline on company pages, and "they warned us" for our companies (needs their CIKs).
 3. Vercel deploy (needs an account: ask first).
+
+### Session 15: first deploy to Vercel [EXTERNAL]
+- **Before pushing:** checked that no secrets are in the files or in the git history, and that `next build` passes (75 pages).
+- **Pushed** the 25 local commits to the private GitHub repo; Vercel builds from there.
+- **Vercel setup (by me):** Hobby account, access to this one repository only, Root Directory = `web` (Vercel first suggested a "multi-service" setup with our Python pipeline: not needed, the pipeline does not run on Vercel), two environment variables (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, type Config).
+- **Error met: "Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL".** The code compiled fine; the build failed when a page first asked the database, because the URL value in Vercel was not a clean link. Fix: delete both variables and add them again with the exact values from `web/.env.local`. Lesson: "Secret" variables can't be read back, so a typo is invisible; non-secret values (a URL, a read-only key) can be "Config".
