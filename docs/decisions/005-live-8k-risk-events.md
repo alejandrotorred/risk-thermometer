@@ -55,5 +55,5 @@ Choices:
 1. ~~`pipeline/events.py`: find and save the risk events per day~~ (done, 2026-11-17).
 2. ~~Supabase tables `event_types`, `risk_events` (one row per 8-K, items as an array), `event_days` (8-Ks checked per day) + loader~~ (done, 2026-11-17: 70 events, 4 days). No ticker column: the site joins `risk_events.cik` to `companies.cik`, so it never goes stale.
 3. Website: ~~feed on Home~~ (done, 2026-11-17: "Risk events: what just happened", filter chips by type, our companies linked by CIK, EN + ES), timeline on company pages, "they warned us" link for covered companies (needs a CIK for each of our companies: `companies.csv` has a `cik` column, mostly empty today).
-4. GitHub Action every hour (with the nightly pipeline, Week 4 plan).
+4. GitHub Action: ~~every day~~ (built 2026-11-17: `.github/workflows/events-daily.yml` runs `pipeline/events_daily.py` at 09:00 UTC, logged in as `events_loader`, a database user that can only read and upsert the 8-K tables, see `pipeline/roles_events.sql`). Every hour later: the SEC index used by edgartools is about 1 working day behind, so hourly needs `get_current_filings()` instead.
 5. Later: 8.01 with AI, and the event study with share prices (idea E2).

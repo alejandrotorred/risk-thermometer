@@ -725,3 +725,17 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Owner writes the bio and contact link.
 2. Methodology page (what the AI does, how accurate it is, what it gets wrong).
+
+### Session 16d: the daily GitHub Action for 8-K events [CODE] [EXTERNAL]
+- **What:** `pipeline/events_daily.py` asks Supabase which working days of the last 10 are missing (`event_days`), fetches them from the SEC, loads each day, and re-checks the newest loaded day once (the SEC index is about 1 working day behind, so a day read too early could be incomplete). `.github/workflows/events-daily.yml` runs it every day at 09:00 UTC, and it has a "Run workflow" button for manual runs. If more than 5% of the headers can't be read, the job fails and GitHub sends an email.
+- **Why ask the database and not the files:** a GitHub runner starts empty every time, so there is no `data/` folder there.
+- **Security:** the actions are pinned to exact commits, not tags (a tag can be moved to other code later). The job logs in as `events_loader` (`pipeline/roles_events.sql`), a database user that can only read and upsert the three 8-K tables, so a leaked GitHub secret cannot delete anything. The job installs only the `events` package group (40 packages at the exact versions in `uv.lock`) instead of PyTorch.
+- **Bug found (by a second agent working in the same folder):** the first plain query opened a transaction that stayed open during the whole 15-minute SEC download. The "one day" blocks inside it became savepoints (parts of the one big transaction), so nothing was saved until the end, and the open transaction blocked other changes to the tables. Fix: `autocommit=True`.
+- **Checked:** a local run did what we predicted (9 Nov fetched; 11 Nov, Veterans Day, had 0 filings and was skipped; 16 Nov re-checked): 81 events over 5 days. The `events` group installs and imports in a clean environment.
+- **Lesson about how we work:** two agents writing in the same folder can overwrite each other's work. Parallel work goes on its own branch (worktree).
+
+### Concepts
+- **Cron:** a schedule written as 5 fields (`0 9 * * *` = minute 0, hour 9, every day).
+- **GitHub secrets:** values the job can use but nobody can read back, and they never appear in the code.
+- **Least privilege:** each part gets only the access it needs.
+- **Autocommit:** each statement is saved at once unless you open a transaction yourself.
