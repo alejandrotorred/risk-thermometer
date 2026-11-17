@@ -561,3 +561,20 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Check Apple's "new" paragraphs (real new risks, or reorganised text?).
 2. Owner reviews the 17 explainer texts in `web/lib/topic-explainers.ts`.
 3. Vercel deploy (needs an account: ask first), LinkedIn post #3 ("which risks companies ADDED this year").
+
+### Session 11: 3D ring preview (kept for later) + Supply chain page, step 1 [CODE]
+- **3D ring preview:** `docs/design-preview-ring.html`, a drag-to-spin ring of the 17 risk cards (inertia, spring stop, reflection, ghost cursor). **My verdict:** it looks very good, but it shows one risk at a time, and an overview works best when you see the whole picture. Kept as a design for later (`docs/design.md`, section 8d). Checked at 1280 px only.
+- **Feature ideas compared** (delta, stress test, portfolio heatmap, $/EPS impact, alerts, radar): the year-over-year delta is already built and is what makes the site different. Stress tests and $/EPS impact would show invented numbers, so not built. Portfolio heatmap after the S&P 500 scale-up, alerts after the nightly automation.
+- **New page `/topics/supply-chain`** (`web/app/topics/supply-chain/page.tsx`): takeaway built from the numbers ("23 of 30 companies mention supply chain risks, but only 9 wrote something new about them this year"), what it is / why it matters, and **all 30 companies by sector** in three looks: added new text (heat colour), mentions it (outline), does not mention it (dashed). Sectors with the most new text come first. Reuses `getTopicGrid()`: no new query.
+- **Link:** the Supply chain panel on the Risks page now has "Open the full supply chain page →".
+- **Checked:** `tsc` + ESLint pass; page at 1280 px and 375 px, no sideways scroll, no console errors. Fixed: the dashed "does not mention" tiles were almost invisible.
+
+### Concepts
+- **File-based routing:** in Next.js the folder path is the web address. `app/topics/supply-chain/page.tsx` → `/topics/supply-chain`. We proved it with a 3-line "Hello" page first.
+- **Reusing cached data:** the new page calls the same `getTopicGrid()` as Home and Risks, so Next.js answers from its cache.
+- **Ranking with a number:** `rank()` turns "added / mentions / no" into 2 / 1 / 0, so one sort puts the companies in the right order.
+
+### What comes next
+1. Step 2: "How the worry changed" chart (data centers +44%, tariffs +30%, export controls +20%, COVID −16%): a new query that counts words in both years of each 10-K, plus a short lesson on regular expressions.
+2. Step 3: more real quotes, grouped by theme.
+3. Vercel deploy (needs an account: ask first).

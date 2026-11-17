@@ -201,6 +201,12 @@ function TopicPanel({
           {row.heat.word} · {row.n} of {total} added new text
         </span>
         <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
+        {/* Only supply chain has its own deep page so far (design.md, section 8). */}
+        {row.slug === "supply-chain" && (
+          <Link href="/topics/supply-chain" className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
+            Open the full supply chain page<span aria-hidden> →</span>
+          </Link>
+        )}
       </header>
 
       {explainer && (
