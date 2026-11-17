@@ -14,7 +14,8 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Company, Example, TopicGrid } from "@/lib/data";
 import { heatOf, tileStyle, type Heat } from "@/lib/heat";
-import { EXPLAINERS } from "@/lib/topic-explainers";
+import { explainerFor } from "@/lib/topic-explainers";
+import { dict, localePath, topicName, type Dict, type Locale } from "@/lib/i18n";
 
 const FEATURED = "supply-chain"; // design.md, section 8: marked with a star, open first
 
@@ -27,8 +28,11 @@ export default function ThermometerBars({
   mentions,
   added,
   examples,
-}: TopicGrid & { examples: Record<string, Example[]> }) {
+  lang,
+}: TopicGrid & { examples: Record<string, Example[]>; lang: Locale }) {
   const reduce = useReducedMotion();
+  const d = dict(lang);
+  const t = d.bars;
   const total = companies.length;
   const [open, setOpen] = useState<string | null>(FEATURED);
 
@@ -36,12 +40,13 @@ export default function ThermometerBars({
   // 2. sort: most "added new text" first, then most mentioned, then A to Z,
   //    so the order never jumps around.
   const rows: Row[] = topics
-    .map((t) => {
-      const n = added[t.slug]?.length ?? 0;
+    .map((x) => {
+      const n = added[x.slug]?.length ?? 0;
       const share = total ? (n / total) * 100 : 0;
-      return { ...t, n, m: mentions[t.slug]?.length ?? 0, share, heat: heatOf(share) };
+      const name = topicName(lang, x.slug, x.name);
+      return { ...x, name, n, m: mentions[x.slug]?.length ?? 0, share, heat: heatOf(share) };
     })
-    .sort((a, b) => b.n - a.n || b.m - a.m || a.name.localeCompare(b.name));
+    .sort((a, b) => b.n - a.n || b.m - a.m || a.name.localeCompare(b.name, lang));
 
   const openRow = rows.find((r) => r.slug === open);
   const panelFor = (r: Row) => (
@@ -52,6 +57,8 @@ export default function ThermometerBars({
       mentions={mentions[r.slug] ?? []}
       added={added[r.slug] ?? []}
       examples={examples[r.slug] ?? []}
+      lang={lang}
+      d={d}
     />
   );
 
@@ -59,8 +66,8 @@ export default function ThermometerBars({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="rounded-2xl border border-line bg-panel p-2 sm:p-4">
       <p className="flex justify-between gap-4 border-b border-line px-2 pt-1 pb-3 text-xs text-ink-soft">
-        <span>Risk topic</span>
-        <span className="text-right">Companies that added new text about it this year</span>
+        <span>{t.colTopic}</span>
+        <span className="text-right">{t.colCount}</span>
       </p>
       <ol className="flex flex-col gap-1 pt-2">
         {rows.map((r, i) => {
@@ -86,12 +93,12 @@ export default function ThermometerBars({
                   </span>
                   {r.name}
                   {r.slug === FEATURED && (
-                    <span className="ml-1 text-heat-3" aria-label="featured">
+                    <span className="ml-1 text-heat-3" aria-label={d.grid.featured}>
                       ★
                     </span>
                   )}
                   <span aria-hidden className="block pl-7 text-xs font-normal text-ink-soft">
-                    mentioned by {r.m} of {total}
+                    {t.mentionedBy(r.m, total)}
                   </span>
                 </span>
 
@@ -123,13 +130,10 @@ export default function ThermometerBars({
                     <span className="text-ink-soft">/{total}</span>
                   </span>
                   <span className="w-16 text-right" style={{ color: r.n ? `var(--heat-${r.heat.step})` : undefined }}>
-                    {r.heat.word}
+                    {d.heat.word[r.heat.step]}
                   </span>
                 </span>
-                <span className="sr-only">
-                  {r.n} of {total} companies added new text about {r.name} this year: {r.heat.word}.{" "}
-                  {r.m} mention it.
-                </span>
+                <span className="sr-only">{t.sr(r.n, total, r.name, d.heat.word[r.heat.step], r.m)}</span>
               </button>
 
               {/* Narrow screens only: the panel opens right under its bar. */}
@@ -158,7 +162,7 @@ export default function ThermometerBars({
               panelFor(openRow)
             ) : (
               <p className="rounded-2xl border border-dashed border-line p-6 text-ink-soft">
-                Click a risk to see what it means and read what companies wrote about it.
+                {t.empty}
               </p>
             )}
           </motion.div>
@@ -176,6 +180,8 @@ function TopicPanel({
   mentions,
   added,
   examples,
+  lang,
+  d,
 }: {
   row: Row;
   total: number;
@@ -183,8 +189,11 @@ function TopicPanel({
   mentions: string[];
   added: string[];
   examples: Example[];
+  lang: Locale;
+  d: Dict;
 }) {
-  const explainer = EXPLAINERS[row.slug];
+  const t = d.bars;
+  const explainer = explainerFor(lang, row.slug);
   const nameOf = new Map(companies.map((c) => [c.ticker, c.name]));
   // Companies that added new text first, then the ones that only mention it (A to Z inside each).
   const who = companies
@@ -198,13 +207,13 @@ function TopicPanel({
           className="w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase"
           style={tileStyle(row.heat.step)}
         >
-          {row.heat.word} · {row.n} of {total} added new text
+          {t.badge(d.heat.word[row.heat.step], row.n, total)}
         </span>
         <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
         {/* Only supply chain has its own deep page so far (design.md, section 8). */}
         {row.slug === "supply-chain" && (
-          <Link href="/topics/supply-chain" className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
-            Open the full supply chain page<span aria-hidden> →</span>
+          <Link href={localePath(lang, "/topics/supply-chain")} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
+            {t.openSupply}<span aria-hidden> →</span>
           </Link>
         )}
       </header>
@@ -212,20 +221,20 @@ function TopicPanel({
       {explainer && (
         <dl className="flex flex-col gap-4 text-[15px]">
           <div>
-            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">What it is</dt>
+            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.what}</dt>
             <dd>{explainer.what}</dd>
           </div>
           <div>
-            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">Why it matters</dt>
+            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</dt>
             <dd>{explainer.why}</dd>
           </div>
         </dl>
       )}
 
       <section>
-        <h3 className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">Who mentions it</h3>
+        <h3 className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.whoTitle}</h3>
         <p className="mb-2.5 text-xs text-ink-soft">
-          {row.m} of {total} companies. In colour: the {row.n} that added new text about it this year.
+          {t.whoText(row.m, total, row.n)}
         </p>
         {who.length ? (
           <ul className="flex flex-wrap gap-1.5">
@@ -234,30 +243,31 @@ function TopicPanel({
               return (
                 <li key={c.ticker}>
                   <Link
-                    href={`/company/${c.ticker}`}
-                    title={`${c.name}${isNew ? ": added new text this year" : ""}`}
+                    href={localePath(lang, `/company/${c.ticker}`)}
+                    title={`${c.name}${isNew ? t.addedTitle : ""}`}
                     className={`block rounded-md border px-2 py-1 text-xs font-semibold tracking-wide hover:brightness-125 ${
                       isNew ? "" : "border-line text-ink-soft"
                     }`}
                     style={isNew && row.n ? tileStyle(row.heat.step) : undefined}
                   >
                     {c.ticker}
-                    {isNew && <span className="sr-only"> (added new text)</span>}
+                    {isNew && <span className="sr-only">{t.addedSr}</span>}
                   </Link>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="text-sm text-ink-soft">No company yet (labelling is still running).</p>
+          <p className="text-sm text-ink-soft">{t.noneYet}</p>
         )}
       </section>
 
       {examples.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">In their own words</h3>
+          <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.ownWords}</h3>
+          {t.quotesNote && <p className="-mt-1.5 text-xs text-ink-soft">{t.quotesNote}</p>}
           {examples.map((e) => (
-            <Quote key={e.ticker} example={e} name={nameOf.get(e.ticker) ?? e.ticker} />
+            <Quote key={e.ticker} example={e} name={nameOf.get(e.ticker) ?? e.ticker} lang={lang} t={t} />
           ))}
         </section>
       )}
@@ -266,7 +276,7 @@ function TopicPanel({
 }
 
 /** One real 10-K paragraph, cut to a few lines until you click "Read all". */
-function Quote({ example: e, name }: { example: Example; name: string }) {
+function Quote({ example: e, name, lang, t }: { example: Example; name: string; lang: Locale; t: Dict["bars"] }) {
   const [full, setFull] = useState(false);
   // Some filings start a paragraph with a list bullet (▪, •). Inside a quote it is just noise.
   const text = e.text.replace(/^[\s▪•●◦·-]+/, "");
@@ -274,7 +284,7 @@ function Quote({ example: e, name }: { example: Example; name: string }) {
 
   return (
     <figure className="flex flex-col gap-2 border-l-2 border-line pl-3">
-      <blockquote className={`text-sm leading-relaxed text-ink/90 ${full || !long ? "" : "line-clamp-4"}`}>
+      <blockquote lang="en" className={`text-sm leading-relaxed text-ink/90 ${full || !long ? "" : "line-clamp-4"}`}>
         {text}
       </blockquote>
       {long && (
@@ -283,21 +293,21 @@ function Quote({ example: e, name }: { example: Example; name: string }) {
           onClick={() => setFull(!full)}
           className="w-fit cursor-pointer text-xs text-ink-soft underline underline-offset-4 hover:text-ink"
         >
-          {full ? "Show less" : "Read all"}
+          {full ? t.showLess : t.readAll}
         </button>
       )}
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
-        <Link href={`/company/${e.ticker}`} className="font-semibold text-ink hover:underline">
+        <Link href={localePath(lang, `/company/${e.ticker}`)} className="font-semibold text-ink hover:underline">
           {name}
         </Link>
-        <span>10‑K, fiscal year {e.year}</span>
+        <span>{t.fiscalYear(e.year)}</span>
         {/* Status colours stay neutral (design.md, 8c): new = white. */}
         {e.status === "new" && (
-          <span className="rounded border border-ink/40 px-1.5 py-px text-[11px] text-ink">New this year</span>
+          <span className="rounded border border-ink/40 px-1.5 py-px text-[11px] text-ink">{t.newThisYear}</span>
         )}
         {e.url && (
           <a href={e.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
-            Source (SEC)<span aria-hidden> ↗</span>
+            {t.source}<span aria-hidden> ↗</span>
           </a>
         )}
       </figcaption>

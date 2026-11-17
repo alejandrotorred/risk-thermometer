@@ -3,16 +3,19 @@
 // Colour rule (design.md, section 3): change is shown with arrows and words, not colour,
 // so last year = hollow grey dot, this year = solid light dot.
 import type { ThemeShift } from "@/lib/data";
+import { dict } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
-/** +44%, -16%, or "flat" for small moves (under 5%). */
-export function changeOf(t: ThemeShift) {
+/** +44%, -16%, or "flat" for small moves (under 5%). `flat` = that word in the page's language. */
+export function changeOf(t: ThemeShift, flat = "flat") {
   const pct = t.before ? Math.round((t.after / t.before - 1) * 100) : 0;
   const arrow = pct >= 5 ? "▲" : pct <= -5 ? "▼" : "●";
-  const label = Math.abs(pct) < 5 ? "flat" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+  const label = Math.abs(pct) < 5 ? flat : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
   return { pct, arrow, label };
 }
 
-export default function ShiftChart({ themes }: { themes: ThemeShift[] }) {
+export default async function ShiftChart({ themes }: { themes: ThemeShift[] }) {
+  const s = dict(await getLang()).shift;
   const max = Math.max(...themes.flatMap((t) => [t.before, t.after]));
   const scale = Math.ceil(max / 50) * 50; // round axis end, e.g. 170 -> 200
   const at = (n: number) => `${(n / scale) * 100}%`;
@@ -23,20 +26,20 @@ export default function ShiftChart({ themes }: { themes: ThemeShift[] }) {
       {/* Legend: what each dot means (colour is never alone). */}
       <figcaption className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-full border-2 border-ink-soft" aria-hidden /> Last year&apos;s 10‑Ks
+          <span className="size-3 rounded-full border-2 border-ink-soft" aria-hidden /> {s.lastYear}
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-full bg-ink" aria-hidden /> This year&apos;s 10‑Ks
+          <span className="size-3 rounded-full bg-ink" aria-hidden /> {s.thisYear}
         </span>
-        <span>Mentions in the risk sections of all companies</span>
+        <span>{s.note}</span>
       </figcaption>
 
       <ul className="flex flex-col">
         {rows.map((t) => {
-          const c = changeOf(t);
+          const c = changeOf(t, s.flat);
           const lo = Math.min(t.before, t.after);
           const hi = Math.max(t.before, t.after);
-          const sentence = `${t.name}: ${t.before} mentions last year, ${t.after} this year (${c.label}).`;
+          const sentence = s.sentence(t.name, t.before, t.after, c.label);
           return (
             <li
               key={t.name}
@@ -80,7 +83,7 @@ export default function ShiftChart({ themes }: { themes: ThemeShift[] }) {
       </ul>
       <div className="flex justify-between border-t border-line pt-1.5 text-[11px] text-ink-soft tabular-nums md:ml-[264px] md:mr-[174px]" aria-hidden>
         <span>0</span>
-        <span>{scale} mentions</span>
+        <span>{s.axis(scale)}</span>
       </div>
     </figure>
   );

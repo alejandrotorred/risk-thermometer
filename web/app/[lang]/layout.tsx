@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import site from "@/site.config.json";
 import { cn } from "@/lib/utils";
 import SiteHeader from "@/components/SiteHeader";
+import { dict, HTML_LANG, LOCALES } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
 // Fonts from docs/design.md, section 4. next/font downloads them when the
 // site is built and serves them from our own domain (no request to Google
@@ -19,15 +21,27 @@ const body = Public_Sans({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: site.name,
-  description: site.tagline,
-};
+// Build every page once per language: /... (English) and /es/... (Spanish).
+export async function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  return {
+    // "%s" = each page's own title, e.g. "Risks | Risk Thermometer".
+    title: { default: site.name, template: `%s | ${site.name}` },
+    description: dict(lang).meta.description,
+    // Tells search engines that the same page exists in the other language.
+    alternates: { languages: { en: "/", "es-419": "/es" } },
+  };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const lang = await getLang();
   return (
     <html
-      lang="en"
+      lang={HTML_LANG[lang]}
       // "dark" switches on the dark styles inside shadcn components: the site is always dark.
       className={cn("dark h-full antialiased font-sans", display.variable, body.variable)}
     >

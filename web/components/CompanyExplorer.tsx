@@ -12,6 +12,7 @@ import { ChevronRight, X } from "lucide-react";
 import type { Paragraph } from "@/lib/data";
 import { wordDiff } from "@/lib/diff";
 import { LEGEND, tileStyle } from "@/lib/heat";
+import { dict, type Dict, type Locale } from "@/lib/i18n";
 
 export type TopicTile = {
   slug: string;
@@ -22,12 +23,7 @@ export type TopicTile = {
 };
 
 type Tab = "new" | "changed" | "removed" | "same";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "new", label: "New" },
-  { id: "changed", label: "Rewritten" },
-  { id: "removed", label: "Removed" },
-  { id: "same", label: "Same as last year" },
-];
+const TAB_IDS: Tab[] = ["new", "changed", "removed", "same"];
 
 const tabOf = (p: Paragraph): Tab =>
   p.status === "new" ? "new" : p.status === "changed" ? "changed" : p.status === "removed" ? "removed" : "same";
@@ -47,7 +43,9 @@ export default function CompanyExplorer({
   body,
   removed,
   tiles,
+  lang,
 }: {
+  lang: Locale;
   newYear: number;
   oldYear: number | null;
   body: Paragraph[]; // this year's risk paragraphs, in order
@@ -55,6 +53,9 @@ export default function CompanyExplorer({
   tiles: TopicTile[];
 }) {
   const reduce = useReducedMotion();
+  const d = dict(lang);
+  const t = d.explorer;
+  const TABS = TAB_IDS.map((id) => ({ id, label: t.tabs[id] }));
   const [topic, setTopic] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("new");
   const [open, setOpen] = useState<string | null>(null); // key of the open card
@@ -86,31 +87,27 @@ export default function CompanyExplorer({
       {/* 1. Risk profile */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[26px] tracking-tight">Risk profile</h2>
-          <p className="max-w-[62ch] text-sm text-ink-soft">
-            Each tile is a risk this company writes about, with the number of its paragraphs on it.
-            The colour is the risk&apos;s heat across all 30 companies: how many added new text about
-            it this year. Click one to follow it below.
-          </p>
+          <h2 className="text-[26px] tracking-tight">{t.profileTitle}</h2>
+          <p className="max-w-[62ch] text-sm text-ink-soft">{t.profileText}</p>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {mentioned.map((t) => {
-            const on = topic === t.slug;
+          {mentioned.map((x) => {
+            const on = topic === x.slug;
             return (
-              <li key={t.slug}>
+              <li key={x.slug}>
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setTopic(on ? null : t.slug)}
-                  style={tileStyle(t.step)}
+                  onClick={() => setTopic(on ? null : x.slug)}
+                  style={tileStyle(x.step)}
                   className={`flex h-full w-full flex-col items-start gap-3 rounded-xl border p-3 text-left transition-[filter,opacity,transform] hover:brightness-125 aria-pressed:ring-2 aria-pressed:ring-current ${
                     topic && !on ? "opacity-45" : ""
                   }`}
                 >
-                  <span className="text-sm leading-snug font-medium">{t.name}</span>
+                  <span className="text-sm leading-snug font-medium">{x.name}</span>
                   <span className="flex w-full items-end justify-between gap-2">
-                    <span className="font-display text-3xl leading-none font-bold tabular-nums">{t.here}</span>
-                    <span className="text-[11px] opacity-80">new at {t.share}% of companies</span>
+                    <span className="font-display text-3xl leading-none font-bold tabular-nums">{x.here}</span>
+                    <span className="text-[11px] opacity-80">{t.newAt(x.share)}</span>
                   </span>
                 </button>
               </li>
@@ -119,15 +116,15 @@ export default function CompanyExplorer({
         </ul>
         {missing.length > 0 && (
           <p className="text-sm text-ink-soft">
-            <span className="text-ink">Not mentioned in the paragraphs read so far:</span>{" "}
-            {missing.map((t) => t.name).join(", ")}.
+            <span className="text-ink">{t.notMentioned}</span>{" "}
+            {missing.map((x) => x.name).join(", ")}.
           </p>
         )}
-        <ol aria-label="Heat scale" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+        <ol aria-label={d.heat.scale} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
           {LEGEND.map((l) => (
             <li key={l.step} className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-[3px]" style={{ background: `var(--heat-${l.step})` }} />
-              {l.word} <span className="opacity-70">{l.range}</span>
+              {d.heat.legend[l.step]} <span className="opacity-70">{d.heat.range[l.step]}</span>
             </li>
           ))}
         </ol>
@@ -136,7 +133,7 @@ export default function CompanyExplorer({
       {/* 2. Change strip */}
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-[26px] tracking-tight">What changed, from start to end</h2>
+          <h2 className="text-[26px] tracking-tight">{t.stripTitle}</h2>
           <AnimatePresence>
             {picked && (
               <motion.button
@@ -148,8 +145,8 @@ export default function CompanyExplorer({
                 style={tileStyle(picked.step)}
                 className="inline-flex items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-sm"
               >
-                Following: {picked.name}
-                <X aria-label="Stop following" className="size-3.5" />
+                {t.following} {picked.name}
+                <X aria-label={t.stopFollowing} className="size-3.5" />
               </motion.button>
             )}
           </AnimatePresence>
@@ -159,7 +156,7 @@ export default function CompanyExplorer({
           {/* The strip is for mouse and touch; keyboard users get the same paragraphs in the list below. */}
           <div aria-hidden className="flex h-14 gap-px overflow-hidden rounded-lg" onMouseLeave={() => setHover(null)}>
             {body.map((p, i) => {
-              const t = tabOf(p);
+              const tb = tabOf(p);
               const match = !picked || p.topics.includes(picked.slug);
               return (
                 <button
@@ -170,7 +167,7 @@ export default function CompanyExplorer({
                   onClick={() => jumpTo(p)}
                   className="min-w-px flex-1 transition-[background-color,opacity] duration-300 hover:opacity-100"
                   style={{
-                    background: picked && match ? `var(--heat-${picked.step})` : STRIP[t],
+                    background: picked && match ? `var(--heat-${picked.step})` : STRIP[tb],
                     opacity: match ? 1 : 0.25,
                     outline: hover === i ? "2px solid var(--ink)" : undefined,
                     outlineOffset: -2,
@@ -194,40 +191,41 @@ export default function CompanyExplorer({
                 style={{ left: `clamp(0px, ${(hover! / body.length) * 100}%, calc(100% - 28rem))` }}
               >
                 <span className="mb-1 block text-xs font-medium text-ink-soft">
-                  {TABS.find((x) => x.id === tabOf(hovered))!.label} · paragraph {hover! + 1} of {body.length}
+                  {TABS.find((x) => x.id === tabOf(hovered))!.label} · {t.paragraphOf(hover! + 1, body.length)}
                 </span>
                 {hovered.text.slice(0, 180)}
                 {hovered.text.length > 180 ? "…" : ""}
-                <span className="mt-1 block text-xs text-ink-soft">Click to read it</span>
+                <span className="mt-1 block text-xs text-ink-soft">{t.clickToRead}</span>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-soft">
-          <Key colour={STRIP.new} label="New" />
-          <Key colour={STRIP.changed} label="Rewritten" />
-          <Key colour={STRIP.same} label="Same as last year" />
-          <span className="sm:ml-auto">One line per paragraph, in the order of the report</span>
+          <Key colour={STRIP.new} label={t.tabs.new} />
+          <Key colour={STRIP.changed} label={t.tabs.changed} />
+          <Key colour={STRIP.same} label={t.tabs.same} />
+          <span className="sm:ml-auto">{t.stripNote}</span>
         </p>
       </section>
 
       {/* 3. The paragraphs */}
       <section className="flex flex-col gap-4">
-        <div role="tablist" aria-label="Which paragraphs" className="flex flex-wrap gap-2">
-          {TABS.map((t) => {
-            const n = inTab(t.id).length;
-            const label = t.id === "new" ? `New in ${newYear}` : t.id === "removed" && oldYear ? `Removed since ${oldYear}` : t.label;
+        {t.originalNote && <p className="-mb-1 text-xs text-ink-soft">{t.originalNote}</p>}
+        <div role="tablist" aria-label={t.which} className="flex flex-wrap gap-2">
+          {TABS.map((x) => {
+            const n = inTab(x.id).length;
+            const label = x.id === "new" ? t.newIn(newYear) : x.id === "removed" && oldYear ? t.removedSince(oldYear) : x.label;
             return (
               <button
-                key={t.id}
+                key={x.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
+                aria-selected={tab === x.id}
+                onClick={() => setTab(x.id)}
                 className="relative rounded-full border border-line px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:text-ink aria-selected:border-ink aria-selected:text-paper"
               >
-                {tab === t.id && (
+                {tab === x.id && (
                   <motion.span
                     layoutId={reduce ? undefined : "tab-pill"}
                     className="absolute inset-0 rounded-full bg-ink"
@@ -244,9 +242,7 @@ export default function CompanyExplorer({
 
         {shown.length === 0 ? (
           <p className="rounded-lg border border-dashed border-line p-6 text-ink-soft">
-            {picked
-              ? `No ${TABS.find((x) => x.id === tab)!.label.toLowerCase()} paragraphs about ${picked.name.toLowerCase()}. Try another tab, or stop following the topic.`
-              : "No paragraphs here."}
+            {picked ? t.noneAbout(TABS.find((x) => x.id === tab)!.label, picked.name) : t.noParagraphs}
           </p>
         ) : (
           <ul role="tabpanel" className="flex flex-col gap-2.5">
@@ -262,6 +258,7 @@ export default function CompanyExplorer({
                 tiles={tiles}
                 topic={topic}
                 reduce={!!reduce}
+                t={t}
               />
             ))}
           </ul>
@@ -290,7 +287,9 @@ function Card({
   tiles,
   topic,
   reduce,
+  t,
 }: {
+  t: Dict["explorer"];
   id: string;
   p: Paragraph;
   tab: Tab;
@@ -318,18 +317,18 @@ function Card({
           className={`mt-1 size-4 shrink-0 text-ink-soft transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
         />
         <span className="flex flex-col gap-2">
-          <span className={`leading-relaxed ${tab === "removed" ? "text-ink-soft" : ""}`}>
+          <span lang="en" className={`leading-relaxed ${tab === "removed" ? "text-ink-soft" : ""}`}>
             {open ? firstSentence(p.text) : p.text.slice(0, 170) + (p.text.length > 170 ? "…" : "")}
           </span>
           {p.topics.length > 0 && (
             <span className="flex flex-wrap gap-1.5">
-              {p.topics.map((t) => (
+              {p.topics.map((slug) => (
                 <span
-                  key={t}
-                  style={tileStyle(stepOf(t))}
-                  className={`rounded-full border px-2 py-0.5 text-xs ${topic && topic !== t ? "opacity-50" : ""}`}
+                  key={slug}
+                  style={tileStyle(stepOf(slug))}
+                  className={`rounded-full border px-2 py-0.5 text-xs ${topic && topic !== slug ? "opacity-50" : ""}`}
                 >
-                  {nameOf(t)}
+                  {nameOf(slug)}
                 </span>
               ))}
             </span>
@@ -353,10 +352,10 @@ function Card({
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
                     <span className="flex gap-3">
                       <span>
-                        <ins className="rounded bg-heat-1-bg px-1 text-heat-1 no-underline">added this year</ins>
+                        <ins className="rounded bg-heat-1-bg px-1 text-heat-1 no-underline">{t.added}</ins>
                       </span>
                       <span>
-                        <del className="rounded bg-heat-5-bg px-1 text-heat-5">removed from last year</del>
+                        <del className="rounded bg-heat-5-bg px-1 text-heat-5">{t.removed}</del>
                       </span>
                     </span>
                     <button
@@ -364,7 +363,7 @@ function Card({
                       onClick={() => setSideBySide(!sideBySide)}
                       className="underline underline-offset-4 hover:text-ink"
                     >
-                      {sideBySide || !diff ? "Show the changes in one text" : "Show the two years side by side"}
+                      {sideBySide || !diff ? t.oneText : t.sideBySide}
                     </button>
                   </div>
                   {diff && !sideBySide ? (
@@ -388,11 +387,11 @@ function Card({
                   ) : (
                     <div className="grid gap-4 text-sm sm:grid-cols-2">
                       <div>
-                        <h3 className="mb-1 font-sans text-sm font-medium tracking-normal text-ink-soft">Last year</h3>
+                        <h3 className="mb-1 font-sans text-sm font-medium tracking-normal text-ink-soft">{t.lastYear}</h3>
                         <p className="whitespace-pre-line text-ink-soft">{p.oldText}</p>
                       </div>
                       <div>
-                        <h3 className="mb-1 font-sans text-sm font-medium tracking-normal">This year</h3>
+                        <h3 className="mb-1 font-sans text-sm font-medium tracking-normal">{t.thisYear}</h3>
                         <p className="whitespace-pre-line">{p.text}</p>
                       </div>
                     </div>

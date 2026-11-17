@@ -1,0 +1,537 @@
+// [CODE] Every piece of website text, in English and in Latin American Spanish.
+//
+// How it works (Next.js guide "Internationalization"):
+//  - English lives at the normal addresses (/topics), Spanish under /es (/es/topics).
+//    proxy.ts sends "/topics" to the app/[lang] folder with lang = "en".
+//  - Server Components get the language with getLang() (lib/i18n-server.ts) and pass
+//    it to Client Components as a `lang` prop. Both then call dict(lang).
+//  - `es` must have exactly the same shape as `en` (TypeScript checks it), so a
+//    missing Spanish text is an error before the site is even built.
+//  - The 10-K quotes are NOT translated: they are the companies' own legal words.
+//
+// Spanish: neutral Latin American ("ustedes", "computadora"), plain words, short sentences.
+// Draft by Claude (2026-11-17): owner to review the wording.
+import type { ReactNode } from "react";
+import Link from "next/link";
+import site from "@/site.config.json";
+
+export const LOCALES = ["en", "es"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const isLocale = (s: string | undefined): s is Locale => LOCALES.includes(s as Locale);
+
+/** The value for <html lang>: "es-419" = Spanish as used in Latin America. */
+export const HTML_LANG: Record<Locale, string> = { en: "en", es: "es-419" };
+/** For numbers: 1,234 in both (es-419 also uses a comma for thousands). */
+export const NUMBER_LOCALE: Record<Locale, string> = { en: "en", es: "es-419" };
+
+/** An internal address in a language: "/topics" -> "/es/topics", "/#how" -> "/es#how". */
+export function localePath(lang: Locale, path: string): string {
+  if (lang === "en") return path;
+  if (path === "/") return "/es";
+  if (path.startsWith("/#")) return `/es${path.slice(1)}`;
+  return `/es${path}`;
+}
+
+/** The same page without any language prefix: "/es/topics" -> "/topics". */
+export function stripLocale(pathname: string): string {
+  const rest = pathname.replace(/^\/(en|es)(?=\/|$)/, "");
+  return rest === "" ? "/" : rest;
+}
+
+const b = (x: ReactNode) => <b className="font-semibold text-ink">{x}</b>;
+const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
+
+// ---------------------------------------------------------------------------
+// English
+// ---------------------------------------------------------------------------
+const en = {
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain" },
+  nav: { main: "Main", risks: "Risks", companies: "Companies", how: "How it works", language: "Language" },
+  heat: {
+    // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
+    word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
+    legend: { 1: "Cold", 2: "Cool", 3: "Warm", 4: "Hot", 5: "Very hot" } as Record<number, string>,
+    range: { 1: "under 10%", 2: "10–25%", 3: "25–50%", 4: "50–75%", 5: "75%+" } as Record<number, string>,
+    scale: "Heat scale",
+  },
+  topicNames: {} as Record<string, string>, // English names come from the database
+  sectors: {} as Record<string, string>,
+  // "Artificial intelligence" stays capitalised inside a sentence; other names go lowercase.
+  inSentence: (name: string) => (name.startsWith("Artificial") ? name : name.toLowerCase()),
+  progress: (atLeast: string, total: string) => (
+    <>
+      <b className="font-semibold text-ink">Work in progress.</b> Our AI has read at least{" "}
+      {num(`${atLeast} of ${total}`)} risk paragraphs so far, starting with the new and rewritten
+      ones. So each count is a minimum: it can only go up as the rest are read.
+    </>
+  ),
+  home: {
+    h1: "Which risks are running hot?",
+    intro: (n: number) => (
+      <>
+        {/* "10‑K" uses a non-breaking hyphen, so it never splits across two lines. */}
+        Every year, big US companies must list what could hurt them in their annual report (the
+        10‑K). We read the risk sections of <b className="font-medium text-ink">{n} companies</b> and
+        measure how many wrote something new about each risk this year.
+      </>
+    ),
+    howTitle: "How a reading is made",
+    steps: [
+      ["Download", "Each company's latest 10-K comes straight from the SEC, the US market regulator."],
+      ["Compare", "Every risk paragraph is matched with last year's report: new, rewritten or the same."],
+      ["Label", "An AI model tags each new or rewritten paragraph with the risks it talks about."],
+      ["Measure", "We count how many companies wrote something new about each risk. More companies, hotter colour."],
+    ] as [string, string][],
+    readTitle: "Read one company",
+    readText: "See what each company added, removed or rewrote in the risk section of its latest annual report.",
+  },
+  topics: {
+    h1: "Which risks are running hottest?",
+    takeaway: (name: string, n: number, total: number, word: string) => (
+      <>
+        The hottest risk is {name}: {num(`${n} of ${total}`)} companies added new text about it this
+        year. <span className="text-ink-soft">That is {word}.</span>
+      </>
+    ),
+    intro: (total: number, home: string) => (
+      <>
+        Almost every annual report (the 10‑K) mentions almost every risk, often with the same words
+        every year. So our thermometer measures what is <em>new</em>: the longer and hotter the bar,
+        the more of our {total} large US companies wrote a new paragraph about that risk in their
+        latest report. Click a risk to see what it means, who mentions it and what they wrote. For
+        all companies at once, use the{" "}
+        <Link href={home} className="text-ink underline underline-offset-4">
+          company grid
+        </Link>
+        .
+      </>
+    ),
+    sample: (anyNew: number, total: number) => (
+      <>
+        {b("A small sample.")} {anyNew} of {total} companies added at least one new risk paragraph
+        this year, and many added only a few. So one company more or less can move a risk up or down
+        one step on the scale.
+      </>
+    ),
+  },
+  grid: {
+    allRisks: "All risks",
+    pick: "Pick a risk topic",
+    featured: "featured",
+    fewer: "Fewer topics",
+    more: (n: number) => `More topics (${n})`,
+    ariaAll: (name: string, k: number, t: number) => `${name}: added new text about ${k} of ${t} risk topics`,
+    ariaTopic: (name: string, mentions: boolean, topic: string, fresh: boolean) =>
+      `${name}: ${mentions ? "mentions" : "does not mention"} ${topic}${fresh ? ", with new text this year" : ""}`,
+    average: (avg: string, t: number, notRead: string[]) => (
+      <>
+        On average, a company added new text about {num(`${avg} of ${t}`)} risk topics this year.
+        {notRead.length > 0 && <span className="text-ink-soft"> {notRead.join(", ")} not read yet.</span>}
+      </>
+    ),
+    topicSentence: (lit: number, n: number, topic: string, fresh: number, word: string) => (
+      <>
+        {num(`${lit} of ${n}`)} companies mention {topic}. {num(fresh)} added new text about it this
+        year. <span className="text-ink-soft">That is {word}.</span>
+      </>
+    ),
+    noteAll: (t: number) =>
+      `In this view the colour is the share of the ${t} risk topics each company added new text about this year.`,
+    noteTopic: "White dot: the company added new text about this risk this year. The colour comes from how many did.",
+  },
+  bars: {
+    colTopic: "Risk topic",
+    colCount: "Companies that added new text about it this year",
+    mentionedBy: (m: number, total: number) => `mentioned by ${m} of ${total}`,
+    sr: (n: number, total: number, name: string, word: string, m: number) =>
+      `${n} of ${total} companies added new text about ${name} this year: ${word}. ${m} mention it.`,
+    empty: "Click a risk to see what it means and read what companies wrote about it.",
+    badge: (word: string, n: number, total: number) => `${word} · ${n} of ${total} added new text`,
+    openSupply: "Open the full supply chain page",
+    what: "What it is",
+    why: "Why it matters",
+    whoTitle: "Who mentions it",
+    whoText: (m: number, total: number, n: number) =>
+      `${m} of ${total} companies. In colour: the ${n} that added new text about it this year.`,
+    addedTitle: ": added new text this year",
+    addedSr: " (added new text)",
+    noneYet: "No company yet (labelling is still running).",
+    ownWords: "In their own words",
+    quotesNote: "", // only Spanish needs a note (the quotes are in English)
+    showLess: "Show less",
+    readAll: "Read all",
+    fiscalYear: (y: number) => `10‑K, fiscal year ${y}`,
+    newThisYear: "New this year",
+    source: "Source (SEC)",
+  },
+  company: {
+    back: "← All companies",
+    loading: "Loading…",
+    subtitle: (newYear: number, oldYear: number | null) =>
+      `Risk factors in the ${newYear} annual report${oldYear ? `, compared with ${oldYear}` : ""}.`,
+    original: "Read the original filing",
+    takeaway: (name: string, added: number, changed: number, share: number, same: number) => (
+      <>
+        {name} wrote <strong>{added}</strong> new risk {added === 1 ? "paragraph" : "paragraphs"} and
+        rewrote <strong>{changed}</strong>. That is {share}% of its risk section. The other {same}{" "}
+        {same === 1 ? "paragraph" : "paragraphs"} say the same as last year.
+      </>
+    ),
+  },
+  explorer: {
+    tabs: { new: "New", changed: "Rewritten", removed: "Removed", same: "Same as last year" },
+    profileTitle: "Risk profile",
+    profileText:
+      "Each tile is a risk this company writes about, with the number of its paragraphs on it. The colour is the risk's heat across all 30 companies: how many added new text about it this year. Click one to follow it below.",
+    newAt: (share: number) => `new at ${share}% of companies`,
+    notMentioned: "Not mentioned in the paragraphs read so far:",
+    stripTitle: "What changed, from start to end",
+    following: "Following:",
+    stopFollowing: "Stop following",
+    paragraphOf: (i: number, n: number) => `paragraph ${i} of ${n}`,
+    clickToRead: "Click to read it",
+    stripNote: "One line per paragraph, in the order of the report",
+    which: "Which paragraphs",
+    newIn: (y: number) => `New in ${y}`,
+    removedSince: (y: number) => `Removed since ${y}`,
+    noneAbout: (tab: string, topic: string) =>
+      `No ${tab.toLowerCase()} paragraphs about ${topic.toLowerCase()}. Try another tab, or stop following the topic.`,
+    noParagraphs: "No paragraphs here.",
+    originalNote: "",
+    added: "added this year",
+    removed: "removed from last year",
+    oneText: "Show the changes in one text",
+    sideBySide: "Show the two years side by side",
+    lastYear: "Last year",
+    thisYear: "This year",
+  },
+  supply: {
+    back: "All risks",
+    h1: "Supply chain",
+    takeaway: (mentions: number, total: number, added: ReactNode) => (
+      <>
+        {num(`${mentions} of ${total}`)} companies mention supply chain risks, but only {added} wrote
+        something new about them this year.
+      </>
+    ),
+    lower: (name: string) => (name.startsWith("COVID") ? name : name.toLowerCase()),
+    shiftSentence: (wordsPct: string, up: ReactNode, down: ReactNode) => (
+      <>
+        The words “supply chain” barely moved ({wordsPct}), but what companies worry about inside it
+        did: {up}
+        {down}.
+      </>
+    ),
+    and: " and ",
+    fell: (name: string, label: string) => (
+      <>
+        {", "}while {b(`${name} fell ${label}`)}
+      </>
+    ),
+    shiftTitle: "How the worry changed",
+    shiftText: (n: number) =>
+      `How often some words appear in the risk sections of the same ${n} companies, last year's 10‑K against this year's. A plain word count, no AI: every number can be checked in the filings.`,
+    whoTitle: "Who wrote about it",
+    whoText: (total: number) => `All ${total} companies, by sector. Click one to read its risk section.`,
+    legendAdded: (n: number) => `Added new text this year (${n})`,
+    legendMentions: (n: number) => `Mentions it, nothing new (${n})`,
+    legendNot: (n: number) => `Does not mention it (${n})`,
+    sectorNew: (n: number, of: number) => `${n} of ${of} new`,
+    what: ["does not mention it", "mentions it, nothing new", "added new text this year"],
+    nothingNew: (
+      <>
+        {b("What “nothing new” means.")} The company did not add a new supply chain paragraph this
+        year. It can still have big supply chain risks: it may simply describe them with the same
+        words as last year.
+      </>
+    ),
+    // Theme names and plain words come from lib/supply-themes.ts (English).
+    themes: {} as Record<string, { name: string; plain: string }>,
+  },
+  shift: {
+    lastYear: "Last year's 10‑Ks",
+    thisYear: "This year's 10‑Ks",
+    note: "Mentions in the risk sections of all companies",
+    flat: "flat",
+    sentence: (name: string, before: number, after: number, label: string) =>
+      `${name}: ${before} mentions last year, ${after} this year (${label}).`,
+    axis: (n: number) => `${n} mentions`,
+  },
+};
+
+export type Dict = typeof en;
+
+// ---------------------------------------------------------------------------
+// Español (Latinoamérica)
+// ---------------------------------------------------------------------------
+const es: Dict = {
+  meta: {
+    description: "Lo que las grandes empresas de EE. UU. admiten oficialmente sobre sus riesgos",
+    risks: "Riesgos",
+    supply: "Cadena de suministro",
+  },
+  nav: { main: "Principal", risks: "Riesgos", companies: "Empresas", how: "Cómo funciona", language: "Idioma" },
+  heat: {
+    word: { 1: "frío", 2: "fresco", 3: "templado", 4: "caliente", 5: "muy caliente" },
+    legend: { 1: "Frío", 2: "Fresco", 3: "Templado", 4: "Caliente", 5: "Muy caliente" },
+    range: { 1: "menos de 10%", 2: "10–25%", 3: "25–50%", 4: "50–75%", 5: "75%+" },
+    scale: "Escala de calor",
+  },
+  topicNames: {
+    macroeconomy: "La economía",
+    "tariffs-trade": "Aranceles y comercio",
+    geopolitics: "Guerras y tensión política",
+    "supply-chain": "Cadena de suministro",
+    competition: "Competencia",
+    "innovation-rd": "Innovación y nuevos productos",
+    "energy-commodities": "Energía y materias primas",
+    cybersecurity: "Ciberataques y filtraciones de datos",
+    "artificial-intelligence": "Inteligencia artificial",
+    "regulation-legal": "Leyes, demandas e investigaciones",
+    tax: "Impuestos",
+    "climate-environment": "Clima y desastres naturales",
+    "talent-labor": "Trabajadores y talento",
+    financial: "Dinero y mercados",
+    "intellectual-property": "Patentes e ideas",
+    "product-quality": "Defectos y seguridad de productos",
+    "health-crises": "Pandemias y crisis sanitarias",
+    other: "Otro",
+  },
+  sectors: {
+    Technology: "Tecnología",
+    Communication: "Comunicaciones",
+    Consumer: "Consumo",
+    "Consumer staples": "Consumo básico",
+    "Health care": "Salud",
+    Financials: "Finanzas",
+    Energy: "Energía",
+    Industrials: "Industria",
+    Materials: "Materiales",
+    Utilities: "Servicios públicos",
+    "Real estate": "Bienes raíces",
+  },
+  // In Spanish, names inside a sentence go in «quotes», so no article is needed.
+  inSentence: (name: string) => `«${name}»`,
+  progress: (atLeast: string, total: string) => (
+    <>
+      <b className="font-semibold text-ink">Trabajo en curso.</b> Nuestra IA ya leyó al menos{" "}
+      {num(`${atLeast} de ${total}`)} párrafos de riesgo, empezando por los nuevos y los reescritos.
+      Por eso cada número es un mínimo: solo puede subir a medida que lee el resto.
+    </>
+  ),
+  home: {
+    h1: "¿Qué riesgos están calientes?",
+    intro: (n: number) => (
+      <>
+        Cada año, las grandes empresas de EE. UU. deben contar en su informe anual (el 10‑K) qué
+        podría perjudicarlas. Leemos las secciones de riesgo de{" "}
+        <b className="font-medium text-ink">{n} empresas</b> y medimos cuántas escribieron algo nuevo
+        sobre cada riesgo este año.
+      </>
+    ),
+    howTitle: "Cómo se hace una medición",
+    steps: [
+      ["Descargar", "El último 10-K de cada empresa llega directo de la SEC, el regulador del mercado de EE. UU."],
+      ["Comparar", "Cada párrafo de riesgo se compara con el informe del año pasado: nuevo, reescrito o igual."],
+      ["Etiquetar", "Un modelo de IA marca cada párrafo nuevo o reescrito con los riesgos de los que habla."],
+      ["Medir", "Contamos cuántas empresas escribieron algo nuevo sobre cada riesgo. Más empresas, color más caliente."],
+    ],
+    readTitle: "Lee una empresa",
+    readText: "Mira qué agregó, eliminó o reescribió cada empresa en la sección de riesgos de su último informe anual.",
+  },
+  topics: {
+    h1: "¿Qué riesgos están más calientes?",
+    takeaway: (name: string, n: number, total: number, word: string) => (
+      <>
+        El riesgo más caliente es {name}: {num(`${n} de ${total}`)} empresas agregaron texto nuevo
+        sobre él este año. <span className="text-ink-soft">Está {word}.</span>
+      </>
+    ),
+    intro: (total: number, home: string) => (
+      <>
+        Casi todos los informes anuales (el 10‑K) mencionan casi todos los riesgos, muchas veces con
+        las mismas palabras cada año. Por eso nuestro termómetro mide lo <em>nuevo</em>: cuanto más
+        larga y caliente es la barra, más de nuestras {total} grandes empresas de EE. UU. escribieron
+        un párrafo nuevo sobre ese riesgo en su último informe. Haz clic en un riesgo para ver qué
+        significa, quién lo menciona y qué escribieron. Para ver todas las empresas a la vez, usa la{" "}
+        <Link href={home} className="text-ink underline underline-offset-4">
+          cuadrícula de empresas
+        </Link>
+        .
+      </>
+    ),
+    sample: (anyNew: number, total: number) => (
+      <>
+        {b("Una muestra pequeña.")} {anyNew} de {total} empresas agregaron al menos un párrafo de
+        riesgo nuevo este año, y muchas agregaron solo unos pocos. Por eso una empresa más o menos
+        puede subir o bajar un riesgo un paso en la escala.
+      </>
+    ),
+  },
+  grid: {
+    allRisks: "Todos los riesgos",
+    pick: "Elige un tema de riesgo",
+    featured: "destacado",
+    fewer: "Menos temas",
+    more: (n: number) => `Más temas (${n})`,
+    ariaAll: (name: string, k: number, t: number) => `${name}: agregó texto nuevo sobre ${k} de ${t} temas de riesgo`,
+    ariaTopic: (name: string, mentions: boolean, topic: string, fresh: boolean) =>
+      `${name}: ${mentions ? "menciona" : "no menciona"} ${topic}${fresh ? ", con texto nuevo este año" : ""}`,
+    average: (avg: string, t: number, notRead: string[]) => (
+      <>
+        En promedio, cada empresa agregó texto nuevo sobre {num(`${avg} de ${t}`)} temas de riesgo
+        este año.
+        {notRead.length > 0 && <span className="text-ink-soft"> Aún sin leer: {notRead.join(", ")}.</span>}
+      </>
+    ),
+    topicSentence: (lit: number, n: number, topic: string, fresh: number, word: string) => (
+      <>
+        {num(`${lit} de ${n}`)} empresas mencionan {topic}. {num(fresh)} agregaron texto nuevo este
+        año. <span className="text-ink-soft">Está {word}.</span>
+      </>
+    ),
+    noteAll: (t: number) =>
+      `En esta vista, el color es la parte de los ${t} temas de riesgo sobre los que cada empresa agregó texto nuevo este año.`,
+    noteTopic: "Punto blanco: la empresa agregó texto nuevo sobre este riesgo este año. El color depende de cuántas lo hicieron.",
+  },
+  bars: {
+    colTopic: "Tema de riesgo",
+    colCount: "Empresas que agregaron texto nuevo sobre él este año",
+    mentionedBy: (m: number, total: number) => `mencionado por ${m} de ${total}`,
+    sr: (n: number, total: number, name: string, word: string, m: number) =>
+      `${n} de ${total} empresas agregaron texto nuevo sobre ${name} este año: ${word}. ${m} lo mencionan.`,
+    empty: "Haz clic en un riesgo para ver qué significa y leer lo que escribieron las empresas.",
+    badge: (word: string, n: number, total: number) => `${word} · ${n} de ${total} con texto nuevo`,
+    openSupply: "Abrir la página completa de cadena de suministro",
+    what: "Qué es",
+    why: "Por qué importa",
+    whoTitle: "Quién lo menciona",
+    whoText: (m: number, total: number, n: number) =>
+      `${m} de ${total} empresas. En color: las ${n} que agregaron texto nuevo sobre él este año.`,
+    addedTitle: ": agregó texto nuevo este año",
+    addedSr: " (agregó texto nuevo)",
+    noneYet: "Todavía ninguna empresa (el etiquetado sigue en marcha).",
+    ownWords: "En sus propias palabras",
+    quotesNote: "Citas originales del 10‑K, en inglés.",
+    showLess: "Ver menos",
+    readAll: "Leer todo",
+    fiscalYear: (y: number) => `10‑K, año fiscal ${y}`,
+    newThisYear: "Nuevo este año",
+    source: "Fuente (SEC)",
+  },
+  company: {
+    back: "← Todas las empresas",
+    loading: "Cargando…",
+    subtitle: (newYear: number, oldYear: number | null) =>
+      `Factores de riesgo del informe anual ${newYear}${oldYear ? `, comparado con ${oldYear}` : ""}.`,
+    original: "Leer el documento original (en inglés)",
+    takeaway: (name: string, added: number, changed: number, share: number, same: number) => (
+      <>
+        {name} escribió <strong>{added}</strong> {added === 1 ? "párrafo de riesgo nuevo" : "párrafos de riesgo nuevos"} y
+        reescribió <strong>{changed}</strong>. Eso es el {share}% de su sección de riesgos.{" "}
+        {same === 1 ? "El otro párrafo dice" : `Los otros ${same} párrafos dicen`} lo mismo que el año
+        pasado.
+      </>
+    ),
+  },
+  explorer: {
+    tabs: { new: "Nuevos", changed: "Reescritos", removed: "Eliminados", same: "Igual que el año pasado" },
+    profileTitle: "Perfil de riesgo",
+    profileText:
+      "Cada recuadro es un riesgo sobre el que escribe esta empresa, con el número de párrafos que le dedica. El color es el calor del riesgo en las 30 empresas: cuántas agregaron texto nuevo sobre él este año. Haz clic en uno para seguirlo abajo.",
+    newAt: (share: number) => `nuevo en ${share}% de las empresas`,
+    notMentioned: "No aparece en los párrafos leídos hasta ahora:",
+    stripTitle: "Qué cambió, de principio a fin",
+    following: "Siguiendo:",
+    stopFollowing: "Dejar de seguir",
+    paragraphOf: (i: number, n: number) => `párrafo ${i} de ${n}`,
+    clickToRead: "Haz clic para leerlo",
+    stripNote: "Una línea por párrafo, en el orden del informe",
+    which: "Qué párrafos",
+    newIn: (y: number) => `Nuevos en ${y}`,
+    removedSince: (y: number) => `Eliminados desde ${y}`,
+    noneAbout: (tab: string, topic: string) =>
+      `No hay párrafos «${tab.toLowerCase()}» sobre ${topic.toLowerCase()}. Prueba otra pestaña o deja de seguir el tema.`,
+    noParagraphs: "No hay párrafos aquí.",
+    originalNote: "Los párrafos son el texto original del 10‑K, en inglés.",
+    added: "agregado este año",
+    removed: "eliminado del año pasado",
+    oneText: "Ver los cambios en un solo texto",
+    sideBySide: "Ver los dos años lado a lado",
+    lastYear: "Año pasado",
+    thisYear: "Este año",
+  },
+  supply: {
+    back: "Todos los riesgos",
+    h1: "Cadena de suministro",
+    takeaway: (mentions: number, total: number, added: ReactNode) => (
+      <>
+        {num(`${mentions} de ${total}`)} empresas mencionan riesgos en su cadena de suministro, pero
+        solo {added} escribieron algo nuevo sobre ellos este año.
+      </>
+    ),
+    lower: (name: string) => (name.startsWith("COVID") ? name : name.toLowerCase()),
+    shiftSentence: (wordsPct: string, up: ReactNode, down: ReactNode) => (
+      <>
+        La frase «supply chain» (cadena de suministro) casi no cambió ({wordsPct}), pero sí cambió lo
+        que preocupa dentro de ella: {up}
+        {down}.
+      </>
+    ),
+    and: " y ",
+    fell: (name: string, label: string) => (
+      <>
+        {", "}mientras que {b(`${name} bajó ${label}`)}
+      </>
+    ),
+    shiftTitle: "Cómo cambió la preocupación",
+    shiftText: (n: number) =>
+      `Cuántas veces aparecen algunas palabras (en inglés) en las secciones de riesgo de las mismas ${n} empresas, el 10‑K del año pasado contra el de este año. Un simple conteo de palabras, sin IA: cada número se puede comprobar en los documentos.`,
+    whoTitle: "Quién escribió sobre esto",
+    whoText: (total: number) => `Las ${total} empresas, por sector. Haz clic en una para leer su sección de riesgos.`,
+    legendAdded: (n: number) => `Agregó texto nuevo este año (${n})`,
+    legendMentions: (n: number) => `Lo menciona, nada nuevo (${n})`,
+    legendNot: (n: number) => `No lo menciona (${n})`,
+    sectorNew: (n: number, of: number) => `${n} de ${of} con texto nuevo`,
+    what: ["no lo menciona", "lo menciona, nada nuevo", "agregó texto nuevo este año"],
+    nothingNew: (
+      <>
+        {b("Qué significa «nada nuevo».")} La empresa no agregó un párrafo nuevo sobre su cadena de
+        suministro este año. Igual puede tener grandes riesgos en ella: quizás solo los describe con
+        las mismas palabras que el año pasado.
+      </>
+    ),
+    themes: {
+      "Data centers": { name: "Centros de datos", plain: "los enormes edificios de computadoras que hacen funcionar la IA" },
+      Tariffs: { name: "Aranceles", plain: "impuestos a los productos importados" },
+      "Export controls": { name: "Controles de exportación", plain: "límites para vender chips y tecnología al exterior" },
+      "“Supply chain” itself": { name: "La frase «supply chain»", plain: "las palabras «supply chain» (cadena de suministro)" },
+      "COVID / pandemic": { name: "COVID / pandemia", plain: "el último gran golpe a las cadenas de suministro" },
+    },
+  },
+  shift: {
+    lastYear: "10‑K del año pasado",
+    thisYear: "10‑K de este año",
+    note: "Menciones en las secciones de riesgo de todas las empresas",
+    flat: "sin cambio",
+    sentence: (name: string, before: number, after: number, label: string) =>
+      `${name}: ${before} menciones el año pasado, ${after} este año (${label}).`,
+    axis: (n: number) => `${n} menciones`,
+  },
+};
+
+const DICTS: Record<Locale, Dict> = { en, es };
+
+export function dict(lang: Locale): Dict {
+  return DICTS[lang];
+}
+
+/** A topic's name in this language (the database name is the English one). */
+export function topicName(lang: Locale, slug: string, english: string): string {
+  return DICTS[lang].topicNames[slug] ?? english;
+}
+
+/** A sector's name in this language (the database name is the English one). */
+export function sectorName(lang: Locale, english: string): string {
+  return DICTS[lang].sectors[english] ?? english;
+}

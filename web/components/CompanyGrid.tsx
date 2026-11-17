@@ -13,16 +13,27 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { TopicGrid } from "@/lib/data";
 import { heatOf, LEGEND, tileStyle, topicHeat } from "@/lib/heat";
+import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 
 const ALL = "all"; // the overview: not a topic slug
 const FEATURED = "supply-chain"; // design.md, section 8: selected first, with a star
 const FIRST_SHOWN = 8; // "All risks" + featured + the 6 most mentioned; the rest wait behind "More topics"
 const SCAN_SECONDS = 1.1;
 
-// "Artificial intelligence" stays capitalised inside a sentence; other names go lowercase.
-const inSentence = (name: string) => (name.startsWith("Artificial") ? name : name.toLowerCase());
-
-export default function CompanyGrid({ companies, topics, mentions, added }: TopicGrid) {
+// lang comes from the server page: reading it from the address gave a different answer
+// on the server and in the browser (a "hydration" error).
+export default function CompanyGrid({
+  companies,
+  topics: dbTopics,
+  mentions,
+  added,
+  lang,
+}: TopicGrid & { lang: Locale }) {
+  const d = dict(lang);
+  const t = d.grid;
+  const inSentence = d.inSentence;
+  // Topic names in the page's language (the database has the English ones).
+  const topics = dbTopics.map((x) => ({ ...x, name: topicName(lang, x.slug, x.name) }));
   // useState = a value React remembers; changing it redraws the component.
   const [selected, setSelected] = useState(FEATURED);
   const [showAll, setShowAll] = useState(false);
@@ -50,7 +61,7 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
   const count = (slug: string) => (added[slug]?.length ?? 0) * 100 + (mentions[slug]?.length ?? 0);
   // "All risks", then the featured topic, then the hottest topics.
   const ordered = [
-    { slug: ALL, name: "All risks" },
+    { slug: ALL, name: t.allRisks },
     ...[...topics].sort(
       (a, b) => Number(b.slug === FEATURED) - Number(a.slug === FEATURED) || count(b.slug) - count(a.slug),
     ),
@@ -106,20 +117,20 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
       {/* On a phone: one row that scrolls sideways. From 640 px: the buttons wrap onto lines. */}
       <div
         role="group"
-        aria-label="Pick a risk topic"
+        aria-label={t.pick}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>button]:shrink-0"
       >
-        {shown.map((t) => (
+        {shown.map((x) => (
           <button
-            key={t.slug}
+            key={x.slug}
             type="button"
-            aria-pressed={t.slug === selected}
-            onClick={() => pick(t.slug)}
+            aria-pressed={x.slug === selected}
+            onClick={() => pick(x.slug)}
             className="rounded-full border border-line px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:border-ink-soft hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
           >
-            {t.name}
-            {t.slug === FEATURED && (
-              <span className="ml-1 text-heat-3" aria-label="featured">
+            {x.name}
+            {x.slug === FEATURED && (
+              <span className="ml-1 text-heat-3" aria-label={t.featured}>
                 ★
               </span>
             )}
@@ -132,7 +143,7 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
           onClick={() => setShowAll(!showAll)}
           className="rounded-full px-3 py-2 text-[15px] font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
         >
-          {showAll ? "Fewer topics" : `More topics (${hiddenCount})`}
+          {showAll ? t.fewer : t.more(hiddenCount)}
         </button>
       </div>
 
@@ -147,14 +158,12 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
             return (
               <li key={c.ticker}>
                 <Link
-                  href={`/company/${c.ticker}`}
-                  title={`${c.name} (${c.sector})`}
+                  href={localePath(lang, `/company/${c.ticker}`)}
+                  title={`${c.name} (${sectorName(lang, c.sector)})`}
                   aria-label={
                     isAll
-                      ? `${c.name}: added new text about ${newPerCompany.get(c.ticker) ?? 0} of ${topics.length} risk topics`
-                      : `${c.name}: ${lit.has(c.ticker) ? "mentions" : "does not mention"} ${inSentence(topic!.name)}${
-                          fresh.has(c.ticker) ? ", with new text this year" : ""
-                        }`
+                      ? t.ariaAll(c.name, newPerCompany.get(c.ticker) ?? 0, topics.length)
+                      : t.ariaTopic(c.name, lit.has(c.ticker), inSentence(topic!.name), fresh.has(c.ticker))
                   }
                   // Tinted tile in the heat colour (10% background, 30% border, coloured text).
                   style={{ ...(step ? tileStyle(step) : {}), transitionDelay: `${delay}s` }}
@@ -203,36 +212,15 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
               transition={{ duration: 0.25 }}
               className="font-display text-[clamp(24px,3.4vw,38px)] leading-[1.1] font-bold tracking-tight"
             >
-              {isAll ? (
-                <>
-                  On average, a company added new text about{" "}
-                  <span className="tabular-nums">
-                    {average} of {topics.length}
-                  </span>{" "}
-                  risk topics this year.
-                  {notRead.length > 0 && (
-                    <span className="text-ink-soft">
-                      {" "}
-                      {notRead.map((c) => c.name).join(", ")} not read yet.
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <span className="tabular-nums">
-                    {lit.size} of {companies.length}
-                  </span>{" "}
-                  companies mention {inSentence(topic!.name)}.{" "}
-                  <span className="tabular-nums">{fresh.size}</span> added new text about it this year.{" "}
-                  <span className="text-ink-soft">That is {heat.word}.</span>
-                </>
-              )}
+              {isAll
+                ? t.average(average, topics.length, notRead.map((c) => c.name))
+                : t.topicSentence(lit.size, companies.length, inSentence(topic!.name), fresh.size, d.heat.word[heat.step])}
             </motion.p>
           </AnimatePresence>
         </div>
 
         {/* Colour is never alone (design.md, section 3): the scale names every step. */}
-        <ol aria-label="Heat scale" className="grid shrink-0 grid-cols-5 gap-1 text-xs text-ink-soft sm:w-[360px]">
+        <ol aria-label={d.heat.scale} className="grid shrink-0 grid-cols-5 gap-1 text-xs text-ink-soft sm:w-[360px]">
           {LEGEND.map((l) => {
             const on = !isAll && l.step === heat.step;
             return (
@@ -241,8 +229,8 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
                   className={`h-2 rounded-full ${on ? "outline-2 outline-offset-2 outline-ink" : ""}`}
                   style={{ background: `var(--heat-${l.step})` }}
                 />
-                <span className={on ? "text-ink" : ""}>{l.word}</span>
-                <span className="tabular-nums opacity-70">{l.range}</span>
+                <span className={on ? "text-ink" : ""}>{d.heat.legend[l.step]}</span>
+                <span className="tabular-nums opacity-70">{d.heat.range[l.step]}</span>
               </li>
             );
           })}
@@ -250,15 +238,11 @@ export default function CompanyGrid({ companies, topics, mentions, added }: Topi
       </div>
       <p className="-mt-2 text-sm text-ink-soft">
         {isAll ? (
-          <>
-            In this view the colour is the share of the {topics.length} risk topics each company
-            added new text about this year.
-          </>
+          t.noteAll(topics.length)
         ) : (
           <>
             <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-ink align-middle" />
-            White dot: the company added new text about this risk this year. The colour comes from
-            how many did.
+            {t.noteTopic}
           </>
         )}
       </p>

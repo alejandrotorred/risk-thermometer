@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
 import { getCompanies, getCompanyReport, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
+import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
 
 // Build all 30 pages ahead of time (at "build" time), so visitors get them instantly.
 export async function generateStaticParams() {
@@ -15,13 +17,15 @@ export async function generateStaticParams() {
 
 // The page frame shows at once; the company part (which depends on the address)
 // streams in when ready. <Suspense> = "show this placeholder until it is ready".
-export default function CompanyPage({ params }: PageProps<"/company/[ticker]">) {
+export default async function CompanyPage({ params }: PageProps<"/[lang]/company/[ticker]">) {
+  const lang = await getLang();
+  const t = dict(lang).company;
   return (
     <main className="mx-auto flex w-full max-w-[980px] flex-col gap-12 px-4 pt-10 pb-24 sm:px-6">
-      <Link href="/#companies" className="-mb-6 text-sm text-ink-soft hover:text-ink">
-        ← All companies
+      <Link href={localePath(lang, "/#companies")} className="-mb-6 text-sm text-ink-soft hover:text-ink">
+        {t.back}
       </Link>
-      <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
+      <Suspense fallback={<p className="text-ink-soft">{t.loading}</p>}>
         {params.then(({ ticker }) => (
           <Report ticker={ticker} />
         ))}
@@ -34,6 +38,8 @@ async function Report({ ticker }: { ticker: string }) {
   const report = await getCompanyReport(ticker);
   if (!report) notFound(); // unknown ticker -> the 404 page
   const grid = await getTopicGrid(); // cached: per topic, who mentions it and who added new text
+  const lang = await getLang();
+  const t = dict(lang).company;
 
   const { company, newYear, oldYear, paragraphs, removed } = report;
   const body = paragraphs.filter((p) => p.kind === "body");
@@ -50,7 +56,8 @@ async function Report({ ticker }: { ticker: string }) {
   const tiles: TopicTile[] = grid.topics
     .map((t) => {
       const pct = ((grid.added[t.slug]?.length ?? 0) / grid.companies.length) * 100;
-      return { slug: t.slug, name: t.name, step: heatOf(pct).step, share: Math.round(pct), here: here.get(t.slug) ?? 0 };
+      const name = topicName(lang, t.slug, t.name);
+      return { slug: t.slug, name, step: heatOf(pct).step, share: Math.round(pct), here: here.get(t.slug) ?? 0 };
     })
     .sort((a, b) => b.here - a.here || b.share - a.share);
 
@@ -58,7 +65,7 @@ async function Report({ ticker }: { ticker: string }) {
     <>
       <header className="flex flex-col gap-4">
         <p className="text-sm text-ink-soft">
-          {company.sector}
+          {sectorName(lang, company.sector)}
           <span className="mx-2 text-line">/</span>
           <span className="font-semibold tracking-wide">{company.ticker}</span>
         </p>
@@ -66,7 +73,7 @@ async function Report({ ticker }: { ticker: string }) {
           {company.name}
         </h1>
         <p className="text-ink-soft">
-          Risk factors in the {newYear} annual report{oldYear ? `, compared with ${oldYear}` : ""}.{" "}
+          {t.subtitle(newYear, oldYear)}{" "}
           {report.url && (
             <a
               href={report.url}
@@ -74,7 +81,7 @@ async function Report({ ticker }: { ticker: string }) {
               target="_blank"
               rel="noreferrer"
             >
-              Read the original filing
+              {t.original}
             </a>
           )}
         </p>
@@ -82,17 +89,10 @@ async function Report({ ticker }: { ticker: string }) {
 
       {/* Plain-language takeaway first, numbers after. */}
       <p className="-mt-4 max-w-[46ch] text-[clamp(20px,2.4vw,26px)] leading-snug">
-        {company.name} wrote <strong>{added.length}</strong> new risk {plural(added.length, "paragraph")}{" "}
-        and rewrote <strong>{changed.length}</strong>. That is {share}% of its risk section. The other{" "}
-        {same} {plural(same, "paragraph")} say the same as last year.
+        {t.takeaway(company.name, added.length, changed.length, share, same)}
       </p>
 
-      <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} />
+      <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
     </>
   );
-}
-
-// "1 paragraph", "2 paragraphs".
-function plural(n: number, word: string): string {
-  return n === 1 ? word : `${word}s`;
 }

@@ -615,3 +615,16 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 2. Look at the companies flagged by `uv run python pipeline/health.py`.
 3. Answer the 4 questions in decision 004.
 4. Read `docs/security-review-2026-11-17.md` (no serious problems; fix A = remove unused write grants, 5 minutes) and `docs/ideas-value-2026-11-17.md` (top 5 ideas: search by meaning, My companies, AI hardware page, Methodology with accuracy, share cards). Pick what to do.
+
+### Session 12b: English / Español switch on the website (built by Claude while I was away) [CODE]
+- **What:** a switch "EN | ES" in the header. English keeps its addresses (`/topics`); Spanish (Latin America) is under `/es` (`/es/topics`). The switch keeps you on the same page. The 10-K quotes stay in English (the companies' own words), with a short note in Spanish saying so.
+- **How (Next.js guide "Internationalization"):** all pages moved into `web/app/[lang]/`. `web/proxy.ts` (runs before each request) sends `/topics` to the English version without changing the address ("rewrite"). All text is in `web/lib/i18n.tsx`: one `en` object and one `es` object; TypeScript checks that Spanish has exactly the same pieces, so a missing translation is an error before the site is built. Topic and sector names come from the database in English and are translated by their slug. Spanish explainers are in `web/lib/topic-explainers.ts`.
+- **Error met and fixed: "Hydration failed".** The server builds the HTML, then the browser re-runs the interactive parts and must get the same result. The interactive parts read the language from the address, and on the server that gave "en" while the browser gave "es". Fix: the server page passes `lang` to them as a prop.
+- **Checked:** `tsc` + ESLint clean; `next build` builds all 75 pages (both languages); Spanish and English pages read back (English unchanged).
+- **Not touched:** the Step 3 session's uncommitted files (`lib/data.ts`, `lib/supply-themes.ts`, `components/ThemeQuotes.tsx`). Its supply chain page moved to `web/app/[lang]/topics/supply-chain/page.tsx`.
+- **To review:** the Spanish wording in `web/lib/i18n.tsx` (draft by Claude), and the page titles now read "Risks | Risk Thermometer".
+
+### Concepts
+- **Internationalization (i18n):** making a site work in several languages. "i18n" = i, 18 letters, n.
+- **Rewrite vs redirect:** a rewrite shows another page at the same address; a redirect sends the browser to a new address.
+- **Hydration:** the browser "waking up" the server's HTML so it reacts to clicks. Server and browser must draw the same thing.
