@@ -19,7 +19,7 @@ Done by Claude while the owner was away. Scope: everything in the repository (pi
 | 9 | Company page with a strange ticker in the URL | `web/app/company/[ticker]` | ✅ The ticker goes into a Supabase filter (a parameter, never pasted into SQL), so SQL injection is not possible. |
 | 10 | Website packages with known problems | `npm audit --omit=dev` | ⚠️ 4 "moderate", all inside `shadcn` (a command-line helper that adds UI components; the live site never runs it). See fix C. |
 | 11 | Python packages with known problems | not checked: needs a tool we don't have (`pip-audit`) | ⏳ Ask before installing (fix D). |
-| 12 | Security headers on the website | `web/next.config.ts` | ⚠️ None set (for example, a rule that stops other sites from showing ours inside a frame). See fix E. |
+| 12 | Security headers on the website | `web/next.config.ts` | ⚠️ None set (for example, a rule that stops other sites from showing ours inside a frame). See fix E. **✅ Fixed 2026-11-18.** |
 | 13 | AI input from 10-K text ("prompt injection" = text that tries to give the AI orders) | `classify.py` | ✅ Low risk: the AI has no tools and cannot act. Its answer must be valid JSON with topics from our fixed list, or it is thrown away. |
 | 14 | GitHub repository visibility | `gh repo view` | ✅ **Private** today. Going public is fine (history is clean), but read fix G first. |
 | 15 | Backups | — | ⚠️ The free Supabase plan has no backups I can download, and `data/` (including the AI labels, which cost days of quota) exists only on this laptop. See fix B. |
@@ -49,6 +49,8 @@ The website only reads, so nothing breaks. The Python loader uses the `postgres`
 **D. Check the Python packages.** `uvx pip-audit` runs the checker without installing it in the project, but it downloads it, so **ask first**.
 
 **E. Security headers (15 minutes, `web/next.config.ts`).** Add: `X-Frame-Options: DENY` (no framing of our site), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and later a Content Security Policy (a list of where the page may load things from). Vercel already adds HTTPS-only (HSTS).
+
+> **✅ Done 2026-11-18** in `web/next.config.ts`, for every address: the three headers above, plus `Content-Security-Policy: frame-ancestors 'none'` (the modern form of "no framing") and `Permissions-Policy` (no camera, microphone, location). Tested on the local server: all 5 headers on pages, the Spanish page and a static file; a test frame was blocked by the browser; pages render with no other console errors. The **full** Content Security Policy (where scripts and styles may load from) is still to do, as its own careful step.
 
 **F. Before GitHub Actions (the nightly job):**
 - Put `GEMINI_API_KEY`, `DATABASE_URL` and `EDGAR_IDENTITY` in **GitHub repository secrets**, never in the workflow file.

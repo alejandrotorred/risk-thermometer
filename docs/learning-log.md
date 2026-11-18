@@ -752,7 +752,16 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Default privileges:** the rights a table gets when it is created. Fixing them stops the same problem from coming back with the next table.
 - **Supply-chain attack:** harmful code hidden in a package you install. Check the publisher, install scripts and what the code does.
 
+### Session 17b: security fix E, security headers [CODE]
+- **What:** `web/next.config.ts` now sends 5 security headers with every response: no framing by other sites (`X-Frame-Options: DENY` and its modern form `frame-ancestors 'none'`), `nosniff`, a `Referrer-Policy` that shares only our domain, and a `Permissions-Policy` that turns off camera, microphone and location.
+- **Checked:** `tsc` and `next build` pass. On the local server, all 5 headers arrive on `/`, `/es`, a company page, `/about` and `favicon.ico`. A test frame of our own site was blocked by the browser ("violates ... frame-ancestors 'none'"). Pages render with no other console errors. Not checked on the live site yet: it needs a push.
+- **Not done yet:** a full Content Security Policy (where scripts and styles may load from). It can break the site easily, so it gets its own step.
+
+### Concepts
+- **HTTP header:** a hidden line of instructions sent with each page. Security headers tell the browser how to protect the visitor.
+- **Clickjacking:** a bad site shows ours invisibly over its own page, so a visitor clicks on our page without knowing. Blocked by "no framing".
+
 ### What comes next
-1. Fix E: security headers in `web/next.config.ts`.
+1. Push (ask first), then check the headers on the live site.
 2. Fix C: move `shadcn` to `devDependencies`.
 3. Fix D: Python package check (`uvx pip-audit`, needs a download: ask first).
