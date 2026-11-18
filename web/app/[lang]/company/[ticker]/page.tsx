@@ -1,5 +1,6 @@
 // The Company page: /company/AAPL, /company/NKE, ...
 // [ticker] in the folder name = this part of the address is a variable.
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -13,6 +14,19 @@ import { getLang } from "@/lib/i18n-server";
 export async function generateStaticParams() {
   const companies = await getCompanies();
   return companies.map((c) => ({ ticker: c.ticker }));
+}
+
+// The browser-tab title and Google description, e.g. "Apple (AAPL) | Risk Thermometer".
+export async function generateMetadata({ params }: PageProps<"/[lang]/company/[ticker]">): Promise<Metadata> {
+  const [{ ticker }, companies, lang] = await Promise.all([params, getCompanies(), getLang()]);
+  const company = companies.find((c) => c.ticker === ticker);
+  // Unknown ticker: stop here. The metadata is ready before the page starts streaming,
+  // so the server can still answer with a real 404 status (not 200).
+  if (!company) notFound();
+  return {
+    title: `${company.name} (${company.ticker})`,
+    description: dict(lang).company.metaDescription(company.name),
+  };
 }
 
 // The page frame shows at once; the company part (which depends on the address)

@@ -167,6 +167,8 @@ const en = {
   },
   company: {
     back: "← All companies",
+    metaDescription: (name: string) =>
+      `What ${name} officially admits about its risks in its annual report, and what changed since last year.`,
     loading: "Loading…",
     subtitle: (newYear: number, oldYear: number | null) =>
       `Risk factors in the ${newYear} annual report${oldYear ? `, compared with ${oldYear}` : ""}.`,
@@ -279,6 +281,13 @@ const en = {
     sentence: (name: string, before: number, after: number, label: string) =>
       `${name}: ${before} mentions last year, ${after} this year (${label}).`,
     axis: (n: number) => `${n} mentions`,
+  },
+  notFound: {
+    title: "Page not found",
+    h1: "Nothing to measure here.",
+    lead: "This page does not exist, or it moved. The thermometer reads zero.",
+    home: "Go to the home page",
+    companies: "See all companies",
   },
   about: {
     h1: "Investing is not that complicated. Risks are.",
@@ -519,6 +528,8 @@ const es: Dict = {
   },
   company: {
     back: "← Todas las empresas",
+    metaDescription: (name: string) =>
+      `Lo que ${name} admite oficialmente sobre sus riesgos en su informe anual, y qué cambió desde el año pasado.`,
     loading: "Cargando…",
     subtitle: (newYear: number, oldYear: number | null) =>
       `Factores de riesgo del informe anual ${newYear}${oldYear ? `, comparado con ${oldYear}` : ""}.`,
@@ -647,6 +658,13 @@ const es: Dict = {
     sentence: (name: string, before: number, after: number, label: string) =>
       `${name}: ${before} menciones el año pasado, ${after} este año (${label}).`,
     axis: (n: number) => `${n} menciones`,
+  },
+  notFound: {
+    title: "Página no encontrada",
+    h1: "Aquí no hay nada que medir.",
+    lead: "Esta página no existe o cambió de lugar. El termómetro marca cero.",
+    home: "Ir a la página principal",
+    companies: "Ver todas las empresas",
   },
   about: {
     h1: "Invertir no es tan complicado. Los riesgos sí.",
