@@ -2,6 +2,8 @@
 
 Written by Claude on 2026-11-14, for me to rewrite in my own words. Posting is my decision.
 
+> ✅ **2026-11-18: final version is in `week-2-ready/post-text.txt`** (shorter, less "AI-sounding", starts with "I wondered" because post #1 did not literally ask a question). Images are now the website look (`*_web.png`, `chart_*.py web`). Same version is an unscheduled Typefully draft. The text below is the older long version.
+
 > ✅ **2026-11-16: image 3 is fixed and final.** After the page-footer fixes and the last 4 labels (Pfizer 3, Boeing 1), `chart_supply_sectors.py` runs with no WARNING. Headline changed from "Chip, shoe and plane makers…" to **"Plane and chip makers…"**: Consumer fell to 17% (Nike 10 → 2) once page-break fragments were removed.
 
 **All numbers are final.** Images 1 and 2 use plain word counts. Image 3 uses the AI topic labels (all new/changed paragraphs labelled, 2026-11-16). Before posting, check: can I explain every number? (See "Where each number comes from" below.)

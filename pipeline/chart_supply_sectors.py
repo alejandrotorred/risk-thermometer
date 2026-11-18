@@ -18,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from chart_supply_shift import DEFAULT_LOOK, LOOKS, OUT
+from chart_supply_shift import DEFAULT_LOOK, LOOKS, OUT, brand, fonts
 from chart_week2 import counts_for, current_labels
 from companies import COMPANIES
 from config import PROJECT_NAME
@@ -69,9 +69,10 @@ def draw(look: str, rows, average: float, rules: int, rules_total: int) -> Path:
                          "text.color": c["ink"]})
     fig = plt.figure(figsize=(7.2, 9.0), dpi=150)  # 1080 x 1350 px
     L, R = 0.075, 0.925
+    title, num, small = fonts(c)
 
     fig.text(L, 0.94, "Plane and chip makers\nrewrote their supply chain\nrisks. Banks and drug makers\nbarely did.",
-             fontsize=24, weight="semibold", va="top", linespacing=1.12)
+             fontsize=24, weight="semibold", va="top", linespacing=1.12, family=title)
     fig.text(L, 0.745, "Share of each sector's new or rewritten risk paragraphs\n"
                        "that are about supply chain, this year vs last year.",
              fontsize=11.5, color=c["ink_2"], va="top", linespacing=1.4)
@@ -81,7 +82,8 @@ def draw(look: str, rows, average: float, rules: int, rules_total: int) -> Path:
     for k, (name, share, hits, total, companies) in enumerate(rows):
         y = top - k * step
         color = c["up"] if share > average else c["flat"]
-        fig.text(L, y, f"{share:.0%}", fontsize=26, color=color, weight="semibold", va="center")
+        fig.text(L, y, f"{share:.0%}", fontsize=26, color=color, weight="semibold", va="center",
+                 family=num)
         fig.text(L + 0.20, y + 0.012, name, fontsize=13.5, weight="semibold", va="center")
         fig.text(L + 0.20, y - 0.015, "  ·  ".join(f"{n} {v}" for n, v in companies),
                  fontsize=9, color=c["ink_2"], va="center")
@@ -97,12 +99,12 @@ def draw(look: str, rows, average: float, rules: int, rules_total: int) -> Path:
              f"laws and rules: {rules} of their {rules_total} rewritten paragraphs.",
              fontsize=11.5, color=c["ink"], va="top", linespacing=1.4)
 
-    fig.text(L, 0.035, f"Green = above the average of all 30 companies ({average:.0%}). "
+    fig.text(L, 0.035, f"{c.get('up_word', 'Green')} = above the average of all 30 companies ({average:.0%}). "
                        "Number after a company = its supply chain paragraphs.",
              fontsize=7.5, color=c["muted"])
     fig.text(L, 0.018, "Source: risk sections of annual reports (Form 10-K). Topics labelled by AI (Gemini).",
              fontsize=7.5, color=c["muted"])
-    fig.text(R, 0.018, PROJECT_NAME, fontsize=7.5, color=c["muted"], ha="right")
+    brand(fig, c, R, 0.018)
 
     OUT.mkdir(parents=True, exist_ok=True)
     suffix = "" if look == DEFAULT_LOOK else f"_{look}"

@@ -24,7 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from chart_supply_shift import DEFAULT_LOOK, LOOKS, OUT, two_years
+from chart_supply_shift import DEFAULT_LOOK, LOOKS, OUT, brand, fonts, two_years
 from companies import COMPANIES
 from config import PROJECT_NAME
 
@@ -71,9 +71,10 @@ def draw(look: str, rows, more: int, total: int):
                          "text.color": c["ink"]})
     fig = plt.figure(figsize=(7.2, 9.0), dpi=150)  # 1080 x 1350 px
     L, R = 0.075, 0.925
+    title, num, small = fonts(c)
 
     fig.text(L, 0.935, "AI is now a risk for oil,\npower and burger companies",
-             fontsize=27, weight="semibold", va="top", linespacing=1.1)
+             fontsize=27, weight="semibold", va="top", linespacing=1.1, family=title)
     fig.text(L, 0.80, "How often each company mentions AI in the risk section\n"
                       "of its annual report: last year → this year.",
              fontsize=12, color=c["ink_2"], va="top", linespacing=1.4)
@@ -81,9 +82,11 @@ def draw(look: str, rows, more: int, total: int):
     top, step = 0.70, 0.098
     for k, (t, a, b) in enumerate(rows):
         y = top - k * step
-        fig.text(L, y, f"{a}", fontsize=30, color=c["muted"], weight="semibold", va="center")
+        fig.text(L, y, f"{a}", fontsize=30, color=c["muted"], weight="semibold", va="center",
+                 family=num)
         fig.text(L + 0.075, y, "→", fontsize=24, color=c["muted"], va="center")
-        fig.text(L + 0.15, y, f"{b}", fontsize=30, color=c["up"], weight="semibold", va="center")
+        fig.text(L + 0.15, y, f"{b}", fontsize=30, color=c["up"], weight="semibold", va="center",
+                 family=num)
         fig.text(L + 0.33, y + 0.016, COMPANIES[t][0], fontsize=15, weight="semibold", va="center")
         fig.text(L + 0.33, y - 0.019, PLAIN.get(t, COMPANIES[t][1].lower()),
                  fontsize=12, color=c["ink_2"], va="center")
@@ -100,7 +103,7 @@ def draw(look: str, rows, more: int, total: int):
 
     fig.text(L, 0.035, "Source: risk sections of annual reports (Form 10-K). Word counts.",
              fontsize=8.5, color=c["muted"])
-    fig.text(R, 0.035, PROJECT_NAME, fontsize=8.5, color=c["muted"], ha="right")
+    brand(fig, c, R, 0.035)
 
     OUT.mkdir(parents=True, exist_ok=True)
     suffix = "" if look == DEFAULT_LOOK else f"_{look}"
