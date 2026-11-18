@@ -1,0 +1,28 @@
+// [CODE] /sitemap.xml: the list of every page on the site, so search engines
+// find them all (also the 30 company pages, which only appear after a click).
+// Each English page also names its Spanish twin ("alternates"), so Google shows
+// the right language to each visitor.
+import type { MetadataRoute } from "next";
+import site from "@/site.config.json";
+import { getCompanies } from "@/lib/data";
+import { HTML_LANG, localePath } from "@/lib/i18n";
+
+const PAGES = ["/", "/topics", "/topics/supply-chain", "/about"];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const companies = await getCompanies();
+  const paths = [...PAGES, ...companies.map((c) => `/company/${c.ticker}`)];
+  const full = (path: string) => `${site.url}${path === "/" ? "" : path}`;
+
+  return paths.flatMap((path) => {
+    const languages = {
+      [HTML_LANG.en]: full(localePath("en", path)),
+      [HTML_LANG.es]: full(localePath("es", path)),
+    };
+    // One entry per language, both listing the pair.
+    return [
+      { url: languages[HTML_LANG.en], alternates: { languages } },
+      { url: languages[HTML_LANG.es], alternates: { languages } },
+    ];
+  });
+}

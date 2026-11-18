@@ -29,6 +29,8 @@ export async function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
+    // The full address of the site: turns links like "/es" into "https://.../es".
+    metadataBase: new URL(site.url),
     // "%s" = each page's own title, e.g. "Risks | Risk Thermometer".
     title: { default: site.name, template: `%s | ${site.name}` },
     description: dict(lang).meta.description,
