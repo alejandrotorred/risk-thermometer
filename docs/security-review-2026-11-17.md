@@ -14,7 +14,7 @@ Done by Claude while the owner was away. Scope: everything in the repository (pi
 | 4 | Website key reaching the browser | `web/lib/supabase.ts` | ✅ Uses the **publishable** (read-only) key, in variables without the `NEXT_PUBLIC_` prefix, so it stays on the server. |
 | 5 | Database: Row Level Security (RLS) on every table | `pg_class`, `pg_policies` | ✅ RLS on for all 6 tables; each has only one rule: "anyone can read". No public functions or views. |
 | 6 | Database: can the public role really NOT write? | as role `anon` inside a transaction that was always rolled back: insert, update, delete | ✅ Insert **refused** by RLS; update and delete changed **0 rows**; reading works. Data unchanged afterwards. |
-| 7 | Database: grants | `information_schema.role_table_grants` | ⚠️ `anon` still holds INSERT/UPDATE/DELETE/TRUNCATE **grants** (Supabase's default). RLS blocks them today, but it is a single lock. See fix A. |
+| 7 | Database: grants | `information_schema.role_table_grants` | ⚠️ `anon` still holds INSERT/UPDATE/DELETE/TRUNCATE **grants** (Supabase's default). RLS blocks them today, but it is a single lock. See fix A. **✅ Fixed 2026-11-18** (`pipeline/revoke_public_writes.sql`). |
 | 8 | Cross-site scripting (XSS = a page running someone else's code) | searched `web/` for `dangerouslySetInnerHTML`, `innerHTML`, `eval` | ✅ None. React shows 10-K text as plain text. External links use `rel="noreferrer"`. |
 | 9 | Company page with a strange ticker in the URL | `web/app/company/[ticker]` | ✅ The ticker goes into a Supabase filter (a parameter, never pasted into SQL), so SQL injection is not possible. |
 | 10 | Website packages with known problems | `npm audit --omit=dev` | ⚠️ 4 "moderate", all inside `shadcn` (a command-line helper that adds UI components; the live site never runs it). See fix C. |
@@ -35,6 +35,12 @@ alter default privileges in schema public
   revoke insert, update, delete, truncate, references, trigger on tables from anon, authenticated;
 ```
 The website only reads, so nothing breaks. The Python loader uses the `postgres` role, which is not affected. I can run it and test it again in the next session.
+
+> **✅ Done 2026-11-18** with `pipeline/revoke_public_writes.sql` (all 9 tables). Two things this review had missed, now fixed in the same file:
+> - **RLS does not cover `TRUNCATE`** (empty a whole table). For truncate, the grant was the only rule in Postgres. Visitors were still safe, because Supabase's web API has no truncate command, but that was a property of the tool, not a rule of ours.
+> - **Sequences** (the id counters): the public could use and change them. Now they have no access.
+>
+> Tested as `anon` (always rolled back): reads work; insert, update, delete, truncate and `setval` are all "permission denied"; row counts unchanged. From outside, with the publishable key: read 200, insert refused (`42501`). Live site 200 in English, Spanish and on a company page. Limit: Supabase's own default rules for tables created by `supabase_admin` can't be changed by us; our tables are created by `postgres`, so they start read-only now.
 
 **B. Back up the expensive data (10 minutes, laptop).** The AI labels (`data/processed/topics/*.json`) cost days of free quota; the downloads can be made again. Proposal: a small script that copies `data/processed/topics/` and a database export (`pg_dump`, a file with all the tables) into a dated folder in my OneDrive or Google Drive once a week. No new account needed.
 

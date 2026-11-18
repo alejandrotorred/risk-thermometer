@@ -739,3 +739,20 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **GitHub secrets:** values the job can use but nobody can read back, and they never appear in the code.
 - **Least privilege:** each part gets only the access it needs.
 - **Autocommit:** each statement is saved at once unless you open a transaction yourself.
+
+### Session 17: security fix A, the public roles may only read [CODE] [EXTERNAL]
+- **Checked first:** the npm package `cn` (used by the website for class names) has a short, generic name, which is a common sign of a supply-chain attack. It is safe: the npm registry shows the same publisher as `shadcn`, there are no install scripts (in fact no package in our lockfile has one), and its code never touches the network, the shell or environment variables.
+- **What:** `pipeline/revoke_public_writes.sql` takes away every right of `anon` and `authenticated` except `SELECT`, on all 9 tables, removes their access to the id counters (sequences), and makes future tables created by `postgres` start read-only. Applied on Supabase in one transaction.
+- **Found on the way:** Row Level Security does not cover `TRUNCATE`, and the public could change the id counters. Neither was reachable through Supabase's web API, but now the database itself says no.
+- **Checked:** as `anon` (rolled back): reads work; insert, update, delete, truncate and changing a counter all give "permission denied"; row counts unchanged. With the real website key from outside: read 200, insert refused. Live site 200 (EN, ES, company page). `events_loader` kept its own rights.
+- **Small mistake of mine:** the first update test picked columns nobody may change (`id` is "generated always"), so it showed a different error instead of a result. Rerun with normal columns: all denied.
+
+### Concepts
+- **Grant vs policy:** a grant says "this role may use this command on this table"; an RLS policy says "and only on these rows". Postgres checks the grant first. Two locks.
+- **Default privileges:** the rights a table gets when it is created. Fixing them stops the same problem from coming back with the next table.
+- **Supply-chain attack:** harmful code hidden in a package you install. Check the publisher, install scripts and what the code does.
+
+### What comes next
+1. Fix E: security headers in `web/next.config.ts`.
+2. Fix C: move `shadcn` to `devDependencies`.
+3. Fix D: Python package check (`uvx pip-audit`, needs a download: ask first).
