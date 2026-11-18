@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Set Labelling</title>
+<!-- Built by eval/gold_make.py. Do not edit label.html; edit this template. -->
+<style>
+  :root { --bg:#0d0f14; --panel:#161a22; --line:#2a303c; --text:#e6e8ee; --muted:#9097a6;
+          --hot:#ff7a3d; --hot-bg:#3a2216; --ok:#4cc38a; --warn:#f2c94c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  h1 { font-size: 18px; margin: 0; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin:12px 0 18px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--hot); width:0; transition:width .2s; }
+  .rules { color:var(--muted); font-size:13px; margin: 0 0 14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:8px; display:flex; gap:12px; flex-wrap:wrap; }
+  .text { white-space: pre-wrap; max-height: 40vh; overflow:auto; }
+  .chips { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:8px; margin:16px 0; }
+  .chip { text-align:left; background:var(--panel); color:var(--text); border:1px solid var(--line);
+          border-radius:8px; padding:8px 10px; cursor:pointer; font:inherit; position:relative; }
+  .chip small { display:block; color:var(--muted); font-size:12px; line-height:1.35; margin-top:2px; }
+  .chip:hover { border-color:var(--muted); }
+  .chip.on { border-color:var(--hot); background:var(--hot-bg); }
+  .chip .badge { position:absolute; top:6px; right:8px; font-size:12px; color:var(--hot); font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button.btn { background:var(--line); color:var(--text); border:0; border-radius:6px; padding:8px 14px;
+               font:inherit; cursor:pointer; }
+  button.btn.primary { background:var(--hot); color:#111; font-weight:600; }
+  input[type=text] { flex:1; min-width:200px; background:var(--bg); color:var(--text);
+                     border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  .msg { color:var(--warn); font-size:13px; min-height:20px; margin-top:8px; }
+  .done { color:var(--ok); }
+  kbd { border:1px solid var(--line); border-radius:4px; padding:0 4px; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Gold set: label each paragraph yourself</h1>
+    <div class="row">
+      <button class="btn" id="import">Load labels file</button>
+      <button class="btn primary" id="download">Download labels</button>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
+  </header>
+  <div class="bar"><div id="fill"></div></div>
+  <p class="rules">Pick the 1 to 3 topics this paragraph is <b>mainly</b> about. Click order matters:
+    the first one you pick is the <b>main</b> topic (1), click it again to remove it.
+    Ignore generic endings like "could adversely affect our business".
+    Work is saved in this browser as you go. <kbd>←</kbd> <kbd>→</kbd> move between paragraphs.</p>
+
+  <div class="card">
+    <div class="meta"><span id="pos"></span><span id="ticker"></span><span id="state"></span></div>
+    <div class="text" id="text"></div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="row">
+    <label><input type="checkbox" id="unsure"> I'm unsure</label>
+    <input type="text" id="note" placeholder="Optional note (why it was hard, what you hesitated between)">
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="prev">← Previous</button>
+    <button class="btn" id="next">Next →</button>
+    <button class="btn" id="nextTodo">Next unlabelled</button>
+    <span id="count"></span>
+  </div>
+  <div class="msg" id="msg"></div>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const KEY = "gold-labels-" + DATA.version;
+const $ = id => document.getElementById(id);
+let labels = {};
+try { labels = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { labels = {}; }
+let i = 0;
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(labels)); }
+  catch (e) { $("msg").textContent = "Browser storage is blocked: use Download labels often."; }
+}
+function current() { return DATA.paragraphs[i]; }
+function entry() {
+  const p = current();
+  return labels[p.id] || (labels[p.id] = { hash: p.hash, ticker: p.ticker, topics: [], unsure: false, note: "" });
+}
+function doneCount() { return DATA.paragraphs.filter(p => (labels[p.id]?.topics || []).length).length; }
+
+function render() {
+  const p = current(), e = labels[p.id] || { topics: [], unsure: false, note: "" };
+  $("pos").textContent = `Paragraph ${i + 1} of ${DATA.paragraphs.length}`;
+  $("ticker").textContent = p.ticker;
+  $("state").innerHTML = e.topics.length ? '<span class="done">labelled</span>' : "not labelled yet";
+  $("text").textContent = p.text;
+  $("text").scrollTop = 0;
+  $("unsure").checked = !!e.unsure;
+  $("note").value = e.note || "";
+  $("chips").innerHTML = "";
+  for (const t of DATA.topics) {
+    const b = document.createElement("button");
+    const rank = e.topics.indexOf(t.slug);
+    b.className = "chip" + (rank >= 0 ? " on" : "");
+    b.innerHTML = `${t.name}<small></small>` + (rank >= 0 ? `<span class="badge">${rank === 0 ? "1 main" : rank + 1}</span>` : "");
+    b.querySelector("small").textContent = t.desc;
+    b.onclick = () => toggle(t.slug);
+    $("chips").appendChild(b);
+  }
+  const n = doneCount();
+  $("count").textContent = `${n} / ${DATA.paragraphs.length} done`;
+  $("fill").style.width = (100 * n / DATA.paragraphs.length) + "%";
+}
+
+function toggle(slug) {
+  const e = entry(), k = e.topics.indexOf(slug);
+  $("msg").textContent = "";
+  if (k >= 0) e.topics.splice(k, 1);
+  else if (e.topics.length >= DATA.max) { $("msg").textContent = `Max ${DATA.max} topics. Remove one first.`; return; }
+  else e.topics.push(slug);
+  e.at = new Date().toISOString();
+  save(); render();
+}
+function go(to) { i = Math.max(0, Math.min(DATA.paragraphs.length - 1, to)); $("msg").textContent = ""; render(); }
+
+$("unsure").onchange = ev => { entry().unsure = ev.target.checked; save(); };
+$("note").oninput = ev => { entry().note = ev.target.value; save(); };
+$("prev").onclick = () => go(i - 1);
+$("next").onclick = () => go(i + 1);
+$("nextTodo").onclick = () => {
+  const n = DATA.paragraphs.length;
+  for (let s = 1; s <= n; s++) {
+    const k = (i + s) % n;
+    if (!(labels[DATA.paragraphs[k].id]?.topics || []).length) return go(k);
+  }
+  $("msg").textContent = "All paragraphs are labelled. Download your labels.";
+};
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "INPUT") return;
+  if (ev.key === "ArrowLeft") go(i - 1);
+  if (ev.key === "ArrowRight") go(i + 1);
+});
+
+$("download").onclick = () => {
+  const out = { version: DATA.version, saved_at: new Date().toISOString(), labels };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  a.download = "labels.json";
+  a.click();
+};
+$("import").onclick = () => $("file").click();
+$("file").onchange = async ev => {
+  try {
+    const got = JSON.parse(await ev.target.files[0].text());
+    if (got.version !== DATA.version) throw new Error("this file is for sample " + got.version);
+    labels = got.labels || {}; save(); render();
+    $("msg").textContent = "Labels loaded.";
+  } catch (e) { $("msg").textContent = "Could not load: " + e.message; }
+};
+
+// Start at the first paragraph without a label.
+const firstTodo = DATA.paragraphs.findIndex(p => !(labels[p.id]?.topics || []).length);
+go(firstTodo < 0 ? 0 : firstTodo);
+</script>
+</body>
+</html>

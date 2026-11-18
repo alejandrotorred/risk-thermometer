@@ -871,3 +871,21 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Gold set: hand-label ~50 paragraphs without looking at the AI's answer, then publish the accuracy on the Methodology page.
 2. Owner bio on About.
 3. Check Search Console → Pages (how many of the 74 pages are indexed).
+
+### Session 17i: gold set tools [CODE]
+- **What:** the tools to measure how often the AI is *right*, not only how stable it is.
+  - `eval/gold_make.py` picks **50 paragraphs** (fixed seed 2026, spread over all 30 companies, at most 2 each) and writes `eval/gold/sample.json` plus a labelling page `eval/gold/label.html`.
+  - The page is **blind**: it shows the paragraph and the 17 topics, but never the AI's answer. The first topic you click is the **main** one. Work is saved in the browser as you go; "Download labels" gives `labels.json`.
+  - `eval/gold_score.py` compares your labels with the AI's and prints: main topic agrees, main topic in the AI's list, exactly the same set, average overlap, and precision/recall per topic. Results + every disagreement go to `eval/results/gold_score.json`.
+- **Tested** with fake labels (numbers matched by hand) and in the browser pane (selection order, 3-topic limit, counter). No real labels yet.
+
+### Concepts
+- **Gold set:** a small set of examples labelled by a human, used as the "right answer" to grade the AI.
+- **Blind labelling:** you label without seeing the AI's answer, so its answer can't pull yours towards it (anchoring bias).
+- **Precision vs recall:** precision = when the AI says "tax", how often is it really tax? Recall = of the real tax paragraphs, how many did the AI find?
+- **Jaccard overlap:** shared topics ÷ all topics either side named. 1 = identical, 0 = nothing in common.
+
+### What comes next
+1. Owner labels the 50 paragraphs (about 60–90 minutes; can be split, the page remembers).
+2. Save `labels.json` in `eval/gold/`, run `uv run python eval/gold_score.py`, read the disagreements together.
+3. Put the real accuracy on the Methodology page.
