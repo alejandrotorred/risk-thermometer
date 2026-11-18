@@ -789,8 +789,27 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### What comes next
 1. Push (ask first).
-2. Fix B: weekly backup of the AI labels and a database export.
+2. ~~Fix B: weekly backup~~ done in session 17e.
 3. Optional: run `uv audit` inside the daily GitHub Action, so new problems show up by themselves.
+
+### Session 17e: security fix B, weekly backup [CODE] [EXTERNAL]
+- **What:** `pipeline/backup.py` puts all of `data/` (including the AI labels), every database table as CSV and the `.sql` files into one dated zip in `OneDrive\Backupsisk-thermometer\` (about 10 MB, keeps the newest 8). A Windows Task Scheduler task runs it every Sunday at 12:00. How to restore: `docs/backup.md`.
+- **Decisions (owner):** CSV export with psycopg instead of installing `pg_dump`; a weekly Windows task instead of running it by hand.
+- **Proof:** every table loaded back into a temporary copy, inside a transaction that was rolled back: 11,104 rows, 0 differences. All 648 data files identical to the originals.
+- **Problems found while testing, and fixed:**
+  - The first scheduled run was killed (code `0xC000013A` = "closed like Ctrl+C") and left half a zip. The task opened a console window, and closing it stops the program. Fix: run with `uvw.exe` (uv with no window) and let the script write its own `last_run.log`; on any error the half-written file is deleted.
+  - With no internet, the script waited for minutes. Fix: `connect_timeout=30`.
+
+### Concepts
+- **A backup only counts if a restore works:** that's why the test loads the CSVs back and compares them row by row.
+- **Write to a temporary name, then rename:** a crash halfway never leaves a file that looks like a good backup.
+- **COPY:** Postgres's fast way to move a whole table to or from a file in one stream.
+- **Foreign key order:** when restoring, load "parent" tables (companies) before "child" tables (filings, which point to companies).
+
+### What comes next
+1. Push (ask first).
+2. Optional: run `uv audit` inside the daily GitHub Action.
+3. Next week: check `last_run.log` after Sunday to confirm the first automatic run.
 
 ### Session 17e: launch checklist quick wins [CODE]
 - **What:** compared the site with a 20-item "before you launch" checklist (6 done, 4 partly, 7 missing, 3 not for us). Then fixed three missing items:

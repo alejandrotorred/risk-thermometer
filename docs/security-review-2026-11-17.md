@@ -22,7 +22,7 @@ Done by Claude while the owner was away. Scope: everything in the repository (pi
 | 12 | Security headers on the website | `web/next.config.ts` | ⚠️ None set (for example, a rule that stops other sites from showing ours inside a frame). See fix E. **✅ Fixed 2026-11-18.** |
 | 13 | AI input from 10-K text ("prompt injection" = text that tries to give the AI orders) | `classify.py` | ✅ Low risk: the AI has no tools and cannot act. Its answer must be valid JSON with topics from our fixed list, or it is thrown away. |
 | 14 | GitHub repository visibility | `gh repo view` | ✅ **Private** today. Going public is fine (history is clean), but read fix G first. |
-| 15 | Backups | — | ⚠️ The free Supabase plan has no backups I can download, and `data/` (including the AI labels, which cost days of quota) exists only on this laptop. See fix B. |
+| 15 | Backups | — | ⚠️ The free Supabase plan has no backups I can download, and `data/` (including the AI labels, which cost days of quota) exists only on this laptop. See fix B. **✅ Fixed 2026-11-18:** weekly zip to OneDrive (`pipeline/backup.py`). |
 
 ## Proposed fixes (in order of value)
 
@@ -43,6 +43,8 @@ The website only reads, so nothing breaks. The Python loader uses the `postgres`
 > Tested as `anon` (always rolled back): reads work; insert, update, delete, truncate and `setval` are all "permission denied"; row counts unchanged. From outside, with the publishable key: read 200, insert refused (`42501`). Live site 200 in English, Spanish and on a company page. Limit: Supabase's own default rules for tables created by `supabase_admin` can't be changed by us; our tables are created by `postgres`, so they start read-only now.
 
 **B. Back up the expensive data (10 minutes, laptop).** The AI labels (`data/processed/topics/*.json`) cost days of free quota; the downloads can be made again. Proposal: a small script that copies `data/processed/topics/` and a database export (`pg_dump`, a file with all the tables) into a dated folder in my OneDrive or Google Drive once a week. No new account needed.
+
+> **✅ Done 2026-11-18** with `pipeline/backup.py` (guide: `docs/backup.md`). Two changes from the plan: (1) no `pg_dump` (not installed; installing it was not worth it): each table is saved as CSV with Postgres `COPY` through psycopg, and the table designs come from our own `.sql` files; (2) OneDrive only. One zip (about 10 MB) holds all of `data/`, every table and the `.sql` files; the newest 8 are kept. A Windows task runs it every Sunday at 12:00 with no window (`uvw.exe`), writing `last_run.log`. Tested: restore of every table into a temporary copy (rolled back) = 11,104 rows, 0 differences; 648 data files identical; a run with an unreachable database stops after 30 s and leaves no half-written zip.
 
 **C. Move `shadcn` to `devDependencies` (2 minutes, `web/package.json`).** It is a tool used while building, not part of the live site. Then the production audit is clean. Wait until the other session's Supabase step 3 is committed.
 
