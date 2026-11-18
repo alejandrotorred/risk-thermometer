@@ -793,7 +793,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 3. Optional: run `uv audit` inside the daily GitHub Action, so new problems show up by themselves.
 
 ### Session 17e: security fix B, weekly backup [CODE] [EXTERNAL]
-- **What:** `pipeline/backup.py` puts all of `data/` (including the AI labels), every database table as CSV and the `.sql` files into one dated zip in `OneDrive\Backupsisk-thermometer\` (about 10 MB, keeps the newest 8). A Windows Task Scheduler task runs it every Sunday at 12:00. How to restore: `docs/backup.md`.
+- **What:** `pipeline/backup.py` puts all of `data/` (including the AI labels), every database table as CSV and the `.sql` files into one dated zip in `OneDrive\Backups\risk-thermometer\` (about 10 MB, keeps the newest 8). A Windows Task Scheduler task runs it every Sunday at 12:00. How to restore: `docs/backup.md`.
 - **Decisions (owner):** CSV export with psycopg instead of installing `pg_dump`; a weekly Windows task instead of running it by hand.
 - **Proof:** every table loaded back into a temporary copy, inside a transaction that was rolled back: 11,104 rows, 0 differences. All 648 data files identical to the originals.
 - **Problems found while testing, and fixed:**
