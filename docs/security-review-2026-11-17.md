@@ -18,7 +18,7 @@ Done by Claude while the owner was away. Scope: everything in the repository (pi
 | 8 | Cross-site scripting (XSS = a page running someone else's code) | searched `web/` for `dangerouslySetInnerHTML`, `innerHTML`, `eval` | ✅ None. React shows 10-K text as plain text. External links use `rel="noreferrer"`. |
 | 9 | Company page with a strange ticker in the URL | `web/app/company/[ticker]` | ✅ The ticker goes into a Supabase filter (a parameter, never pasted into SQL), so SQL injection is not possible. |
 | 10 | Website packages with known problems | `npm audit --omit=dev` | ⚠️ 4 "moderate", all inside `shadcn` (a command-line helper that adds UI components; the live site never runs it). See fix C. **✅ Fixed 2026-11-18:** production audit now 0. |
-| 11 | Python packages with known problems | not checked: needs a tool we don't have (`pip-audit`) | ⏳ Ask before installing (fix D). |
+| 11 | Python packages with known problems | not checked: needs a tool we don't have (`pip-audit`) | ⏳ Ask before installing (fix D). **✅ Checked 2026-11-18:** 0 known problems (`uv audit`). |
 | 12 | Security headers on the website | `web/next.config.ts` | ⚠️ None set (for example, a rule that stops other sites from showing ours inside a frame). See fix E. **✅ Fixed 2026-11-18.** |
 | 13 | AI input from 10-K text ("prompt injection" = text that tries to give the AI orders) | `classify.py` | ✅ Low risk: the AI has no tools and cannot act. Its answer must be valid JSON with topics from our fixed list, or it is thrown away. |
 | 14 | GitHub repository visibility | `gh repo view` | ✅ **Private** today. Going public is fine (history is clean), but read fix G first. |
@@ -49,6 +49,8 @@ The website only reads, so nothing breaks. The Python loader uses the `postgres`
 > **✅ Done 2026-11-18.** By then the audit had grown to 10 problems (8 "high"), all in shadcn's chain (`@shadcn/registry`, `@dotenvx/dotenvx`, `ts-morph`, and file-matching tools like `picomatch`). They are ReDoS problems (a crafted file pattern makes the tool very slow), which the live site never runs. Note: `app/globals.css` imports `shadcn/tailwind.css`, so shadcn IS used during the build. That is fine as a dev dependency, because Vercel installs dev dependencies before building. Checked: no package version changed (the lockfile only got 227 `"dev": true` marks), `npm audit --omit=dev` = 0, `next build` passes and the CSS contains the shadcn styles. The full audit (with build tools) still lists them; they go away when shadcn updates its packages.
 
 **D. Check the Python packages.** `uvx pip-audit` runs the checker without installing it in the project, but it downloads it, so **ask first**.
+
+> **✅ Done 2026-11-18.** No download was needed: uv 0.13 has its own `uv audit` command (still marked "experimental"). `uv audit --locked` checked the exact versions in `uv.lock` (106 packages, including PyTorch and everything the daily 8-K job uses) against OSV, Google's public database of known security problems. Result: **no known vulnerabilities**. Only package names and versions are sent, nothing personal. A new problem can be published any day, so this is a snapshot: run it again after every `uv add` / `uv lock --upgrade`, or add it to the GitHub Action later.
 
 **E. Security headers (15 minutes, `web/next.config.ts`).** Add: `X-Frame-Options: DENY` (no framing of our site), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and later a Content Security Policy (a list of where the page may load things from). Vercel already adds HTTPS-only (HSTS).
 

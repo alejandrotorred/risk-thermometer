@@ -775,5 +775,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### What comes next
 1. Push (ask first).
-2. Fix D: Python package check (`uvx pip-audit`, needs a download: ask first).
+2. ~~Fix D: Python package check~~ done in session 17d.
 3. Fix B: weekly backup of the AI labels and a database export.
+
+### Session 17d: security fix D, Python package check [CODE] [EXTERNAL]
+- **What:** `uv audit --locked` checked all 106 Python packages in `uv.lock` against OSV (a free public database of known security problems). Result: **0 known problems.**
+- **Why no download:** the plan was `uvx pip-audit` (a separate tool), but uv 0.13 already has `uv audit` built in. Same database, nothing new to install.
+- **Why `--locked`:** it checks the exact versions written in `uv.lock` (the ones GitHub Actions installs), and stops with an error if the lock file is out of date.
+
+### Concepts
+- **Vulnerability database (OSV):** a public list of "package X, versions A to B, has problem Y, fixed in version C". An audit compares our versions with that list.
+- **Snapshot:** "0 problems" is true today. New problems are found all the time, so the check must be repeated (after updates, or automatically in CI).
+
+### What comes next
+1. Push (ask first).
+2. Fix B: weekly backup of the AI labels and a database export.
+3. Optional: run `uv audit` inside the daily GitHub Action, so new problems show up by themselves.
