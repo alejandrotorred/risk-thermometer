@@ -834,13 +834,13 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Privacy, written from facts we checked in the code:** no cookies, no browser storage, no analytics, fonts self-hosted, the database is only called from our server. The only visitor data is Vercel's short-lived request logs (IP address, browser, page). GDPR mentioned because the site is run from Ireland.
 - **Contact:** a GitHub issue, chosen by the owner. No email on the site, so no spam bots. The link lives in `site.config.json` ("contact").
 - **Clean-up:** the section layout used by About is now a shared component (`web/components/PageSection.tsx`), reused by the two new pages.
-- **Open point:** the GitHub repo is still private, so the "Write on GitHub" button gives visitors a 404 until the repo is made public.
+- **Decision (owner):** the GitHub repo stays private, so the contact link is hidden for now ("contact": "" in `site.config.json`). The Contact page says "coming soon", and the Privacy page hides its "If you contact us" part. When the site has more value, we add a real contact link and connect it with LinkedIn (Claude will say when it thinks the site is ready).
 
 ### Concepts
 - **Privacy policy:** a page that says what data a site collects, why, and who else sees it. It must match what the code really does, so we read the code first.
 - **Data processor:** a company that handles data for you (here, Vercel's logs).
 
 ### What comes next
-1. Decide: make the GitHub repo public (needed for the contact link), then push (ask first).
+1. Push (ask first).
 2. Add the sitemap to Google Search Console.
 3. Fix B: weekly backup of the AI labels and a database export.

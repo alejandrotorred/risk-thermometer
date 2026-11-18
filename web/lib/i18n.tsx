@@ -398,6 +398,7 @@ const en = {
         ],
       },
       {
+        onlyWithContact: true,
         title: "If you contact us",
         body: [
           "Messages go through GitHub (see the Contact page). What you write there is public, and GitHub's own privacy policy applies. Only write what you are happy for anyone to read.",
@@ -411,7 +412,7 @@ const en = {
           "If anything here changes, for example if we add visitor statistics, we will update this page and its date first.",
         ],
       },
-    ] as { title: string; body: string[]; link?: { href: string; label: string } }[],
+    ] as { title: string; body: string[]; link?: { href: string; label: string }; onlyWithContact?: boolean }[],
   },
   contact: {
     title: "Contact",
@@ -428,6 +429,7 @@ const en = {
     howText: "Open an issue on GitHub. It is free, you only need a GitHub account, and everyone can follow the answer.",
     cta: "Write on GitHub",
     publicNote: "Issues are public. Please don't include personal details you would not post online.",
+    soon: "The contact link is coming soon. Thank you for your patience.",
     privacyLink: "How we handle your data",
   },
 };
@@ -848,6 +850,7 @@ const es: Dict = {
         ],
       },
       {
+        onlyWithContact: true,
         title: "Si nos escribes",
         body: [
           "Los mensajes pasan por GitHub (mira la página de Contacto). Lo que escribas allí es público y se aplica la política de privacidad de GitHub. Escribe solo lo que no te moleste que cualquiera lea.",
@@ -878,6 +881,7 @@ const es: Dict = {
     howText: "Abre un «issue» (un aviso) en GitHub. Es gratis, solo necesitas una cuenta de GitHub, y cualquiera puede seguir la respuesta. Puedes escribir en español.",
     cta: "Escribir en GitHub",
     publicNote: "Los avisos son públicos. Por favor, no incluyas datos personales que no publicarías en internet.",
+    soon: "El enlace de contacto llegará pronto. Gracias por tu paciencia.",
     privacyLink: "Cómo tratamos tus datos",
   },
 };

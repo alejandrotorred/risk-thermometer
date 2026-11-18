@@ -1,6 +1,7 @@
 // The Contact page: /contact (English) and /es/contact (Spanish).
-// One way to reach the owner: a GitHub issue. Public, free, no email address on the
-// site for spam bots to collect. The link lives in site.config.json ("contact").
+// The link lives in site.config.json ("contact"). Empty for now (the owner's choice,
+// 2026-11-18): the page then says "coming soon". Planned: a public link (e.g. GitHub
+// issues or LinkedIn) once the site has more to show.
 // All text lives in `contact` in lib/i18n.tsx.
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,24 +40,29 @@ export default async function ContactPage() {
         </ul>
       </PageSection>
 
+      {/* While "contact" in site.config.json is empty, show "coming soon" instead of a link. */}
       <PageSection id="how" title={t.howTitle}>
-        <div className="flex max-w-[62ch] flex-col items-start gap-5">
-          <p className="text-ink-soft">{t.howText}</p>
-          <a
-            href={site.contact}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg bg-ink px-5 py-3 font-semibold text-paper hover:bg-heat-4"
-          >
-            {t.cta} ↗
-          </a>
-          <p className="border-l-2 border-line pl-3 text-sm text-ink-soft">
-            {t.publicNote}{" "}
-            <Link href={localePath(lang, "/privacy")} className="text-ink underline underline-offset-4 hover:text-heat-4">
-              {t.privacyLink}
-            </Link>
-          </p>
-        </div>
+        {site.contact ? (
+          <div className="flex max-w-[62ch] flex-col items-start gap-5">
+            <p className="text-ink-soft">{t.howText}</p>
+            <a
+              href={site.contact}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-ink px-5 py-3 font-semibold text-paper hover:bg-heat-4"
+            >
+              {t.cta} ↗
+            </a>
+            <p className="border-l-2 border-line pl-3 text-sm text-ink-soft">
+              {t.publicNote}{" "}
+              <Link href={localePath(lang, "/privacy")} className="text-ink underline underline-offset-4 hover:text-heat-4">
+                {t.privacyLink}
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <p className="max-w-[62ch] rounded-lg border border-dashed border-ink-soft p-5 text-ink-soft">{t.soon}</p>
+        )}
       </PageSection>
     </main>
   );

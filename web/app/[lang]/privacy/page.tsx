@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageSection from "@/components/PageSection";
+import site from "@/site.config.json";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
@@ -44,7 +45,8 @@ export default async function PrivacyPage() {
         </ul>
       </PageSection>
 
-      {t.sections.map((s, i) => (
+      {/* "If you contact us" only shows once there is a contact link in site.config.json. */}
+      {t.sections.filter((s) => site.contact || !s.onlyWithContact).map((s, i) => (
         <PageSection key={s.title} id={`s${i + 1}`} title={s.title}>
           <div className="flex max-w-[62ch] flex-col gap-4 text-ink-soft">
             {s.body.map((p, j) => (
