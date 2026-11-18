@@ -1,0 +1,488 @@
+{
+ "version": "v1",
+ "labeller": "Claude Opus 5.5 (blind: read only the text, not Gemini's labels)",
+ "saved_at": "2026-11-18",
+ "labels": {
+  "1": {
+   "hash": "3c2b721ec0a632a4214895688a7c54954226685b116c23ac76f72f504daf18b1",
+   "ticker": "META",
+   "topics": [
+    "regulation-legal",
+    "financial"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "2": {
+   "hash": "8685e9694a5ad7801828cf2d5e844bf90b7aae28b8ed4f5db9a0456a62490926",
+   "ticker": "AAPL",
+   "topics": [
+    "macroeconomy"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "3": {
+   "hash": "519679c00ad7f161ce5cb62ccc9a19569d4ef5466f01efc8baeb2789eab80846",
+   "ticker": "AMT",
+   "topics": [
+    "climate-environment",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "4": {
+   "hash": "95bf936644f384b3ffe85cb5bec271e6522f848068df42ec84627d75ebe85ca2",
+   "ticker": "WMT",
+   "topics": [
+    "tax"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "5": {
+   "hash": "dbe77ca6eca892178079c883e407c46d203e110012d0f9f825517f3b017a4a51",
+   "ticker": "MCD",
+   "topics": [
+    "intellectual-property",
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "6": {
+   "hash": "c8061af116b7ab92a1135338e79bffaf27cfc901d1ccb777bc984260aec13165",
+   "ticker": "CVX",
+   "topics": [
+    "other"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "7": {
+   "hash": "d6b810f7b5cb34ea3de57e1c7f96ce4bde530e6a702ca0a23c3368d48d9958d8",
+   "ticker": "KO",
+   "topics": [
+    "cybersecurity",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "8": {
+   "hash": "23460d4ee2ad7df9bdcf2b3ac157d535dae4a01814abae191b00d317908229f9",
+   "ticker": "NKE",
+   "topics": [
+    "regulation-legal",
+    "cybersecurity"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "9": {
+   "hash": "cb16c2a4dbec127f3e7d65dce931f04d01b974e91a1c574a19f84ba8ccac0a18",
+   "ticker": "IBM",
+   "topics": [
+    "regulation-legal",
+    "macroeconomy",
+    "geopolitics"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "10": {
+   "hash": "b734df4851c610bc9f5aa620c35c3eb8cff39bd492f5c2bc474525648199a8ca",
+   "ticker": "INTC",
+   "topics": [
+    "innovation-rd",
+    "financial"
+   ],
+   "unsure": true,
+   "note": "capital-intensive cost structure: no exact topic"
+  },
+  "11": {
+   "hash": "f271fd70b25aac08fba8181a66e7368a9133a83ccffa750bc483f0e1aecdb8cb",
+   "ticker": "NEE",
+   "topics": [
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "12": {
+   "hash": "2f85de9e0bcedc6cd4340584a17e2bfb6dc5ef1ba5b1714297128a1ce1b981bf",
+   "ticker": "INTC",
+   "topics": [
+    "supply-chain"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "13": {
+   "hash": "834428e90ad6eed6f833a78c794b3e0f5258e88a05e1ec58cdad30405394b597",
+   "ticker": "UNH",
+   "topics": [
+    "artificial-intelligence",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "14": {
+   "hash": "42b3e5d46b916b01a4a20dfbdd745b984ee7a6ce4a7ed5000295c7368c289ba2",
+   "ticker": "PFE",
+   "topics": [
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "15": {
+   "hash": "0ee2c7fffd9ecbc11bcffb90a35dfdc5a7b8216611ea6c9b2d3cb43c620a3277",
+   "ticker": "KO",
+   "topics": [
+    "supply-chain"
+   ],
+   "unsure": true,
+   "note": "bottlers are partners/customers, not suppliers"
+  },
+  "16": {
+   "hash": "bbc1bff8454aa83243c7de256dce81611b425d85e56bf87eaf3b914c6924980f",
+   "ticker": "IBM",
+   "topics": [
+    "climate-environment",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "17": {
+   "hash": "c1a2309493ece269c37e2d239dd954dfcf5603f0b7dae283d081ad3a82bc9c8e",
+   "ticker": "UNH",
+   "topics": [
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "18": {
+   "hash": "2d2002ce91c772f3387a9f0d26d1bab69a930797d6fad0597dd1551bfb917a30",
+   "ticker": "PFE",
+   "topics": [
+    "innovation-rd",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "19": {
+   "hash": "94dd2460c3e81d46339cb790903b698d0c28e25f983b576eb0e0a95f9115e88d",
+   "ticker": "DIS",
+   "topics": [
+    "financial"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "20": {
+   "hash": "7488dabbe66c297c743c2b9d8e7cb955edefe8aaae3bcc9994f08e4a8daf2579",
+   "ticker": "AMZN",
+   "topics": [
+    "supply-chain",
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "21": {
+   "hash": "253d5e5d372b170b667742ce9877a09feab81bdb6a338a7d67b6add3a73bd8a1",
+   "ticker": "V",
+   "topics": [
+    "innovation-rd",
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "22": {
+   "hash": "db8431d004ed7c2f8bad9bb3090278045a704850ed28a78eed96a194c974ab68",
+   "ticker": "PG",
+   "topics": [
+    "tax"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "23": {
+   "hash": "4458e6b2e79d33d8d81a2f856793459204f67e1f3ade22786cd3f26be11d365b",
+   "ticker": "TSLA",
+   "topics": [
+    "regulation-legal",
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "24": {
+   "hash": "2b75deb0a550c038b7cc37441e4821e6f67b5b451ccea9987ecd8c7a35bee57b",
+   "ticker": "NEE",
+   "topics": [
+    "regulation-legal",
+    "supply-chain"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "25": {
+   "hash": "1118c471eb4ac9b01b84f1cd329994f8eed5fc9310f545fae5b7863ca27135cd",
+   "ticker": "META",
+   "topics": [
+    "competition"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "26": {
+   "hash": "df1581517bdc98a0b7670b65f7a3d69c44655d2e2a6d89c0a6c240d6d413dc51",
+   "ticker": "NKE",
+   "topics": [
+    "tariffs-trade",
+    "macroeconomy"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "27": {
+   "hash": "fa2d90f3859f90a71fe887f770670c141e350fe4501c772153a8d185505ea647",
+   "ticker": "GS",
+   "topics": [
+    "tariffs-trade",
+    "geopolitics",
+    "financial"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "28": {
+   "hash": "f9043fbe5a4afb2a3269059435d0c8dc4974953caba4990f3af4242901552a4b",
+   "ticker": "V",
+   "topics": [
+    "other"
+   ],
+   "unsure": true,
+   "note": "anti-takeover rules: governance, closest is other"
+  },
+  "29": {
+   "hash": "d9db1f6c7cad243630cc6810249c1d8e4c55174cf25a7ff431634e6ff38bab3a",
+   "ticker": "CAT",
+   "topics": [
+    "financial"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "30": {
+   "hash": "695b4e5fee593543479e75fcfac30731b1562ca32aab98f0628594f2059a4f6b",
+   "ticker": "LIN",
+   "topics": [
+    "other"
+   ],
+   "unsure": true,
+   "note": "generic sentence, the risk itself is in the previous paragraph"
+  },
+  "31": {
+   "hash": "78fddd1fe13b0774da1f5c30e29e6545ef01ba7a7ec9c0bbcec4db62768395c3",
+   "ticker": "XOM",
+   "topics": [
+    "regulation-legal",
+    "geopolitics"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "32": {
+   "hash": "8a46d7b9815d66f1376a4361305b2a05a776b53f4f7baa3b808fe934f33ed6fc",
+   "ticker": "TSLA",
+   "topics": [
+    "innovation-rd",
+    "competition",
+    "artificial-intelligence"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "33": {
+   "hash": "8fa478327619e0ec012cda49453af80f538671a0918fd508e844268e3ac0304e",
+   "ticker": "GOOGL",
+   "topics": [
+    "regulation-legal"
+   ],
+   "unsure": true,
+   "note": "content-policy incidents; no topic fits well"
+  },
+  "34": {
+   "hash": "bb16506a076bc13a3df345a1224c702b7901cac0174cd944885da6f6c879a5fe",
+   "ticker": "XOM",
+   "topics": [
+    "climate-environment",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "35": {
+   "hash": "203146fcc5b3da618dd4dbd64f92cb4ddc8e85678dbb91ceafffe3e903e8d5d8",
+   "ticker": "BA",
+   "topics": [
+    "supply-chain",
+    "regulation-legal",
+    "talent-labor"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "36": {
+   "hash": "a671676a24f59114686d78770c72d3779da49c79fa2758003263679c3bd5a572",
+   "ticker": "NVDA",
+   "topics": [
+    "supply-chain",
+    "financial"
+   ],
+   "unsure": true,
+   "note": "demand forecasting and inventory"
+  },
+  "37": {
+   "hash": "a972ec806dd0a6d42895cfd2622d999a5a3d771cb869a72b9beeaf177649b179",
+   "ticker": "JPM",
+   "topics": [
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "38": {
+   "hash": "205528795740125ffae8fd1cb965b88377b5dfbf3505ada8fab6bdc0f4a11104",
+   "ticker": "PG",
+   "topics": [
+    "tax"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "39": {
+   "hash": "d559578a66774b1ec30b1a911afcd0501ca4a3aceb71d9d5b54a096d2810f992",
+   "ticker": "CVX",
+   "topics": [
+    "climate-environment",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "40": {
+   "hash": "ed67c59abebfe5431a6065caa9c77bee6c17ed6be9c533cd8a7e7222fd56394d",
+   "ticker": "NVDA",
+   "topics": [
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "41": {
+   "hash": "df27606277f87f8367a2832534ea75f16b94b181bb10e2695645d0c84c36e268",
+   "ticker": "BA",
+   "topics": [
+    "innovation-rd",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "42": {
+   "hash": "840ec25a5de68b57af49522f2680e192312bb4ccd7e050d210f038ce213dc094",
+   "ticker": "UPS",
+   "topics": [
+    "financial"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "43": {
+   "hash": "411ce1a54eefcdb190988f45cd7cf2ae9acfd2cf6813cae60b9424fb98764489",
+   "ticker": "MSFT",
+   "topics": [
+    "artificial-intelligence",
+    "competition",
+    "energy-commodities"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "44": {
+   "hash": "b2925f07bdb61687aee2dc8ff2afabb942d398483fbbceafaabe95d733573547",
+   "ticker": "DIS",
+   "topics": [
+    "macroeconomy"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "45": {
+   "hash": "958a70dae3cd7e33efead019cb6f37bd09c95ff5dbe34104cfbff50db715a8a0",
+   "ticker": "NFLX",
+   "topics": [
+    "other"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "46": {
+   "hash": "67b95f7bb1a3cae5f13899e48a7e192c28b5b6af67d464dfe7a6498360c919c9",
+   "ticker": "GS",
+   "topics": [
+    "artificial-intelligence",
+    "regulation-legal"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "47": {
+   "hash": "3a0af74d6b146398ca8166f7812f813f47418062fcd0738a17aa9dbb64926d0e",
+   "ticker": "JNJ",
+   "topics": [
+    "other"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "48": {
+   "hash": "8f53a4262f19f036a574c0741c570ff88ec5aaf854a5568fec2e0a1535aff1e6",
+   "ticker": "AAPL",
+   "topics": [
+    "innovation-rd",
+    "competition"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "49": {
+   "hash": "fe262faa766eb39f3084ed45af7e152672216c3602a076d9b387a5b94cbd0969",
+   "ticker": "AMZN",
+   "topics": [
+    "tax"
+   ],
+   "unsure": false,
+   "note": ""
+  },
+  "50": {
+   "hash": "31cd5a50b2e7b6670e22edc7f61f8505c08f58569a8c933f675d0d5df9bd3d81",
+   "ticker": "NFLX",
+   "topics": [
+    "competition"
+   ],
+   "unsure": true,
+   "note": "pricing and member retention"
+  }
+ }
+}

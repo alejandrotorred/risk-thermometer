@@ -451,7 +451,7 @@ const en = {
       "There is also an internal “other” box for paragraphs that fit nothing. It is never shown on the site.",
     accuracyTitle: "How often is the AI right?",
     accuracyLead:
-      "Honest answer: we have measured how stable the AI is, but not yet how often it matches a human. Here is what we know.",
+      "Honest answer: we have measured how stable the AI is, and compared it with a second AI model. We have not yet compared it with a human. Here is what we know.",
     cards: [
       {
         value: "100%",
@@ -470,9 +470,31 @@ const en = {
       },
     ],
     cardsNote: "Test: 50 paragraphs from 16 companies, chosen at random, same model and prompt. 17 November 2026.",
+    secondTitle: "A second opinion from another AI",
+    secondLead:
+      "A different, larger model (Claude Opus 5.5) read 50 paragraphs, one or two from each of the 30 companies, and chose the risks itself, without seeing our AI's answers. Then we compared.",
+    secondCards: [
+      {
+        value: "84%",
+        label: "same main risk",
+        text: "Both models picked the same main risk in 42 of 50 paragraphs.",
+      },
+      {
+        value: "94%",
+        label: "main risk not missed",
+        text: "The second model's main risk was in our AI's list 47 times out of 50.",
+      },
+      {
+        value: "52%",
+        label: "exactly the same risks",
+        text: "Often our AI adds one more risk. In 19 of the 24 differences, it kept every risk the other model chose and added an extra one.",
+      },
+    ],
+    secondNote:
+      "What this means: our AI rarely gets the main risk wrong, but it labels generously. A risk that shows up as secondary may be a little over-counted. 18 November 2026.",
     notYetTitle: "Not measured yet",
     notYet:
-      "Accuracy against a human judge. Next step: label paragraphs by hand without looking at the AI's answer, then compare. The result, good or bad, will be published here.",
+      "Accuracy against a human judge. Two AI models agreeing is not proof that they are right. Next step: a person labels the same 50 paragraphs without looking at either answer. The result, good or bad, will be published here.",
     limitsTitle: "What can go wrong",
     limits: [
       ["The AI can be wrong.", "Mostly on secondary risks: it may add or skip a second or third label. The main risk is much more stable."],
@@ -1053,7 +1075,7 @@ const es: Dict = {
       "También hay una caja interna “otro” para los párrafos que no encajan en nada. Nunca se muestra en el sitio.",
     accuracyTitle: "¿Cuántas veces acierta la IA?",
     accuracyLead:
-      "Respuesta honesta: medimos qué tan estable es la IA, pero todavía no cuántas veces coincide con una persona. Esto es lo que sabemos.",
+      "Respuesta honesta: medimos qué tan estable es la IA y la comparamos con un segundo modelo de IA. Todavía no la comparamos con una persona. Esto es lo que sabemos.",
     cards: [
       {
         value: "100%",
@@ -1072,9 +1094,31 @@ const es: Dict = {
       },
     ],
     cardsNote: "Prueba: 50 párrafos de 16 empresas, elegidos al azar, mismo modelo y mismas instrucciones. 17 de noviembre de 2026.",
+    secondTitle: "Una segunda opinión de otra IA",
+    secondLead:
+      "Un modelo distinto y más grande (Claude Opus 5.5) leyó 50 párrafos, uno o dos de cada una de las 30 empresas, y eligió los riesgos por su cuenta, sin ver las respuestas de nuestra IA. Después comparamos.",
+    secondCards: [
+      {
+        value: "84%",
+        label: "mismo riesgo principal",
+        text: "Los dos modelos eligieron el mismo riesgo principal en 42 de 50 párrafos.",
+      },
+      {
+        value: "94%",
+        label: "riesgo principal no omitido",
+        text: "El riesgo principal del segundo modelo estaba en la lista de nuestra IA 47 de 50 veces.",
+      },
+      {
+        value: "52%",
+        label: "exactamente los mismos riesgos",
+        text: "A menudo nuestra IA agrega un riesgo más. En 19 de las 24 diferencias, mantuvo todos los riesgos del otro modelo y sumó uno extra.",
+      },
+    ],
+    secondNote:
+      "Qué significa: nuestra IA casi nunca falla el riesgo principal, pero etiqueta con generosidad. Un riesgo que aparece como secundario puede estar un poco sobrecontado. 18 de noviembre de 2026.",
     notYetTitle: "Todavía no medido",
     notYet:
-      "La precisión comparada con una persona. Próximo paso: etiquetar párrafos a mano sin mirar la respuesta de la IA, y comparar. El resultado, bueno o malo, se publicará aquí.",
+      "La precisión comparada con una persona. Que dos modelos de IA coincidan no prueba que tengan razón. Próximo paso: una persona etiqueta los mismos 50 párrafos sin mirar ninguna de las dos respuestas. El resultado, bueno o malo, se publicará aquí.",
     limitsTitle: "Qué puede salir mal",
     limits: [
       ["La IA puede equivocarse.", "Sobre todo en riesgos secundarios: puede agregar u omitir una segunda o tercera etiqueta. El riesgo principal es mucho más estable."],

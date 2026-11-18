@@ -74,6 +74,8 @@ def main() -> None:
     if not labels_path.exists():
         sys.exit(f"No labels yet: {labels_path} not found. Label in eval/gold/label.html "
                  "and download labels.json into eval/gold/.")
+    # labels.json -> gold_score.json, labels_claude.json -> gold_score_claude.json
+    out = OUT.with_name(labels_path.stem.replace("labels", "gold_score", 1) + ".json")
     sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
     got = json.loads(labels_path.read_text(encoding="utf-8"))
     if got.get("version") != sample["version"]:
@@ -106,8 +108,8 @@ def main() -> None:
         "per_topic": per_topic(rows),
         "disagreements": [r for r in rows if set(r["human"]) != set(r["ai"])],
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
 
     s = result["all"]
     print(f"Labelled {len(rows)} of {len(sample['paragraphs'])} paragraphs "
@@ -120,7 +122,7 @@ def main() -> None:
     for t, v in sorted(result["per_topic"].items(), key=lambda kv: -kv[1]["human_count"]):
         fmt = lambda x: "  -" if x is None else f"{x:.2f}"  # noqa: E731
         print(f"  {t:24} {v['human_count']:>4} {v['ai_count']:>4} {fmt(v['precision']):>5} {fmt(v['recall']):>6}")
-    print(f"\nSaved to {OUT} ({len(result['disagreements'])} disagreements to read).")
+    print(f"\nSaved to {out} ({len(result['disagreements'])} disagreements to read).")
 
 
 if __name__ == "__main__":

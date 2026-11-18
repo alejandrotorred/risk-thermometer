@@ -152,6 +152,21 @@ export default async function MethodologyPage() {
             ))}
           </ul>
           <p className="text-sm text-ink-soft">{t.cardsNote}</p>
+          {/* Cross-model check: eval/results/gold_score_claude.json (eval/gold_score.py). */}
+          <h3 className="mt-4 font-display text-xl font-bold text-ink">{t.secondTitle}</h3>
+          <p className="max-w-[62ch] text-ink-soft">{t.secondLead}</p>
+          <ul className="grid gap-4 lg:grid-cols-3">
+            {t.secondCards.map((c) => (
+              <li key={c.label} className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-5">
+                <span className="font-display text-[44px] leading-none font-extrabold tracking-tight text-ink tabular-nums">
+                  {c.value}
+                </span>
+                <b className="font-semibold text-ink">{c.label}</b>
+                <span className="text-[15px] text-ink-soft">{c.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="max-w-[62ch] text-sm text-ink-soft">{t.secondNote}</p>
           {/* The honest gap, framed like the "What it is not" box on About. */}
           <div className="max-w-[62ch] rounded-lg border-2 border-dashed border-ink-soft p-5">
             <b className="font-semibold text-ink">{t.notYetTitle}.</b> <span className="text-ink-soft">{t.notYet}</span>

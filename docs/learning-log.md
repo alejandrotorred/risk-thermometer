@@ -889,3 +889,36 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Owner labels the 50 paragraphs (about 60–90 minutes; can be split, the page remembers).
 2. Save `labels.json` in `eval/gold/`, run `uv run python eval/gold_score.py`, read the disagreements together.
 3. Put the real accuracy on the Methodology page.
+
+### Session 18b: LinkedIn post #2 published (2026-11-18) [CODE] [EXTERNAL]
+- **Images in the website look:** new `web` look in `pipeline/chart_supply_shift.py` (shared by `chart_ai_spread.py` and `chart_supply_sectors.py`): night background and heat colours from `web/app/globals.css`, rising = orange (hot), falling = sky blue (cool), the 5-step heat strip top left. Titles in Segoe UI Black, numbers in Bahnschrift (the site's own fonts are not installed on Windows). Run with `... .py web`; files `docs/linkedin/images/week2_*_web.png`. Same numbers as the warm images.
+- **Text:** shortened from ~1,900 to ~1,350 characters and made less "AI-sounding" (no "The surprise is where.", no "isn't just X, it's Y"). Starts with "I wondered", because post #1 said "I'm curious to see whether…", it did not ask a question. Final text: `docs/linkedin/week-2-ready/post-text.txt`.
+- **Posted** by me on LinkedIn on 2026-11-18. Claude checked it in the browser: text identical to `post-text.txt`, the 3 images in the right order.
+
+### Concepts
+- **AI writing tells:** dramatic set-up lines, "not just X, it's Y", arrow lists, many very short sentences. Plain, slightly imperfect wording sounds more human.
+
+### What comes next
+1. Answer comments on post #2 (be ready: "plane makers" = Boeing alone; image 3 uses AI labels, accuracy test coming).
+2. LinkedIn post #3: the live website link + a short video.
+
+### Session 17j: second opinion from another AI [AI] + [CODE]
+- **Decision (owner):** no time to label by hand now, so Claude (Opus 5.5) labelled the 50 gold paragraphs instead. It read only the text, never Gemini's labels. Saved as `eval/gold/labels_claude.json`, so the human file `labels.json` stays free for later.
+- **Named honestly:** this is **agreement between two AI models**, not accuracy. Two models can agree and both be wrong.
+- **Results** (`eval/results/gold_score_claude.json`):
+  - same main risk: **84%** (42/50)
+  - Claude's main risk is somewhere in Gemini's list: **94%** (47/50)
+  - exactly the same risks: **52%**, average overlap 0.76
+  - In **19 of the 24 differences, Gemini kept all of Claude's risks and added one or two**. So Gemini rarely misses, but labels generously: secondary risks like "Money and markets" (12 Gemini vs 7 Claude) and "Competition" (9 vs 5) may be over-counted.
+- `gold_score.py` now names its output after the labels file (`labels_claude.json` → `gold_score_claude.json`).
+- **Methodology page:** new block "A second opinion from another AI" with the 3 numbers, in both languages. The "Not measured yet" box stays, now saying that two AIs agreeing is not proof.
+- **Not checked in the browser pane** (another session's dev server holds the folder); checked by fetching the HTML of both languages (200, new text present). Type check and lint pass.
+
+### Concepts
+- **Cross-model agreement:** comparing two different AI models. Cheaper than a human, catches obvious mistakes, but shared blind spots stay hidden.
+- **Over-labelling:** adding extra labels "just in case". High recall (it finds everything), lower precision (some labels are not really there).
+
+### What comes next
+1. Optional, when there's time: the owner labels the same 50 in `eval/gold/label.html` → real human accuracy, and a 3-way comparison (owner vs Claude vs Gemini).
+2. Maybe tighten the prompt ("only add a 2nd or 3rd topic if the paragraph spends real space on it") and re-score: an easy before/after story for LinkedIn.
+3. Owner bio on About.
