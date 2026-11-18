@@ -843,7 +843,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### Session 17g: Google Search Console [EXTERNAL] + [CODE]
 - **What:** added the site to Google Search Console (free) as a "URL prefix" property, `https://risk-thermometer.vercel.app/`. A "Domain" property was not possible: it needs control of the DNS, and `vercel.app` belongs to Vercel.
 - **Ownership proof:** the "HTML tag" method. The code is in `web/site.config.json` ("googleVerification"); the layout adds `<meta name="google-site-verification">` to every page. It is public, not a secret. **Never remove it**, or the site becomes unverified.
-- **Sitemap submitted:** `sitemap.xml` (72 pages). The first status was "Couldn't fetch", but the file answers 200 to Googlebot with valid XML, so it is Google's normal delay (hours to a few days).
+- **Sitemap submitted:** `sitemap.xml`. The first status was "Couldn't fetch" (only a delay: the file answered 200 to Googlebot with valid XML). A few minutes later: **"Success", 72 pages discovered.**
 - **Fix B** turned out to be already done by another session (weekly zip to OneDrive, Windows task every Sunday 12:00). Checked: first zip 10 MB, last run OK, next run 22 Nov.
 
 ### Concepts
@@ -852,6 +852,6 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Property:** Search Console's word for "a website you manage".
 
 ### What comes next
-1. In 2–3 days: check Search Console → Sitemaps says "Success" and Pages shows indexed pages.
+1. In a few days: check Search Console → Pages, to see how many of the 72 pages Google has indexed.
 2. Methodology page (what the AI does, how often it is right): the biggest missing piece of value.
 3. Owner bio on About.
