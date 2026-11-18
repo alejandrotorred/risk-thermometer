@@ -37,6 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: dict(lang).meta.description,
     // Tells search engines that the same page exists in the other language.
     alternates: { languages: { en: "/", "es-419": "/es" } },
+    // Proves to Google Search Console that we own the site:
+    // <meta name="google-site-verification" ...>. Public on purpose, not a secret.
+    verification: { google: site.googleVerification },
   };
 }
 
