@@ -791,3 +791,21 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Push (ask first).
 2. Fix B: weekly backup of the AI labels and a database export.
 3. Optional: run `uv audit` inside the daily GitHub Action, so new problems show up by themselves.
+
+### Session 17e: launch checklist quick wins [CODE]
+- **What:** compared the site with a 20-item "before you launch" checklist (6 done, 4 partly, 7 missing, 3 not for us). Then fixed three missing items:
+  - `/robots.txt` and `/sitemap.xml` (`web/app/robots.ts`, `web/app/sitemap.ts`): 68 addresses (34 pages × 2 languages), each pointing to its twin in the other language.
+  - Our own 404 page in both languages (`web/app/[lang]/not-found.tsx`), plus a catch-all route `[...rest]` so unknown addresses show it too.
+  - Company pages now have their own title and description ("Apple (AAPL) | Risk Thermometer").
+- **Site URL** now lives in `site.config.json` (one place, like the name).
+- **Known limit:** `/company/XXXX` shows the 404 page with a "noindex" tag but answers status 200, because the page shell starts streaming before we know the ticker is wrong. Google respects "noindex", so it's harmless.
+
+### Concepts
+- **robots.txt:** the rules file search engines read first. **sitemap.xml:** the list of every page.
+- **hreflang / alternates:** tells Google "this page also exists in Spanish, here".
+- **Catch-all route `[...rest]`:** a folder name that matches any address no other page matches.
+
+### What comes next
+1. Push (ask first), then add the sitemap to Google Search Console (free).
+2. Privacy + contact page (checklist 01, 02).
+3. Fix B: weekly backup of the AI labels and a database export.
