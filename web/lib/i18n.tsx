@@ -349,11 +349,86 @@ const en = {
     methodNote:
       "A full Methodology page is coming: what the AI does, how often it is right, and what it can get wrong. Until then, every quote on the site links to the original filing.",
     whoTitle: "Who made it",
-    // TODO(owner): replace this placeholder with your own short bio (2–3 sentences),
-    // and put your contact link in web/site.config.json ("contact"). Empty = no link shown.
+    // TODO(owner): replace this placeholder with your own short bio (2–3 sentences).
+    // The "Get in touch" link goes to the Contact page.
     whoPlaceholder:
       "Placeholder: the owner will write a short bio here (who they are and why they built this), with a contact link.",
     contact: "Get in touch",
+  },
+  footer: {
+    label: "Site information",
+    note: "Data: public SEC filings. Not investment advice.",
+    about: "About",
+    privacy: "Privacy",
+    contact: "Contact",
+  },
+  privacy: {
+    title: "Privacy",
+    h1: "We don't know who you are.",
+    lead: "No accounts, no cookies, no tracking, no ads. Here is everything that happens when you visit.",
+    updated: "Last updated: 18 November 2026",
+    // The short version, shown as a checklist at the top.
+    shortTitle: "The short version",
+    short: [
+      ["No cookies.", "The site does not save anything in your browser."],
+      ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
+      ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
+      ["No selling.", "We have no data about you to sell or share."],
+    ] as [string, string][],
+    sections: [
+      {
+        title: "What the hosting service sees",
+        body: [
+          "The site runs on Vercel, a hosting company. Like every web server, it receives some technical details when your browser asks for a page: your IP address (the number of your internet connection), your browser type and the page you asked for.",
+          "Vercel keeps these details in technical logs for a short time, to run the service and protect it from attacks. We do not use them to find out who you are.",
+        ],
+        link: { href: "https://vercel.com/legal/privacy-policy", label: "Vercel's privacy policy" },
+      },
+      {
+        title: "What does not leave our server",
+        body: [
+          "Fonts are served from our own address, so your browser never contacts Google Fonts.",
+          "The risk data sits in a database (Supabase). Only our server talks to it. Your browser never connects to it.",
+        ],
+      },
+      {
+        title: "The data on this site",
+        body: [
+          "Everything you read here comes from public documents that companies file with the SEC, the US market regulator. None of it is about you.",
+        ],
+      },
+      {
+        title: "If you contact us",
+        body: [
+          "Messages go through GitHub (see the Contact page). What you write there is public, and GitHub's own privacy policy applies. Only write what you are happy for anyone to read.",
+        ],
+        link: { href: "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement", label: "GitHub's privacy statement" },
+      },
+      {
+        title: "Your rights",
+        body: [
+          "This site is run from Ireland, so EU data protection law (the GDPR) applies. You can ask what data we hold about you, or ask us to delete it. The honest answer today is: none. But you can always ask through the Contact page.",
+          "If anything here changes, for example if we add visitor statistics, we will update this page and its date first.",
+        ],
+      },
+    ] as { title: string; body: string[]; link?: { href: string; label: string } }[],
+  },
+  contact: {
+    title: "Contact",
+    h1: "Spotted something wrong? Say so.",
+    lead: "This site is built in the open by one person. A note about a mistake is the most useful message you can send.",
+    whatTitle: "What to write about",
+    what: [
+      ["A wrong label", "A paragraph tagged with the wrong risk. Tell us the company, the paragraph (copy a few words) and what you think is wrong."],
+      ["Something broken", "A page that does not load, looks wrong on your phone, or a number that does not add up."],
+      ["An idea", "A risk, company or view you would like to see. No promises, but every idea is read."],
+      ["Work or collaboration", "Questions about how it was built, or anything else. Happy to talk."],
+    ] as [string, string][],
+    howTitle: "How to reach us",
+    howText: "Open an issue on GitHub. It is free, you only need a GitHub account, and everyone can follow the answer.",
+    cta: "Write on GitHub",
+    publicNote: "Issues are public. Please don't include personal details you would not post online.",
+    privacyLink: "How we handle your data",
   },
 };
 
@@ -730,6 +805,80 @@ const es: Dict = {
     whoPlaceholder:
       "Espacio reservado: aquí irá una biografía corta de quien creó este sitio (y por qué lo hizo), con un enlace de contacto.",
     contact: "Contacto",
+  },
+  footer: {
+    label: "Información del sitio",
+    note: "Datos: documentos públicos de la SEC. No es una recomendación de inversión.",
+    about: "Acerca de",
+    privacy: "Privacidad",
+    contact: "Contacto",
+  },
+  privacy: {
+    title: "Privacidad",
+    h1: "No sabemos quién eres.",
+    lead: "Sin cuentas, sin cookies, sin rastreo, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
+    updated: "Última actualización: 18 de noviembre de 2026",
+    shortTitle: "En pocas palabras",
+    short: [
+      ["Sin cookies.", "El sitio no guarda nada en tu navegador."],
+      ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
+      ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
+      ["Sin ventas.", "No tenemos datos tuyos para vender ni compartir."],
+    ],
+    sections: [
+      {
+        title: "Lo que ve el servicio de alojamiento",
+        body: [
+          "El sitio funciona en Vercel, una empresa de alojamiento web. Como todo servidor web, recibe algunos datos técnicos cuando tu navegador pide una página: tu dirección IP (el número de tu conexión a internet), el tipo de navegador y la página que pediste.",
+          "Vercel guarda esos datos en registros técnicos por poco tiempo, para hacer funcionar el servicio y protegerlo de ataques. Nosotros no los usamos para saber quién eres.",
+        ],
+        link: { href: "https://vercel.com/legal/privacy-policy", label: "Política de privacidad de Vercel (en inglés)" },
+      },
+      {
+        title: "Lo que no sale de nuestro servidor",
+        body: [
+          "Las fuentes tipográficas se sirven desde nuestra propia dirección, así que tu navegador nunca contacta a Google Fonts.",
+          "Los datos de riesgos están en una base de datos (Supabase). Solo nuestro servidor habla con ella. Tu navegador nunca se conecta a ella.",
+        ],
+      },
+      {
+        title: "Los datos de este sitio",
+        body: [
+          "Todo lo que lees aquí viene de documentos públicos que las empresas presentan ante la SEC, el regulador del mercado de EE. UU. Nada de eso es sobre ti.",
+        ],
+      },
+      {
+        title: "Si nos escribes",
+        body: [
+          "Los mensajes pasan por GitHub (mira la página de Contacto). Lo que escribas allí es público y se aplica la política de privacidad de GitHub. Escribe solo lo que no te moleste que cualquiera lea.",
+        ],
+        link: { href: "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement", label: "Declaración de privacidad de GitHub" },
+      },
+      {
+        title: "Tus derechos",
+        body: [
+          "Este sitio se gestiona desde Irlanda, así que se aplica la ley europea de protección de datos (el RGPD). Puedes preguntar qué datos tenemos sobre ti o pedir que los borremos. La respuesta honesta hoy es: ninguno. Pero siempre puedes preguntar desde la página de Contacto.",
+          "Si algo de esto cambia, por ejemplo si agregamos estadísticas de visitas, primero actualizaremos esta página y su fecha.",
+        ],
+      },
+    ],
+  },
+  contact: {
+    title: "Contacto",
+    h1: "¿Viste algo mal? Avísanos.",
+    lead: "Este sitio lo construye una sola persona, a la vista de todos. Un aviso sobre un error es el mensaje más útil que puedes enviar.",
+    whatTitle: "Sobre qué escribir",
+    what: [
+      ["Una etiqueta equivocada", "Un párrafo marcado con el riesgo equivocado. Dinos la empresa, el párrafo (copia unas palabras) y qué crees que está mal."],
+      ["Algo que no funciona", "Una página que no carga, que se ve mal en tu teléfono, o un número que no cuadra."],
+      ["Una idea", "Un riesgo, una empresa o una vista que te gustaría ver. No prometemos nada, pero leemos todas las ideas."],
+      ["Trabajo o colaboración", "Preguntas sobre cómo se construyó, o cualquier otra cosa. Con gusto conversamos."],
+    ],
+    howTitle: "Cómo escribirnos",
+    howText: "Abre un «issue» (un aviso) en GitHub. Es gratis, solo necesitas una cuenta de GitHub, y cualquiera puede seguir la respuesta. Puedes escribir en español.",
+    cta: "Escribir en GitHub",
+    publicNote: "Los avisos son públicos. Por favor, no incluyas datos personales que no publicarías en internet.",
+    privacyLink: "Cómo tratamos tus datos",
   },
 };
 

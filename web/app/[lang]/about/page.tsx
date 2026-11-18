@@ -2,9 +2,9 @@
 // What the site is, what you can do here, what it is NOT (no investment advice), how it
 // works in three lines, and who made it. All text lives in `about` in lib/i18n.tsx.
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import site from "@/site.config.json";
+import PageSection from "@/components/PageSection";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
@@ -14,22 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Where each "What you can do here" card leads, in the same order as `about.do`.
 const DO_LINKS = ["/topics", "/#companies", "/#events"];
-
-/** One section: the title on the left (on wide screens), the content on the right. */
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-8 gap-5 border-t border-line pt-10 md:grid-cols-[280px_1fr] md:gap-12"
-    >
-      <h2 id={`${id}-title`} className="text-[28px] leading-tight tracking-tight">
-        {title}
-      </h2>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}
 
 export default async function AboutPage() {
   const lang = await getLang();
@@ -46,15 +30,15 @@ export default async function AboutPage() {
         </p>
       </header>
 
-      <Section id="why" title={t.whyTitle}>
+      <PageSection id="why" title={t.whyTitle}>
         <div className="flex max-w-[62ch] flex-col gap-4 text-ink-soft">
           {t.why.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
-      </Section>
+      </PageSection>
 
-      <Section id="do" title={t.doTitle}>
+      <PageSection id="do" title={t.doTitle}>
         <ul className="grid gap-4 lg:grid-cols-3">
           {t.do.map((item, i) => (
             <li key={item.title}>
@@ -71,10 +55,10 @@ export default async function AboutPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </PageSection>
 
       {/* The most important honesty note of the site: a strong frame so nobody misses it. */}
-      <Section id="not" title={t.notTitle}>
+      <PageSection id="not" title={t.notTitle}>
         <div className="rounded-lg border-2 border-ink/80 bg-panel p-5 sm:p-7">
           <p className="mb-5 font-medium text-ink">{t.notLead}</p>
           <ul className="flex flex-col gap-4">
@@ -90,9 +74,9 @@ export default async function AboutPage() {
             ))}
           </ul>
         </div>
-      </Section>
+      </PageSection>
 
-      <Section id="how" title={t.howTitle}>
+      <PageSection id="how" title={t.howTitle}>
         <ol className="flex max-w-[62ch] flex-col gap-4">
           {t.how.map(([title, text], i) => (
             <li key={title} className="flex gap-4 text-ink-soft">
@@ -106,19 +90,17 @@ export default async function AboutPage() {
           ))}
         </ol>
         <p className="mt-6 max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">{t.methodNote}</p>
-      </Section>
+      </PageSection>
 
-      <Section id="who" title={t.whoTitle}>
-        {/* TODO(owner): your bio goes in `about.whoPlaceholder` (lib/i18n.tsx), your link in site.config.json. */}
+      <PageSection id="who" title={t.whoTitle}>
+        {/* TODO(owner): your bio goes in `about.whoPlaceholder` (lib/i18n.tsx). */}
         <div className="max-w-[62ch] rounded-lg border border-dashed border-ink-soft p-5 text-ink-soft">
           <p>{t.whoPlaceholder}</p>
-          {site.contact && (
-            <a href={site.contact} className="mt-3 inline-block text-ink underline underline-offset-4">
-              {t.contact}
-            </a>
-          )}
+          <Link href={localePath(lang, "/contact")} className="mt-3 inline-block text-ink underline underline-offset-4">
+            {t.contact}
+          </Link>
         </div>
-      </Section>
+      </PageSection>
     </main>
   );
 }

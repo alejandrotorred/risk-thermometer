@@ -4,6 +4,7 @@ import "../globals.css";
 import site from "@/site.config.json";
 import { cn } from "@/lib/utils";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import { dict, HTML_LANG, LOCALES } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

@@ -7,7 +7,7 @@ import site from "@/site.config.json";
 import { getCompanies } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
-const PAGES = ["/", "/topics", "/topics/supply-chain", "/about"];
+const PAGES = ["/", "/topics", "/topics/supply-chain", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const companies = await getCompanies();
