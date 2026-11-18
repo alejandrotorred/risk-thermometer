@@ -17,7 +17,7 @@ Done by Claude while the owner was away. Scope: everything in the repository (pi
 | 7 | Database: grants | `information_schema.role_table_grants` | ⚠️ `anon` still holds INSERT/UPDATE/DELETE/TRUNCATE **grants** (Supabase's default). RLS blocks them today, but it is a single lock. See fix A. **✅ Fixed 2026-11-18** (`pipeline/revoke_public_writes.sql`). |
 | 8 | Cross-site scripting (XSS = a page running someone else's code) | searched `web/` for `dangerouslySetInnerHTML`, `innerHTML`, `eval` | ✅ None. React shows 10-K text as plain text. External links use `rel="noreferrer"`. |
 | 9 | Company page with a strange ticker in the URL | `web/app/company/[ticker]` | ✅ The ticker goes into a Supabase filter (a parameter, never pasted into SQL), so SQL injection is not possible. |
-| 10 | Website packages with known problems | `npm audit --omit=dev` | ⚠️ 4 "moderate", all inside `shadcn` (a command-line helper that adds UI components; the live site never runs it). See fix C. |
+| 10 | Website packages with known problems | `npm audit --omit=dev` | ⚠️ 4 "moderate", all inside `shadcn` (a command-line helper that adds UI components; the live site never runs it). See fix C. **✅ Fixed 2026-11-18:** production audit now 0. |
 | 11 | Python packages with known problems | not checked: needs a tool we don't have (`pip-audit`) | ⏳ Ask before installing (fix D). |
 | 12 | Security headers on the website | `web/next.config.ts` | ⚠️ None set (for example, a rule that stops other sites from showing ours inside a frame). See fix E. **✅ Fixed 2026-11-18.** |
 | 13 | AI input from 10-K text ("prompt injection" = text that tries to give the AI orders) | `classify.py` | ✅ Low risk: the AI has no tools and cannot act. Its answer must be valid JSON with topics from our fixed list, or it is thrown away. |
@@ -45,6 +45,8 @@ The website only reads, so nothing breaks. The Python loader uses the `postgres`
 **B. Back up the expensive data (10 minutes, laptop).** The AI labels (`data/processed/topics/*.json`) cost days of free quota; the downloads can be made again. Proposal: a small script that copies `data/processed/topics/` and a database export (`pg_dump`, a file with all the tables) into a dated folder in my OneDrive or Google Drive once a week. No new account needed.
 
 **C. Move `shadcn` to `devDependencies` (2 minutes, `web/package.json`).** It is a tool used while building, not part of the live site. Then the production audit is clean. Wait until the other session's Supabase step 3 is committed.
+
+> **✅ Done 2026-11-18.** By then the audit had grown to 10 problems (8 "high"), all in shadcn's chain (`@shadcn/registry`, `@dotenvx/dotenvx`, `ts-morph`, and file-matching tools like `picomatch`). They are ReDoS problems (a crafted file pattern makes the tool very slow), which the live site never runs. Note: `app/globals.css` imports `shadcn/tailwind.css`, so shadcn IS used during the build. That is fine as a dev dependency, because Vercel installs dev dependencies before building. Checked: no package version changed (the lockfile only got 227 `"dev": true` marks), `npm audit --omit=dev` = 0, `next build` passes and the CSS contains the shadcn styles. The full audit (with build tools) still lists them; they go away when shadcn updates its packages.
 
 **D. Check the Python packages.** `uvx pip-audit` runs the checker without installing it in the project, but it downloads it, so **ask first**.
 

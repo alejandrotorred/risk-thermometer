@@ -761,7 +761,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **HTTP header:** a hidden line of instructions sent with each page. Security headers tell the browser how to protect the visitor.
 - **Clickjacking:** a bad site shows ours invisibly over its own page, so a visitor clicks on our page without knowing. Blocked by "no framing".
 
+- **Pushed:** live 40 seconds later; all 5 headers (plus Vercel's HTTPS-only header) on 4 live pages.
+
+### Session 17c: security fix C, shadcn is a build tool [CODE]
+- **What:** moved `shadcn` from `dependencies` to `devDependencies` in `web/package.json`, then `npm install` to update the lockfile. Nothing new was installed and no version changed: the lockfile only got 227 `"dev": true` marks.
+- **Why:** the production audit had grown from 4 to 10 problems (8 "high"), all inside shadcn's chain of packages. They are ReDoS problems in file-matching tools that the live site never runs. Now `npm audit --omit=dev` shows **0**.
+- **Careful point:** `app/globals.css` imports `shadcn/tailwind.css`, so shadcn is used while building. Dev dependencies are still installed before every build on Vercel, so this is fine. Proved with `next build` (passes, and the CSS contains the shadcn styles).
+
+### Concepts
+- **dependencies vs devDependencies:** what the running site needs vs what is only needed to build or develop it. Audits with `--omit=dev` look only at the first list.
+- **Dependency chain:** one package pulls in others, which pull in others. A problem deep in the chain shows up as a problem in the package at the top.
+- **ReDoS:** a text pattern (regular expression) that becomes extremely slow on a crafted input, so it can freeze a program.
+
 ### What comes next
-1. Push (ask first), then check the headers on the live site.
-2. Fix C: move `shadcn` to `devDependencies`.
-3. Fix D: Python package check (`uvx pip-audit`, needs a download: ask first).
+1. Push (ask first).
+2. Fix D: Python package check (`uvx pip-audit`, needs a download: ask first).
+3. Fix B: weekly backup of the AI labels and a database export.
