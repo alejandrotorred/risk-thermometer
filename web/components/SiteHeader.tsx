@@ -12,7 +12,7 @@ export default async function SiteHeader() {
   const links = [
     { href: "/topics", label: t.risks },
     { href: "/#companies", label: t.companies },
-    { href: "/#how", label: t.how },
+    { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
   ];
 

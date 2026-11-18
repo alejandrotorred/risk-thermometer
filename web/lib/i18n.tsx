@@ -45,7 +45,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", about: "About" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", about: "About", method: "Methodology" },
   nav: { main: "Main", risks: "Risks", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
@@ -347,7 +347,8 @@ const en = {
       ["Label", "An AI model tags each new or rewritten paragraph with the risks it talks about. Plain code does the counting."],
     ] as [string, string][],
     methodNote:
-      "A full Methodology page is coming: what the AI does, how often it is right, and what it can get wrong. Until then, every quote on the site links to the original filing.",
+      "The full details are on the Methodology page: what the AI does, how often it agrees with itself, and what it can get wrong.",
+    methodLink: "Read the methodology",
     whoTitle: "Who made it",
     // TODO(owner): replace this placeholder with your own short bio (2–3 sentences).
     // The "Get in touch" link goes to the Contact page.
@@ -355,9 +356,156 @@ const en = {
       "Placeholder: the owner will write a short bio here (who they are and why they built this), with a contact link.",
     contact: "Get in touch",
   },
+  method: {
+    title: "Methodology",
+    h1: "How the thermometer is made.",
+    lead: "Every step from a legal filing to a coloured bar: what plain code does, what the AI does, how often the AI agrees with itself, and what can go wrong.",
+    minuteTitle: "In one minute",
+    minute: [
+      <>
+        Every US public company lists its risks in its annual report, the {b("10‑K")}. Most of that
+        text is copied from last year. So we compare each report with the one before and keep what is{" "}
+        {b("new or rewritten")}.
+      </>,
+      <>
+        An {b("AI model")} reads those paragraphs and tags each one with 1 to 3 risks from a fixed
+        list of 17. Then {b("plain code")} counts how many companies wrote something new about each
+        risk. More companies, hotter colour.
+      </>,
+      <>
+        The AI only labels. It never writes the numbers, never picks the companies and never decides
+        what is “hot”.
+      </>,
+    ],
+    stepsTitle: "Step by step",
+    tags: { code: "Plain code", ai: "AI", ext: "Outside service" },
+    expert: "For experts",
+    steps: [
+      {
+        tag: "ext",
+        title: "Download the 10‑K",
+        text: "Each company's two latest annual reports come straight from EDGAR, the SEC's public filing system.",
+        expert: "edgartools (Python). We identify ourselves to the SEC with a name and email, and send one request at a time, far below the SEC limit of 10 per second.",
+      },
+      {
+        tag: "code",
+        title: "Cut out the risk section",
+        text: "We keep only “Item 1A, Risk Factors” and split it into paragraphs. Headings are kept apart, so they never count as risks.",
+        expert: "A health check stops strange files before they reach the database: Item 1A must have a normal length and a normal number of paragraphs. Files that fail go to a “needs a look” list.",
+      },
+      {
+        tag: "code",
+        title: "Compare with last year: the easy cases",
+        text: "If a paragraph only changed a year or a number, or a few words, it is “the same” or a “small edit”. It keeps last year's labels.",
+        expert: "Layer 1: a fingerprint (hash) of the text after removing years and numbers. Layer 2: word similarity of 0.95 or more.",
+      },
+      {
+        tag: "ai",
+        title: "Compare with last year: by meaning",
+        text: "For the rest, a small AI model turns each paragraph into numbers that describe its meaning, and finds its closest partner from last year.",
+        expert: "Embeddings with all‑MiniLM‑L6‑v2 (runs on a laptop, free). Cosine similarity of 0.90 or more, with every part covered = small edit. From 0.70 = rewritten. Below 0.70, or no partner = new. Last year's paragraphs with no partner = removed.",
+      },
+      {
+        tag: "ai",
+        title: "Label the new and rewritten paragraphs",
+        text: "A language model reads each paragraph and picks the 1 to 3 risks it is mainly about, only from our fixed list. One paragraph per request.",
+        expert: "Gemini 3.5 Flash Lite (free tier), temperature 0, JSON answer. All calls go through one module (llm_client), so the provider can change without touching the rest.",
+      },
+      {
+        tag: "code",
+        title: "Check every answer",
+        text: "Code checks the AI's answer before it is saved. A wrong answer is never saved.",
+        expert: "Valid JSON, a list of 1 to 3 items, only allowed topics. If not, one retry; if it fails again, the paragraph stays unlabelled and is retried later.",
+      },
+      {
+        tag: "code",
+        title: "Count and colour",
+        text: "For each risk, we count how many companies added a new paragraph about it in their latest report. That count sets the colour.",
+        expert: "Saved in Postgres (Supabase); the website reads it and keeps each answer for a few hours.",
+      },
+    ] as { tag: "code" | "ai" | "ext"; title: string; text: string; expert: string }[],
+    numbersTitle: "This year's reports, in numbers",
+    numbersLead: (companies: number, paragraphs: string) => (
+      <>
+        The latest 10‑Ks of our {b(companies)} companies have {b(paragraphs)} risk paragraphs. This is
+        how the comparison sorted them:
+      </>
+    ),
+    status: {
+      unchanged: ["The same", "only a year or number changed"],
+      minor: ["Small edit", "same meaning, a few words changed"],
+      changed: ["Rewritten", "same subject, real changes"],
+      new: ["New", "no partner in last year's report"],
+    } as Record<"unchanged" | "minor" | "changed" | "new", [string, string]>,
+    toAi: (pct: string) => (
+      <>
+        Only the rewritten and new paragraphs ({b(pct)}) need a fresh AI label. The rest reuse last
+        year&apos;s, so the same text always gets the same label.
+      </>
+    ),
+    labelled: (done: string, total: string) => `Paragraphs with a topic label so far: ${done} of ${total}.`,
+    topicsTitle: "The 17 risks",
+    topicsText:
+      "The AI can only choose from this list. Each risk has a short written rule, so the model knows where things go (for example, currency is “Money and markets”, not “The economy”).",
+    otherNote:
+      "There is also an internal “other” box for paragraphs that fit nothing. It is never shown on the site.",
+    accuracyTitle: "How often is the AI right?",
+    accuracyLead:
+      "Honest answer: we have measured how stable the AI is, but not yet how often it matches a human. Here is what we know.",
+    cards: [
+      {
+        value: "100%",
+        label: "same main risk",
+        text: "We asked the AI again about 50 paragraphs it had already labelled. The first (main) risk was the same every time.",
+      },
+      {
+        value: "80%",
+        label: "exactly the same risks",
+        text: "In the same test, the full list of risks was identical 4 times out of 5. The differences were extra, secondary risks.",
+      },
+      {
+        value: "58%",
+        label: "when 10 paragraphs go together",
+        text: "Sending 10 paragraphs in one request would save free quota, but the labels changed much more. So we kept one paragraph per request.",
+      },
+    ],
+    cardsNote: "Test: 50 paragraphs from 16 companies, chosen at random, same model and prompt. 17 November 2026.",
+    notYetTitle: "Not measured yet",
+    notYet:
+      "Accuracy against a human judge. Next step: label paragraphs by hand without looking at the AI's answer, then compare. The result, good or bad, will be published here.",
+    limitsTitle: "What can go wrong",
+    limits: [
+      ["The AI can be wrong.", "Mostly on secondary risks: it may add or skip a second or third label. The main risk is much more stable."],
+      ["A small edit can matter.", "“May affect us” becoming “has affected us” keeps the same risk, so it keeps the same label. The company page still shows both texts, so you can see the change."],
+      ["Amounts are hidden.", "A loss of $5 million becoming $500 million counts as “the same” paragraph today. The risk is the same, but the size is not."],
+      ["“This year” is not the same date for everyone.", "We compare each company's two latest 10‑Ks. Their business years end in different months."],
+      ["A small sample.", "30 large US companies. One company more or less can move a risk one step on the scale."],
+      ["Writing about a risk is not facing it.", "Companies write about dangers that never happen, and can face dangers they do not write about."],
+      ["Some files are unusual.", "A few companies put their risks in another document, or use a strange layout. The health check catches them, and they stay out until fixed."],
+    ] as [string, string][],
+    eventsTitle: "The 8‑K feed: no AI",
+    eventsText:
+      "The live feed uses a different form, the 8‑K, which companies must file within 4 working days of an important event. Each 8‑K lists numbered “items” (1.05 = material cyberattack, 1.03 = bankruptcy), so plain code is enough to know what happened. It is checked once a day.",
+    toolsTitle: "Tools",
+    tools: [
+      ["Python + uv", "the pipeline"],
+      ["edgartools", "SEC downloads"],
+      ["sentence-transformers", "meaning comparison"],
+      ["Gemini Flash Lite", "risk labels"],
+      ["Supabase (Postgres)", "database"],
+      ["Next.js + Vercel", "this website"],
+      ["GitHub Actions", "daily 8‑K job"],
+    ] as [string, string][],
+    toolsNote: "Every tool runs on a free plan. Total cost: €0.",
+    checkTitle: "Check our work",
+    checkText:
+      "Every quote on the site links to the original filing at the SEC. If you think a paragraph has the wrong label, please tell us.",
+    checkLink: "How to report a mistake",
+  },
   footer: {
     label: "Site information",
     note: "Data: public SEC filings. Not investment advice.",
+    method: "Methodology",
     about: "About",
     privacy: "Privacy",
     contact: "Contact",
@@ -445,6 +593,7 @@ const es: Dict = {
     risks: "Riesgos",
     supply: "Cadena de suministro",
     about: "Acerca de",
+    method: "Metodología",
   },
   nav: {
     main: "Principal",
@@ -801,16 +950,164 @@ const es: Dict = {
       ["Etiquetar", "Un modelo de IA marca cada párrafo nuevo o reescrito con los riesgos de los que habla. El conteo lo hace código normal."],
     ],
     methodNote:
-      "Pronto habrá una página de Metodología completa: qué hace la IA, cuántas veces acierta y en qué se puede equivocar. Mientras tanto, cada cita del sitio enlaza al documento original.",
+      "Todos los detalles están en la página de Metodología: qué hace la IA, cuántas veces coincide consigo misma y en qué se puede equivocar.",
+    methodLink: "Leer la metodología",
     whoTitle: "Quién lo hizo",
     // TODO(owner): reemplazar con tu biografía corta.
     whoPlaceholder:
       "Espacio reservado: aquí irá una biografía corta de quien creó este sitio (y por qué lo hizo), con un enlace de contacto.",
     contact: "Contacto",
   },
+  method: {
+    title: "Metodología",
+    h1: "Cómo se hace el termómetro.",
+    lead: "Cada paso, desde un documento legal hasta una barra de color: qué hace el código, qué hace la IA, cuántas veces la IA coincide consigo misma y qué puede salir mal.",
+    minuteTitle: "En un minuto",
+    minute: [
+      <>
+        Cada empresa que cotiza en EE. UU. cuenta sus riesgos en su informe anual, el {b("10‑K")}. Casi
+        todo ese texto se copia del año anterior. Por eso comparamos cada informe con el anterior y nos
+        quedamos con lo {b("nuevo o reescrito")}.
+      </>,
+      <>
+        Un {b("modelo de IA")} lee esos párrafos y marca cada uno con 1 a 3 riesgos de una lista fija de
+        17. Después, {b("código común")} cuenta cuántas empresas escribieron algo nuevo sobre cada riesgo.
+        Más empresas, color más caliente.
+      </>,
+      <>
+        La IA solo etiqueta. Nunca escribe los números, nunca elige las empresas y nunca decide qué está
+        “caliente”.
+      </>,
+    ],
+    stepsTitle: "Paso a paso",
+    tags: { code: "Código", ai: "IA", ext: "Servicio externo" },
+    expert: "Para expertos",
+    steps: [
+      {
+        tag: "ext",
+        title: "Descargar el 10‑K",
+        text: "Los dos últimos informes anuales de cada empresa llegan directo de EDGAR, el sistema público de la SEC.",
+        expert: "edgartools (Python). Nos identificamos ante la SEC con nombre y correo, y enviamos una solicitud a la vez, muy por debajo del límite de 10 por segundo.",
+      },
+      {
+        tag: "code",
+        title: "Recortar la sección de riesgos",
+        text: "Nos quedamos solo con “Item 1A, Risk Factors” y la dividimos en párrafos. Los títulos van aparte, así nunca cuentan como riesgos.",
+        expert: "Un control de salud frena los archivos raros antes de llegar a la base de datos: el Item 1A debe tener un largo y una cantidad de párrafos normales. Los que fallan van a una lista de “revisar”.",
+      },
+      {
+        tag: "code",
+        title: "Comparar con el año pasado: los casos fáciles",
+        text: "Si un párrafo solo cambió un año, un número o unas pocas palabras, es “igual” o un “retoque”. Conserva las etiquetas del año pasado.",
+        expert: "Capa 1: una huella (hash) del texto sin años ni números. Capa 2: similitud de palabras de 0,95 o más.",
+      },
+      {
+        tag: "ai",
+        title: "Comparar con el año pasado: por significado",
+        text: "Para el resto, un modelo de IA pequeño convierte cada párrafo en números que describen su significado y busca su pareja más parecida del año pasado.",
+        expert: "Embeddings con all‑MiniLM‑L6‑v2 (corre en una laptop, gratis). Similitud coseno de 0,90 o más, con todas las partes cubiertas = retoque. Desde 0,70 = reescrito. Menos de 0,70, o sin pareja = nuevo. Párrafos del año pasado sin pareja = eliminados.",
+      },
+      {
+        tag: "ai",
+        title: "Etiquetar los párrafos nuevos y reescritos",
+        text: "Un modelo de lenguaje lee cada párrafo y elige los 1 a 3 riesgos de los que habla, solo de nuestra lista fija. Un párrafo por solicitud.",
+        expert: "Gemini 3.5 Flash Lite (plan gratuito), temperatura 0, respuesta en JSON. Todas las llamadas pasan por un solo módulo (llm_client), así se puede cambiar de proveedor sin tocar el resto.",
+      },
+      {
+        tag: "code",
+        title: "Revisar cada respuesta",
+        text: "El código revisa la respuesta de la IA antes de guardarla. Una respuesta incorrecta nunca se guarda.",
+        expert: "JSON válido, una lista de 1 a 3 elementos, solo temas permitidos. Si no, un segundo intento; si vuelve a fallar, el párrafo queda sin etiqueta y se reintenta después.",
+      },
+      {
+        tag: "code",
+        title: "Contar y colorear",
+        text: "Para cada riesgo contamos cuántas empresas agregaron un párrafo nuevo sobre él en su último informe. Ese número define el color.",
+        expert: "Se guarda en Postgres (Supabase); el sitio lo lee y guarda cada respuesta por unas horas.",
+      },
+    ],
+    numbersTitle: "Los informes de este año, en números",
+    numbersLead: (companies: number, paragraphs: string) => (
+      <>
+        Los últimos 10‑K de nuestras {b(companies)} empresas tienen {b(paragraphs)} párrafos de riesgo.
+        Así los clasificó la comparación:
+      </>
+    ),
+    status: {
+      unchanged: ["Igual", "solo cambió un año o un número"],
+      minor: ["Retoque", "mismo significado, cambiaron unas palabras"],
+      changed: ["Reescrito", "mismo tema, cambios reales"],
+      new: ["Nuevo", "sin pareja en el informe del año pasado"],
+    },
+    toAi: (pct: string) => (
+      <>
+        Solo los párrafos reescritos y nuevos ({b(pct)}) necesitan una etiqueta nueva de la IA. El resto
+        usa la del año pasado, así el mismo texto siempre recibe la misma etiqueta.
+      </>
+    ),
+    labelled: (done: string, total: string) => `Párrafos con etiqueta de tema hasta ahora: ${done} de ${total}.`,
+    topicsTitle: "Los 17 riesgos",
+    topicsText:
+      "La IA solo puede elegir de esta lista. Cada riesgo tiene una regla escrita corta, para que el modelo sepa dónde va cada cosa (por ejemplo, las monedas van en “Dinero y mercados”, no en “La economía”).",
+    otherNote:
+      "También hay una caja interna “otro” para los párrafos que no encajan en nada. Nunca se muestra en el sitio.",
+    accuracyTitle: "¿Cuántas veces acierta la IA?",
+    accuracyLead:
+      "Respuesta honesta: medimos qué tan estable es la IA, pero todavía no cuántas veces coincide con una persona. Esto es lo que sabemos.",
+    cards: [
+      {
+        value: "100%",
+        label: "mismo riesgo principal",
+        text: "Le preguntamos otra vez a la IA por 50 párrafos que ya había etiquetado. El primer riesgo (el principal) fue el mismo todas las veces.",
+      },
+      {
+        value: "80%",
+        label: "exactamente los mismos riesgos",
+        text: "En la misma prueba, la lista completa de riesgos fue idéntica 4 de cada 5 veces. Las diferencias fueron riesgos extra, secundarios.",
+      },
+      {
+        value: "58%",
+        label: "con 10 párrafos juntos",
+        text: "Enviar 10 párrafos en una sola solicitud ahorraría cuota gratuita, pero las etiquetas cambiaban mucho más. Por eso seguimos con un párrafo por solicitud.",
+      },
+    ],
+    cardsNote: "Prueba: 50 párrafos de 16 empresas, elegidos al azar, mismo modelo y mismas instrucciones. 17 de noviembre de 2026.",
+    notYetTitle: "Todavía no medido",
+    notYet:
+      "La precisión comparada con una persona. Próximo paso: etiquetar párrafos a mano sin mirar la respuesta de la IA, y comparar. El resultado, bueno o malo, se publicará aquí.",
+    limitsTitle: "Qué puede salir mal",
+    limits: [
+      ["La IA puede equivocarse.", "Sobre todo en riesgos secundarios: puede agregar u omitir una segunda o tercera etiqueta. El riesgo principal es mucho más estable."],
+      ["Un retoque puede importar.", "“Podría afectarnos” que pasa a “nos ha afectado” sigue siendo el mismo riesgo, así que conserva la etiqueta. La página de la empresa igual muestra los dos textos, para que veas el cambio."],
+      ["Los montos quedan ocultos.", "Una pérdida de 5 millones de dólares que pasa a 500 millones hoy cuenta como el “mismo” párrafo. El riesgo es el mismo, pero el tamaño no."],
+      ["“Este año” no es la misma fecha para todos.", "Comparamos los dos últimos 10‑K de cada empresa. Sus años de negocio terminan en meses distintos."],
+      ["Una muestra pequeña.", "30 grandes empresas de EE. UU. Una empresa más o menos puede mover un riesgo un paso en la escala."],
+      ["Escribir sobre un riesgo no es sufrirlo.", "Las empresas escriben sobre peligros que nunca ocurren, y pueden enfrentar peligros sobre los que no escriben."],
+      ["Algunos archivos son raros.", "Algunas empresas ponen sus riesgos en otro documento o usan un formato extraño. El control de salud los detecta y quedan fuera hasta que se corrigen."],
+    ],
+    eventsTitle: "El feed de 8‑K: sin IA",
+    eventsText:
+      "El feed en vivo usa otro formulario, el 8‑K, que las empresas deben presentar dentro de 4 días hábiles después de un hecho importante. Cada 8‑K lista “items” numerados (1.05 = ciberataque importante, 1.03 = quiebra), así que basta con código común para saber qué pasó. Se revisa una vez al día.",
+    toolsTitle: "Herramientas",
+    tools: [
+      ["Python + uv", "el proceso de datos"],
+      ["edgartools", "descargas de la SEC"],
+      ["sentence-transformers", "comparar significados"],
+      ["Gemini Flash Lite", "etiquetas de riesgo"],
+      ["Supabase (Postgres)", "base de datos"],
+      ["Next.js + Vercel", "este sitio"],
+      ["GitHub Actions", "tarea diaria de 8‑K"],
+    ],
+    toolsNote: "Todas las herramientas usan un plan gratuito. Costo total: 0 €.",
+    checkTitle: "Revisa nuestro trabajo",
+    checkText:
+      "Cada cita del sitio enlaza al documento original en la SEC. Si crees que un párrafo tiene la etiqueta equivocada, avísanos.",
+    checkLink: "Cómo reportar un error",
+  },
   footer: {
     label: "Información del sitio",
     note: "Datos: documentos públicos de la SEC. No es una recomendación de inversión.",
+    method: "Metodología",
     about: "Acerca de",
     privacy: "Privacidad",
     contact: "Contacto",

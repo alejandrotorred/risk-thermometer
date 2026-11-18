@@ -9,6 +9,7 @@ export default async function SiteFooter() {
   const lang = await getLang();
   const t = dict(lang).footer;
   const links = [
+    { href: "/methodology", label: t.method },
     { href: "/about", label: t.about },
     { href: "/privacy", label: t.privacy },
     { href: "/contact", label: t.contact },

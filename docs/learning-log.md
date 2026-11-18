@@ -855,3 +855,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. In a few days: check Search Console → Pages, to see how many of the 72 pages Google has indexed.
 2. Methodology page (what the AI does, how often it is right): the biggest missing piece of value.
 3. Owner bio on About.
+
+### Session 17h: Methodology page [CODE]
+- **What:** a new page in both languages, `/methodology` and `/es/methodology` (`web/app/[lang]/methodology/page.tsx`, text in `method` in `web/lib/i18n.tsx`). Sections: in one minute, the 7 steps (each tagged Plain code / AI / Outside service, with a closed "For experts" box), this year's numbers, the 17 risks, how often the AI is right, what can go wrong, the 8-K feed (no AI), tools, and "check our work".
+- **Live numbers:** a new `getPipelineStats()` in `web/lib/data.ts` counts this year's paragraphs by comparison status, straight from the database. Today: 2,113 paragraphs; 40% the same, 35% small edit, 18% rewritten, 7% new, so only **25% need a fresh AI label**. 1,003 of 2,113 have a label so far.
+- **Accuracy, told honestly:** the page shows what we measured (same main risk 100%, exactly the same risks 80%, batches of 10 only 58%: from `eval/results/batch_test.json`) and says clearly that **accuracy against a human is not measured yet**.
+- **Links:** the header's "How it works" now goes to Methodology; the footer, the sitemap and the About page link to it too.
+- **Not checked in the browser pane:** another session's dev server was using the folder, so the page was checked by fetching its HTML (both languages answer 200 with the right text and numbers). Type check and lint pass.
+
+### Concepts
+- **Self-consistency vs accuracy:** asking the same AI twice and comparing measures how *stable* it is. Comparing it with a human's labels measures how *right* it is. They are different numbers; the page shows only the first, and says so.
+- **`<details>`:** a built-in HTML element that hides extra text until clicked. Good for "plain words first, detail on demand".
+
+### What comes next
+1. Gold set: hand-label ~50 paragraphs without looking at the AI's answer, then publish the accuracy on the Methodology page.
+2. Owner bio on About.
+3. Check Search Console → Pages (how many of the 74 pages are indexed).

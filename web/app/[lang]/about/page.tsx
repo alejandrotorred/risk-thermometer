@@ -89,7 +89,12 @@ export default async function AboutPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-6 max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">{t.methodNote}</p>
+        <p className="mt-6 max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">
+          {t.methodNote}{" "}
+          <Link href={localePath(lang, "/methodology")} className="text-ink underline underline-offset-4">
+            {t.methodLink} →
+          </Link>
+        </p>
       </PageSection>
 
       <PageSection id="who" title={t.whoTitle}>

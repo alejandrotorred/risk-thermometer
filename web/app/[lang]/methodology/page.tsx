@@ -1,0 +1,205 @@
+// The Methodology page: /methodology (English) and /es/methodology (Spanish).
+// How a reading is made, step by step, with live counts from the database, what we
+// measured about the AI (and what we have NOT measured yet), and the limits.
+// All text lives in `method` in lib/i18n.tsx. The test numbers come from
+// eval/results/batch_test.json (decision 004).
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageSection from "@/components/PageSection";
+import { getPipelineStats, getTopicNames } from "@/lib/data";
+import { NUMBER_LOCALE, dict, localePath, topicName } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n-server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: dict(await getLang()).meta.method };
+}
+
+// One colour per kind of step: the same three labels as in the project docs.
+const TAG_STYLE = {
+  ext: "border-[var(--heat-2-border)] bg-[var(--heat-2-bg)] text-heat-2",
+  code: "border-line bg-panel text-ink-soft",
+  ai: "border-[var(--heat-4-border)] bg-[var(--heat-4-bg)] text-heat-4",
+} as const;
+
+// From cold to hot: the more a paragraph changed, the hotter its colour.
+const STATUS_ORDER = ["unchanged", "minor", "changed", "new"] as const;
+const STATUS_COLOR = {
+  unchanged: "bg-line",
+  minor: "bg-heat-2",
+  changed: "bg-heat-4",
+  new: "bg-heat-5",
+} as const;
+
+export default async function MethodologyPage() {
+  const lang = await getLang();
+  const t = dict(lang).method;
+  const [stats, names] = await Promise.all([getPipelineStats(), getTopicNames()]);
+
+  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
+  const sorted = STATUS_ORDER.reduce((sum, s) => sum + stats.byStatus[s], 0);
+  const pct = (n: number) => (sorted ? Math.round((n / sorted) * 100) : 0);
+  const toAi = pct(stats.byStatus.changed + stats.byStatus.new);
+  const topics = Object.entries(names)
+    .filter(([slug]) => slug !== "other") // internal only (decision 002)
+    .map(([slug, english]) => topicName(lang, slug, english))
+    .toSorted((a, b) => a.localeCompare(b, lang));
+
+  return (
+    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-16 px-4 pt-14 pb-24 sm:px-6 md:pt-20">
+      <header className="flex flex-col gap-6">
+        <h1 className="font-condensed max-w-[14ch] text-balance text-[clamp(48px,9vw,112px)] leading-[0.88] tracking-[-0.03em]">
+          {t.h1}
+        </h1>
+        <p className="font-display max-w-[40ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-bold tracking-tight">
+          {t.lead}
+        </p>
+      </header>
+
+      <PageSection id="minute" title={t.minuteTitle}>
+        <div className="flex max-w-[62ch] flex-col gap-4 text-ink-soft">
+          {t.minute.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      </PageSection>
+
+      <PageSection id="steps" title={t.stepsTitle}>
+        <ol className="flex flex-col gap-4">
+          {t.steps.map((step, i) => (
+            <li key={step.title} className="flex gap-4 rounded-lg border border-line bg-panel p-5">
+              <span aria-hidden className="w-7 shrink-0 font-display text-[28px] leading-none font-extrabold text-line">
+                {i + 1}
+              </span>
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <b className="font-semibold text-ink">{step.title}</b>
+                  <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${TAG_STYLE[step.tag]}`}>
+                    {t.tags[step.tag]}
+                  </span>
+                </div>
+                <p className="text-ink-soft">{step.text}</p>
+                {/* Detail on demand (design principle 2b): closed by default. */}
+                <details className="group text-sm text-ink-soft">
+                  <summary className="cursor-pointer text-ink underline-offset-4 hover:underline">{t.expert}</summary>
+                  <p className="mt-2 border-l-2 border-line pl-3">{step.expert}</p>
+                </details>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </PageSection>
+
+      <PageSection id="numbers" title={t.numbersTitle}>
+        <div className="flex max-w-[720px] flex-col gap-5">
+          <p className="text-ink-soft">{t.numbersLead(stats.companies, fmt(stats.paragraphs))}</p>
+          {/* One bar = all of this year's paragraphs, cut by what the comparison decided. */}
+          <div className="flex h-4 w-full overflow-hidden rounded-full" role="img" aria-label={t.numbersTitle}>
+            {STATUS_ORDER.map((s) => (
+              <span key={s} className={STATUS_COLOR[s]} style={{ width: `${pct(stats.byStatus[s])}%` }} />
+            ))}
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {STATUS_ORDER.map((s) => {
+              const [label, help] = t.status[s];
+              return (
+                <li key={s} className="flex gap-3">
+                  <span aria-hidden className={`mt-1.5 size-3 shrink-0 rounded-full ${STATUS_COLOR[s]}`} />
+                  <p className="text-ink-soft">
+                    <b className="font-semibold text-ink">{label}</b>{" "}
+                    <span className="tabular-nums">
+                      {fmt(stats.byStatus[s])} ({pct(stats.byStatus[s])}%)
+                    </span>
+                    <br />
+                    <span className="text-sm">{help}</span>
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-ink-soft">{t.toAi(`${toAi}%`)}</p>
+          <p className="border-l-2 border-line pl-3 text-sm text-ink-soft">
+            {t.labelled(fmt(stats.labelled), fmt(stats.paragraphs))}
+          </p>
+        </div>
+      </PageSection>
+
+      <PageSection id="topics" title={t.topicsTitle}>
+        <div className="flex max-w-[720px] flex-col gap-5">
+          <p className="text-ink-soft">{t.topicsText}</p>
+          <ul className="flex flex-wrap gap-2">
+            {topics.map((name) => (
+              <li key={name} className="rounded-full border border-line bg-panel px-3 py-1 text-sm text-ink">
+                {name}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-ink-soft">{t.otherNote}</p>
+        </div>
+      </PageSection>
+
+      <PageSection id="accuracy" title={t.accuracyTitle}>
+        <div className="flex flex-col gap-5">
+          <p className="max-w-[62ch] text-ink-soft">{t.accuracyLead}</p>
+          <ul className="grid gap-4 lg:grid-cols-3">
+            {t.cards.map((c) => (
+              <li key={c.label} className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-5">
+                <span className="font-display text-[44px] leading-none font-extrabold tracking-tight text-ink tabular-nums">
+                  {c.value}
+                </span>
+                <b className="font-semibold text-ink">{c.label}</b>
+                <span className="text-[15px] text-ink-soft">{c.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-ink-soft">{t.cardsNote}</p>
+          {/* The honest gap, framed like the "What it is not" box on About. */}
+          <div className="max-w-[62ch] rounded-lg border-2 border-dashed border-ink-soft p-5">
+            <b className="font-semibold text-ink">{t.notYetTitle}.</b> <span className="text-ink-soft">{t.notYet}</span>
+          </div>
+        </div>
+      </PageSection>
+
+      <PageSection id="limits" title={t.limitsTitle}>
+        <ul className="flex max-w-[62ch] flex-col gap-4">
+          {t.limits.map(([title, text]) => (
+            <li key={title} className="flex gap-3">
+              <span aria-hidden className="mt-0.5 font-display text-lg leading-none font-extrabold text-heat-4">
+                !
+              </span>
+              <p className="text-ink-soft">
+                <b className="font-semibold text-ink">{title}</b> {text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <PageSection id="events" title={t.eventsTitle}>
+        <p className="max-w-[62ch] text-ink-soft">{t.eventsText}</p>
+      </PageSection>
+
+      <PageSection id="tools" title={t.toolsTitle}>
+        <div className="flex flex-col gap-4">
+          <dl className="grid max-w-[720px] gap-x-8 gap-y-2 sm:grid-cols-2">
+            {t.tools.map(([name, role]) => (
+              <div key={name} className="flex justify-between gap-4 border-b border-line py-2">
+                <dt className="font-medium text-ink">{name}</dt>
+                <dd className="text-right text-ink-soft">{role}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm text-ink-soft">{t.toolsNote}</p>
+        </div>
+      </PageSection>
+
+      <PageSection id="check" title={t.checkTitle}>
+        <div className="flex max-w-[62ch] flex-col gap-3 text-ink-soft">
+          <p>{t.checkText}</p>
+          <Link href={localePath(lang, "/contact")} className="text-ink underline underline-offset-4">
+            {t.checkLink} →
+          </Link>
+        </div>
+      </PageSection>
+    </main>
+  );
+}

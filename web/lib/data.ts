@@ -155,6 +155,43 @@ export async function getTopicGrid(): Promise<TopicGrid> {
   };
 }
 
+/** For the Methodology page: how this year's risk paragraphs were sorted by the comparison. */
+export type PipelineStats = {
+  companies: number;
+  paragraphs: number; // body paragraphs in each company's latest 10-K
+  byStatus: Record<"unchanged" | "minor" | "changed" | "new", number>;
+  labelled: number; // paragraphs with at least one topic
+};
+
+export async function getPipelineStats(): Promise<PipelineStats> {
+  "use cache";
+  cacheLife("hours");
+  const grid = await getTopicGrid(); // already counts paragraphs and labels
+  const ids = [...(await latestFilings()).keys()];
+
+  // One small "count only" question per status (head: true = no rows are sent).
+  const statuses = ["unchanged", "minor", "changed", "new"] as const;
+  const counts = await Promise.all(
+    statuses.map(async (status) => {
+      const { count, error } = await db
+        .from("paragraph_diff")
+        .select("id, p:paragraphs!new_paragraph_id!inner(filing_id, kind)", { count: "exact", head: true })
+        .eq("status", status)
+        .eq("p.kind", "body")
+        .in("p.filing_id", ids);
+      if (error) throw new Error(`getPipelineStats ${status}: ${error.message}`);
+      return count ?? 0;
+    }),
+  );
+
+  return {
+    companies: grid.companies.length,
+    paragraphs: grid.total,
+    byStatus: Object.fromEntries(statuses.map((s, i) => [s, counts[i]])) as PipelineStats["byStatus"],
+    labelled: grid.labelled,
+  };
+}
+
 /** One real 10-K paragraph that shows a topic ("In their own words", design.md section 6). */
 export type Example = {
   ticker: string;
