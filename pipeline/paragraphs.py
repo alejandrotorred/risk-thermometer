@@ -17,6 +17,13 @@ FOOTER_PLAIN = re.compile(r"^(?:[A-Z][\w.,&' ]*\s+)?\d{4}\s+Form\s+10-K\s+\d{1,3
 # "11." with a period is Alphabet's style.
 PAGE_NUMBER = re.compile(r"^\d{1,3}\.?$")
 
+# A page footer that is words, then 2+ spaces, then the page number, e.g.
+# "The Procter & Gamble Company        5", "ConocoPhillips 2025 10-K  31",
+# "McDonald's Corporation 2025 Annual Report    17". The 2+ spaces are the gap
+# the HTML layout leaves between name and number; a sentence never has them.
+# The WHOLE block must match, so real paragraphs are never dropped.
+FOOTER_NAMED = re.compile(r"^[A-Z][\w.,&'’ -]{1,80}?\s{2,}\d{1,3}$")
+
 # A page header: "Part I" (JPMorgan) or a "Table of Contents" link
 # (Alphabet, Exxon, Nike, Intel), e.g. "Table of Contents  Alphabet Inc."
 PAGE_HEADER = re.compile(r"^(Part [IV]+|Table of Contents\b.*)$")
@@ -41,6 +48,7 @@ def split_paragraphs(section_text: str) -> list[dict]:
         if not b.lower().startswith("item 1a")
         and not FOOTER.search(b)
         and not FOOTER_PLAIN.match(b)
+        and not FOOTER_NAMED.match(b)
         and not PAGE_NUMBER.match(b)
         and not PAGE_HEADER.match(b)
     ]
@@ -155,7 +163,9 @@ if __name__ == "__main__":
         "our users well. This matters.")
     assert len(result5) == 1 and result5[0]["text"].endswith("serve our users well. This matters.")
     # Footers without "|" bars (Nike, Pfizer) are dropped, and the cut sentence re-joined.
-    for footer in ("2026 FORM 10-K   15", "Pfizer Inc.  2025 Form 10-K  16"):
+    for footer in ("2026 FORM 10-K   15", "Pfizer Inc.  2025 Form 10-K  16",
+                   "The Procter & Gamble Company        5", "ConocoPhillips 2025 10-K  31",
+                   "McDonald's Corporation 2025 Annual Report    17"):
         result6 = split_paragraphs(
             f"Risks.\n\nOur systems could fail because of cyber\n\n{footer}\n\n"
             "attacks, natural disasters or other causes. This is costly.")
@@ -172,6 +182,9 @@ if __name__ == "__main__":
     # ...but a short heading followed by "(" stays a heading.
     result9 = split_paragraphs("Legal Risks\n\n(a) We face lawsuits. They are costly.")
     assert len(result9) == 1 and result9[0]["category"] == "Legal Risks", result9
+    # A short heading with ONE space before a number is a heading, not a footer.
+    result10 = split_paragraphs("Item 7 Risks 2\n\nWe face risks. They are many and costly.")
+    assert len(result10) == 1 and result10[0]["category"] == "Item 7 Risks 2", result10
     # A real sentence that mentions the 10-K is kept.
     result7 = split_paragraphs("As described in our 2025 Form 10-K 4 times, risks exist.")
     assert len(result7) == 1
