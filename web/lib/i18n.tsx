@@ -422,6 +422,9 @@ const en = {
     eventsText: (ours: number) =>
       ours === 0 ? "From all US public companies. None from our list." : `From all US public companies. ${ours} from our list.`,
     eventsUnit: "events",
+    compareTitle: "Compare two companies",
+    compareText: "Same industry, different worries: see which risks only one of them wrote about this year.",
+    compareOwn: "Pick your own",
   },
   notFound: {
     title: "Page not found",
@@ -1197,6 +1200,9 @@ const es: Dict = {
         ? "De todas las empresas públicas de EE. UU. Ninguno de nuestra lista."
         : `De todas las empresas públicas de EE. UU. ${ours} de nuestra lista.`,
     eventsUnit: "eventos",
+    compareTitle: "Comparar dos empresas",
+    compareText: "Mismo sector, preocupaciones distintas: mira sobre qué riesgos escribió solo una de ellas este año.",
+    compareOwn: "Elige las tuyas",
   },
   notFound: {
     title: "Página no encontrada",

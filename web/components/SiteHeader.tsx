@@ -14,11 +14,11 @@ export default async function SiteHeader() {
   const links = [
     { href: "/topics", label: t.risks },
     { href: "/emerging", label: t.emerging },
+    { href: "/compare", label: t.compare },
     { href: "/sectors", label: t.sectors },
     { href: "/#companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
-    { href: "/compare", label: t.compare },
   ];
 
   return (
@@ -39,7 +39,7 @@ export default async function SiteHeader() {
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = Risks; sm = + Emerging, Sectors; md = + Companies; lg = + How it works, About.
+                // phone = Risks; sm = + Emerging, Compare; md = + Sectors; lg = + Companies, How it works; xl = + About.
                 className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}

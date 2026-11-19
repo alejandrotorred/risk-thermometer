@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
@@ -88,6 +89,7 @@ export default async function Home() {
       </section>
 
       {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
+      <CompareStrip companies={grid.companies} lang={lang} />
 
       <CompanyGrid {...grid} lang={lang} />
       <div className="mt-6">
@@ -149,6 +151,45 @@ export default async function Home() {
 type Card = { label: string; value: string; unit?: string; step: number; name?: string; text: string; href: string; small?: boolean };
 
 /** Four headline numbers, each a link to the page that explains it. */
+/** A way into /compare from the first screen: three suggested pairs + "pick your own". */
+function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale }) {
+  const s = dict(lang).summary;
+  const name = new Map(companies.map((c) => [c.ticker, c.name]));
+  const pairs = SUGGESTED.filter(([a, b]) => name.has(a) && name.has(b)).slice(0, 3);
+  if (pairs.length === 0) return null;
+  return (
+    <section
+      aria-labelledby="compare-strip"
+      className="mb-10 flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5 md:flex-row md:items-center md:justify-between md:gap-8"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="compare-strip" className="text-xl font-semibold tracking-tight">{s.compareTitle}</h2>
+        <p className="max-w-[52ch] text-sm text-ink-soft">{s.compareText}</p>
+      </div>
+      <ul className="flex flex-wrap gap-2">
+        {pairs.map(([a, b]) => (
+          <li key={`${a}-${b}`}>
+            <Link
+              href={localePath(lang, `/compare/${pairSlug(a, b)}`)}
+              className="flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-ink"
+            >
+              {name.get(a)} <span className="mx-1.5 font-normal text-ink-soft">vs</span> {name.get(b)}
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link
+            href={localePath(lang, "/compare")}
+            className="flex min-h-10 items-center rounded-full bg-ink px-3.5 text-sm font-semibold whitespace-nowrap text-paper"
+          >
+            {s.compareOwn} →
+          </Link>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; lang: Locale }) {
   return (
     <section aria-labelledby="today" className="mb-10 flex flex-col gap-3">
