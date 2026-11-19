@@ -14,6 +14,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import site from "@/site.config.json";
+import type { Alert } from "@/lib/alerts";
+
+/** How alert texts name things in the page's language (built in lib/alert-names.ts). */
+export type AlertNames = {
+  company: (a: Alert) => string;
+  topic: (slug: string | null) => string;
+  topicLower: (slug: string | null) => string;
+  sector: (s: string | null) => string;
+  items: (items: string[]) => string[];
+};
 
 export const LOCALES = ["en", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -46,7 +56,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // ---------------------------------------------------------------------------
 const en = {
   meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  nav: { main: "Main", alerts: "Alerts", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -792,6 +802,175 @@ const en = {
       "Every quote on the site links to the original filing at the SEC. If you think a paragraph has the wrong label, please tell us.",
     checkLink: "How to report a mistake",
   },
+  alerts: {
+    h1: "Risk alerts",
+    intro:
+      "What just changed in the filings: new risks a company did not mention last year, big rewrites, new annual reports, serious 8‑K events, and risks spreading across a sector or the market. Made automatically from real SEC filings after every nightly update.",
+    privacy: "Your watchlist, preferences and read marks stay in this browser only. No account, no email, nothing sent to us.",
+    caution: (
+      <>
+        {b("Priority is not risk.")} It says how much changed and how much it concerns your watchlist, not how
+        dangerous a company is. Every point is explained on the alert.
+      </>
+    ),
+    bell: (n: number) => (n ? `Alerts: ${n} unread` : "Alerts"),
+    settingsLink: "Watchlist and preferences",
+    lastRun: (when: string) => `Last checked: ${when}`,
+    views: { inbox: "Inbox", following: "Following", archived: "Archived" } as Record<string, string>,
+    unreadOnly: "Unread only",
+    filters: "Filter alerts",
+    company: "Company",
+    sector: "Sector",
+    topic: "Risk category",
+    kind: "Type",
+    from: "From",
+    to: "To",
+    all: "All",
+    reset: "Clear filters",
+    count: (n: number) => (n === 1 ? "1 alert" : `${n} alerts`),
+    markAllRead: "Mark all as read",
+    markRead: "Mark as read",
+    markUnread: "Mark as unread",
+    archive: "Archive",
+    unarchive: "Move to inbox",
+    open: "Why this alert",
+    source: "Original filing at the SEC",
+    unread: "Unread",
+    followed: "On your watchlist",
+    daily: (day: string) => `Filed on ${day}`,
+    weekly: (day: string) => `Week of ${day}`,
+    empty: {
+      inbox: "No alerts match. Try clearing the filters or lowering the minimum priority in your preferences.",
+      following: "Nothing yet about what you follow. Add companies, risks or sectors to your watchlist.",
+      archived: "No archived alerts.",
+      none: "No alerts have been generated yet.",
+    } as Record<string, string>,
+    kinds: {
+      "new-topic": "New risk",
+      "topic-rewrite": "Big rewrite",
+      "sector-spread": "Spreading in a sector",
+      "tenk-filed": "New annual report",
+      "eightk-event": "8‑K event",
+      "market-trend": "Market-wide trend",
+    } as Record<string, string>,
+    kindHelp: {
+      "new-topic": "A risk category the company did not cover in its previous annual report.",
+      "topic-rewrite": "Most of what a company writes about one risk is new or rewritten.",
+      "sector-spread": "Two or more companies in the same sector started covering the same risk.",
+      "tenk-filed": "A new annual report (10‑K), with how much of its risk section changed.",
+      "eightk-event": "A report of a major event (8‑K): any risk event for our companies, and the rare serious ones (cyberattack, untrustworthy accounts, bankruptcy) for every US company.",
+      "market-trend": "Many companies started covering the same risk, or one type of 8‑K event is filed far more often than usual.",
+    } as Record<string, string>,
+    levels: { top: "Top", notable: "Notable", fyi: "FYI" } as Record<string, string>,
+    priority: (n: number) => `${n} points`,
+    parts: {
+      novelty: "Novelty",
+      magnitude: "Size of the change",
+      breadth: "Companies affected",
+      relevance: "Your watchlist",
+      recency: "How recent",
+    } as Record<string, string>,
+    partRules: {
+      novelty: "Fixed per type: new risk 30, severe 8‑K 30, market trend 25, sector spread 20, other 8‑K 12–20, rewrite 15, new 10‑K 10.",
+      magnitude: "From the counts: share of paragraphs new or rewritten, number of paragraphs, or number of 8‑K items.",
+      breadth: "More companies in the same change = more points (sector and market alerts only).",
+      relevance: "Company you follow +25, risk you follow +15, sector you follow +10 (at most 30).",
+      recency: "Filed in the last 7 days +15, 30 days +8, 90 days +3.",
+    } as Record<string, string>,
+    levelRule: "Top = 60 points or more, Notable = 35 or more, FYI = the rest.",
+    title: (a: Alert, n: AlertNames) => {
+      const f = a.facts as Record<string, never>;
+      switch (a.kind) {
+        case "new-topic": return `${n.company(a)} added a new risk: ${n.topic(a.topic)}`;
+        case "topic-rewrite": return `${n.company(a)} rewrote its risks about ${n.topicLower(a.topic)}`;
+        case "sector-spread": return `${n.topic(a.topic)} is spreading in ${n.sector(a.sector)}`;
+        case "tenk-filed": return `${n.company(a)} filed its ${f.year} annual report`;
+        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(" · ")}`;
+        default:
+          return f.source === "8-K"
+            ? `More “${n.items([f.item]).join("")}” 8‑Ks than usual`
+            : `${n.topic(a.topic)}: ${(f.companies as string[]).length} companies started covering it`;
+      }
+    },
+    why: (a: Alert, n: AlertNames): ReactNode[] => {
+      const f = a.facts as Record<string, never>;
+      const pct = (x: number) => `${Math.round(x * 100)}%`;
+      const ai = "Topic labels come from an AI model (Gemini); every count is plain code. Both reports have AI labels on 70%+ of their paragraphs, so this is not a gap in labelling.";
+      switch (a.kind) {
+        case "new-topic":
+          return [
+            <>Its {f.old_year} annual report had {b("no paragraph")} about {n.topicLower(a.topic)}. The {f.year} report has {num(f.paragraphs)} ({num(f.new)} of them brand-new text).</>,
+            ai,
+          ];
+        case "topic-rewrite":
+          return [
+            <>{num((f.new as number) + (f.changed as number))} of its {num(f.paragraphs)} paragraphs about {n.topicLower(a.topic)} are new or rewritten since {f.old_year} ({b(pct(f.share_moved))}). Last year it had {num(f.old_paragraphs)}.</>,
+            "Only the 2 biggest rewrites of each report become alerts, so one long rewrite does not flood your inbox.",
+            ai,
+          ];
+        case "sector-spread":
+          return [
+            <>{num((f.companies as string[]).length)} of the {num(f.sample)} {n.sector(a.sector)} companies we can compare did not cover {n.topicLower(a.topic)} last year and do now: {b((f.companies as string[]).join(", "))}.</>,
+            "The sample is the companies whose last two reports both have enough AI labels; it grows as labelling continues.",
+            ai,
+          ];
+        case "tenk-filed":
+          return [
+            <>{num(f.new)} new and {num(f.changed)} rewritten risk paragraphs out of {num(f.body)} ({b(pct(f.share_moved))}), and {num(f.removed)} removed, compared with the {f.old_year} report.</>,
+            (f.top_topics as string[]).length
+              ? <>Most new or rewritten text is about: {(f.top_topics as string[]).map((t) => n.topicLower(t)).join(", ")}.</>
+              : "Topic details appear once both reports have enough AI labels.",
+            "New / rewritten / removed comes from comparing the two reports paragraph by paragraph (text fingerprints and meaning vectors), not from an AI opinion.",
+          ];
+        case "eightk-event":
+          return [
+            <>The company filed an {b("8‑K")} (a report of a major event, due within 4 working days) with: {n.items(f.items).join(", ")}.</>,
+            (f.severe as string[]).length
+              ? "This type is rare and serious, so it is shown for every US public company, not only the ones on this site."
+              : "It is one of the companies on this site, so every risk event it reports is shown.",
+            "The type comes from the item number in the filing itself. No AI.",
+          ];
+        default:
+          return f.source === "8-K"
+            ? [<>{num(f.recent)} filings of this type in the last 30 days, against about {num(f.usual)} in a usual 30 days (the 90 days before).</>, "Counted by plain code over every US public company."]
+            : [
+                <>{num((f.companies as string[]).length)} of the {num(f.sample)} companies we can compare ({b(pct((f.companies as string[]).length / (f.sample as number)))}) started covering {n.topicLower(a.topic)} in their latest annual report: {(f.companies as string[]).join(", ")}.</>,
+                ai,
+              ];
+      }
+    },
+    detail: {
+      back: "All alerts",
+      why: "Why you see this alert",
+      priority: "How the priority is calculated",
+      quote: "From the filing (the company's own words)",
+      filed: (d: string) => `Filed at the SEC on ${d}`,
+      made: (d: string) => `Alert generated on ${d}`,
+      companies: "Companies",
+      companyPage: "See what changed on the company page",
+    },
+    settings: {
+      h1: "Watchlist and preferences",
+      intro: "Choose what you follow and how alerts appear. Saved in this browser only.",
+      back: "Back to alerts",
+      watchCompanies: "Companies you follow",
+      watchTopics: "Risks you follow",
+      watchSectors: "Sectors you follow",
+      search: "Search companies",
+      none: "Nothing yet.",
+      prefs: "Preferences",
+      kinds: "Alert types to show",
+      minLevel: "Minimum priority",
+      minLevelHelp: "Hide alerts below this level in your inbox (Following and filters still find them).",
+      frequency: "How to group alerts",
+      frequencies: { instant: "One by one", daily: "Daily summary", weekly: "Weekly summary" } as Record<string, string>,
+      frequencyHelp: "Today this groups the in-app list. Email summaries need an account system and come later.",
+      onlyWatchlist: "Inbox shows only alerts about my watchlist",
+      future: "Coming later: email alerts, daily and weekly email summaries, and push notifications. They need to know where to send, so they will come with optional accounts.",
+      clear: "Forget everything on this device",
+      cleared: "Done: watchlist, preferences and read marks were deleted from this browser.",
+    },
+  },
   footer: {
     label: "Site information",
     note: "Data: public SEC filings. Not investment advice.",
@@ -804,11 +983,11 @@ const en = {
     title: "Privacy",
     h1: "We don't know who you are.",
     lead: "No accounts, no cookies, no tracking, no ads. Here is everything that happens when you visit.",
-    updated: "Last updated: 18 November 2026",
+    updated: "Last updated: 19 November 2026",
     // The short version, shown as a checklist at the top.
     shortTitle: "The short version",
     short: [
-      ["No cookies.", "The site does not save anything in your browser."],
+      ["No cookies.", "Only if you use Alerts: your watchlist and read marks are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page."],
       ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
       ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
       ["No selling.", "We have no data about you to sell or share."],
@@ -891,6 +1070,7 @@ const es: Dict = {
   },
   nav: {
     main: "Principal",
+    alerts: "Alertas",
     risks: "Riesgos",
     emerging: "Emergentes",
     sectors: "Sectores",
@@ -1696,6 +1876,175 @@ const es: Dict = {
       "Cada cita del sitio enlaza al documento original en la SEC. Si crees que un párrafo tiene la etiqueta equivocada, avísanos.",
     checkLink: "Cómo reportar un error",
   },
+  alerts: {
+    h1: "Alertas de riesgo",
+    intro:
+      "Lo que acaba de cambiar en los documentos: riesgos nuevos que una empresa no mencionaba el año pasado, grandes reescrituras, nuevos informes anuales, eventos 8‑K graves y riesgos que se extienden en un sector o en el mercado. Se generan solas a partir de documentos reales de la SEC después de cada actualización nocturna.",
+    privacy: "Tu lista de seguimiento, tus preferencias y lo que marcaste como leído se guardan solo en este navegador. Sin cuenta, sin correo, nada se nos envía.",
+    caution: (
+      <>
+        {b("Prioridad no es riesgo.")} Dice cuánto cambió y cuánto toca tu lista de seguimiento, no qué tan
+        peligrosa es una empresa. Cada punto se explica en la alerta.
+      </>
+    ),
+    bell: (n: number) => (n ? `Alertas: ${n} sin leer` : "Alertas"),
+    settingsLink: "Seguimiento y preferencias",
+    lastRun: (when: string) => `Última revisión: ${when}`,
+    views: { inbox: "Bandeja", following: "Siguiendo", archived: "Archivadas" } as Record<string, string>,
+    unreadOnly: "Solo sin leer",
+    filters: "Filtrar alertas",
+    company: "Empresa",
+    sector: "Sector",
+    topic: "Categoría de riesgo",
+    kind: "Tipo",
+    from: "Desde",
+    to: "Hasta",
+    all: "Todas",
+    reset: "Quitar filtros",
+    count: (n: number) => (n === 1 ? "1 alerta" : `${n} alertas`),
+    markAllRead: "Marcar todo como leído",
+    markRead: "Marcar como leída",
+    markUnread: "Marcar como no leída",
+    archive: "Archivar",
+    unarchive: "Volver a la bandeja",
+    open: "Por qué esta alerta",
+    source: "Documento original en la SEC",
+    unread: "Sin leer",
+    followed: "En tu lista de seguimiento",
+    daily: (day: string) => `Presentado el ${day}`,
+    weekly: (day: string) => `Semana del ${day}`,
+    empty: {
+      inbox: "Ninguna alerta coincide. Prueba quitar los filtros o bajar la prioridad mínima en tus preferencias.",
+      following: "Todavía nada sobre lo que sigues. Agrega empresas, riesgos o sectores a tu lista.",
+      archived: "No hay alertas archivadas.",
+      none: "Todavía no se generó ninguna alerta.",
+    } as Record<string, string>,
+    kinds: {
+      "new-topic": "Riesgo nuevo",
+      "topic-rewrite": "Gran reescritura",
+      "sector-spread": "Se extiende en un sector",
+      "tenk-filed": "Nuevo informe anual",
+      "eightk-event": "Evento 8‑K",
+      "market-trend": "Tendencia del mercado",
+    } as Record<string, string>,
+    kindHelp: {
+      "new-topic": "Una categoría de riesgo que la empresa no cubría en su informe anual anterior.",
+      "topic-rewrite": "La mayor parte de lo que una empresa escribe sobre un riesgo es nuevo o reescrito.",
+      "sector-spread": "Dos o más empresas del mismo sector empezaron a cubrir el mismo riesgo.",
+      "tenk-filed": "Un nuevo informe anual (10‑K), con cuánto cambió su sección de riesgos.",
+      "eightk-event": "Un aviso de un hecho importante (8‑K): cualquier evento de riesgo de nuestras empresas, y los raros y graves (ciberataque, cuentas no confiables, quiebra) de cualquier empresa de EE. UU.",
+      "market-trend": "Muchas empresas empezaron a cubrir el mismo riesgo, o un tipo de evento 8‑K se presenta mucho más que lo normal.",
+    } as Record<string, string>,
+    levels: { top: "Alta", notable: "Media", fyi: "Informativa" } as Record<string, string>,
+    priority: (n: number) => `${n} puntos`,
+    parts: {
+      novelty: "Novedad",
+      magnitude: "Tamaño del cambio",
+      breadth: "Empresas afectadas",
+      relevance: "Tu lista de seguimiento",
+      recency: "Qué tan reciente",
+    } as Record<string, string>,
+    partRules: {
+      novelty: "Fija por tipo: riesgo nuevo 30, 8‑K grave 30, tendencia del mercado 25, sector 20, otro 8‑K 12–20, reescritura 15, nuevo 10‑K 10.",
+      magnitude: "Según los conteos: parte de los párrafos nuevos o reescritos, cantidad de párrafos o cantidad de items del 8‑K.",
+      breadth: "Más empresas en el mismo cambio = más puntos (solo alertas de sector y de mercado).",
+      relevance: "Empresa que sigues +25, riesgo que sigues +15, sector que sigues +10 (máximo 30).",
+      recency: "Presentado en los últimos 7 días +15, 30 días +8, 90 días +3.",
+    } as Record<string, string>,
+    levelRule: "Alta = 60 puntos o más, Media = 35 o más, Informativa = el resto.",
+    title: (a: Alert, n: AlertNames) => {
+      const f = a.facts as Record<string, never>;
+      switch (a.kind) {
+        case "new-topic": return `${n.company(a)} agregó un riesgo nuevo: ${n.topic(a.topic)}`;
+        case "topic-rewrite": return `${n.company(a)} reescribió sus riesgos sobre ${n.topicLower(a.topic)}`;
+        case "sector-spread": return `${n.topic(a.topic)} se extiende en ${n.sector(a.sector)}`;
+        case "tenk-filed": return `${n.company(a)} presentó su informe anual ${f.year}`;
+        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(" · ")}`;
+        default:
+          return f.source === "8-K"
+            ? `Más 8‑K de “${n.items([f.item]).join("")}” que lo normal`
+            : `${n.topic(a.topic)}: ${(f.companies as string[]).length} empresas empezaron a cubrirlo`;
+      }
+    },
+    why: (a: Alert, n: AlertNames): ReactNode[] => {
+      const f = a.facts as Record<string, never>;
+      const pct = (x: number) => `${Math.round(x * 100)}%`;
+      const ai = "Las etiquetas de tema vienen de un modelo de IA (Gemini); cada conteo es código común. Los dos informes tienen etiquetas en el 70% o más de sus párrafos, así que no es un hueco en el etiquetado.";
+      switch (a.kind) {
+        case "new-topic":
+          return [
+            <>Su informe anual {f.old_year} no tenía {b("ningún párrafo")} sobre {n.topicLower(a.topic)}. El informe {f.year} tiene {num(f.paragraphs)} ({num(f.new)} de ellos con texto totalmente nuevo).</>,
+            ai,
+          ];
+        case "topic-rewrite":
+          return [
+            <>{num((f.new as number) + (f.changed as number))} de sus {num(f.paragraphs)} párrafos sobre {n.topicLower(a.topic)} son nuevos o reescritos desde {f.old_year} ({b(pct(f.share_moved))}). El año pasado tenía {num(f.old_paragraphs)}.</>,
+            "Solo las 2 mayores reescrituras de cada informe se vuelven alertas, para que una reescritura larga no llene tu bandeja.",
+            ai,
+          ];
+        case "sector-spread":
+          return [
+            <>{num((f.companies as string[]).length)} de las {num(f.sample)} empresas de {n.sector(a.sector)} que podemos comparar no cubrían {n.topicLower(a.topic)} el año pasado y ahora sí: {b((f.companies as string[]).join(", "))}.</>,
+            "La muestra son las empresas cuyos dos últimos informes tienen suficientes etiquetas; crece a medida que avanza el etiquetado.",
+            ai,
+          ];
+        case "tenk-filed":
+          return [
+            <>{num(f.new)} párrafos de riesgo nuevos y {num(f.changed)} reescritos de {num(f.body)} ({b(pct(f.share_moved))}), y {num(f.removed)} eliminados, frente al informe {f.old_year}.</>,
+            (f.top_topics as string[]).length
+              ? <>La mayor parte del texto nuevo o reescrito trata sobre: {(f.top_topics as string[]).map((t) => n.topicLower(t)).join(", ")}.</>
+              : "El detalle por tema aparece cuando los dos informes tengan suficientes etiquetas.",
+            "Nuevo / reescrito / eliminado sale de comparar los dos informes párrafo por párrafo (huellas del texto y vectores de significado), no de una opinión de IA.",
+          ];
+        case "eightk-event":
+          return [
+            <>La empresa presentó un {b("8‑K")} (aviso de un hecho importante, dentro de 4 días hábiles) con: {n.items(f.items).join(", ")}.</>,
+            (f.severe as string[]).length
+              ? "Este tipo es raro y grave, así que se muestra para cualquier empresa que cotiza en EE. UU., no solo las de este sitio."
+              : "Es una de las empresas de este sitio, así que se muestra cada evento de riesgo que informa.",
+            "El tipo sale del número de item del propio documento. Sin IA.",
+          ];
+        default:
+          return f.source === "8-K"
+            ? [<>{num(f.recent)} documentos de este tipo en los últimos 30 días, frente a unos {num(f.usual)} en 30 días normales (los 90 días anteriores).</>, "Contado con código común sobre todas las empresas que cotizan en EE. UU."]
+            : [
+                <>{num((f.companies as string[]).length)} de las {num(f.sample)} empresas que podemos comparar ({b(pct((f.companies as string[]).length / (f.sample as number)))}) empezaron a cubrir {n.topicLower(a.topic)} en su último informe anual: {(f.companies as string[]).join(", ")}.</>,
+                ai,
+              ];
+      }
+    },
+    detail: {
+      back: "Todas las alertas",
+      why: "Por qué ves esta alerta",
+      priority: "Cómo se calcula la prioridad",
+      quote: "Del documento (palabras de la propia empresa)",
+      filed: (d: string) => `Presentado en la SEC el ${d}`,
+      made: (d: string) => `Alerta generada el ${d}`,
+      companies: "Empresas",
+      companyPage: "Ver qué cambió en la página de la empresa",
+    },
+    settings: {
+      h1: "Seguimiento y preferencias",
+      intro: "Elige qué sigues y cómo aparecen las alertas. Se guarda solo en este navegador.",
+      back: "Volver a las alertas",
+      watchCompanies: "Empresas que sigues",
+      watchTopics: "Riesgos que sigues",
+      watchSectors: "Sectores que sigues",
+      search: "Buscar empresas",
+      none: "Todavía nada.",
+      prefs: "Preferencias",
+      kinds: "Tipos de alerta que quieres ver",
+      minLevel: "Prioridad mínima",
+      minLevelHelp: "Oculta en tu bandeja las alertas por debajo de este nivel (Siguiendo y los filtros igual las encuentran).",
+      frequency: "Cómo agrupar las alertas",
+      frequencies: { instant: "Una por una", daily: "Resumen diario", weekly: "Resumen semanal" } as Record<string, string>,
+      frequencyHelp: "Hoy esto agrupa la lista dentro del sitio. Los resúmenes por correo necesitan cuentas y llegarán más adelante.",
+      onlyWatchlist: "La bandeja muestra solo alertas de mi lista de seguimiento",
+      future: "Más adelante: alertas por correo, resúmenes diarios y semanales por correo, y notificaciones push. Necesitan saber a dónde enviar, así que llegarán con cuentas opcionales.",
+      clear: "Olvidar todo en este dispositivo",
+      cleared: "Listo: se borraron de este navegador la lista de seguimiento, las preferencias y las marcas de leído.",
+    },
+  },
   footer: {
     label: "Información del sitio",
     note: "Datos: documentos públicos de la SEC. No es una recomendación de inversión.",
@@ -1708,10 +2057,10 @@ const es: Dict = {
     title: "Privacidad",
     h1: "No sabemos quién eres.",
     lead: "Sin cuentas, sin cookies, sin rastreo, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
-    updated: "Última actualización: 18 de noviembre de 2026",
+    updated: "Última actualización: 19 de noviembre de 2026",
     shortTitle: "En pocas palabras",
     short: [
-      ["Sin cookies.", "El sitio no guarda nada en tu navegador."],
+      ["Sin cookies.", "Solo si usas las Alertas: tu lista de seguimiento y lo que marcaste como leído se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas."],
       ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
       ["Sin ventas.", "No tenemos datos tuyos para vender ni compartir."],

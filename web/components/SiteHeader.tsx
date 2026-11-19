@@ -1,10 +1,23 @@
 // [CODE] The bar at the top of every page: the name (from site.config.json), the main
-// links and the language switch (English / Español).
+// links, the alerts bell and the language switch (English / Español).
 import Link from "next/link";
+import { Suspense } from "react";
+import AlertBell from "@/components/alerts/AlertBell";
+import { getAlerts } from "@/lib/data";
 import site from "@/site.config.json";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import type { Locale } from "@/lib/i18n";
+
+/** The bell gets a light copy of the alerts: only what the unread count needs (no quotes). */
+async function HeaderBell({ lang }: { lang: Locale }) {
+  const alerts = (await getAlerts()).map((a) => ({
+    ...a,
+    facts: { companies: a.facts.companies, sectors: a.facts.sectors },
+  }));
+  return <AlertBell lang={lang} alerts={alerts} />;
+}
 
 const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
 
@@ -33,7 +46,7 @@ export default async function SiteHeader() {
           />
           {site.name}
         </Link>
-        <div className="flex items-center gap-5 lg:gap-7">
+        <div className="flex items-center gap-3 sm:gap-5 lg:gap-7">
           <nav aria-label={t.main} className="flex gap-5 text-[15px] whitespace-nowrap text-ink-soft lg:gap-7">
             {links.map((l, i) => (
               <Link
@@ -47,6 +60,9 @@ export default async function SiteHeader() {
               </Link>
             ))}
           </nav>
+          <Suspense fallback={<AlertBell lang={lang} alerts={[]} />}>
+            <HeaderBell lang={lang} />
+          </Suspense>
           <LanguageSwitch label={t.language} current={lang} />
         </div>
       </div>

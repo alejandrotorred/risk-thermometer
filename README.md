@@ -67,6 +67,7 @@ flowchart LR
 | **Supply chain** | analysts | How supply-chain language shifted (chips, critical minerals, export controls…), with real quotes |
 | **Sectors** | analysts | Heatmap of 17 risk topics × sectors |
 | **Emerging** | everyone | Themes rising or fading between each company's last two 10-Ks ("agentic AI": 2 → 7 companies) |
+| **Alerts** | everyone | Notification center: new risks, big rewrites, new 10-Ks, serious 8-Ks, risks spreading in a sector; watchlist and preferences saved in your browser, every priority point explained |
 | **Company pages** | everyone | One company's two latest 10-Ks compared paragraph by paragraph: new, changed, removed |
 | **Methodology** | technical readers | How every number is made, and what is **not** measured yet |
 

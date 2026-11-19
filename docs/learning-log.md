@@ -1006,3 +1006,14 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Push to make `/trends` live.
 2. Phase 0 labelling (last year's reports), so the Trends sample grows past 7 companies.
+
+### Session 25: Smart Risk Alerts (2026-11-19)
+- **New `pipeline/alerts.py`** (decision 006): after both nightly jobs, turns real new data into alerts. Six kinds: new 10-K, new risk, big rewrite (max 2 per 10-K), spreading in a sector, market-wide trend, 8-K event (any for our companies; cyberattack / untrustworthy accounts / bankruptcy for all). No AI score; topic alerts only when both reports are 70%+ labelled.
+- **New tables `alerts` + `alert_runs`** (`pipeline/schema_alerts.sql`, applied). `dedup_key` unique: a second run made 0 new alerts. Both job users (`tenk_loader`, `events_loader`) tested in a rolled-back transaction. Both workflows got an alert step. First run: 64 alerts (43 new 10-Ks, 16 severe 8-Ks, 4 rewrites, 1 new risk).
+- **Website `/alerts`** (EN + ES): inbox / following / archived, unread only, filters (company, sector, risk, type, dates), daily / weekly grouping, mark read / archive, bell with unread count in the header. Detail page `/alerts/<id>`: why, priority breakdown, quote, SEC link. `/alerts/settings`: watchlist + preferences. Saved in the browser only (no accounts); Privacy page updated.
+- Tests: 9 Python (`uv run python -m unittest discover -s pipeline -p "test_*.py"`), 6 new web tests (`npm test`, 11 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px). Not pushed.
+
+### What comes next
+1. Push (workflows + website).
+2. Phase 0 labelling: more labelled report pairs = more new-risk and sector alerts.
+3. Email summaries need optional accounts + an email provider (owner decides).

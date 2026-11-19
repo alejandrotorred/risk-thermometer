@@ -8,6 +8,7 @@ import { db } from "./supabase";
 import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
+import type { Alert } from "./alerts";
 
 // Types = the shape of the data each function returns (like a table's columns).
 export type Company = { ticker: string; name: string; sector: string };
@@ -582,4 +583,50 @@ export async function getTrendData(): Promise<TrendData> {
       .map(([slug, name]) => ({ slug, name }))
       .toSorted((a, b) => a.name.localeCompare(b.name)),
   };
+}
+
+// ---- Smart Risk Alerts (lib/alerts.ts, decision 006) ----
+
+const ALERT_COLUMNS =
+  "id, kind, created_at, event_date, ticker, company, sector, topic, form, url, novelty, magnitude, breadth, facts";
+
+type AlertRow = {
+  id: number; kind: Alert["kind"]; created_at: string; event_date: string; ticker: string | null;
+  company: string | null; sector: string | null; topic: string | null; form: Alert["form"];
+  url: string | null; novelty: number; magnitude: number; breadth: number; facts: Record<string, unknown>;
+};
+
+const toAlert = (r: AlertRow): Alert => ({
+  id: r.id, kind: r.kind, createdAt: r.created_at, eventDate: r.event_date, ticker: r.ticker,
+  company: r.company, sector: r.sector, topic: r.topic, form: r.form, url: r.url,
+  novelty: r.novelty, magnitude: r.magnitude, breadth: r.breadth, facts: r.facts,
+});
+
+/** The newest alerts made by pipeline/alerts.py (real filings only), newest filing first. */
+export async function getAlerts(limit = 400): Promise<Alert[]> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("alerts").select(ALERT_COLUMNS)
+    .order("event_date", { ascending: false }).order("id", { ascending: false }).limit(limit);
+  if (error) throw new Error(`getAlerts: ${error.message}`);
+  return (data as AlertRow[]).map(toAlert);
+}
+
+/** One alert for its detail page (also older ones that fell out of the list). */
+export async function getAlert(id: number): Promise<Alert | null> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("alerts").select(ALERT_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error(`getAlert: ${error.message}`);
+  return data ? toAlert(data as AlertRow) : null;
+}
+
+/** When alerts were last generated (alert_runs): "checked" even when nothing was new. */
+export async function getLastAlertRun(): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("alert_runs").select("finished_at")
+    .is("error", null).not("finished_at", "is", null).order("finished_at", { ascending: false }).limit(1);
+  if (error) throw new Error(`getLastAlertRun: ${error.message}`);
+  return data[0]?.finished_at ?? null;
 }
