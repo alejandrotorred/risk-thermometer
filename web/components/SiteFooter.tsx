@@ -9,6 +9,8 @@ export default async function SiteFooter() {
   const lang = await getLang();
   const t = dict(lang).footer;
   const links = [
+    // On a phone the header shows only "Risks", so the newest page is linked here too.
+    { href: "/emerging", label: dict(lang).nav.emerging },
     { href: "/methodology", label: t.method },
     { href: "/about", label: t.about },
     { href: "/privacy", label: t.privacy },
@@ -21,7 +23,7 @@ export default async function SiteFooter() {
         <p>
           <b className="font-semibold text-ink">{site.name}</b> · {t.note}
         </p>
-        <nav aria-label={t.label} className="flex gap-6">
+        <nav aria-label={t.label} className="flex flex-wrap gap-x-6 gap-y-2">
           {links.map((l) => (
             <Link key={l.href} href={localePath(lang, l.href)} className="hover:text-ink">
               {l.label}

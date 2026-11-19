@@ -11,6 +11,7 @@ export default async function SiteHeader() {
   const t = dict(lang).nav;
   const links = [
     { href: "/topics", label: t.risks },
+    { href: "/emerging", label: t.emerging },
     { href: "/#companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
@@ -34,7 +35,8 @@ export default async function SiteHeader() {
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // On a phone only the first link fits; Home links to the others (sections and About).
-                className={`hover:text-ink ${i > 0 ? "hidden sm:inline" : ""}`}
+                // The last one (About) waits for a wider screen, so the Spanish labels never overflow.
+                className={`hover:text-ink ${i === links.length - 1 ? "hidden md:inline" : i > 0 ? "hidden sm:inline" : ""}`}
               >
                 {l.label}
               </Link>

@@ -25,7 +25,15 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 - "Risk Thermometer" / `risk-thermometer` is a **working name** and may change.
 - Keep the display name in **one single place** (a config/constants file), never hard-coded across many files, so renaming later is easy.
 
-## How to work with me (teacher mode)
+## ⏸ Current mode: BUILD MODE (teacher mode frozen since 2026-11-19)
+- The learning parts of this file are **paused**: no lessons, no line-by-line typing, no quizzes or predictions, no long explanations. The beginner/lesson rules above and items 1, 4 and 5 below do not apply for now.
+- Priority: **ship features and add value to the website fast**, using few tokens. Write the code directly, run it, verify it, commit.
+- After each change: 1–3 short lines on what changed and why. Explain more only if I ask.
+- Learning log (item 7): one short changelog entry per session (what shipped, what's next). No "concepts learned" section.
+- Still apply: ask before installs, accounts, `git push` or anything that could cost money; all Technical rules; both audiences for the site.
+- I will say when to turn teacher mode back on.
+
+## How to work with me (teacher mode, frozen)
 1. **Explain before coding:** what we're doing, why, and how it fits the project. Then write the code.
 2. **Label each part:** [AI] done by an AI model · [CODE] regular programming · [EXTERNAL] third-party service.
 3. **Small steps.** One change at a time, tested before moving on. Never generate 10 files at once.

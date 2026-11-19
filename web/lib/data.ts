@@ -5,6 +5,7 @@
 // Next.js keeps each answer for hours instead of asking Ireland on every visit.
 import { cacheLife } from "next/cache";
 import { db } from "./supabase";
+import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 
 // Types = the shape of the data each function returns (like a table's columns).
@@ -474,6 +475,108 @@ export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
     result.push({ name: theme.name, plain: theme.plain, quotes: picked });
   }
   return result;
+}
+
+// ---- Emerging risks (lib/emerging-themes.ts) ----
+
+/** One theme on the Emerging risks page: previous 10-K vs latest 10-K, all companies. */
+export type ThemeTrend = {
+  key: string;
+  before: number; // mentions in the previous 10-Ks
+  after: number; // mentions in the latest 10-Ks
+  cosBefore: string[]; // tickers that used the words in their previous 10-K
+  cosAfter: string[]; // ...and in their latest one
+  newCos: string[]; // in the latest 10-K but NOT the previous one: the early movers in our data
+  quote: Example | null; // one real paragraph from the latest 10-Ks
+};
+
+/**
+ * For the Emerging risks page: how often each theme's words appear, previous vs latest 10-K,
+ * and which companies started using them. [CODE] Word counts only, no AI.
+ * Only companies with BOTH years count, so the comparison is fair.
+ */
+export async function getEmerging(): Promise<{ themes: ThemeTrend[]; companies: number }> {
+  "use cache";
+  cacheLife("hours");
+
+  // 1. Each company's latest and previous filing.
+  const { data: cos, error } = await db.from("companies").select("ticker, filings(id, fiscal_year, url)");
+  if (error) throw new Error(`getEmerging: ${error.message}`);
+  const side = new Map<number, { ticker: string; latest: boolean; filing: Filing }>(); // filing id -> info
+  for (const c of cos) {
+    const [now, before] = c.filings.toSorted((a, b) => b.fiscal_year - a.fiscal_year);
+    if (!now || !before) continue;
+    side.set(now.id, { ticker: c.ticker, latest: true, filing: { id: now.id, year: now.fiscal_year, url: now.url } });
+    side.set(before.id, { ticker: c.ticker, latest: false, filing: { id: before.id, year: before.fiscal_year, url: before.url } });
+  }
+
+  // 2. Every body paragraph of those filings, 1,000 rows per request (Supabase's limit).
+  type Row = { id: number; filing_id: number; text: string; status: Status | null };
+  const rows: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("paragraphs")
+      .select("id, filing_id, text, diff:paragraph_diff!new_paragraph_id(status)")
+      .in("filing_id", [...side.keys()])
+      .eq("kind", "body")
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw new Error(`getEmerging paragraphs: ${error.message}`);
+    rows.push(...data.map((r) => ({ id: r.id, filing_id: r.filing_id, text: r.text, status: one(r.diff)?.status ?? null })));
+    if (data.length < 1000) break;
+  }
+
+  // 3. Count each theme in each year, and pick one quote.
+  const themes = EMERGING_THEMES.map((theme) => {
+    const once = new RegExp(theme.pattern.source, "i"); // no "g": see getSupplyQuotes, step 2
+    let before = 0;
+    let after = 0;
+    const cosBefore = new Set<string>();
+    const cosAfter = new Set<string>();
+    const hits: (Row & { ticker: string })[] = [];
+    for (const r of rows) {
+      const n = (r.text.match(theme.pattern) ?? []).length;
+      if (!n) continue;
+      const s = side.get(r.filing_id)!;
+      if (s.latest) {
+        after += n;
+        cosAfter.add(s.ticker);
+        if (once.test(r.text)) hits.push({ ...r, ticker: s.ticker });
+      } else {
+        before += n;
+        cosBefore.add(s.ticker);
+      }
+    }
+    const newCos = [...cosAfter].filter((t) => !cosBefore.has(t)).toSorted();
+
+    // The quote: from an early mover if possible, then new text, then a readable length.
+    const score = (r: Row & { ticker: string }) =>
+      (newCos.includes(r.ticker) ? 0 : 100) +
+      (r.text.length >= 250 && r.text.length <= 900 ? 0 : 10) +
+      (r.status === "new" ? 0 : r.status === "changed" ? 1 : 2);
+    const best = hits.toSorted((a, b) => score(a) - score(b) || a.id - b.id)[0];
+    const quote: Example | null = best
+      ? {
+          ticker: best.ticker,
+          year: side.get(best.filing_id)!.filing.year,
+          url: side.get(best.filing_id)!.filing.url,
+          text: best.text,
+          status: best.status,
+        }
+      : null;
+
+    return {
+      key: theme.key,
+      before,
+      after,
+      cosBefore: [...cosBefore].toSorted(),
+      cosAfter: [...cosAfter].toSorted(),
+      newCos,
+      quote,
+    };
+  });
+
+  return { themes, companies: side.size / 2 };
 }
 
 // ---- Live 8-K risk events (decision 005) ----

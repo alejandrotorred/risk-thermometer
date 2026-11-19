@@ -922,3 +922,15 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Optional, when there's time: the owner labels the same 50 in `eval/gold/label.html` → real human accuracy, and a 3-way comparison (owner vs Claude vs Gemini).
 2. Maybe tighten the prompt ("only add a 2nd or 3rd topic if the paragraph spends real space on it") and re-score: an easy before/after story for LinkedIn.
 3. Owner bio on About.
+
+### Session 18: build mode + Emerging risks page (2026-11-19)
+- **Teacher mode frozen** (owner's decision): CLAUDE.md has a BUILD MODE section; log entries are now short changelogs.
+- **New page `/emerging`** (EN + ES): themes whose words grew or fell between each company's previous and latest 10-K. Word counts only, no AI (`web/lib/emerging-themes.ts`, `getEmerging` in `web/lib/data.ts`). Themes were found by counting every 1–3 word phrase in both years.
+- Rising: "AI-enabled" 0 → 7 companies, agentic AI 2 → 7, OBBBA tax law 1 → 5, critical minerals 1 → 4, data governance 1 → 4, trade retaliation 14 → 17. Fading: "generative AI" −23%, Russia/Ukraine −21%, COVID −17%, climate −16%.
+- Each rising theme: companies before → after, the companies that started this year (links), and one real quote (cut to the matching sentences).
+- Header link "Emerging" (About now shows from md width so Spanish never overflows), footer link for phones, sitemap entry.
+- Checked in the browser pane (EN, ES, 375 / 700 / 1024 px), type check and lint pass. Not pushed.
+
+### What comes next
+1. Push to make it live, then LinkedIn post #3 can use the "agentic AI 2 → 7" finding.
+2. Next feature: Sectors heatmap + better Home, or company comparison.

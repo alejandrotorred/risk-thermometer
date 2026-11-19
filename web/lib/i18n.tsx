@@ -45,8 +45,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", about: "About", method: "Methodology" },
-  nav: { main: "Main", risks: "Risks", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", about: "About", method: "Methodology" },
+  nav: { main: "Main", risks: "Risks", emerging: "Emerging", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -281,6 +281,40 @@ const en = {
     sentence: (name: string, before: number, after: number, label: string) =>
       `${name}: ${before} mentions last year, ${after} this year (${label}).`,
     axis: (n: number) => `${n} mentions`,
+  },
+  emerging: {
+    h1: "Risks on the rise",
+    takeaway: (name: string, before: number, after: number, total: number) => (
+      <>
+        {name}: from {num(before)} to {num(after)} of {num(total)} companies in one year.
+      </>
+    ),
+    intro: (total: number) =>
+      `We compared the two latest annual reports (10‑Ks) of ${total} big US companies and counted the words in their risk sections. Companies must write down what could hurt them, so new words are an early warning of new worries.`,
+    risingTitle: "Rising",
+    risingText: "Sorted by how many companies started using the words this year.",
+    fadingTitle: "Fading",
+    fadingText:
+      "Fewer words does not mean less risk. The risk may have become normal, or moved to another part of the report.",
+    companies: "companies",
+    mentions: "mentions",
+    lastYear: "last year",
+    thisYear: "this year",
+    why: "Why it matters",
+    started: (n: number) => (n === 1 ? "1 company started this year:" : `${n} companies started this year:`),
+    noneStarted: "No new companies: the same ones wrote more about it.",
+    ownWords: "In their own words",
+    sentence: (name: string, cb: number, ca: number, mb: number, ma: number) =>
+      `${name}: ${cb} ${cb === 1 ? "company" : "companies"} and ${mb} ${mb === 1 ? "mention" : "mentions"} last year, ${ca} companies and ${ma} mentions this year.`,
+    method: (total: number) => (
+      <>
+        {b("How this works.")} Plain word counts in the Risk Factors sections of {num(total)} companies, no
+        AI. To find the themes, we counted every short phrase in both years and kept the ones that jumped.
+        “Started this year” means: not in the company’s previous 10‑K, but in its latest one. Our data goes
+        back two years, so it does not prove a company was the first ever. With {num(total)} companies, one
+        company can move a number a lot.
+      </>
+    ),
   },
   notFound: {
     title: "Page not found",
@@ -614,12 +648,14 @@ const es: Dict = {
     description: "Lo que las grandes empresas de EE. UU. admiten oficialmente sobre sus riesgos",
     risks: "Riesgos",
     supply: "Cadena de suministro",
+    emerging: "Riesgos emergentes",
     about: "Acerca de",
     method: "Metodología",
   },
   nav: {
     main: "Principal",
     risks: "Riesgos",
+    emerging: "Emergentes",
     companies: "Empresas",
     how: "Cómo funciona",
     about: "Acerca de",
@@ -906,6 +942,40 @@ const es: Dict = {
     sentence: (name: string, before: number, after: number, label: string) =>
       `${name}: ${before} menciones el año pasado, ${after} este año (${label}).`,
     axis: (n: number) => `${n} menciones`,
+  },
+  emerging: {
+    h1: "Riesgos en aumento",
+    takeaway: (name: string, before: number, after: number, total: number) => (
+      <>
+        {name}: de {num(before)} a {num(after)} de {num(total)} empresas en un año.
+      </>
+    ),
+    intro: (total: number) =>
+      `Comparamos los dos últimos informes anuales (10‑K) de ${total} grandes empresas de EE. UU. y contamos las palabras de sus secciones de riesgo. Las empresas deben poner por escrito lo que podría dañarlas, así que las palabras nuevas son una alerta temprana de preocupaciones nuevas.`,
+    risingTitle: "En aumento",
+    risingText: "Ordenados según cuántas empresas empezaron a usar esas palabras este año.",
+    fadingTitle: "En baja",
+    fadingText:
+      "Menos palabras no significa menos riesgo. Puede que el riesgo se haya vuelto normal, o que se haya movido a otra parte del informe.",
+    companies: "empresas",
+    mentions: "menciones",
+    lastYear: "año pasado",
+    thisYear: "este año",
+    why: "Por qué importa",
+    started: (n: number) => (n === 1 ? "1 empresa empezó este año:" : `${n} empresas empezaron este año:`),
+    noneStarted: "Ninguna empresa nueva: las mismas escribieron más sobre el tema.",
+    ownWords: "En sus propias palabras",
+    sentence: (name: string, cb: number, ca: number, mb: number, ma: number) =>
+      `${name}: ${cb} ${cb === 1 ? "empresa" : "empresas"} y ${mb} ${mb === 1 ? "mención" : "menciones"} el año pasado, ${ca} empresas y ${ma} menciones este año.`,
+    method: (total: number) => (
+      <>
+        {b("Cómo funciona.")} Conteo simple de palabras en las secciones de factores de riesgo de{" "}
+        {num(total)} empresas, sin IA. Para encontrar los temas, contamos cada frase corta en ambos años y
+        nos quedamos con las que saltaron. «Empezó este año» significa: no estaba en el 10‑K anterior de la
+        empresa, pero sí en el último. Nuestros datos cubren dos años, así que no prueba que la empresa haya
+        sido la primera de todas. Con {num(total)} empresas, una sola empresa puede mover mucho un número.
+      </>
+    ),
   },
   notFound: {
     title: "Página no encontrada",

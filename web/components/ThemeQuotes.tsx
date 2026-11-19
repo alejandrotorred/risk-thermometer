@@ -41,7 +41,8 @@ export default function ThemeQuotes({
   );
 }
 
-function Quote({
+// Also used by the Emerging risks page.
+export function Quote({
   quote: q,
   pattern,
   name,
