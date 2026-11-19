@@ -54,6 +54,13 @@ jobs:
           TICKERS: ${{ steps.check.outputs.tickers }}
         run: uv run --frozen python pipeline/tenk_nightly.py $TICKERS
 
+      # Smart Risk Alerts (decision 006): new 10-Ks, new or rewritten risks, risks spreading
+      # in a sector or the market. Every night (labelling of older reports also adds data),
+      # light packages only, no AI. Runs even if one company failed above.
+      - name: Make alerts from the 10-K data
+        if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/alerts.py --source 10-K
+
       # The texts, comparisons and labels, kept 7 days as a download (for debugging).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.check.outputs.tickers != ''

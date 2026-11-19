@@ -48,6 +48,14 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: uv run --frozen --only-group events python pipeline/events_daily.py
 
+      # Smart Risk Alerts (decision 006): turn the new 8-Ks into alerts. Runs even if a day
+      # above had too many unreadable headers: what WAS loaded is real. No AI, no duplicates.
+      - name: Make alerts from the new 8-Ks
+        if: success() || failure()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --frozen --only-group events python pipeline/alerts.py --source 8-K
+
       # The day files, kept 7 days as a download on the run's page (for debugging).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
