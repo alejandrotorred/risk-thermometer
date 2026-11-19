@@ -984,3 +984,4 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 2. When the AI-hardware labelling is done: `label_all.py --all` for the 30 (~1,055 paragraphs), then reload them (the copy step then fills last year too). Then a `--old` mode for last year's changed/removed (~570).
 3. Second LLM provider (needs an account: owner decides).
 
+- **First 13 AI hardware companies loaded into Supabase** (all new/changed paragraphs labelled, health check 13/13): ADI, AMAT, AMD, AVGO, KLAC, LRCX, MCHP, MPWR, MU, NXPI, ON, QCOM, TXN. The database now has 43 companies; the live site shows them after its hourly cache refresh. Gemini's daily limit was reached after 379 labels; TER has 5 left, 20 companies to go (~650 paragraphs, ~2 more days).
