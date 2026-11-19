@@ -957,6 +957,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - New `pipeline/roles_tenk.sql`: a `tenk_loader` database user (only the six 10-K tables), like `events_loader`.
 - **First real catch: Disney's FY2026 10-K** (filed 2026-11-17). Dry run OK, then loaded for real: 2025 → 2026, 65 paragraphs, all labelled (40 reused, 25 from Gemini after several 504 retries), last year's 64 labels kept. `--check` now says 0 new. The live site shows it after its hourly cache refresh.
 
+- `tenk_loader` created (random password, only stored as a GitHub secret), secrets added, first GitHub run OK (30 checked, 0 new). Pushed.
+- **README rewritten:** Mermaid architecture diagram (8-K job, 10-K check, compare → health → labels → load, Supabase, website), why it costs €0, why it is safe unattended, pages table, today's numbers, honest quality section (Claude vs Gemini = agreement, not accuracy), how to run it.
+
 ### What comes next
-1. Owner: run `pipeline/roles_tenk.sql` in Supabase + set its password, then add GitHub secrets `TENK_DATABASE_URL` and `GEMINI_API_KEY`. Then push and press "Run workflow" once.
-2. README with architecture diagram (8-K + 10-K jobs).
+1. Scale 30 → 100 companies (decision 004, stage 1).
+2. Human labels for the 50-paragraph test set.

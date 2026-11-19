@@ -4,45 +4,128 @@
 
 **What risks do large US companies officially admit to, and how are those risks changing?**
 
-Every year, US public companies must list their risks in their annual report (Form 10-K, section *Item 1A. Risk Factors*). Lawyers write these texts carefully: they are not opinions, they are what each company officially admits.
+**Live: [risk-thermometer.vercel.app](https://risk-thermometer.vercel.app)** (English and Español)
 
-Risk Thermometer reads these texts with AI, classifies each risk by topic (tariffs, AI, cybersecurity, climate…), and turns the results into interactive charts. It will update itself every day.
+Every year, US public companies must list their risks in their annual report (Form 10-K, section *Item 1A. Risk Factors*). Lawyers write these texts carefully: they are not opinions, they are what each company officially admits. Between annual reports, companies announce sudden events (a cyberattack, a CEO leaving, a lost lawsuit) in short reports called **8-Ks**.
 
-## Status
+Risk Thermometer reads both with code and AI, finds what changed since last year, labels each risk by topic (tariffs, AI, cybersecurity, supply chain…) and explains it in plain language on a website. It updates itself every day, for €0.
 
-**Live: [risk-thermometer.vercel.app](https://risk-thermometer.vercel.app)** (English and Español).
+## Architecture
 
-🚧 **Sprint 1, Week 3.** 30 large US companies, their two latest 10-Ks compared paragraph by paragraph, risks labelled by topic with AI, and a website with Risks, Company and Supply chain pages. Next: a live feed of risk events from 8-K filings, and scaling to the S&P 500. Follow the progress in [`docs/learning-log.md`](docs/learning-log.md).
+```mermaid
+flowchart LR
+    SEC[("SEC EDGAR<br/>public filings")]
 
-## How it will work
+    subgraph GH["GitHub Actions (every day, free)"]
+        direction TB
+        E8["8-K job · 09:00 UTC<br/>yesterday's risk events"]
+        CHK["10-K check · 10:30 UTC<br/>any new annual report?"]
+        subgraph NEW["only when a 10-K is new"]
+            direction TB
+            DL["Download Item 1A<br/>split into paragraphs"]
+            CMP["Compare with last year<br/>hash → word match → embeddings"]
+            HC["Health check<br/>strange result = not loaded"]
+            LAB["Labels<br/>unchanged: reused · new/changed: LLM"]
+            DL --> CMP --> HC --> LAB
+        end
+        CHK -- "new filing" --> DL
+    end
 
+    LLM["Gemini Flash-Lite<br/>(free tier, via llm_client)"]
+    DB[("Supabase Postgres<br/>companies · filings · paragraphs<br/>labels · risk events")]
+    WEB["Next.js website on Vercel<br/>refreshes data every hour"]
+    U(["Visitors"])
+
+    SEC --> E8
+    SEC --> CHK
+    SEC --> DL
+    LAB <--> LLM
+    LAB -- "one transaction<br/>per company" --> DB
+    E8 --> DB
+    DB --> WEB --> U
 ```
-SEC EDGAR → download 10-Ks → extract "Risk Factors" → split into paragraphs
-  → embeddings: what is new vs. last year? → LLM: classify new paragraphs by topic
-  → validate → database → statistics → website
-```
 
-Only **new or changed** paragraphs are sent to the LLM, which keeps the project within free tiers.
+**Why it costs nothing to run:**
 
-## Planned stack
+- Only **new or changed** paragraphs go to the LLM. A paragraph with the same text (or the same meaning, measured with embeddings) keeps last year's labels. Disney's 2026 10-K: 65 paragraphs, 40 labels reused, 25 sent to the LLM.
+- The heavy step (PyTorch for embeddings) only installs on GitHub when a company actually filed something new. Most nights the job takes about a minute.
+- Every daily run also keeps the free Supabase database awake.
+
+**Why it is safe to run unattended:**
+
+- Each company is saved in **one database transaction**: all of it, or nothing. A failure, a strange health check, or the LLM's daily limit leaves the database as it was, GitHub emails the owner, and the next night tries again.
+- Every LLM answer is **validated**: valid JSON, 1–3 topics, only topics from the fixed list. Invalid twice = saved as an error, never guessed.
+- The GitHub jobs log in as **limited database users** (`events_loader`, `tenk_loader`) that can only touch their own tables, never as the database owner. Actions are pinned to exact commits. Secrets live only in `.env` (never committed) and GitHub secrets.
+- SEC EDGAR: every request identifies the project (name + email) and stays under 10 requests per second.
+
+## What the website shows
+
+| Page | For whom | What |
+|---|---|---|
+| **Home** | everyone | Today's reading (hottest risk, fastest rising theme, a sector that stands out) and the live feed of 8-K risk events |
+| **Risks** | everyone | Which risks the 30 companies admit, and which ones they added this year |
+| **Supply chain** | analysts | How supply-chain language shifted (chips, critical minerals, export controls…), with real quotes |
+| **Sectors** | analysts | Heatmap of 17 risk topics × sectors |
+| **Emerging** | everyone | Themes rising or fading between each company's last two 10-Ks ("agentic AI": 2 → 7 companies) |
+| **Company pages** | everyone | One company's two latest 10-Ks compared paragraph by paragraph: new, changed, removed |
+| **Methodology** | technical readers | How every number is made, and what is **not** measured yet |
+
+## Today's data
+
+| | |
+|---|---|
+| Companies | 30 large US companies (S&P 500), across 11 sectors |
+| Annual reports | 61 10-Ks, two latest years per company |
+| Paragraphs | ~5,600, each compared with last year |
+| AI labels | ~2,500, on a fixed list of 17 risk topics (+ "other") |
+| 8-K risk events | 104 since 2026-11-09, updated daily |
+
+## Measuring quality, honestly
+
+A 50-paragraph test set lives in [`eval/`](eval/). It was labelled by **Claude, a second AI model**, not yet by a human, so the results are **agreement between two models, not accuracy**:
+
+- same main risk: **84%** of paragraphs
+- Claude's main risk is somewhere in Gemini's labels: **94%**
+
+Two AIs agreeing is not proof: they can share blind spots. Human labels are the next step. Details on the website's Methodology page.
+
+## Stack
 
 | Part | Technology |
 |---|---|
-| Data pipeline | Python 3.13, `uv`, edgartools |
-| AI | sentence-transformers (embeddings), Gemini Flash (classification) |
-| Database | Supabase (Postgres + pgvector) |
-| Website | Next.js, TypeScript, Tailwind, Recharts, hosted on Vercel |
-| Automation | GitHub Actions (daily) |
+| Data pipeline | Python 3.13, [`uv`](https://docs.astral.sh/uv/), edgartools, psycopg |
+| AI | sentence-transformers `all-MiniLM-L6-v2` (local embeddings), Gemini Flash-Lite (topic labels), behind one `llm_client` module so the provider can change in one file |
+| Database | Supabase (Postgres) with Row Level Security: the website can only read |
+| Website | Next.js 16, React 19, TypeScript, Tailwind CSS 4, hosted on Vercel |
+| Automation | GitHub Actions: [`events-daily.yml`](.github/workflows/events-daily.yml), [`tenk-nightly.yml`](.github/workflows/tenk-nightly.yml) |
 
 ## Repository structure
 
 ```
-docs/               learning log, architecture, decisions
-pipeline/           Python: download, extraction, embeddings, classification
-web/                Next.js website
-eval/               hand-labelled test set and accuracy scripts
+pipeline/           Python: download, paragraphs, compare, classify, load, daily jobs
+  tenk_nightly.py   the nightly 10-K job (check → compare → label → load)
+  events_daily.py   the daily 8-K job
+  llm_client.py     the ONLY place that talks to an LLM
+  schema*.sql       database tables; roles_*.sql the limited job users
+web/                Next.js website (EN + ES)
+eval/               test set and scoring scripts
+docs/               learning log, decisions (docs/decisions/), lessons, design
 .github/workflows/  daily automation
 ```
+
+## Run it yourself
+
+```bash
+cp .env.example .env          # fill in EDGAR_IDENTITY, GEMINI_API_KEY, DATABASE_URL
+uv sync                       # Python packages, exact versions from uv.lock
+uv run --env-file .env python pipeline/tenk_nightly.py --check     # who has a new 10-K?
+uv run --env-file .env python pipeline/tenk_nightly.py AAPL --dry-run
+cd web && npm install && npm run dev
+```
+
+## Status
+
+🚧 **Sprint 1, Week 3.** Next: scaling from 30 to 100, then ~500 companies ([decision 004](docs/decisions/004-scale-to-sp500.md)), and human labels for the test set. Progress: [`docs/learning-log.md`](docs/learning-log.md). Decisions and their reasons: [`docs/decisions/`](docs/decisions/).
 
 ## Data source
 
