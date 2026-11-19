@@ -61,7 +61,12 @@ drop policy if exists "anyone can read" on alert_runs;
 create policy "anyone can read" on alerts     for select to anon, authenticated using (true);
 create policy "anyone can read" on alert_runs for select to anon, authenticated using (true);
 revoke all on alerts, alert_runs from anon, authenticated;
-grant select on alerts, alert_runs to anon, authenticated;
+grant select on alerts to anon, authenticated;
+-- alert_runs: every column EXCEPT `error` (security review 2026-11-19). A database error can
+-- quote internal details (host, query parts); only our jobs and the owner may read it.
+-- A good run = n_new is set (a failed run leaves it empty).
+grant select (id, source, started_at, finished_at, n_checked, n_new, n_existing)
+    on alert_runs to anon, authenticated;
 
 -- The two nightly jobs write alerts with their own least-privilege users. Insert + select
 -- only (no update, no delete): an alert, once made, is a record.

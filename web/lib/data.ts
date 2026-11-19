@@ -626,7 +626,9 @@ export async function getLastAlertRun(): Promise<string | null> {
   "use cache";
   cacheLife("hours");
   const { data, error } = await db.from("alert_runs").select("finished_at")
-    .is("error", null).not("finished_at", "is", null).order("finished_at", { ascending: false }).limit(1);
+    // n_new is set only by a run that finished well. The `error` column is not readable by
+    // visitors on purpose (pipeline/schema_alerts.sql).
+    .not("n_new", "is", null).order("finished_at", { ascending: false }).limit(1);
   if (error) throw new Error(`getLastAlertRun: ${error.message}`);
   return data[0]?.finished_at ?? null;
 }
