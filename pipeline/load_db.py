@@ -89,8 +89,12 @@ def upsert_many(cur: psycopg.Cursor, sql: str, rows: list[tuple]) -> list[int]:
             return ids
 
 
-def load_company(conn: psycopg.Connection, ticker: str, labels: dict | None = None) -> dict[str, int]:
-    """labels: hash -> record, as in data/processed/topics/<T>.json. None = read that file."""
+def load_company(conn: psycopg.Connection, ticker: str, labels: dict | None = None,
+                 copy_old: bool = True) -> dict[str, int]:
+    """labels: hash -> record, as in data/processed/topics/<T>.json. None = read that file.
+
+    copy_old=False skips step 6 (tenk_nightly.py first puts back last year's own labels).
+    """
     name, sector = ALL_COMPANIES[ticker]  # any company in companies.csv
     summary = read_json(PROCESSED / "summary" / f"{ticker}.json")
     old_year, new_year = summary["old_year"], summary["new_year"]
@@ -160,7 +164,34 @@ def load_company(conn: psycopg.Connection, ticker: str, labels: dict | None = No
                       for topic in rec["topics"]]
         cur.executemany(INSERT_LABEL, label_rows)
 
-    return {"paragraphs": len(rows), "diff": len(comparison), "labels": len(label_rows)}
+        # 6. Last year's side (decision 001, used the other way round): an unchanged or
+        #    minor paragraph means the same as its partner in this year's 10-K, so it gets
+        #    the same topics. No AI call, and the "before" year gets labels for Trends.
+        copied = copy_labels_to_old(cur, filing_id["old"]) if copy_old else 0
+
+    return {"paragraphs": len(rows), "diff": len(comparison), "labels": len(label_rows),
+            "copied": copied}
+
+
+COPY_TO_OLD = """
+    insert into paragraph_topics (paragraph_id, topic, model)
+    select d.old_paragraph_id, t.topic, t.model
+    from paragraph_diff d
+    join paragraphs o on o.id = d.old_paragraph_id
+    join paragraph_topics t on t.paragraph_id = d.new_paragraph_id
+    where o.filing_id = %s and d.status in ('unchanged', 'minor')
+      and not exists (select 1 from paragraph_topics x where x.paragraph_id = d.old_paragraph_id)
+    on conflict do nothing"""
+
+
+def copy_labels_to_old(cur: psycopg.Cursor, old_filing_id: int) -> int:
+    """Give last year's unchanged/minor paragraphs the topics of this year's partner.
+
+    Only paragraphs with NO label yet, so labels made for the old text itself always win.
+    Returns how many label rows were added.
+    """
+    cur.execute(COPY_TO_OLD, (old_filing_id,))
+    return cur.rowcount
 
 
 def main() -> None:
@@ -173,7 +204,8 @@ def main() -> None:
             with conn.transaction():
                 n = load_company(conn, ticker)
             print(f"[{i}/{len(tickers)}] {ticker}: {n['paragraphs']} paragraphs, "
-                  f"{n['diff']} comparison rows, {n['labels']} labels", flush=True)
+                  f"{n['diff']} comparison rows, {n['labels']} labels, "
+                  f"{n['copied']} copied to last year", flush=True)
 
 
 if __name__ == "__main__":

@@ -36,3 +36,7 @@ We decide whether a paragraph needs a new LLM call in two layers:
 
 - **(a) Send every non-identical paragraph to the LLM.** Simpler, but wastes free-tier calls on date changes.
 - **Exact hash only, no normalization.** Every year-number change would count as a change, so almost every paragraph would go to the LLM.
+
+## Addendum (2026-11-19): the other direction
+
+The rule also works backwards: last year's unchanged/minor paragraph gets the topics of its partner in this year's 10-K (`copy_labels_to_old` in `load_db.py`), but only when it has no label of its own. This gives the "before" year labels for Trends without AI calls (first run: +1,172 label rows, last year's coverage 2% → 26%). Only last year's "changed" and "removed" paragraphs still need the LLM.

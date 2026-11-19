@@ -187,3 +187,10 @@ Same 50 paragraphs, compared with the stored labels (`eval/results/batch_test.js
 - Labelling the `ai-hardware` group started: `label_all.py --group ai-hardware` (new + changed, 1,043 paragraphs, 1 per request ≈ 2–3 days of free quota). Each company is loaded into Supabase once its new/changed paragraphs are all labelled.
 - Website texts that said "30 companies" now say "the companies we follow", so they stay true at 64 and 100.
 - **Watch:** the heavy website queries (table above) grow ~2× at 64 companies. Fine for now (cache refreshes only when someone visits), but stage 2 must happen before the `large` group or soon after.
+
+## Stage 2 done (2026-11-19): the database counts, the website reads small answers
+
+- `pipeline/schema_views.sql`: views `filing_rank` (rank 1 = latest 10-K, so no `is_latest` column to keep up to date), `filing_stats`, `filing_topics`, and functions `topic_examples`, `theme_counts`, `theme_paragraphs` (Postgres `regexp_count`). Views instead of summary tables: always fresh, no pipeline step to forget. Theme patterns stay in ONE place (the TypeScript theme files) and are sent as parameters; the functions refuse more than 40 patterns or patterns over 300 characters (anyone with the public key can call them; Supabase also stops visitor queries after 3 s).
+- `web/lib/data.ts`: `getTopicGrid`, `getPipelineStats`, `getTopicExamples`, `getSupplyShift`, `getSupplyQuotes`, `getEmerging` rewritten; no more long `.in(filing ids)` lists. Texts are fetched only for the few quotes shown.
+- **Measured:** ~13.5 MB → **~225 KB** per full refresh at 30 companies (~60× less). Every page text identical to the live site, except the Methodology label count (now also counts paragraphs labelled only "other": 1,003 → 1,057).
+- Two indexes on `paragraph_diff` (old/new paragraph id).

@@ -972,3 +972,15 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Finish labelling the AI hardware group, then load each company into Supabase.
 2. Then the `large` group, and stage 2 (lighter website queries) soon after.
+
+### Session 22: V2 audit + Phase 0 started (2026-11-19)
+- **V2 technical audit** (Comparison, Trends, Portfolio, Alerts, AI Analyst), checked against the live database. Main finding: only 50% of the latest paragraphs and 2% of last year's had AI labels, so Comparison/Trends/Analyst need Phase 0 first.
+- **Database counts now (decision 004, stage 2):** `pipeline/schema_views.sql` (views + SQL functions), heavy queries in `web/lib/data.ts` rewritten. ~13.5 MB → ~225 KB per refresh; pages identical to the live site.
+- **Labels copied to last year** (decision 001 addendum): `load_db.py` step 6 and the nightly job. Last year's label coverage 2% → 26%, no AI calls.
+- Applied to Supabase. Website change not pushed.
+
+### What comes next
+1. Push, so the live site uses the light queries.
+2. When the AI-hardware labelling is done: `label_all.py --all` for the 30 (~1,055 paragraphs), then reload them (the copy step then fills last year too). Then a `--old` mode for last year's changed/removed (~570).
+3. Second LLM provider (needs an account: owner decides).
+

@@ -131,7 +131,7 @@ def make_labels(comparison: list[dict], old: dict, use_llm: bool) -> tuple[dict,
 def add_company(conn: psycopg.Connection, ticker: str, dry_run: bool) -> str | None:
     """Download, compare, check, label and load ONE company. Returns a problem or None."""
     from health import check as health_check
-    from load_db import load_company, load_topics
+    from load_db import copy_labels_to_old, load_company, load_topics
     from llm_client import MODEL
     from normalize import paragraph_hash
 
@@ -168,7 +168,7 @@ def add_company(conn: psycopg.Connection, ticker: str, dry_run: bool) -> str | N
                                       indent=2, ensure_ascii=False), encoding="utf-8")
 
         load_topics(conn)
-        n = load_company(conn, ticker, labels)
+        n = load_company(conn, ticker, labels, copy_old=False)
 
         # load_company starts both years from a clean slate, so last year's labels are
         # gone too. Put them back by text hash (old labels keep their own model name).
@@ -178,10 +178,15 @@ def add_company(conn: psycopg.Connection, ticker: str, dry_run: bool) -> str | N
         back = [(pid, topic, model) for pid, h in cur.fetchall() for topic, model in old.get(h, [])]
         cur.executemany("""insert into paragraph_topics (paragraph_id, topic, model)
                            values (%s, %s, %s) on conflict do nothing""", back)
+        # Then the old paragraphs still without a label take their partner's (load_db step 6).
+        cur.execute("select f.id from filings f join companies c on c.id = f.company_id "
+                    "where c.ticker = %s and f.fiscal_year = %s", (ticker, int(old_year)))
+        copied = copy_labels_to_old(cur, cur.fetchone()[0])
 
         unlabelled = len({paragraph_hash(r["new"]["text"]) for r in comparison if r["new"]} - set(labels))
         print(f"  {old_year} -> {new_year}: {n['paragraphs']} paragraphs loaded, {n['labels']} label "
-              f"rows on the new 10-K ({MODEL}), {len(back)} restored on the old one", flush=True)
+              f"rows on the new 10-K ({MODEL}), {len(back)} restored + {copied} copied on the old one",
+              flush=True)
         if dry_run:
             print(f"  dry run: rolled back. {unlabelled} unique paragraphs would go to the LLM", flush=True)
             raise psycopg.Rollback()
