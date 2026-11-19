@@ -89,7 +89,8 @@ def upsert_many(cur: psycopg.Cursor, sql: str, rows: list[tuple]) -> list[int]:
             return ids
 
 
-def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
+def load_company(conn: psycopg.Connection, ticker: str, labels: dict | None = None) -> dict[str, int]:
+    """labels: hash -> record, as in data/processed/topics/<T>.json. None = read that file."""
     name, sector = ALL_COMPANIES[ticker]  # any company in companies.csv
     summary = read_json(PROCESSED / "summary" / f"{ticker}.json")
     old_year, new_year = summary["old_year"], summary["new_year"]
@@ -145,8 +146,9 @@ def load_company(conn: psycopg.Connection, ticker: str) -> dict[str, int]:
 
         # 5. The AI labels. They are saved per unique TEXT (hash), so a sentence the
         #    10-K repeats gets the label on every paragraph with that text.
-        labels_file = PROCESSED / "topics" / f"{ticker}.json"
-        labels = read_json(labels_file)["paragraphs"] if labels_file.exists() else {}
+        if labels is None:
+            labels_file = PROCESSED / "topics" / f"{ticker}.json"
+            labels = read_json(labels_file)["paragraphs"] if labels_file.exists() else {}
         by_hash: dict[str, list[int]] = {}
         for r in comparison:
             if r["new"]:

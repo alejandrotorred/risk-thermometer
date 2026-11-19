@@ -1,0 +1,64 @@
+# [CODE] + [EXTERNAL] + [AI] Every night: did any company on the website file a new 10-K?
+# If yes: download, compare, label and load it (pipeline/tenk_nightly.py).
+#
+# Needs three repository secrets (GitHub -> Settings -> Secrets and variables -> Actions):
+#   EDGAR_IDENTITY        "Your Name your.email@example.com" (already there for the 8-K job)
+#   TENK_DATABASE_URL     Supabase "Session pooler" string for the tenk_loader user
+#                         (pipeline/roles_tenk.sql), never the owner "postgres"
+#   GEMINI_API_KEY        the same free key as in .env
+# If the job fails, GitHub emails the repository owner.
+#
+# Actions are pinned to an exact commit, like events-daily.yml (this job holds passwords).
+
+name: Nightly 10-K check
+
+on:
+  schedule:
+    # 10:30 UTC, after the 8-K job (09:00). Companies file 10-Ks during the US day.
+    - cron: "30 10 * * *"
+  workflow_dispatch: # a "Run workflow" button, to run it by hand
+
+permissions:
+  contents: read # the job only reads the code
+
+concurrency:
+  group: tenk-nightly # never two runs at the same time
+  cancel-in-progress: false
+
+jobs:
+  tenk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EDGAR_IDENTITY: ${{ secrets.EDGAR_IDENTITY }}
+      DATABASE_URL: ${{ secrets.TENK_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+
+      # Step 1, every night, light: only edgartools + psycopg (the "events" group), exact
+      # versions and hashes from uv.lock (--frozen). About one minute for 30 companies.
+      - name: Who has a new 10-K?
+        id: check
+        run: uv run --frozen --only-group events python pipeline/tenk_nightly.py --check
+
+      # Step 2, only on nights with a new 10-K: the full project (sentence-transformers +
+      # PyTorch for the comparison, google-genai for the labels), also from uv.lock.
+      - name: Download, compare, label and load
+        if: steps.check.outputs.tickers != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TICKERS: ${{ steps.check.outputs.tickers }}
+        run: uv run --frozen python pipeline/tenk_nightly.py $TICKERS
+
+      # The texts, comparisons and labels, kept 7 days as a download (for debugging).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.check.outputs.tickers != ''
+        with:
+          name: tenk
+          path: data/
+          retention-days: 7
+          if-no-files-found: ignore

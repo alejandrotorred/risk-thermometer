@@ -946,3 +946,17 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Push to make it live.
 2. Nightly 10-K pipeline (GitHub Actions) or README with architecture diagram.
+
+### Session 20: nightly 10-K pipeline (2026-11-19)
+- **New `pipeline/tenk_nightly.py`** + **`.github/workflows/tenk-nightly.yml`** (10:30 UTC daily, plus a "Run workflow" button).
+  - `--check` (light, no PyTorch): for every company in the database, is EDGAR's latest original 10-K one we already have (accession number)? ~1 min for 30.
+  - Only if something is new: download the 2 latest Risk Factors, compare (embeddings), health check, labels, load. Unchanged/minor paragraphs **reuse labels from the database** (decision 001); new/changed go to Gemini. One transaction per company; last year's labels are put back after load_db's clean slate.
+  - Nothing half-done is loaded: a failure, a strange health result or the Gemini daily limit = exit 1 (GitHub emails), and next night's check finds the company again.
+- `llm_client` now also retries Google's 500/504 (a 504 stopped the first real run). LLM calls happen before the DB transaction opens, so tables are never locked for minutes.
+- `load_db.load_company` takes labels in memory (optional), so the nightly job never overwrites local label files by accident.
+- New `pipeline/roles_tenk.sql`: a `tenk_loader` database user (only the six 10-K tables), like `events_loader`.
+- **First real catch: Disney's FY2026 10-K** (filed 2026-11-17). Dry run OK, then loaded for real: 2025 → 2026, 65 paragraphs, all labelled (40 reused, 25 from Gemini after several 504 retries), last year's 64 labels kept. `--check` now says 0 new. The live site shows it after its hourly cache refresh.
+
+### What comes next
+1. Owner: run `pipeline/roles_tenk.sql` in Supabase + set its password, then add GitHub secrets `TENK_DATABASE_URL` and `GEMINI_API_KEY`. Then push and press "Run workflow" once.
+2. README with architecture diagram (8-K + 10-K jobs).

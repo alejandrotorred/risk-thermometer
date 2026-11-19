@@ -71,13 +71,14 @@ def ask_json(prompt: str, system: str = "") -> dict:
             )
             break
         except errors.APIError as e:
-            # 429 = too many requests (free-tier rate limit), 503 = overloaded.
+            # 429 = too many requests (free-tier rate limit), 503 = overloaded,
+            # 500 / 504 = Google's server failed or timed out (seen 2026-11-19).
             # A 429 for the DAILY limit ("...PerDay..." in Google's message) won't
             # go away in a few seconds, and each retry may use up a request too
             # (learning log 2026-11-17), so stop at once instead of retrying.
             if e.code == 429 and "PerDay" in str(e):
                 raise LLMQuotaError(f"daily free limit reached: {e}") from e
-            if e.code in (429, 503) and attempt < MAX_ATTEMPTS:
+            if e.code in (429, 500, 503, 504) and attempt < MAX_ATTEMPTS:
                 wait = 15 * attempt
                 print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...", flush=True)
                 time.sleep(wait)
