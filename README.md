@@ -123,6 +123,10 @@ uv run --env-file .env python pipeline/tenk_nightly.py AAPL --dry-run
 cd web && npm install && npm run dev
 ```
 
+## How it was built
+
+I'm an economist learning to code, and I built this project with **[Claude Code](https://claude.com/claude-code)** (an AI coding assistant) as my pair programmer. Much of the code was written with it; commits it helped with say "Co-Authored-By: Claude". My part: choosing what to build and why, the decisions and trade-offs in [`docs/decisions/`](docs/decisions/), checking the results against the real filings, and keeping the numbers honest. In the first weeks I typed the code line by line to learn how each part works; [`docs/lessons/`](docs/lessons/) and the [learning log](docs/learning-log.md) record that.
+
 ## Status
 
 🚧 **Sprint 1, Week 3.** Next: scaling from 30 to 100, then ~500 companies ([decision 004](docs/decisions/004-scale-to-sp500.md)), and human labels for the test set. Progress: [`docs/learning-log.md`](docs/learning-log.md). Decisions and their reasons: [`docs/decisions/`](docs/decisions/).
