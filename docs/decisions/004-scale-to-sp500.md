@@ -180,3 +180,10 @@ Same 50 paragraphs, compared with the stored labels (`eval/results/batch_test.js
 - **Rule (within ~5 points of single): batches FAIL** (−22 points exact, −10 points main kept). They mostly drop secondary topics, which would lower "% of companies" on the charts.
 - **So, per decision 4 above:** keep 1 paragraph per request, label new/changed paragraphs first, and add a **second free provider** behind `llm_client` for when Gemini's daily limit runs out (account: ask first).
 - 503 errors ("Google is busy") appeared 5 times; `llm_client`'s wait-and-retry handled them all.
+
+## Stage 1 run (2026-11-19)
+
+- **ETN checked by hand:** both years start at "Item 1A" and end at the litigation paragraph, so neither is cut short. Eaton really rewrote and expanded its risk section (new acquisitions section, "we" instead of "Eaton"). OK to load.
+- Labelling the `ai-hardware` group started: `label_all.py --group ai-hardware` (new + changed, 1,043 paragraphs, 1 per request ≈ 2–3 days of free quota). Each company is loaded into Supabase once its new/changed paragraphs are all labelled.
+- Website texts that said "30 companies" now say "the companies we follow", so they stay true at 64 and 100.
+- **Watch:** the heavy website queries (table above) grow ~2× at 64 companies. Fine for now (cache refreshes only when someone visits), but stage 2 must happen before the `large` group or soon after.

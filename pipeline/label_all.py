@@ -3,6 +3,7 @@
 Usage (from the project folder):
     uv run --env-file .env python pipeline/label_all.py            # all companies
     uv run --env-file .env python pipeline/label_all.py KO MSFT    # some
+    uv run --env-file .env python pipeline/label_all.py --group ai-hardware   # a group of companies.csv
     uv run --env-file .env python pipeline/label_all.py --all      # ALL paragraphs of
         the latest 10-K (also unchanged/minor), needed for "% of companies" per topic
 
@@ -20,7 +21,7 @@ import time
 from pathlib import Path
 
 from classify import PAUSE_SECONDS, SEND_TO_LLM, classify
-from companies import COMPANIES
+from companies import COMPANIES, in_group
 from llm_client import LLMQuotaError
 from normalize import paragraph_hash
 
@@ -82,7 +83,12 @@ def main() -> None:
     all_mode = "--all" in words
     # "removed" is never labelled: it only exists in LAST year's 10-K.
     statuses = ("new", "changed", "unchanged", "minor") if all_mode else SEND_TO_LLM
-    tickers = [w.upper() for w in words if not w.startswith("--")] or list(COMPANIES)
+    if "--group" in words:  # e.g. --group ai-hardware (a group of companies.csv)
+        group = words[words.index("--group") + 1]
+        words = [w for w in words if w not in ("--group", group)]
+        tickers = in_group(group)
+    else:
+        tickers = [w.upper() for w in words if not w.startswith("--")] or list(COMPANIES)
     print(f"Labelling statuses: {', '.join(statuses)}", flush=True)
     total = 0
     for i, ticker in enumerate(tickers, 1):

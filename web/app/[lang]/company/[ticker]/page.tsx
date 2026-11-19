@@ -10,7 +10,7 @@ import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-// Build all 30 pages ahead of time (at "build" time), so visitors get them instantly.
+// Build every company page ahead of time (at "build" time), so visitors get them instantly.
 export async function generateStaticParams() {
   const companies = await getCompanies();
   return companies.map((c) => ({ ticker: c.ticker }));

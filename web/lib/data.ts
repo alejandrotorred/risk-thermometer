@@ -41,7 +41,7 @@ function one<T>(x: T | T[] | null | undefined): T | undefined {
   return Array.isArray(x) ? x[0] : (x ?? undefined);
 }
 
-/** The 30 companies, sorted by sector then name. */
+/** All companies in the database, sorted by sector then name. */
 export async function getCompanies(): Promise<Company[]> {
   "use cache";
   cacheLife("hours");
