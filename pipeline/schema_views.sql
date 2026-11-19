@@ -87,17 +87,28 @@ $$;
 -- 5. Word-pattern themes (Supply chain and Emerging pages). The patterns stay in ONE place,
 --    the website's TypeScript files, and are sent here as a list; theme = position in the
 --    list (1, 2, 3...). Only the latest and previous 10-K of companies that have both.
---    Limits, because anyone with the public key can call this: at most 40 patterns of at
---    most 300 characters (and Supabase stops any visitor query after 3 seconds).
+--    Anyone with the public key can call these, so patterns are checked first (below), and
+--    Supabase stops any visitor query after 3 seconds.
+
+-- The check both functions run first (security review 2026-11-19): at most 40 patterns of at
+-- most 300 characters, and no backreferences (, \k<name>) or quantified groups ("(...)*",
+-- "(...)+", "(...){n}"): the regex features that can make matching slow. Our themes use none.
+create or replace function check_theme_patterns(patterns text[])
+returns void language plpgsql immutable set search_path = public as $$
+begin
+  if cardinality(patterns) > 40
+     or exists (select 1 from unnest(patterns) x
+                where length(x) > 300 or x ~ '\\[1-9k]' or x ~ '\)[*+{]') then
+    raise exception 'pattern not allowed (too many, too long, backreference or quantified group)';
+  end if;
+end $$;
 
 -- 5a. Mentions per theme and filing (only rows with at least one mention).
 create or replace function theme_counts(patterns text[], body_only boolean default true)
 returns table (theme int, filing_id bigint, ticker text, rank int, mentions int)
 language plpgsql stable security invoker set search_path = public as $$
 begin
-  if cardinality(patterns) > 40 or exists (select 1 from unnest(patterns) x where length(x) > 300) then
-    raise exception 'too many or too long patterns';
-  end if;
+  perform check_theme_patterns(patterns);
   return query
     select u.i::int, r.filing_id, r.ticker, r.rank,
            sum(regexp_count(p.text, u.pat, 1, 'i'))::int
@@ -117,9 +128,7 @@ returns table (theme int, paragraph_id bigint, filing_id bigint, ticker text, fi
                url text, n_filings int, chars int, status text, topics text[])
 language plpgsql stable security invoker set search_path = public as $$
 begin
-  if cardinality(patterns) > 40 or exists (select 1 from unnest(patterns) x where length(x) > 300) then
-    raise exception 'too many or too long patterns';
-  end if;
+  perform check_theme_patterns(patterns);
   return query
     select u.i::int, p.id, r.filing_id, r.ticker, r.fiscal_year, r.url, r.n_filings,
            length(p.text)::int, d.status,
@@ -135,6 +144,8 @@ end $$;
 -- Visitors may read the views and call the functions; nothing else.
 grant select on filing_rank, filing_stats, filing_topics to anon, authenticated;
 revoke execute on function topic_examples(int), theme_counts(text[], boolean),
-                           theme_paragraphs(text[]) from public;
+                           theme_paragraphs(text[]),
+                           check_theme_patterns(text[]) from public;
 grant execute on function topic_examples(int), theme_counts(text[], boolean),
-                          theme_paragraphs(text[]) to anon, authenticated;
+                          theme_paragraphs(text[]),
+                          check_theme_patterns(text[]) to anon, authenticated;
