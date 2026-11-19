@@ -7,6 +7,7 @@ import { cacheLife } from "next/cache";
 import { db } from "./supabase";
 import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
+import type { TrendData, TrendRow } from "./trends";
 
 // Types = the shape of the data each function returns (like a table's columns).
 export type Company = { ticker: string; name: string; sector: string };
@@ -538,5 +539,47 @@ export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
     })),
     types: types.data!,
     days: days.data!.map((d) => ({ day: d.day, n8k: d.n_8k })),
+  };
+}
+
+// ---- Historical risk trends (lib/trends.ts, Feature 2) ----
+
+/**
+ * Every filing with its sample size, plus per filing and topic the trend signals
+ * (view filing_topic_trends in pipeline/schema_views.sql). ~90 + ~1,500 small rows.
+ * Topic names are in English here; the page translates them.
+ */
+export async function getTrendData(): Promise<TrendData> {
+  "use cache";
+  cacheLife("hours");
+  const [filings, stats, rows, names] = await Promise.all([
+    allRows("getTrendData filings", (from, to) =>
+      db.from("filings").select("id, form, fiscal_year, filed_at, url, companies(ticker, name, sector)")
+        .order("id").range(from, to),
+    ),
+    allRows("getTrendData stats", (from, to) =>
+      db.from("filing_stats").select("filing_id, body, labelled").order("filing_id").range(from, to),
+    ),
+    allRows<Omit<TrendRow, "filing"> & { filing_id: number }>("getTrendData rows", (from, to) =>
+      db.from("filing_topic_trends").select("filing_id, topic, paragraphs, added, changed, removed, strong")
+        .order("filing_id").order("topic").range(from, to),
+    ),
+    getTopicNames(),
+  ]);
+  const statOf = new Map(stats.map((s) => [s.filing_id, s]));
+  return {
+    filings: filings.map((f) => {
+      const c = one(f.companies)!;
+      const s = statOf.get(f.id);
+      return {
+        id: f.id, ticker: c.ticker, name: c.name, sector: c.sector, form: f.form, year: f.fiscal_year,
+        filed: f.filed_at, url: f.url, body: s?.body ?? 0, labelled: s?.labelled ?? 0,
+      };
+    }),
+    rows: rows.map(({ filing_id, ...r }) => ({ ...r, filing: filing_id })),
+    topics: Object.entries(names)
+      .filter(([slug]) => slug !== "other")
+      .map(([slug, name]) => ({ slug, name }))
+      .toSorted((a, b) => a.name.localeCompare(b.name)),
   };
 }

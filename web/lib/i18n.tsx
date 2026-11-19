@@ -45,8 +45,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", about: "About", method: "Methodology" },
-  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
+  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -316,6 +316,130 @@ const en = {
         company can move a number a lot.
       </>
     ),
+  },
+  trends: {
+    h1: "Risk trends",
+    intro:
+      "How companies change what they say about risk from one annual report (10‑K) to the next: which risks get more space, which ones use stronger words, which are new and which disappear. Every number comes from real filings, with links to the SEC.",
+    caution: (
+      <>
+        {b("More words are not more risk.")} These charts measure what companies write, not what happens to them.
+        A company can write more about a risk because lawyers asked for it, because a rule changed, or because
+        everyone else did. Use them to see where attention is moving, then read the filings.
+      </>
+    ),
+    filters: "Filters",
+    from: "From",
+    to: "To",
+    fiscal: (y: number) => `FY ${y}`,
+    sector: "Sector",
+    company: "Company",
+    topic: "Risk category",
+    form: "Filing type",
+    allSectors: "All sectors",
+    allCompanies: "All companies",
+    allTopics: "All risks",
+    formAnnual: "10-K (annual report)",
+    formNote: "Only annual reports (10-K) have risk sections read by our AI so far.",
+    reset: "Reset filters",
+    sample: (cos: number, filings: number) => (
+      <>
+        Based on {b(`${cos} ${cos === 1 ? "company" : "companies"}`)} and {b(`${filings} filings`)}: each company&apos;s
+        previous vs latest 10‑K in the chosen years.
+      </>
+    ),
+    left: (one: number, cov: number) =>
+      `Left out: ${one} with only one report in these years, ${cov} whose reports our AI has not finished reading (under 70% of paragraphs labelled). The sample grows as reading continues.`,
+    leftList: "Who is left out, and why",
+    reasonOne: "one report in range",
+    reasonCov: (a: number, c: number) => `labelled ${a}% / ${c}%`,
+    emptyTitle: "Not enough data for these filters",
+    empty: "No company has two fully read reports inside these filters. Try a wider year range or another sector.",
+    highlightsTitle: "Emerging risk trends",
+    highlightsText:
+      "Risk categories with rising evidence across the same companies. Each signal is measured on its own, so you can see WHY a risk is flagged.",
+    noHighlights: "No risk category shows a rising signal in this sample.",
+    signal: {
+      frequency: "More space",
+      severity: "Stronger words",
+      "new-topic": "New topic",
+      spreading: "Spreading",
+    } as Record<string, string>,
+    signalHelp: {
+      frequency: "Its share of risk paragraphs grew by at least 0.5 points and 15%.",
+      severity: "More of its paragraphs use strong words (“material adverse”, “severe”, “catastrophic”…): +5 points.",
+      "new-topic": "No company in the sample mentioned it in the previous report.",
+      spreading: "At least 2 companies started mentioning it, and more mention it than before.",
+    } as Record<string, string>,
+    status: {
+      emerging: "Emerging",
+      rising: "Rising",
+      declining: "Declining",
+      persistent: "Persistent",
+      stable: "Stable",
+    } as Record<string, string>,
+    shareLabel: "Share of risk paragraphs",
+    strongLabel: "Paragraphs with strong words",
+    cosLabel: "Companies mentioning it",
+    supported: (cos: number, filings: number) => `${cos} companies · ${filings} filings`,
+    explorerTitle: "Every risk category, previous vs latest report",
+    explorerText:
+      "Share of the companies' risk paragraphs about each risk. Hollow dot = previous report, solid dot = latest. Pick a row to see its history.",
+    previous: "Previous report",
+    latest: "Latest report",
+    pp: (x: number) => `${x > 0.05 ? "+" : x < -0.05 ? "−" : "±"}${Math.abs(x).toFixed(1)} pts`,
+    sortBy: "Sort by",
+    sortChange: "Biggest change",
+    sortShare: "Biggest share",
+    sortName: "A–Z",
+    detailTitle: (name: string) => `${name}: the history`,
+    detailAll: "All risks: the history",
+    pickTopic: "Pick a risk category above (or in the filters) to see its own history, sectors and companies.",
+    byYearTitle: "By fiscal year",
+    byYearText:
+      "Every usable 10‑K of each fiscal year. Different years hold different companies (n = filings), so read the bars as snapshots, not one line. Years without data stay empty: nothing is filled in.",
+    noData: "no data",
+    n: (n: number) => `n = ${n}`,
+    mentioningTitle: "Companies mentioning it",
+    shareTitle: "Share of risk paragraphs",
+    newVsTitle: "New vs recurring paragraphs",
+    newVsText:
+      "New = not in the company's previous 10‑K. Grey = the first report we have for that company, so we cannot tell.",
+    newWord: "New",
+    recurringWord: "Recurring",
+    unknownWord: "First report in our data",
+    sectorTitle: "By sector",
+    sectorText: "Companies mentioning it, previous → latest report, out of the matched companies in each sector.",
+    companiesTitle: "Which companies",
+    newCos: "Started mentioning it",
+    droppedCos: "Stopped mentioning it",
+    persistentCos: "Mention it in both reports",
+    none: "None",
+    removed: (n: number) =>
+      `${n} labelled paragraphs about it were removed from the previous reports (a minimum: many removed paragraphs were never labelled).`,
+    companyTitle: (name: string) => `${name}: every report we have`,
+    companyText:
+      "Paragraphs about each risk in each 10‑K (+ new ones vs the report before). Faded columns: our AI has not finished reading that report.",
+    filed: (d: string) => `filed ${d}`,
+    labelledPct: (p: number) => `${p}% read`,
+    openSec: "SEC filing",
+    openCompany: "Open company page",
+    sourcesTitle: "Sources",
+    sourcesText: (n: number) => `The ${n} filings behind these numbers, with their real SEC filing dates.`,
+    colCompany: "Company",
+    colYear: "Fiscal year",
+    colFiled: "Filed",
+    colRead: "Read by AI",
+    colLink: "Document",
+    method: (min: number) => (
+      <>
+        {b("How it is measured.")} Before/after numbers use the same companies on both sides: each company&apos;s
+        two latest 10‑Ks inside the filters. Shares are normalised by the paragraphs our AI has labelled, because
+        reports have different lengths. A report counts only when at least {min}% of its paragraphs are labelled.
+        Topic labels come from an AI model (see Methodology); strong words are a fixed word list, no AI.
+      </>
+    ),
+    loading: "Loading the history…",
   },
   sectorsPage: {
     h1: "Risks by sector",
@@ -761,6 +885,7 @@ const es: Dict = {
     emerging: "Riesgos emergentes",
     sectors: "Riesgos por sector",
     compare: "Comparar empresas",
+    trends: "Tendencias de riesgo",
     about: "Acerca de",
     method: "Metodología",
   },
@@ -770,6 +895,7 @@ const es: Dict = {
     emerging: "Emergentes",
     sectors: "Sectores",
     compare: "Comparar",
+    trends: "Tendencias",
     companies: "Empresas",
     how: "Cómo funciona",
     about: "Acerca de",
@@ -1091,6 +1217,131 @@ const es: Dict = {
         sido la primera de todas. Con {num(total)} empresas, una sola empresa puede mover mucho un número.
       </>
     ),
+  },
+  trends: {
+    h1: "Tendencias de riesgo",
+    intro:
+      "Cómo cambian las empresas lo que dicen sobre sus riesgos de un informe anual (10‑K) al siguiente: qué riesgos ganan espacio, cuáles usan palabras más fuertes, cuáles son nuevos y cuáles desaparecen. Cada número sale de documentos reales, con enlaces a la SEC.",
+    caution: (
+      <>
+        {b("Más palabras no es más riesgo.")} Estos gráficos miden lo que las empresas escriben, no lo que les pasa.
+        Una empresa puede escribir más sobre un riesgo porque se lo pidieron sus abogados, porque cambió una norma o
+        porque todas las demás lo hicieron. Úsenlos para ver hacia dónde se mueve la atención y luego lean los documentos.
+      </>
+    ),
+    filters: "Filtros",
+    from: "Desde",
+    to: "Hasta",
+    fiscal: (y: number) => `AF ${y}`,
+    sector: "Sector",
+    company: "Empresa",
+    topic: "Categoría de riesgo",
+    form: "Tipo de documento",
+    allSectors: "Todos los sectores",
+    allCompanies: "Todas las empresas",
+    allTopics: "Todos los riesgos",
+    formAnnual: "10-K (informe anual)",
+    formNote: "Por ahora, nuestra IA solo lee las secciones de riesgo de los informes anuales (10-K).",
+    reset: "Restablecer filtros",
+    sample: (cos: number, filings: number) => (
+      <>
+        Basado en {b(`${cos} ${cos === 1 ? "empresa" : "empresas"}`)} y {b(`${filings} documentos`)}: el 10‑K anterior
+        y el más reciente de cada empresa en los años elegidos.
+      </>
+    ),
+    left: (one: number, cov: number) =>
+      `Quedan fuera: ${one} con un solo informe en estos años y ${cov} cuyos informes nuestra IA aún no terminó de leer (menos del 70% de los párrafos etiquetados). La muestra crece a medida que avanza la lectura.`,
+    leftList: "Quiénes quedan fuera y por qué",
+    reasonOne: "un solo informe en el rango",
+    reasonCov: (a: number, c: number) => `etiquetado ${a}% / ${c}%`,
+    emptyTitle: "No hay datos suficientes para estos filtros",
+    empty: "Ninguna empresa tiene dos informes completamente leídos con estos filtros. Prueben un rango de años más amplio u otro sector.",
+    highlightsTitle: "Tendencias de riesgo emergentes",
+    highlightsText:
+      "Categorías de riesgo con señales en aumento en las mismas empresas. Cada señal se mide por separado, así se ve POR QUÉ se marca un riesgo.",
+    noHighlights: "Ninguna categoría de riesgo muestra una señal en aumento en esta muestra.",
+    signal: {
+      frequency: "Más espacio",
+      severity: "Palabras más fuertes",
+      "new-topic": "Tema nuevo",
+      spreading: "Se extiende",
+    } as Record<string, string>,
+    signalHelp: {
+      frequency: "Su parte de los párrafos de riesgo creció al menos 0,5 puntos y un 15%.",
+      severity: "Más párrafos usan palabras fuertes (“material adverse”, “severe”, “catastrophic”…): +5 puntos.",
+      "new-topic": "Ninguna empresa de la muestra lo mencionaba en el informe anterior.",
+      spreading: "Al menos 2 empresas empezaron a mencionarlo, y ahora lo mencionan más que antes.",
+    } as Record<string, string>,
+    status: {
+      emerging: "Emergente",
+      rising: "En alza",
+      declining: "En baja",
+      persistent: "Persistente",
+      stable: "Estable",
+    } as Record<string, string>,
+    shareLabel: "Parte de los párrafos de riesgo",
+    strongLabel: "Párrafos con palabras fuertes",
+    cosLabel: "Empresas que lo mencionan",
+    supported: (cos: number, filings: number) => `${cos} empresas · ${filings} documentos`,
+    explorerTitle: "Cada categoría de riesgo, informe anterior vs más reciente",
+    explorerText:
+      "Parte de los párrafos de riesgo de las empresas que habla de cada riesgo. Punto hueco = informe anterior, punto lleno = más reciente. Elijan una fila para ver su historia.",
+    previous: "Informe anterior",
+    latest: "Informe más reciente",
+    pp: (x: number) => `${x > 0.05 ? "+" : x < -0.05 ? "−" : "±"}${Math.abs(x).toFixed(1).replace(".", ",")} pts`,
+    sortBy: "Ordenar por",
+    sortChange: "Mayor cambio",
+    sortShare: "Mayor parte",
+    sortName: "A–Z",
+    detailTitle: (name: string) => `${name}: la historia`,
+    detailAll: "Todos los riesgos: la historia",
+    pickTopic: "Elijan una categoría de riesgo arriba (o en los filtros) para ver su historia, sectores y empresas.",
+    byYearTitle: "Por año fiscal",
+    byYearText:
+      "Todos los 10‑K utilizables de cada año fiscal. Cada año tiene empresas distintas (n = documentos), así que las barras son fotos, no una sola línea. Los años sin datos quedan vacíos: no se inventa nada.",
+    noData: "sin datos",
+    n: (n: number) => `n = ${n}`,
+    mentioningTitle: "Empresas que lo mencionan",
+    shareTitle: "Parte de los párrafos de riesgo",
+    newVsTitle: "Párrafos nuevos vs recurrentes",
+    newVsText:
+      "Nuevo = no estaba en el 10‑K anterior de la empresa. Gris = el primer informe que tenemos de esa empresa, así que no se puede saber.",
+    newWord: "Nuevo",
+    recurringWord: "Recurrente",
+    unknownWord: "Primer informe en nuestros datos",
+    sectorTitle: "Por sector",
+    sectorText: "Empresas que lo mencionan, informe anterior → más reciente, de las empresas comparables de cada sector.",
+    companiesTitle: "Qué empresas",
+    newCos: "Empezaron a mencionarlo",
+    droppedCos: "Dejaron de mencionarlo",
+    persistentCos: "Lo mencionan en ambos informes",
+    none: "Ninguna",
+    removed: (n: number) =>
+      `Se eliminaron ${n} párrafos etiquetados sobre este tema de los informes anteriores (un mínimo: muchos párrafos eliminados nunca se etiquetaron).`,
+    companyTitle: (name: string) => `${name}: todos los informes que tenemos`,
+    companyText:
+      "Párrafos sobre cada riesgo en cada 10‑K (+ los nuevos frente al informe anterior). Columnas tenues: nuestra IA aún no terminó de leer ese informe.",
+    filed: (d: string) => `presentado ${d}`,
+    labelledPct: (p: number) => `${p}% leído`,
+    openSec: "Documento SEC",
+    openCompany: "Abrir la página de la empresa",
+    sourcesTitle: "Fuentes",
+    sourcesText: (n: number) => `Los ${n} documentos detrás de estos números, con sus fechas reales de presentación ante la SEC.`,
+    colCompany: "Empresa",
+    colYear: "Año fiscal",
+    colFiled: "Presentado",
+    colRead: "Leído por IA",
+    colLink: "Documento",
+    method: (min: number) => (
+      <>
+        {b("Cómo se mide.")} Los números de antes/después usan las mismas empresas en ambos lados: los dos 10‑K más
+        recientes de cada empresa dentro de los filtros. Las partes se normalizan por los párrafos que nuestra IA
+        etiquetó, porque los informes tienen largos distintos. Un informe cuenta solo si al menos el {min}% de sus
+        párrafos está etiquetado. Las etiquetas de tema vienen de un modelo de IA (ver Metodología); las palabras
+        fuertes son una lista fija de palabras, sin IA.
+      </>
+    ),
+    loading: "Cargando la historia…",
   },
   sectorsPage: {
     h1: "Riesgos por sector",

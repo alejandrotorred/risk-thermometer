@@ -141,7 +141,31 @@ begin
     order by u.i, p.id;
 end $$;
 
+-- 6. Historical trends (Trends page, web/lib/trends.ts). Per filing and topic, every signal the
+--    page needs, so the website downloads ~1,500 small rows instead of every paragraph:
+--      paragraphs = body paragraphs about the topic       added   = of those, NEW vs the 10-K before
+--      changed    = of those, rewritten vs the 10-K before
+--      removed    = of those, GONE from the 10-K after (only known when a later 10-K exists)
+--      strong     = of those, using strong-severity words ("material adverse", "severe",
+--                   "catastrophic", "going concern"...). [CODE] a word list, no AI. Measured
+--                   2026-11-19: ~20% of all body paragraphs match, so a change is visible.
+--    It describes LANGUAGE, not real business risk: the page says so next to every number.
+create or replace view filing_topic_trends with (security_invoker = true) as
+select p.filing_id, t.topic,
+       count(distinct p.id)::int as paragraphs,
+       (count(distinct p.id) filter (where dn.status = 'new'))::int as added,
+       (count(distinct p.id) filter (where dn.status = 'changed'))::int as changed,
+       (count(distinct p.id) filter (where dold.status = 'removed'))::int as removed,
+       (count(distinct p.id) filter (where p.text ~* '(material(ly)? adverse|\ysevere(ly)?\y|catastroph|dramatic(ally)?\y|irreparabl|unprecedented|drastic|devastat|existential|\ycris[ie]s\y|going concern|substantial doubt)'))::int as strong
+from paragraphs p
+join paragraph_topics t on t.paragraph_id = p.id
+left join paragraph_diff dn on dn.new_paragraph_id = p.id
+left join paragraph_diff dold on dold.old_paragraph_id = p.id
+where p.kind = 'body' and t.topic <> 'other'
+group by p.filing_id, t.topic;
+
 -- Visitors may read the views and call the functions; nothing else.
+grant select on filing_topic_trends to anon, authenticated;
 grant select on filing_rank, filing_stats, filing_topics to anon, authenticated;
 revoke execute on function topic_examples(int), theme_counts(text[], boolean),
                            theme_paragraphs(text[]),

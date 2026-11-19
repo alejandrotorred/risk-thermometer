@@ -993,3 +993,16 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. After 08:00: `label_all.py --group ai-hardware`, then `label_all.py PG INTC`; health check + `load_db.py` for TER…DLR and PG INTC.
 2. Then the `large` group, and `label_all.py --all` for the 30 (Phase 0).
+
+### Session 24: Historical Risk Trends page (2026-11-19)
+- **New page `/trends`** (EN + ES): market / sector / company risk trends. Filters (fiscal years, sector, company, risk category, filing type) are saved in the address bar, so a view can be shared.
+- **Emerging Risk Trend indicator**, with four separate signals: more space (share of risk paragraphs), stronger words (a fixed list of severity words, no AI), new topic, spreading (companies that started mentioning it). Status: emerging / rising / declining / persistent / stable.
+- Honest by design: before/after uses the same companies (matched pairs) and shares normalised by labelled paragraphs; a report counts only from 70% labelled. Sample size (companies + filings) and who is left out are always shown. Years without data stay empty. Sources table with real filing dates and SEC links. A note says more words ≠ more risk.
+- **Today the sample is small: 7 companies** (36 left out, mostly last year's reports not yet labelled). It grows by itself as Phase 0 labelling continues.
+- New database view `filing_topic_trends` (`pipeline/schema_views.sql`, applied to Supabase): per filing and topic, paragraphs / new / changed / removed / strong words.
+- Logic in `web/lib/trends.ts`, **first automated tests** (`npm test`, Node's built-in runner, 5 tests). Client component `components/TrendsExplorer.tsx`, loading skeleton. Header (from md), footer and sitemap links.
+- Checked in the browser pane (EN, ES, 375 / 1280 px, no sideways scroll), type check, lint, build pass. Not pushed.
+
+### What comes next
+1. Push to make `/trends` live.
+2. Phase 0 labelling (last year's reports), so the Trends sample grows past 7 companies.
