@@ -4,14 +4,17 @@
 // the right language to each visitor.
 import type { MetadataRoute } from "next";
 import site from "@/site.config.json";
+import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { getCompanies } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
-const PAGES = ["/", "/topics", "/topics/supply-chain", "/emerging", "/sectors", "/methodology", "/about", "/privacy", "/contact"];
+const PAGES = ["/", "/topics", "/topics/supply-chain", "/emerging", "/sectors", "/compare", "/methodology", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const companies = await getCompanies();
-  const paths = [...PAGES, ...companies.map((c) => `/company/${c.ticker}`)];
+  const have = new Set(companies.map((c) => c.ticker));
+  const pairs = SUGGESTED.filter(([a, b]) => have.has(a) && have.has(b)).map(([a, b]) => `/compare/${pairSlug(a, b)}`);
+  const paths = [...PAGES, ...companies.map((c) => `/company/${c.ticker}`), ...pairs];
   const full = (path: string) => `${site.url}${path === "/" ? "" : path}`;
 
   return paths.flatMap((path) => {

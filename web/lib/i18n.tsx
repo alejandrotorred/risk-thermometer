@@ -45,8 +45,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", about: "About", method: "Methodology" },
-  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", about: "About", method: "Methodology" },
+  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -173,6 +173,7 @@ const en = {
     subtitle: (newYear: number, oldYear: number | null) =>
       `Risk factors in the ${newYear} annual report${oldYear ? `, compared with ${oldYear}` : ""}.`,
     original: "Read the original filing",
+    compareLink: (other: string) => `Compare with ${other}`,
     takeaway: (name: string, added: number, changed: number, share: number, same: number) => (
       <>
         {name} wrote <strong>{added}</strong> new risk {added === 1 ? "paragraph" : "paragraphs"} and
@@ -360,6 +361,54 @@ const en = {
         model (see Methodology), and the count only includes paragraphs it has read so far.
       </>
     ),
+  },
+  compare: {
+    h1: "Compare two companies",
+    intro:
+      "Pick two companies to see their risks side by side: which dangers both added new text about this year, and which only one of them did. Each company writes its own annual report (10‑K), so the differences show what each one is worried about now.",
+    pickA: "First company",
+    pickB: "Second company",
+    go: "Compare",
+    same: "Pick two different companies.",
+    suggestedTitle: "Try these",
+    suggestedText: "Companies from the same industry, where the differences say the most.",
+    meta: (a: string, b: string) => `${a} vs ${b}: risks compared`,
+    metaDescription: (a: string, b: string) =>
+      `Which risks ${a} and ${b} added to their latest annual reports, side by side, with the companies' own words.`,
+    back: "← Compare other companies",
+    takeaway: (a: string, b: string, na: number, nb: number, both: number, k: number) => (
+      <>
+        {a} added new text about {num(`${na} of ${k}`)} risks this year, {b} about {num(na === nb ? "the same number" : `${nb}`)}.
+        {both > 0 ? <> They share {num(both)}.</> : <> They share none.</>}
+      </>
+    ),
+    stat: (year: number, n: number, changed: number) =>
+      `${year} report · ${n} new and ${changed} rewritten paragraphs`,
+    onlyTitle: (name: string) => `Only ${name} added new text`,
+    onlyText: (name: string, other: string) =>
+      `Risks where ${name} wrote something new this year and ${other} did not. One new paragraph each, in the company's own words.`,
+    otherSays: (other: string, s: "mentions" | "none") =>
+      s === "mentions" ? `${other} mentions it, but nothing new.` : `${other} does not mention it in the paragraphs read so far.`,
+    noneOnly: (name: string) => `${name} added nothing that the other company did not also add.`,
+    bothTitle: "Both added new text",
+    bothText: "Risks that are new for both companies this year: a sign the worry is wider than one company.",
+    tableTitle: "Every risk, side by side",
+    tableText: "Hottest for this pair first. The number is how many of the company's risk paragraphs are about each risk.",
+    risk: "Risk",
+    cell: (s: "added" | "mentions" | "none", n: number, added: number) =>
+      s === "added" ? `${n} · ${added} new` : s === "mentions" ? `${n} · nothing new` : "—",
+    stateLong: { added: "Added new text this year", mentions: "Mentions it, nothing new", none: "Not mentioned" },
+    openCompany: (name: string) => `Open ${name}'s full report`,
+    readFull: "Read it in the report",
+    note: (
+      <>
+        {b("Read with care.")} Labels come from an AI model (see Methodology). For some companies it has only
+        read the new and rewritten paragraphs so far, so “not mentioned” can mean “not read yet”. Fewer new
+        paragraphs does not mean a safer company: this is what each company chose to write, not a risk score
+        and not investment advice.
+      </>
+    ),
+    notFound: "We do not follow one of these companies.",
   },
   summary: {
     title: "Today’s reading",
@@ -708,6 +757,7 @@ const es: Dict = {
     supply: "Cadena de suministro",
     emerging: "Riesgos emergentes",
     sectors: "Riesgos por sector",
+    compare: "Comparar empresas",
     about: "Acerca de",
     method: "Metodología",
   },
@@ -716,6 +766,7 @@ const es: Dict = {
     risks: "Riesgos",
     emerging: "Emergentes",
     sectors: "Sectores",
+    compare: "Comparar",
     companies: "Empresas",
     how: "Cómo funciona",
     about: "Acerca de",
@@ -878,6 +929,7 @@ const es: Dict = {
     subtitle: (newYear: number, oldYear: number | null) =>
       `Factores de riesgo del informe anual ${newYear}${oldYear ? `, comparado con ${oldYear}` : ""}.`,
     original: "Leer el documento original (en inglés)",
+    compareLink: (other: string) => `Comparar con ${other}`,
     takeaway: (name: string, added: number, changed: number, share: number, same: number) => (
       <>
         {name} escribió <strong>{added}</strong> {added === 1 ? "párrafo de riesgo nuevo" : "párrafos de riesgo nuevos"} y
@@ -1082,6 +1134,54 @@ const es: Dict = {
         que ya leyó.
       </>
     ),
+  },
+  compare: {
+    h1: "Comparar dos empresas",
+    intro:
+      "Elige dos empresas para ver sus riesgos lado a lado: sobre qué peligros escribieron texto nuevo las dos este año, y sobre cuáles solo una. Cada empresa escribe su propio informe anual (10‑K), así que las diferencias muestran qué le preocupa a cada una ahora.",
+    pickA: "Primera empresa",
+    pickB: "Segunda empresa",
+    go: "Comparar",
+    same: "Elige dos empresas distintas.",
+    suggestedTitle: "Prueba con estas",
+    suggestedText: "Empresas del mismo sector, donde las diferencias dicen más.",
+    meta: (a: string, b: string) => `${a} vs ${b}: riesgos comparados`,
+    metaDescription: (a: string, b: string) =>
+      `Qué riesgos agregaron ${a} y ${b} a sus últimos informes anuales, lado a lado, con las palabras de cada empresa.`,
+    back: "← Comparar otras empresas",
+    takeaway: (a: string, b: string, na: number, nb: number, both: number, k: number) => (
+      <>
+        {a} escribió texto nuevo sobre {num(`${na} de ${k}`)} riesgos este año, {b} sobre {num(na === nb ? "la misma cantidad" : `${nb}`)}.
+        {both > 0 ? <> Comparten {num(both)}.</> : <> No comparten ninguno.</>}
+      </>
+    ),
+    stat: (year: number, n: number, changed: number) =>
+      `Informe ${year} · ${n} párrafos nuevos y ${changed} reescritos`,
+    onlyTitle: (name: string) => `Solo ${name} escribió texto nuevo`,
+    onlyText: (name: string, other: string) =>
+      `Riesgos sobre los que ${name} escribió algo nuevo este año y ${other} no. Un párrafo nuevo de cada uno, con las palabras de la empresa (en inglés).`,
+    otherSays: (other: string, s: "mentions" | "none") =>
+      s === "mentions" ? `${other} lo menciona, pero nada nuevo.` : `${other} no lo menciona en los párrafos leídos hasta ahora.`,
+    noneOnly: (name: string) => `${name} no agregó nada que la otra empresa no agregara también.`,
+    bothTitle: "Las dos escribieron texto nuevo",
+    bothText: "Riesgos nuevos para las dos empresas este año: señal de que la preocupación va más allá de una empresa.",
+    tableTitle: "Todos los riesgos, lado a lado",
+    tableText: "Primero los más calientes para este par. El número es cuántos párrafos de riesgo de la empresa tratan cada riesgo.",
+    risk: "Riesgo",
+    cell: (s: "added" | "mentions" | "none", n: number, added: number) =>
+      s === "added" ? `${n} · ${added} nuevos` : s === "mentions" ? `${n} · nada nuevo` : "—",
+    stateLong: { added: "Texto nuevo este año", mentions: "Lo menciona, nada nuevo", none: "No lo menciona" },
+    openCompany: (name: string) => `Abrir el informe completo de ${name}`,
+    readFull: "Leerlo en el informe",
+    note: (
+      <>
+        {b("Léelo con cuidado.")} Las etiquetas vienen de un modelo de IA (ver Metodología). En algunas empresas
+        solo leyó por ahora los párrafos nuevos y reescritos, así que “no lo menciona” puede significar “aún no
+        leído”. Menos párrafos nuevos no significa una empresa más segura: esto es lo que cada empresa eligió
+        escribir, no una puntuación de riesgo ni un consejo de inversión.
+      </>
+    ),
+    notFound: "No seguimos a una de estas empresas.",
   },
   summary: {
     title: "La lectura de hoy",

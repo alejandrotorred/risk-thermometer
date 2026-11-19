@@ -6,7 +6,7 @@ import LanguageSwitch from "@/components/LanguageSwitch";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline"];
+const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden xl:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
@@ -18,6 +18,7 @@ export default async function SiteHeader() {
     { href: "/#companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
+    { href: "/compare", label: t.compare },
   ];
 
   return (

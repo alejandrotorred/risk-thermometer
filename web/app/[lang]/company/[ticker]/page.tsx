@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
+import { pairSlug, peerOf } from "@/lib/compare";
 import { getCompanies, getCompanyReport, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
@@ -51,11 +52,12 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/company
 async function Report({ ticker }: { ticker: string }) {
   const report = await getCompanyReport(ticker);
   if (!report) notFound(); // unknown ticker -> the 404 page
-  const grid = await getTopicGrid(); // cached: per topic, who mentions it and who added new text
+  const [grid, companies] = await Promise.all([getTopicGrid(), getCompanies()]); // both cached
   const lang = await getLang();
   const t = dict(lang).company;
 
   const { company, newYear, oldYear, paragraphs, removed } = report;
+  const peer = peerOf(company.ticker, company.sector, companies);
   const body = paragraphs.filter((p) => p.kind === "body");
   const gone = removed.filter((p) => p.kind === "body");
   const added = body.filter((p) => p.status === "new");
@@ -86,6 +88,14 @@ async function Report({ ticker }: { ticker: string }) {
         <h1 className="font-condensed text-[clamp(52px,9vw,104px)] leading-[0.88] tracking-[-0.03em]">
           {company.name}
         </h1>
+        {peer && (
+          <Link
+            href={localePath(lang, `/compare/${pairSlug(company.ticker, peer.ticker)}`)}
+            className="w-fit rounded-full border border-line px-3 py-1.5 text-sm hover:border-ink/50"
+          >
+            {t.compareLink(peer.name)} →
+          </Link>
+        )}
         <p className="text-ink-soft">
           {t.subtitle(newYear, oldYear)}{" "}
           {report.url && (
