@@ -6,6 +6,8 @@ import LanguageSwitch from "@/components/LanguageSwitch";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
+const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline"];
+
 export default async function SiteHeader() {
   const lang = await getLang();
   const t = dict(lang).nav;
@@ -20,7 +22,7 @@ export default async function SiteHeader() {
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href={localePath(lang, "/")} className="flex items-center gap-2.5 font-semibold">
+        <Link href={localePath(lang, "/")} className="flex shrink-0 items-center gap-2.5 font-semibold whitespace-nowrap">
           {/* A tiny thermometer: the heat scale from cold (bottom) to very hot (top). */}
           <span
             aria-hidden
@@ -28,15 +30,15 @@ export default async function SiteHeader() {
           />
           {site.name}
         </Link>
-        <div className="flex items-center gap-5 sm:gap-7">
-          <nav aria-label={t.main} className="flex gap-5 text-[15px] text-ink-soft sm:gap-7">
+        <div className="flex items-center gap-5 lg:gap-7">
+          <nav aria-label={t.main} className="flex gap-5 text-[15px] whitespace-nowrap text-ink-soft lg:gap-7">
             {links.map((l, i) => (
               <Link
                 key={l.href}
                 href={localePath(lang, l.href)}
-                // On a phone only the first link fits; Home links to the others (sections and About).
-                // The last one (About) waits for a wider screen, so the Spanish labels never overflow.
-                className={`hover:text-ink ${i === links.length - 1 ? "hidden md:inline" : i > 0 ? "hidden sm:inline" : ""}`}
+                // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
+                // phone = Risks; sm = + Emerging, Companies; md = + How it works; lg = + About.
+                className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}
               </Link>
