@@ -963,3 +963,12 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Scale 30 → 100 companies (decision 004, stage 1).
 2. Human labels for the 50-paragraph test set.
+
+### Session 21: scale to 100 started + sector treemap (2026-11-19)
+- `label_all.py --group <name>`; labelling of the 34 `ai-hardware` companies (new + changed, 1,043 paragraphs) is running. Google gave many 503/504 errors today; the retries handle them. ETN checked by hand: OK to load.
+- Website texts no longer say "30 companies" (EN + ES), so they stay true when the database grows.
+- **New on `/sectors`: "Every company, by sector"**, a treemap idea from the owner's reference images. One tile = one company, box size = companies in the sector, colour = how many of the 17 risks it added new text about. "Colour by" one risk: added new text / mentions it / not mentioned. Client component (`components/SectorTreemap.tsx`, logic in `lib/treemap.ts`), so the page stays pre-built. Checked in the browser pane (EN, ES, 375 / 800 px, no sideways page scroll). Not pushed.
+
+### What comes next
+1. Finish labelling the AI hardware group, then load each company into Supabase.
+2. Then the `large` group, and stage 2 (lighter website queries) soon after.

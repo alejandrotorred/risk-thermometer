@@ -49,7 +49,7 @@ export function sectorMatrix(grid: TopicGrid): SectorMatrix {
   return { sectors, topics, cells };
 }
 
-/** One "stands out" finding: a sector far hotter on a risk than the 30 companies overall. */
+/** One "stands out" finding: a sector far hotter on a risk than all companies overall. */
 export type Standout = { sector: SectorCol; slug: string; name: string; cell: SectorCell; overall: number };
 
 /**

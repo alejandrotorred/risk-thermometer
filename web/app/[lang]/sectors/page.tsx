@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
+import SectorTreemap from "@/components/SectorTreemap";
 import { getTopicGrid } from "@/lib/data";
 import { heatOf, LEGEND, tileStyle } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
@@ -23,6 +24,7 @@ export default async function SectorsPage() {
   const top = standouts(m);
   const nameOf = new Map(grid.companies.map((c) => [c.ticker, c.name]));
   const risk = (slug: string, name: string) => topicName(lang, slug, name);
+  const sizes = m.sectors.filter((s) => s.key !== OTHER).map((s) => s.tickers.length);
 
   return (
     <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-12 px-4 pt-14 pb-20 sm:px-6">
@@ -91,6 +93,25 @@ export default async function SectorsPage() {
           </ul>
         </section>
       )}
+
+      <section aria-labelledby="companies-title" id="companies" className="flex scroll-mt-20 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="companies-title" className="text-[clamp(32px,5vw,48px)] leading-none">
+            {t.treeTitle}
+          </h2>
+          <p className="max-w-[62ch] text-ink-soft">{t.treeText(m.topics.length)}</p>
+        </div>
+        <SectorTreemap
+          lang={lang}
+          data={{
+            companies: grid.companies,
+            // hottest first, already in this language
+            topics: m.topics.map((x) => ({ slug: x.slug, name: risk(x.slug, x.name) })),
+            added: grid.added,
+            mentions: grid.mentions,
+          }}
+        />
+      </section>
 
       <section aria-labelledby="map" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
@@ -186,7 +207,7 @@ export default async function SectorsPage() {
       </section>
 
       <div className="flex flex-col gap-4">
-        <p className="max-w-[70ch] border-l-2 border-line pl-3 text-sm text-ink-soft">{t.method(MIN_SECTOR_SIZE)}</p>
+        <p className="max-w-[70ch] border-l-2 border-line pl-3 text-sm text-ink-soft">{t.method(MIN_SECTOR_SIZE, Math.min(...sizes), Math.max(...sizes))}</p>
         <ProgressNote labelled={grid.labelled} total={grid.total} />
       </div>
     </main>

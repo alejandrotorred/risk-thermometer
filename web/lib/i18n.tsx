@@ -339,10 +339,24 @@ const en = {
     cell: (sector: string, risk: string, n: number, size: number) =>
       `${sector}, ${risk}: ${n} of ${size} companies added new text.`,
     scroll: "Scroll sideways to see every sector.",
-    method: (min: number) => (
+    treeTitle: "Every company, by sector",
+    treeText: (k: number) =>
+      `One tile is one company, so a bigger box is a sector with more companies. The colour shows how many of the ${k} risks a company added new text about this year. Pick a risk to see who added text about it. Click a tile to open the company.`,
+    lensLabel: "Colour by",
+    lensAll: "All risks",
+    boxAll: (avg: number, n: number) => `${n} · avg ${avg} risks`,
+    boxRisk: (added: number, n: number) => `${added} of ${n} added`,
+    tileAll: (name: string, n: number, k: number) => `${name}: added new text about ${n} of ${k} risks this year.`,
+    tileRisk: (name: string, risk: string, s: "added" | "mentions" | "none") =>
+      s === "added" ? `${name} added new text about ${risk} this year.`
+      : s === "mentions" ? `${name} mentions ${risk}, but added nothing new this year.`
+      : `${name} does not mention ${risk} in the paragraphs read so far.`,
+    stateShort: { added: "new", mentions: "same", none: "—" },
+    stateLong: { added: "Added new text this year", mentions: "Mentions it, nothing new", none: "Not mentioned" },
+    method: (min: number, lo: number, hi: number) => (
       <>
-        {b("Read with care.")} Each sector has only 2 to 5 companies here, so one company moves a square a
-        lot. Sectors with fewer than {min} companies are grouped as “Other sectors”. Labels come from an AI
+        {b("Read with care.")} Each sector has only {lo} to {hi} companies here, so one company can move a
+        square a lot. Sectors with fewer than {min} companies are grouped as “Other sectors”. Labels come from an AI
         model (see Methodology), and the count only includes paragraphs it has read so far.
       </>
     ),
@@ -1046,10 +1060,24 @@ const es: Dict = {
     cell: (sector: string, risk: string, n: number, size: number) =>
       `${sector}, ${risk}: ${n} de ${size} empresas agregaron texto nuevo.`,
     scroll: "Desliza hacia el costado para ver todos los sectores.",
-    method: (min: number) => (
+    treeTitle: "Todas las empresas, por sector",
+    treeText: (k: number) =>
+      `Cada recuadro es una empresa, así que una caja más grande es un sector con más empresas. El color muestra sobre cuántos de los ${k} riesgos agregó texto nuevo la empresa este año. Elige un riesgo para ver quién escribió sobre él. Haz clic en un recuadro para abrir la empresa.`,
+    lensLabel: "Colorear por",
+    lensAll: "Todos los riesgos",
+    boxAll: (avg: number, n: number) => `${n} · prom. ${avg} riesgos`,
+    boxRisk: (added: number, n: number) => `${added} de ${n} agregaron`,
+    tileAll: (name: string, n: number, k: number) => `${name}: agregó texto nuevo sobre ${n} de ${k} riesgos este año.`,
+    tileRisk: (name: string, risk: string, s: "added" | "mentions" | "none") =>
+      s === "added" ? `${name} agregó texto nuevo sobre ${risk} este año.`
+      : s === "mentions" ? `${name} menciona ${risk}, pero no agregó nada nuevo este año.`
+      : `${name} no menciona ${risk} en los párrafos leídos hasta ahora.`,
+    stateShort: { added: "nuevo", mentions: "igual", none: "—" },
+    stateLong: { added: "Agregó texto nuevo este año", mentions: "Lo menciona, nada nuevo", none: "No lo menciona" },
+    method: (min: number, lo: number, hi: number) => (
       <>
-        {b("Léelo con cuidado.")} Cada sector tiene solo de 2 a 5 empresas aquí, así que una sola empresa
-        mueve mucho un cuadro. Los sectores con menos de {min} empresas se agrupan como «Otros sectores».
+        {b("Léelo con cuidado.")} Cada sector tiene solo de {lo} a {hi} empresas aquí, así que una sola
+        empresa puede mover mucho un cuadro. Los sectores con menos de {min} empresas se agrupan como «Otros sectores».
         Las etiquetas vienen de un modelo de IA (ver Metodología), y el conteo solo incluye los párrafos
         que ya leyó.
       </>
