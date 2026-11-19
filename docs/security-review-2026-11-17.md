@@ -67,10 +67,12 @@ The website only reads, so nothing breaks. The Python loader uses the `postgres`
 
 **G. Before making the repository public:** history is clean today (check 1). Run the same search again just before, and add a short `SECURITY.md` ("how to report a problem").
 
+> **✅ Done 2026-11-19:** history searched again (101 commits): no keys, tokens, JWTs or database passwords; the email appears only as the commit author. `SECURITY.md` added.
+
 **H. Gemini key safety.** Keep billing **off** on the Google project, so a leaked key can only use up the free quota, never cost money. In Google AI Studio, the key can be limited to the Gemini API only.
 
 **I. Small items.**
-- `compare.py` downloads its model from Hugging Face each time it isn't cached ("unauthenticated requests" warning). Pin the model version (`revision=`), so a changed model can't silently change our results.
+- `compare.py` downloads its model from Hugging Face each time it isn't cached ("unauthenticated requests" warning). Pin the model version (`revision=`), so a changed model can't silently change our results. **✅ Done 2026-11-19** (`MODEL_REVISION` in `compare.py`, the version all results used).
 - Links to the SEC come from our own database. If we ever accept data from elsewhere, check that each link starts with `https://www.sec.gov/` before showing it.
 
 ## For the S&P 500 scale-up (decision 004)

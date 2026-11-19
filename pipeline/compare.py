@@ -53,6 +53,9 @@ EMB_CHANGED = 0.70
 COVER = 0.88
 CHUNK_CHARS = 800   # safely under the model's ~256-token limit
 MODEL_NAME = "all-MiniLM-L6-v2"
+# The exact model version (a commit on Hugging Face), so an update there can never
+# silently change our comparisons. This is the version every result so far used.
+MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 
 RAW_DIR = Path("data/raw")
 OUT_DIR = Path("data/processed")
@@ -65,7 +68,7 @@ def get_model():
     global _model
     if _model is None:
         from sentence_transformers import SentenceTransformer
-        _model = SentenceTransformer(MODEL_NAME, device="cpu")
+        _model = SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION, device="cpu")
     return _model
 
 
