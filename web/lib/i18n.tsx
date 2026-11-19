@@ -56,7 +56,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // ---------------------------------------------------------------------------
 const en = {
   meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", alerts: "Alerts", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -1070,6 +1070,8 @@ const es: Dict = {
   },
   nav: {
     main: "Principal",
+    menu: "Menú",
+    closeMenu: "Cerrar menú",
     alerts: "Alertas",
     risks: "Riesgos",
     emerging: "Emergentes",

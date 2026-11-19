@@ -67,7 +67,7 @@ export default async function SupplyChainPage() {
   return (
     <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-12 px-4 pt-10 pb-20 sm:px-6">
       <header className="flex flex-col gap-5">
-        <Link href={localePath(lang, "/topics")} className="w-fit text-sm text-ink-soft hover:text-ink">
+        <Link href={localePath(lang, "/topics")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
           <span aria-hidden>← </span>{t.back}
         </Link>
         <span

@@ -6,6 +6,7 @@ import AlertBell from "@/components/alerts/AlertBell";
 import { getAlerts } from "@/lib/data";
 import site from "@/site.config.json";
 import LanguageSwitch from "@/components/LanguageSwitch";
+import MobileMenu from "@/components/MobileMenu";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import type { Locale } from "@/lib/i18n";
@@ -19,7 +20,7 @@ async function HeaderBell({ lang }: { lang: Locale }) {
   return <AlertBell lang={lang} alerts={alerts} />;
 }
 
-const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
+const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
@@ -36,7 +37,7 @@ export default async function SiteHeader() {
   ];
 
   return (
-    <header className="border-b border-line">
+    <header className="relative border-b border-line">
       <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={localePath(lang, "/")} className="flex shrink-0 items-center gap-2.5 font-semibold whitespace-nowrap">
           {/* A tiny thermometer: the heat scale from cold (bottom) to very hot (top). */}
@@ -53,7 +54,7 @@ export default async function SiteHeader() {
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = Risks; sm = + Emerging, Compare; md = + Trends; lg = + Sectors, Companies; xl = + How it works, About.
+                // phone = only the menu; sm = + Risks, Emerging, Compare; md = + Trends; lg = + Sectors, Companies; xl = + How it works, About.
                 className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}
@@ -64,6 +65,16 @@ export default async function SiteHeader() {
             <HeaderBell lang={lang} />
           </Suspense>
           <LanguageSwitch label={t.language} current={lang} />
+          {/* Below xl some links are hidden in the bar: the menu lists every page (also Alerts). */}
+          <MobileMenu
+            label={t.menu}
+            close={t.closeMenu}
+            links={[...links, { href: "/alerts", label: t.alerts }].map((l) => ({
+              href: localePath(lang, l.href),
+              path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
+              label: l.label,
+            }))}
+          />
         </div>
       </div>
     </header>

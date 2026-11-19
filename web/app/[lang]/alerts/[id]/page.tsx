@@ -31,7 +31,7 @@ export default async function AlertPage({ params }: PageProps<"/[lang]/alerts/[i
   const t = dict(lang).alerts;
   return (
     <main className="mx-auto flex w-full max-w-[820px] flex-col gap-10 px-4 pt-10 pb-24 sm:px-6">
-      <Link href={localePath(lang, "/alerts")} className="-mb-4 text-sm text-ink-soft hover:text-ink">
+      <Link href={localePath(lang, "/alerts")} className="-mt-3 -mb-7 w-fit py-3 text-sm text-ink-soft hover:text-ink">
         ← {t.detail.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">…</p>}>

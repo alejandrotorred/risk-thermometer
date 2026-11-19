@@ -38,7 +38,7 @@ export default async function PairPage({ params }: PageProps<"/[lang]/compare/[p
   const t = dict(lang).compare;
   return (
     <main className="mx-auto flex w-full max-w-[1080px] flex-col gap-12 px-4 pt-10 pb-24 sm:px-6">
-      <Link href={localePath(lang, "/compare")} className="-mb-6 text-sm text-ink-soft hover:text-ink">
+      <Link href={localePath(lang, "/compare")} className="-mt-3 -mb-9 w-fit py-3 text-sm text-ink-soft hover:text-ink">
         {t.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">{dict(lang).company.loading}</p>}>

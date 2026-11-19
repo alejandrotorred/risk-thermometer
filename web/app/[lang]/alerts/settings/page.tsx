@@ -17,7 +17,7 @@ export default async function AlertSettingsPage() {
   const topics = Object.entries(names).filter(([slug]) => slug !== "other").map(([slug, name]) => ({ slug, name }));
   return (
     <main className="mx-auto flex w-full max-w-[820px] flex-col gap-10 px-4 pt-10 pb-24 sm:px-6">
-      <Link href={localePath(lang, "/alerts")} className="-mb-4 text-sm text-ink-soft hover:text-ink">← {s.back}</Link>
+      <Link href={localePath(lang, "/alerts")} className="-mt-3 -mb-7 w-fit py-3 text-sm text-ink-soft hover:text-ink">← {s.back}</Link>
       <header className="flex flex-col gap-3">
         <h1 className="font-condensed text-[clamp(40px,7vw,72px)] leading-[0.9] tracking-[-0.02em]">{s.h1}</h1>
         <p className="text-lg text-ink-soft">{s.intro}</p>

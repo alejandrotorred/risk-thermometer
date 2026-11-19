@@ -1017,3 +1017,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Push (workflows + website).
 2. Phase 0 labelling: more labelled report pairs = more new-risk and sector alerts.
 3. Email summaries need optional accounts + an email provider (owner decides).
+
+### Session 25b: phone check (2026-11-19)
+- Audited every page at 375 px (EN + ES): no page scrolls sideways. Two problems fixed:
+  - **Phone menu** (`components/MobileMenu.tsx`): below the widest screens a menu button lists every page in big rows (current page highlighted; closes on tap, Escape or page change). Before, a phone header showed only "Risks", and other pages were only reachable from the footer.
+  - **Back links** ("← All companies" and 4 others) are now 44 px tall to tap, with no change to the layout.
+- Also: the Smart Alerts steps ran for real in both GitHub workflows (0 new, no duplicates), and `alert_runs.error` is hidden from visitors (security review).
