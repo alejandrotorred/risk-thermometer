@@ -38,6 +38,13 @@ class LLMQuotaError(RuntimeError):
     """
 
 
+class LLMBusyError(LLMQuotaError):
+    """Google is still overloaded or failing (500/503/504) after all retries.
+
+    A kind of LLMQuotaError, so every caller already stops cleanly and can try again later.
+    """
+
+
 def _get_client() -> genai.Client:
     global _client
     if _client is None:
@@ -84,6 +91,8 @@ def ask_json(prompt: str, system: str = "") -> dict:
                 time.sleep(wait)
             elif e.code == 429:
                 raise LLMQuotaError(f"rate limit still reached after {MAX_ATTEMPTS} tries: {e}") from e
+            elif e.code in (500, 503, 504):
+                raise LLMBusyError(f"Google still busy after {MAX_ATTEMPTS} tries: {e}") from e
             else:
                 raise
 
