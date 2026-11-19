@@ -934,3 +934,15 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Push to make it live, then LinkedIn post #3 can use the "agentic AI 2 → 7" finding.
 2. Next feature: Sectors heatmap + better Home, or company comparison.
+
+### Session 19: Sectors heatmap + Home summary (2026-11-19)
+- **New page `/sectors`** (EN + ES): heatmap of 17 risks × sectors. Each square = companies in the sector that added new text about the risk / companies in the sector, coloured with the site's heat scale. Sectors with 1 company (Materials, Utilities, Real estate) are grouped as "Other sectors". Logic in `web/lib/sectors.ts`.
+- "What stands out": the 3 biggest gaps between one sector and all companies (needs 2+ companies). Today: Financials on workers and talent (2 of 3 vs 13% overall).
+- **Home:** new "Today's reading" row with 4 cards (hottest risk, fastest rising theme, sector that stands out, risk events in the last 7 days), each linking to its page. Rising-theme rule moved to `lib/data.ts` (`risingThemes`) so Home and Emerging use the same one.
+- Header link "Sectors" (About + How it works now from lg), footer link, sitemap entry.
+- Checked in the browser pane (EN, ES, 375 / 768 / 1024 px, no sideways page scroll), type check and lint pass. Not pushed.
+- LinkedIn posts paused (no engagement so far): build value first.
+
+### What comes next
+1. Push to make it live.
+2. Nightly 10-K pipeline (GitHub Actions) or README with architecture diagram.

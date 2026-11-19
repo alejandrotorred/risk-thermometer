@@ -579,6 +579,16 @@ export async function getEmerging(): Promise<{ themes: ThemeTrend[]; companies: 
   return { themes, companies: side.size / 2 };
 }
 
+/** Change in mentions, in %. A theme that starts from 0 counts as a big rise. */
+export const pctOf = (t: ThemeTrend) => (t.before ? Math.round((t.after / t.before - 1) * 100) : t.after ? 999 : 0);
+const gained = (t: ThemeTrend) => t.cosAfter.length - t.cosBefore.length;
+
+/** Rising themes, decided by the live numbers (10% = more than noise), never by hand. Best first. */
+export const risingThemes = (themes: ThemeTrend[]) =>
+  themes
+    .filter((x) => pctOf(x) >= 10 && gained(x) >= 0)
+    .toSorted((a, b) => b.newCos.length - a.newCos.length || gained(b) - gained(a) || pctOf(b) - pctOf(a));
+
 // ---- Live 8-K risk events (decision 005) ----
 
 export type RiskEvent = {

@@ -45,8 +45,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", about: "About", method: "Methodology" },
-  nav: { main: "Main", risks: "Risks", emerging: "Emerging", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", about: "About", method: "Methodology" },
+  nav: { main: "Main", risks: "Risks", emerging: "Emerging", sectors: "Sectors", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -315,6 +315,50 @@ const en = {
         company can move a number a lot.
       </>
     ),
+  },
+  sectorsPage: {
+    h1: "Risks by sector",
+    other: "Other sectors",
+    takeaway: (sector: string, risk: string, n: number, size: number, overall: number) => (
+      <>
+        {sector} stands out on {risk}: {num(`${n} of ${size}`)} companies added new text about it,
+        against {num(`${overall}%`)} of all companies.
+      </>
+    ),
+    intro: (total: number) =>
+      `Different industries worry about different things. Each square shows how many companies in a sector added a new paragraph about a risk in their latest annual report (10‑K). ${total} companies, grouped by sector.`,
+    standoutTitle: "What stands out",
+    standoutText: "The biggest gaps between one sector and all companies.",
+    standout: (n: number, size: number, overall: number) =>
+      `${n} of ${size} companies added new text, against ${overall}% of all companies.`,
+    mapTitle: "The full map",
+    mapText: "Rows are risks, hottest first. Each square: companies that added new text / companies in the sector.",
+    risk: "Risk",
+    all: "All",
+    companies: (n: number) => (n === 1 ? "1 company" : `${n} companies`),
+    cell: (sector: string, risk: string, n: number, size: number) =>
+      `${sector}, ${risk}: ${n} of ${size} companies added new text.`,
+    scroll: "Scroll sideways to see every sector.",
+    method: (min: number) => (
+      <>
+        {b("Read with care.")} Each sector has only 2 to 5 companies here, so one company moves a square a
+        lot. Sectors with fewer than {min} companies are grouped as “Other sectors”. Labels come from an AI
+        model (see Methodology), and the count only includes paragraphs it has read so far.
+      </>
+    ),
+  },
+  summary: {
+    title: "Today’s reading",
+    hottest: "Hottest risk",
+    hottestText: (n: number, total: number) => `${n} of ${total} companies added new text about it this year.`,
+    rising: "Fastest rising",
+    risingText: (before: number, after: number) => `From ${before} to ${after} companies in one year.`,
+    sector: "Sector that stands out",
+    sectorText: (risk: string, n: number, size: number) => `${risk}: ${n} of ${size} companies added new text.`,
+    events: "Risk events, last 7 days",
+    eventsText: (ours: number) =>
+      ours === 0 ? "From all US public companies. None from our list." : `From all US public companies. ${ours} from our list.`,
+    eventsUnit: "events",
   },
   notFound: {
     title: "Page not found",
@@ -649,6 +693,7 @@ const es: Dict = {
     risks: "Riesgos",
     supply: "Cadena de suministro",
     emerging: "Riesgos emergentes",
+    sectors: "Riesgos por sector",
     about: "Acerca de",
     method: "Metodología",
   },
@@ -656,6 +701,7 @@ const es: Dict = {
     main: "Principal",
     risks: "Riesgos",
     emerging: "Emergentes",
+    sectors: "Sectores",
     companies: "Empresas",
     how: "Cómo funciona",
     about: "Acerca de",
@@ -976,6 +1022,53 @@ const es: Dict = {
         sido la primera de todas. Con {num(total)} empresas, una sola empresa puede mover mucho un número.
       </>
     ),
+  },
+  sectorsPage: {
+    h1: "Riesgos por sector",
+    other: "Otros sectores",
+    takeaway: (sector: string, risk: string, n: number, size: number, overall: number) => (
+      <>
+        {sector} se destaca en {risk}: {num(`${n} de ${size}`)} empresas agregaron texto nuevo sobre el
+        tema, frente al {num(`${overall}%`)} de todas las empresas.
+      </>
+    ),
+    intro: (total: number) =>
+      `Cada industria se preocupa por cosas distintas. Cada cuadro muestra cuántas empresas de un sector agregaron un párrafo nuevo sobre un riesgo en su último informe anual (10‑K). ${total} empresas, agrupadas por sector.`,
+    standoutTitle: "Lo que se destaca",
+    standoutText: "Las mayores diferencias entre un sector y todas las empresas.",
+    standout: (n: number, size: number, overall: number) =>
+      `${n} de ${size} empresas agregaron texto nuevo, frente al ${overall}% de todas las empresas.`,
+    mapTitle: "El mapa completo",
+    mapText: "Las filas son riesgos, los más calientes primero. Cada cuadro: empresas que agregaron texto nuevo / empresas del sector.",
+    risk: "Riesgo",
+    all: "Todas",
+    companies: (n: number) => (n === 1 ? "1 empresa" : `${n} empresas`),
+    cell: (sector: string, risk: string, n: number, size: number) =>
+      `${sector}, ${risk}: ${n} de ${size} empresas agregaron texto nuevo.`,
+    scroll: "Desliza hacia el costado para ver todos los sectores.",
+    method: (min: number) => (
+      <>
+        {b("Léelo con cuidado.")} Cada sector tiene solo de 2 a 5 empresas aquí, así que una sola empresa
+        mueve mucho un cuadro. Los sectores con menos de {min} empresas se agrupan como «Otros sectores».
+        Las etiquetas vienen de un modelo de IA (ver Metodología), y el conteo solo incluye los párrafos
+        que ya leyó.
+      </>
+    ),
+  },
+  summary: {
+    title: "La lectura de hoy",
+    hottest: "Riesgo más caliente",
+    hottestText: (n: number, total: number) => `${n} de ${total} empresas agregaron texto nuevo sobre el tema este año.`,
+    rising: "El que más sube",
+    risingText: (before: number, after: number) => `De ${before} a ${after} empresas en un año.`,
+    sector: "Sector que se destaca",
+    sectorText: (risk: string, n: number, size: number) => `${risk}: ${n} de ${size} empresas agregaron texto nuevo.`,
+    events: "Eventos de riesgo, últimos 7 días",
+    eventsText: (ours: number) =>
+      ours === 0
+        ? "De todas las empresas públicas de EE. UU. Ninguno de nuestra lista."
+        : `De todas las empresas públicas de EE. UU. ${ours} de nuestra lista.`,
+    eventsUnit: "eventos",
   },
   notFound: {
     title: "Página no encontrada",

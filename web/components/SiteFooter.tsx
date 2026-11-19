@@ -9,8 +9,9 @@ export default async function SiteFooter() {
   const lang = await getLang();
   const t = dict(lang).footer;
   const links = [
-    // On a phone the header shows only "Risks", so the newest page is linked here too.
+    // On a phone the header shows only "Risks", so the newest pages are linked here too.
     { href: "/emerging", label: dict(lang).nav.emerging },
+    { href: "/sectors", label: dict(lang).nav.sectors },
     { href: "/methodology", label: t.method },
     { href: "/about", label: t.about },
     { href: "/privacy", label: t.privacy },

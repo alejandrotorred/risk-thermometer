@@ -1,16 +1,66 @@
-// The Home page: /. The thermal grid is the hero; then the live 8-K risk events; then how a
-// reading is made; then every company.
+// The Home page: /. Today's reading (4 headline numbers, each linking to its page); the
+// thermal grid; then the live 8-K risk events; then how a reading is made; then every company.
 import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
 import EventFeed from "@/components/EventFeed";
 import ProgressNote from "@/components/ProgressNote";
-import { getEventFeed, getTopicGrid, type Company } from "@/lib/data";
-import { dict, localePath, sectorName } from "@/lib/i18n";
+import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
+import { EMERGING_THEMES } from "@/lib/emerging-themes";
+import { heatOf } from "@/lib/heat";
+import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
-  const [grid, feed, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getLang()]);
+  const [grid, feed, emerging, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getEmerging(), getLang()]);
   const t = dict(lang).home;
+  const s = dict(lang).summary;
+  const total = grid.companies.length;
+
+  // Today's reading: every number comes from the same functions as its own page.
+  const addedN = (slug: string) => grid.added[slug]?.length ?? 0;
+  const hottest = grid.topics.toSorted((a, b) => addedN(b.slug) - addedN(a.slug))[0];
+  const rising = risingThemes(emerging.themes)[0];
+  const standout = standouts(sectorMatrix(grid), 1)[0];
+  const since = feed.days[Math.min(6, feed.days.length - 1)]?.day; // the 7 latest days we checked
+  const recent = since ? feed.events.filter((e) => e.filed >= since) : [];
+  const cards: Card[] = [];
+  if (hottest)
+    cards.push({
+      label: s.hottest,
+      value: `${addedN(hottest.slug)}/${total}`,
+      step: heatOf((addedN(hottest.slug) / total) * 100).step,
+      name: topicName(lang, hottest.slug, hottest.name),
+      text: s.hottestText(addedN(hottest.slug), total),
+      href: "/topics",
+    });
+  if (rising)
+    cards.push({
+      label: s.rising,
+      value: `${rising.cosBefore.length} → ${rising.cosAfter.length}`,
+      step: 4,
+      name: EMERGING_THEMES.find((x) => x.key === rising.key)!.copy[lang].name,
+      text: s.risingText(rising.cosBefore.length, rising.cosAfter.length),
+      href: "/emerging",
+    });
+  if (standout)
+    cards.push({
+      label: s.sector,
+      value: colName(lang, standout.sector),
+      step: heatOf(standout.cell.share).step,
+      text: s.sectorText(topicName(lang, standout.slug, standout.name), standout.cell.added.length, standout.sector.tickers.length),
+      href: "/sectors",
+      small: true,
+    });
+  if (since)
+    cards.push({
+      label: s.events,
+      value: `${recent.length}`,
+      unit: s.eventsUnit,
+      step: 3,
+      text: s.eventsText(recent.filter((e) => e.ticker).length),
+      href: "/#events",
+    });
   // A real sequence (it is the pipeline), so numbering the steps is honest here.
   const STEPS = t.steps;
 
@@ -36,6 +86,8 @@ export default async function Home() {
           </Link>
         </div>
       </section>
+
+      {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
 
       <CompanyGrid {...grid} lang={lang} />
       <div className="mt-6">
@@ -91,5 +143,45 @@ export default async function Home() {
         </div>
       </section>
     </main>
+  );
+}
+
+type Card = { label: string; value: string; unit?: string; step: number; name?: string; text: string; href: string; small?: boolean };
+
+/** Four headline numbers, each a link to the page that explains it. */
+function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; lang: Locale }) {
+  return (
+    <section aria-labelledby="today" className="mb-10 flex flex-col gap-3">
+      <h2 id="today" className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
+        {title}
+      </h2>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((c) => (
+          <li key={c.href}>
+            <Link
+              href={localePath(lang, c.href)}
+              className="group flex h-full flex-col gap-2 rounded-2xl border border-line bg-panel p-4 transition-colors hover:border-ink-soft"
+            >
+              <span className="flex items-center gap-2 text-sm text-ink-soft">
+                <span aria-hidden className="size-2 rounded-full" style={{ background: `var(--heat-${c.step})` }} />
+                {c.label}
+              </span>
+              <span
+                className={`font-display leading-none font-bold tracking-tight tabular-nums ${c.small ? "text-[28px]" : "text-[40px]"}`}
+                style={{ color: `var(--heat-${c.step})` }}
+              >
+                {c.value}
+                {c.unit && <span className="ml-1.5 text-base font-normal text-ink-soft">{c.unit}</span>}
+              </span>
+              {c.name && <span className="font-semibold">{c.name}</span>}
+              <span className="text-sm text-ink-soft">{c.text}</span>
+              <span aria-hidden className="mt-auto pt-1 text-sm text-ink-soft group-hover:text-ink">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

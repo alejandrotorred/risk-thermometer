@@ -6,7 +6,7 @@ import LanguageSwitch from "@/components/LanguageSwitch";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline"];
+const SHOW_FROM = ["", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
@@ -14,6 +14,7 @@ export default async function SiteHeader() {
   const links = [
     { href: "/topics", label: t.risks },
     { href: "/emerging", label: t.emerging },
+    { href: "/sectors", label: t.sectors },
     { href: "/#companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
@@ -37,7 +38,7 @@ export default async function SiteHeader() {
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = Risks; sm = + Emerging, Companies; md = + How it works; lg = + About.
+                // phone = Risks; sm = + Emerging, Sectors; md = + Companies; lg = + How it works, About.
                 className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}

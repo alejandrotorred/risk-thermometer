@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Quote } from "@/components/ThemeQuotes";
-import { getCompanies, getEmerging, type ThemeTrend } from "@/lib/data";
+import { getCompanies, getEmerging, pctOf, risingThemes, type ThemeTrend } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { dict, localePath, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -14,9 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).meta.emerging };
 }
 
-/** Change in mentions, in %. A theme that starts from 0 counts as a big rise. */
-const pctOf = (t: ThemeTrend) => (t.before ? Math.round((t.after / t.before - 1) * 100) : t.after ? 999 : 0);
-const gained = (t: ThemeTrend) => t.cosAfter.length - t.cosBefore.length;
 
 /**
  * Some 10-K paragraphs are 400 words long. Keep the sentence with the first match, plus the
@@ -42,9 +39,7 @@ export default async function EmergingPage() {
   const copyOf = (key: string) => EMERGING_THEMES.find((x) => x.key === key)!;
 
   // Rising / fading is decided by the live numbers (10% = more than noise), never by hand.
-  const rising = themes
-    .filter((x) => pctOf(x) >= 10 && gained(x) >= 0)
-    .toSorted((a, b) => b.newCos.length - a.newCos.length || gained(b) - gained(a) || pctOf(b) - pctOf(a));
+  const rising = risingThemes(themes);
   const fading = themes.filter((x) => pctOf(x) <= -10).toSorted((a, b) => pctOf(a) - pctOf(b));
   const top = rising[0];
 
