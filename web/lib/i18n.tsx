@@ -56,7 +56,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // ---------------------------------------------------------------------------
 const en = {
   meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", search: "Search the filings", countries: "Countries", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", search: "Search the filings", analyst: "AI Risk Analyst", countries: "Countries", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -990,6 +990,7 @@ const en = {
       ["No cookies.", "Only if you use Alerts or My portfolio: your watchlist, read marks and portfolios are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page and the portfolio page."],
       ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
       ["Private search.", "When you search the filings, a small AI model in your browser turns your question into numbers. Only the numbers reach our server, never your words, and they are not stored. The model is downloaded from this site, not from another company."],
+      ["AI Risk Analyst.", "If you use the AI Risk Analyst, your question is sent to our server and to Google's Gemini AI to write the answer. On Gemini's free plan Google may use it to improve its products, so don't type personal information. We do not store or log questions. To limit use of the free AI plan we keep, for up to 2 days, a scrambled code made from your IP address and the date (not the IP itself). Your conversation stays in your browser; “New investigation” deletes it. If you choose “Use my portfolio”, only the tickers are sent, never amounts."],
       ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
       ["No selling.", "We have no data about you to sell or share."],
     ] as [string, string][],
@@ -1076,6 +1077,7 @@ const es: Dict = {
     alerts: "Alertas",
     portfolio: "Mi cartera",
     search: "Buscar en los informes",
+    analyst: "Analista con IA",
     countries: "Países",
     risks: "Riesgos",
     emerging: "Emergentes",
@@ -2067,6 +2069,7 @@ const es: Dict = {
     shortTitle: "En pocas palabras",
     short: [
       ["Búsqueda privada.", "Cuando buscas en los informes, un pequeño modelo de IA en tu navegador convierte tu pregunta en números. A nuestro servidor solo llegan los números, nunca tus palabras, y no se guardan. El modelo se descarga de este sitio, no de otra empresa."],
+      ["Analista de riesgos con IA.", "Si usas el analista con IA, tu pregunta se envía a nuestro servidor y a la IA Gemini de Google para escribir la respuesta. En el plan gratuito de Gemini, Google puede usarla para mejorar sus productos, así que no escribas datos personales. No guardamos ni registramos las preguntas. Para limitar el uso del plan gratuito de IA guardamos, hasta 2 días, un código cifrado hecho con tu dirección IP y la fecha (no la IP en sí). Tu conversación se queda en tu navegador; “Nueva investigación” la borra. Si eliges “Usar mi cartera”, solo se envían los tickers, nunca los montos."],
       ["Sin cookies.", "Solo si usas las Alertas o Mi cartera: tu lista de seguimiento, lo que marcaste como leído y tus carteras se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas y en la página de la cartera."],
       ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],

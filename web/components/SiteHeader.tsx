@@ -1,6 +1,6 @@
 // [CODE] The bar at the top of every page: the name (from site.config.json), the main
 // links, the alerts bell and the language switch (English / Español).
-import { BriefcaseBusiness, Search } from "lucide-react";
+import { BotMessageSquare, BriefcaseBusiness, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import AlertBell from "@/components/alerts/AlertBell";
@@ -21,7 +21,7 @@ async function HeaderBell({ lang }: { lang: Locale }) {
   return <AlertBell lang={lang} alerts={alerts} />;
 }
 
-const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden 2xl:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
+const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden 2xl:inline", "hidden xl:inline", "hidden 2xl:inline", "hidden 2xl:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
@@ -49,21 +49,22 @@ export default async function SiteHeader() {
           />
           {site.name}
         </Link>
-        <div className="flex items-center gap-3 sm:gap-5 lg:gap-7">
-          <nav aria-label={t.main} className="flex gap-5 text-[15px] whitespace-nowrap text-ink-soft lg:gap-7">
+        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 2xl:gap-5">
+          <nav aria-label={t.main} className="flex gap-4 text-[15px] whitespace-nowrap text-ink-soft lg:gap-5">
             {links.map((l, i) => (
               <Link
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = only the menu; sm = + Risks, Emerging, Compare; md = + Trends; lg = + Sectors, Companies; xl = + How it works, About; 2xl = + Countries.
+                // phone = only the menu; sm = + Risks, Emerging; md = + Compare; lg = + Trends, Sectors; xl = + Companies; 2xl = + Countries, How it works, About.
+                // Checked in English and Spanish at 375, 640, 768, 1024, 1280 and 1536 px (2026-11-20).
                 className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}
               </Link>
             ))}
           </nav>
-          {/* Search and My portfolio: icons next to the bell (from sm up; on phones they are in the menu). */}
+          {/* Search, AI analyst and My portfolio: icons next to the bell (from sm up; on phones they are in the menu). */}
           <Link
             href={localePath(lang, "/search")}
             aria-label={t.search}
@@ -71,6 +72,15 @@ export default async function SiteHeader() {
             className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink sm:grid"
           >
             <Search className="size-4" aria-hidden />
+          </Link>
+          <Link
+            href={localePath(lang, "/analyst")}
+            aria-label={t.analyst}
+            title={t.analyst}
+            // Only from 2xl: below that the bar has no room left, and the menu lists it.
+            className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink 2xl:grid"
+          >
+            <BotMessageSquare className="size-4" aria-hidden />
           </Link>
           <Link
             href={localePath(lang, "/portfolio")}
@@ -88,7 +98,7 @@ export default async function SiteHeader() {
           <MobileMenu
             label={t.menu}
             close={t.closeMenu}
-            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }].map((l) => ({
+            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }].map((l) => ({
               href: localePath(lang, l.href),
               path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
               label: l.label,
