@@ -18,7 +18,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Search by meaning (decision 008): the model (~23 MB) and runtime (~14 MB) skip the
+    // browser's HTTP cache. transformers.js fetches the model twice at once, and on Vercel the
+    // two parallel writes to the same HTTP cache entry failed (net::ERR_CACHE_WRITE_FAILURE).
+    // transformers.js keeps its own copy in the Cache API, so visitors still download it once.
+    const noHttpCache = [{ key: "Cache-Control", value: "no-store" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/models/:path*", headers: noHttpCache },
+      { source: "/ort/:path*", headers: noHttpCache },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,
