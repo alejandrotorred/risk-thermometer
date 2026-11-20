@@ -10,6 +10,7 @@ import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
 import type { UCompany, UFiling, Universe } from "./portfolio";
+import { COUNTRIES, countryStats, type CountryCount, type CountryData, type CountryHit } from "./countries";
 
 // Types = the shape of the data each function returns (like a table's columns).
 export type Company = { ticker: string; name: string; sector: string };
@@ -673,4 +674,65 @@ export async function getPortfolioUniverse(): Promise<Universe> {
     topics: trend.topics,
     emerging: emerging.themes.map((t) => ({ key: t.key, newCos: t.newCos, cosAfter: t.cosAfter })),
   };
+}
+
+// ---- Country risk map (lib/countries.ts, decision 009) ----
+
+export type CountryQuote = { ticker: string; year: number; url: string | null; text: string; status: Status | null };
+
+/**
+ * Which countries the latest 10-Ks name, and how that changed vs the previous 10-K.
+ * [CODE] Word matching in the database, no AI. Supabase stops a visitor's query after 3 s, and
+ * all 38 patterns at once took ~2.7 s (several at the same time timed out). So they go in groups
+ * of COUNTRY_GROUP, ONE query at a time: a few seconds in total, once per hour (cache).
+ */
+const COUNTRY_GROUP = 10;
+
+async function countryGroups() {
+  const out = [];
+  for (let offset = 0; offset < COUNTRIES.length; offset += COUNTRY_GROUP) {
+    const patterns = COUNTRIES.slice(offset, offset + COUNTRY_GROUP).map((c) => c.pattern);
+    const hits = await themeParagraphs(patterns); // one after the other, never in parallel
+    const counts = await themeCounts(patterns, true);
+    out.push({ offset, hits, counts }); // theme numbers start at 1 in each group
+  }
+  return out;
+}
+
+export async function getCountryData(): Promise<CountryData & { quotes: Record<string, CountryQuote> }> {
+  "use cache";
+  cacheLife("hours");
+  const [groups, companies, total, matched] = await Promise.all([countryGroups(), getCompanies(), countLatest(), countWithBothYears()]);
+  const results = groups.map(({ offset, hits, counts }) => {
+      return {
+        hits: hits.map((h): CountryHit => ({
+          country: COUNTRIES[offset + h.theme - 1].key, ticker: h.ticker, status: h.status, nFilings: h.n_filings,
+          topics: h.topics, paragraphId: h.paragraph_id, chars: h.chars,
+        })),
+        counts: counts.map((c): CountryCount => ({
+          country: COUNTRIES[offset + c.theme - 1].key, ticker: c.ticker, rank: c.rank as 1 | 2, mentions: c.mentions,
+        })),
+        raw: hits,
+      };
+  });
+  const sectorOf = Object.fromEntries(companies.map((c) => [c.ticker, c.sector]));
+  const data = countryStats(results.flatMap((r) => r.hits), results.flatMap((r) => r.counts), sectorOf, total, matched);
+
+  // Only now the texts: one quote per country.
+  const raw = new Map(results.flatMap((r) => r.raw).map((h) => [h.paragraph_id, h]));
+  const ids = data.stats.flatMap((s) => (s.quoteId ? [s.quoteId] : []));
+  const text = await textsOf(ids);
+  const quotes: Record<string, CountryQuote> = {};
+  for (const s of data.stats) {
+    const h = s.quoteId ? raw.get(s.quoteId) : undefined;
+    if (h) quotes[s.key] = { ticker: h.ticker, year: h.fiscal_year, url: h.url, text: text.get(h.paragraph_id) ?? "", status: h.status };
+  }
+  return { ...data, quotes };
+}
+
+/** How many companies have a latest 10-K (the base for "% of companies"). */
+async function countLatest(): Promise<number> {
+  const { count, error } = await db.from("filing_rank").select("filing_id", { count: "exact", head: true }).eq("rank", 1);
+  if (error) throw new Error(`countLatest: ${error.message}`);
+  return count ?? 0;
 }

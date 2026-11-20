@@ -29,7 +29,7 @@ export default function MobileMenu({ links, label, close }: Props) {
   }, [open]);
 
   return (
-    <div className="xl:hidden">
+    <div className="2xl:hidden">
       <button
         type="button"
         aria-expanded={open}

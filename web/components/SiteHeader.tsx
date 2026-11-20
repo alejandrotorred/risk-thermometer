@@ -21,7 +21,7 @@ async function HeaderBell({ lang }: { lang: Locale }) {
   return <AlertBell lang={lang} alerts={alerts} />;
 }
 
-const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
+const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden 2xl:inline", "hidden lg:inline", "hidden xl:inline", "hidden xl:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
@@ -32,6 +32,7 @@ export default async function SiteHeader() {
     { href: "/compare", label: t.compare },
     { href: "/trends", label: t.trends },
     { href: "/sectors", label: t.sectors },
+    { href: "/countries", label: t.countries },
     { href: "/#companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
@@ -55,7 +56,7 @@ export default async function SiteHeader() {
                 key={l.href}
                 href={localePath(lang, l.href)}
                 // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = only the menu; sm = + Risks, Emerging, Compare; md = + Trends; lg = + Sectors, Companies; xl = + How it works, About.
+                // phone = only the menu; sm = + Risks, Emerging, Compare; md = + Trends; lg = + Sectors, Companies; xl = + How it works, About; 2xl = + Countries.
                 className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
               >
                 {l.label}
@@ -83,7 +84,7 @@ export default async function SiteHeader() {
             <HeaderBell lang={lang} />
           </Suspense>
           <LanguageSwitch label={t.language} current={lang} />
-          {/* Below xl some links are hidden in the bar: the menu lists every page (also Alerts and My portfolio). */}
+          {/* Below 2xl some links are hidden in the bar: the menu lists every page (also Alerts, My portfolio, Search). */}
           <MobileMenu
             label={t.menu}
             close={t.closeMenu}

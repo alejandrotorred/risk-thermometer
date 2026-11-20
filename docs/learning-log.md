@@ -1045,3 +1045,14 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Push to make `/search` live (the nightly job will also start making vectors for new 10-Ks).
 2. Optional: a "search" box on each company page, pre-filtered to that company.
 - After the push: live `/search` failed in the browser pane (`net::ERR_CACHE_WRITE_FAILURE`). transformers.js fetches the model twice at once, and on Vercel the two writes to the same HTTP cache entry failed. Fix: `Cache-Control: no-store` for `/models/` and `/ort/` (`next.config.ts`); transformers.js still keeps its own copy in the Cache API, so it downloads once. Worked on a local production server from an empty cache.
+
+### Session 28: country risk map (2026-11-20)
+- **New page `/countries`** (EN + ES, decision 009): tile map of 38 countries named in the latest 10-K risk sections, coloured by companies naming it or by new text this year; detail panel (companies, sectors, previous vs latest 10-K, how it is mentioned by AI topic, a real quote); full table; supply chain lens.
+- First findings: China is named by 30 of 43 companies, Ukraine 20, UK and Russia 18, Taiwan 14 (13 of them tech). More companies than last year: Japan, Iran, Ireland.
+- Word patterns reuse `theme_paragraphs` / `theme_counts`. Hit Supabase's 3-second limit when run in parallel; now groups of 10, one at a time.
+- Header: "Countries" link from 2xl; phone menu shown below 2xl.
+- 3 new tests (29 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px). Not pushed.
+
+### What comes next
+1. Push to make `/countries` live.
+2. Optional: "countries named" on each company page.
