@@ -84,6 +84,7 @@ export async function askJson(prompt: string, system: string, opts: { maxOutputT
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error(`LLM answer is not valid JSON: ${text.slice(0, 200)}`);
+    // Never put the reply itself in the error: it can repeat the visitor's question, and errors are logged.
+    throw new Error(`LLM answer is not valid JSON (${text.length} characters, finish: ${data.candidates?.[0]?.finishReason ?? "unknown"})`);
   }
 }
