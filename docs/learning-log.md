@@ -1033,3 +1033,14 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Push to make `/portfolio` live.
 2. Phase 0 labelling: many holdings show "Partly read" and History is thin until last year's reports are labelled.
 3. Optional accounts would let portfolios sync across devices (owner decides).
+
+### Session 27: search by meaning (2026-11-20)
+- **New page `/search`** (EN + ES, decision 008): ask in your own words, get the closest real 10-K risk paragraphs. Filters (company, sector, risk category), match strength, "new this year", topic labels, links. Shareable with `#q=` (never sent to the server). Search icon in the header, phone menu, sitemap, Privacy page.
+- **pgvector in Supabase** (`pipeline/schema_search.sql`, applied): `paragraph_vectors` + `search_paragraphs()`. `pipeline/embed_db.py` stored 3,367 vectors (latest 10-Ks); second run: 0 to do. Added to the nightly 10-K workflow.
+- **The model runs in the visitor's browser** (transformers.js, ~23 MB, served from our site): the question never leaves the browser. Same model as the pipeline; checked ~0.99 agreement.
+- Fixed: the language proxy also rewrote `/api/...` routes; they are now skipped.
+- 5 new web tests (26 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, shared link, filters, bad input refused). Not pushed.
+
+### What comes next
+1. Push to make `/search` live (the nightly job will also start making vectors for new 10-Ks).
+2. Optional: a "search" box on each company page, pre-filtered to that company.

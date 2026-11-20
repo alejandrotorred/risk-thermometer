@@ -56,7 +56,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // ---------------------------------------------------------------------------
 const en = {
   meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", search: "Search the filings", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -989,6 +989,7 @@ const en = {
     short: [
       ["No cookies.", "Only if you use Alerts or My portfolio: your watchlist, read marks and portfolios are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page and the portfolio page."],
       ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
+      ["Private search.", "When you search the filings, a small AI model in your browser turns your question into numbers. Only the numbers reach our server, never your words, and they are not stored. The model is downloaded from this site, not from another company."],
       ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
       ["No selling.", "We have no data about you to sell or share."],
     ] as [string, string][],
@@ -1074,6 +1075,7 @@ const es: Dict = {
     closeMenu: "Cerrar menú",
     alerts: "Alertas",
     portfolio: "Mi cartera",
+    search: "Buscar en los informes",
     risks: "Riesgos",
     emerging: "Emergentes",
     sectors: "Sectores",
@@ -2063,6 +2065,7 @@ const es: Dict = {
     updated: "Última actualización: 20 de noviembre de 2026",
     shortTitle: "En pocas palabras",
     short: [
+      ["Búsqueda privada.", "Cuando buscas en los informes, un pequeño modelo de IA en tu navegador convierte tu pregunta en números. A nuestro servidor solo llegan los números, nunca tus palabras, y no se guardan. El modelo se descarga de este sitio, no de otra empresa."],
       ["Sin cookies.", "Solo si usas las Alertas o Mi cartera: tu lista de seguimiento, lo que marcaste como leído y tus carteras se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas y en la página de la cartera."],
       ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
