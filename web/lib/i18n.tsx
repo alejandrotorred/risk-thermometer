@@ -56,7 +56,7 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // ---------------------------------------------------------------------------
 const en = {
   meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -983,11 +983,11 @@ const en = {
     title: "Privacy",
     h1: "We don't know who you are.",
     lead: "No accounts, no cookies, no tracking, no ads. Here is everything that happens when you visit.",
-    updated: "Last updated: 19 November 2026",
+    updated: "Last updated: 20 November 2026",
     // The short version, shown as a checklist at the top.
     shortTitle: "The short version",
     short: [
-      ["No cookies.", "Only if you use Alerts: your watchlist and read marks are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page."],
+      ["No cookies.", "Only if you use Alerts or My portfolio: your watchlist, read marks and portfolios are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page and the portfolio page."],
       ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
       ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
       ["No selling.", "We have no data about you to sell or share."],
@@ -1073,6 +1073,7 @@ const es: Dict = {
     menu: "Menú",
     closeMenu: "Cerrar menú",
     alerts: "Alertas",
+    portfolio: "Mi cartera",
     risks: "Riesgos",
     emerging: "Emergentes",
     sectors: "Sectores",
@@ -2059,10 +2060,10 @@ const es: Dict = {
     title: "Privacidad",
     h1: "No sabemos quién eres.",
     lead: "Sin cuentas, sin cookies, sin rastreo, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
-    updated: "Última actualización: 19 de noviembre de 2026",
+    updated: "Última actualización: 20 de noviembre de 2026",
     shortTitle: "En pocas palabras",
     short: [
-      ["Sin cookies.", "Solo si usas las Alertas: tu lista de seguimiento y lo que marcaste como leído se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas."],
+      ["Sin cookies.", "Solo si usas las Alertas o Mi cartera: tu lista de seguimiento, lo que marcaste como leído y tus carteras se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas y en la página de la cartera."],
       ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
       ["Sin ventas.", "No tenemos datos tuyos para vender ni compartir."],

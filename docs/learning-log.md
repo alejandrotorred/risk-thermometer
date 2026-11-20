@@ -1023,3 +1023,13 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
   - **Phone menu** (`components/MobileMenu.tsx`): below the widest screens a menu button lists every page in big rows (current page highlighted; closes on tap, Escape or page change). Before, a phone header showed only "Risks", and other pages were only reachable from the footer.
   - **Back links** ("← All companies" and 4 others) are now 44 px tall to tap, with no change to the layout.
 - Also: the Smart Alerts steps ran for real in both GitHub workflows (0 new, no duplicates), and `alert_runs.error` is hidden from visitors (security review).
+
+### Session 26: Portfolio Risk Monitor (2026-11-20)
+- **New page `/portfolio`** (EN + ES, decision 007): several portfolios, holdings by allocation or shares × price, edit / remove, saved in the browser only (no accounts, holdings never reach the server). Briefcase icon in the header, phone menu entry, sitemap, Privacy page updated.
+- Analysis: overview + highlights, 8 key themes, weighted exposure for every topic (% of value vs % of holdings vs count, always apart), heatmap, shared risks, sector concentration (flag + HHI), new and changed disclosures, emerging themes, history (previous vs latest 10-K), changes since the previous analysis, company drill-down, limits.
+- Not-covered tickers show as "Not covered" and stay in the value total. Logic in `web/lib/portfolio.ts`, 10 new tests (21 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px). Not pushed.
+
+### What comes next
+1. Push to make `/portfolio` live.
+2. Phase 0 labelling: many holdings show "Partly read" and History is thin until last year's reports are labelled.
+3. Optional accounts would let portfolios sync across devices (owner decides).

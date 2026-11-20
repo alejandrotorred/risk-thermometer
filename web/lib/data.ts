@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
+import type { UCompany, UFiling, Universe } from "./portfolio";
 
 // Types = the shape of the data each function returns (like a table's columns).
 export type Company = { ticker: string; name: string; sector: string };
@@ -631,4 +632,45 @@ export async function getLastAlertRun(): Promise<string | null> {
     .not("n_new", "is", null).order("finished_at", { ascending: false }).limit(1);
   if (error) throw new Error(`getLastAlertRun: ${error.message}`);
   return data[0]?.finished_at ?? null;
+}
+
+// ---- Portfolio Risk Monitor (lib/portfolio.ts, decision 007) ----
+
+/**
+ * Every company with its 10-Ks (newest first) and, per filing, the paragraphs per topic.
+ * Sent whole to the browser (~100 companies, small), because the visitor's portfolio never
+ * leaves their browser: the page cannot ask the server about "their" holdings.
+ */
+export async function getPortfolioUniverse(): Promise<Universe> {
+  "use cache";
+  cacheLife("hours");
+  const [trend, stats, emerging] = await Promise.all([
+    getTrendData(),
+    allRows("getPortfolioUniverse stats", (from, to) =>
+      db.from("filing_stats").select("filing_id, changed, new").order("filing_id").range(from, to),
+    ),
+    getEmerging(),
+  ]);
+  const statOf = new Map(stats.map((s) => [s.filing_id, s]));
+  const topicsOf = new Map<number, UFiling["topics"]>();
+  for (const r of trend.rows) {
+    if (r.topic === "other") continue;
+    const m = topicsOf.get(r.filing) ?? {};
+    m[r.topic] = { p: r.paragraphs, a: r.added };
+    topicsOf.set(r.filing, m);
+  }
+  const companies = new Map<string, UCompany>();
+  for (const c of await getCompanies()) companies.set(c.ticker, { ...c, filings: [] });
+  for (const f of trend.filings.toSorted((a, b) => b.year - a.year)) {
+    const s = statOf.get(f.id);
+    companies.get(f.ticker)?.filings.push({
+      year: f.year, filed: f.filed, url: f.url, body: f.body, labelled: f.labelled,
+      new: s?.new ?? 0, changed: s?.changed ?? 0, topics: topicsOf.get(f.id) ?? {},
+    });
+  }
+  return {
+    companies: [...companies.values()],
+    topics: trend.topics,
+    emerging: emerging.themes.map((t) => ({ key: t.key, newCos: t.newCos, cosAfter: t.cosAfter })),
+  };
 }

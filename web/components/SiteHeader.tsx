@@ -1,5 +1,6 @@
 // [CODE] The bar at the top of every page: the name (from site.config.json), the main
 // links, the alerts bell and the language switch (English / Español).
+import { BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import AlertBell from "@/components/alerts/AlertBell";
@@ -61,15 +62,24 @@ export default async function SiteHeader() {
               </Link>
             ))}
           </nav>
+          {/* My portfolio: an icon next to the bell (from sm up; on phones it is in the menu). */}
+          <Link
+            href={localePath(lang, "/portfolio")}
+            aria-label={t.portfolio}
+            title={t.portfolio}
+            className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink sm:grid"
+          >
+            <BriefcaseBusiness className="size-4" aria-hidden />
+          </Link>
           <Suspense fallback={<AlertBell lang={lang} alerts={[]} />}>
             <HeaderBell lang={lang} />
           </Suspense>
           <LanguageSwitch label={t.language} current={lang} />
-          {/* Below xl some links are hidden in the bar: the menu lists every page (also Alerts). */}
+          {/* Below xl some links are hidden in the bar: the menu lists every page (also Alerts and My portfolio). */}
           <MobileMenu
             label={t.menu}
             close={t.closeMenu}
-            links={[...links, { href: "/alerts", label: t.alerts }].map((l) => ({
+            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }].map((l) => ({
               href: localePath(lang, l.href),
               path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
               label: l.label,

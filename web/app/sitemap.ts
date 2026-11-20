@@ -8,7 +8,7 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { getCompanies } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
-const PAGES = ["/", "/topics", "/topics/supply-chain", "/emerging", "/trends", "/alerts", "/sectors", "/compare", "/methodology", "/about", "/privacy", "/contact"];
+const PAGES = ["/", "/topics", "/topics/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/sectors", "/compare", "/methodology", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const companies = await getCompanies();
