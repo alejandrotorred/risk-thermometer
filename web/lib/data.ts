@@ -736,3 +736,15 @@ async function countLatest(): Promise<number> {
   if (error) throw new Error(`countLatest: ${error.message}`);
   return count ?? 0;
 }
+
+// ---- AI Risk Analyst (lib/analyst/, decision 010) ----
+
+/** Per filing: new and rewritten paragraphs vs the previous 10-K (from comparing the texts, not AI labels). */
+export async function getFilingChanges(): Promise<Record<number, { new: number; changed: number }>> {
+  "use cache";
+  cacheLife("hours");
+  const rows = await allRows("getFilingChanges", (from, to) =>
+    db.from("filing_stats").select("filing_id, new, changed").order("filing_id").range(from, to),
+  );
+  return Object.fromEntries(rows.map((r) => [r.filing_id, { new: r.new, changed: r.changed }]));
+}
