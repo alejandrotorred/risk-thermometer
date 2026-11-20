@@ -1056,3 +1056,16 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Push to make `/countries` live.
 2. Optional: "countries named" on each company page.
+
+### Session 29: AI Risk Analyst (2026-11-20)
+- **New page `/analyst`** (EN + ES, decision 010): ask about company risks in plain words; answers come from our database with citations (counted facts F1…, real 10-K paragraphs E1… with SEC links), charts and tables drawn by code, limits, and the dataset analysed. Follow-ups keep the context; the conversation stays in the browser. Optional "Use my portfolio" (tickers only).
+- **Plan → retrieve → write → check:** Gemini plans (checked against our lists), code counts the evidence and finds paragraphs (pgvector), Gemini writes from the evidence only, and code drops any claim whose citation or number is not in the evidence. Without Gemini (busy / quota) a code planner and code-only answer take over.
+- **`web/lib/llm-client.ts`** (the website's single LLM module) uses `gemini-3.1-flash-lite`: Google's free limit is per model, so visitors never use the pipeline's quota (found today: the pipeline's model was at its 500/day limit).
+- **Rate limit** in Supabase (`pipeline/schema_analyst.sql`, applied): 10/hour per visitor (daily IP hash, never the IP), 150/day for the site, server-only token.
+- Header: no sideways scroll any more at 375–1536 px in EN and ES (it was 13–104 px too wide at several widths before); links appear one breakpoint later and gaps are smaller.
+- 16 new unit tests (45 in total); eval of 19 questions: 19/19 passed. Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, follow-up, citations). Not pushed.
+
+### What comes next
+1. Owner: add `GEMINI_API_KEY` and `ANALYST_RATE_TOKEN` in Vercel (Settings → Environment Variables), then push. The token value is in `web/.env.local`.
+2. Optional: a separate Google project key for the website (cleaner quota split; today the split is by model).
+3. Phase 0 labelling raises the label coverage, which makes the analyst's topic counts and trends stronger.
