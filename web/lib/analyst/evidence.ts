@@ -14,6 +14,7 @@
 // Pure functions: no database, no React. Tested in lib/analyst.test.mts.
 
 import { indexRows, MIN_COVERAGE, pairsOf, topicChanges, usable, yearSeries, type TrendData, type TrendFiling } from "../trends.ts";
+import { countryByKey, type CountryStat } from "../countries.ts";
 import { GROUPS, universeOf, type CompanyRef, type Plan } from "./plan.ts";
 
 export type Source = { ticker: string; name: string; form: string; year: number; filed: string | null; url: string | null };
@@ -89,6 +90,7 @@ export type BuildInput = {
   hits: Hit[]; // paragraphs from search_paragraphs, best first
   portfolio: string[]; // tickers the visitor chose to share (only for the portfolio intent)
   searched?: boolean; // false = no question vector (the browser model did not run)
+  countries?: { stats: CountryStat[]; total: number; matched: number }; // getCountryData(), when the plan names a country
 };
 
 export function buildEvidence(input: BuildInput): Evidence {
@@ -206,6 +208,30 @@ export function buildEvidence(input: BuildInput): Evidence {
 
   const scopeTickers = universeOf(plan, companies);
   const everyone = companies.map((c) => c.ticker);
+
+  // ---- countries named in the question: the /countries counts (word matching, every paragraph) ----
+  // These come first: "how many companies mention Taiwan?" must be answered from a full count,
+  // never from the few paragraphs that search happened to return.
+  if (plan.countries.length && input.countries) {
+    const { stats: cStats, total, matched } = input.countries;
+    const scopeLabel = [...plan.groups.map((g) => GROUPS[g]?.label ?? g), ...plan.sectors].join(", ");
+    const scoped = scopeLabel ? new Set(scopeTickers) : null;
+    for (const key of plan.countries) {
+      const st = cStats.find((x) => x.key === key);
+      const name = countryByKey.get(key)?.name.en ?? key;
+      if (!st) continue;
+      const latestOf = (ts: string[]) => ts.map((t) => filingsOf(t)[0]).filter((f): f is TrendFiling => !!f).map(src);
+      add(`${name} is named in the Risk Factors section of the latest 10-K of ${st.companies.length} of ${total} companies in the database${st.companies.length ? ` (${st.companies.join(", ")})` : ""}. Counted by word matching over every paragraph, not only labelled ones.`, latestOf(st.companies), "/countries");
+      if (matched) {
+        add(`Of the ${matched} companies with two 10-Ks, ${st.before} named ${name} in the previous 10-K and ${st.after} in the latest.${st.started.length ? ` Started naming it: ${st.started.join(", ")}.` : ""}${st.stopped.length ? ` Stopped: ${st.stopped.join(", ")}.` : ""} ${st.paragraphs} paragraphs in the latest 10-Ks name it, ${st.newParagraphs} of them new vs the previous 10-K.`, latestOf(st.companies), "/countries");
+      }
+      if (scoped) {
+        const inScope = st.companies.filter((t) => scoped.has(t));
+        add(`Within ${scopeLabel}: ${inScope.length} of ${scoped.size} companies name ${name} in their latest 10-K${inScope.length ? ` (${inScope.join(", ")})` : ""}.`, latestOf(inScope), "/countries");
+      }
+    }
+    gaps.push("Country counts use plain word matching (for example “Taiwan” or “Taiwanese”), so a company that only names a city or region is not counted. The United States is not counted.");
+  }
 
   switch (plan.intent) {
     case "company":

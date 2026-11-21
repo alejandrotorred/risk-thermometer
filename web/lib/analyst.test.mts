@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { codeAnswer, numbersIn, parseAnswer } from "./analyst/answer.ts";
 import { buildEvidence, isEmpty, type Hit } from "./analyst/evidence.ts";
-import { detectTickers, EMPTY_SCOPE, fallbackPlan, parsePlan, universeOf, type Plan, type PlannerInput } from "./analyst/plan.ts";
+import { detectCountries, detectTickers, EMPTY_SCOPE, fallbackPlan, parsePlan, universeOf, type Plan, type PlannerInput } from "./analyst/plan.ts";
 import { parseAnalystRequest } from "./analyst/request.ts";
 import type { TrendData } from "./trends.ts";
 
@@ -44,6 +44,14 @@ test("parsePlan drops unknown tickers, topics and intents, and adds code-detecte
   assert.deepEqual(plan.topics, ["cybersecurity"]);
   assert.deepEqual(plan.sectors, []);
   assert.deepEqual(plan.notCovered, ["Tesla"]);
+});
+
+test("detectCountries finds English and Spanish names, never 'New Mexico'", () => {
+  assert.deepEqual(detectCountries("¿Cuántas empresas mencionan Taiwán?"), ["TW"]);
+  assert.deepEqual(detectCountries("Which companies name Taiwanese suppliers or China?").toSorted(), ["CN", "TW"]);
+  assert.deepEqual(detectCountries("Plants in New Mexico"), []);
+  assert.deepEqual(parsePlan({ intent: "search", standalone: "How many companies mention Japan?" }, input("¿Y Japón?")).countries, ["JP"]);
+  assert.deepEqual(fallbackPlan(input("How many companies mention Taiwan?")).countries, ["TW"]);
 });
 
 test("parsePlan settles intents that lack what they need", () => {
@@ -117,7 +125,7 @@ const hit = (id: number, ticker: string, similarity: number): Hit => ({
   text: `Paragraph ${id} about risk.`, status: "new", topics: ["supply-chain", "other"], similarity,
 });
 const planOf = (p: Partial<Plan>): Plan => ({
-  intent: "search", tickers: [], topics: [], sectors: [], groups: [], years: { from: null, to: null }, notCovered: [], standalone: "q", source: "llm", ...p,
+  intent: "search", tickers: [], topics: [], sectors: [], groups: [], countries: [], years: { from: null, to: null }, notCovered: [], standalone: "q", source: "llm", ...p,
 });
 
 test("company evidence states coverage, topics and year-over-year change with filing sources", () => {
@@ -144,6 +152,19 @@ test("emerging evidence lists companies that added text and refuses 'rising' wit
   assert.ok(e.facts.some((f) => /ADDED new paragraphs about Artificial intelligence.*NVDA \(4 new.*AAPL \(3 new/.test(f.text)));
   assert.ok(e.gaps.some((g) => /only 2 of 6 companies have two 10-Ks labelled enough/.test(g)));
   assert.ok(!e.facts.some((f) => /Status by the site's rules/.test(f.text)));
+});
+
+test("country evidence uses the full country counts, also inside a group", () => {
+  const st = { key: "TW", companies: ["AAPL", "NVDA", "ON"], share: 0.5, paragraphs: 9, newParagraphs: 2, newCompanies: ["NVDA"], before: 1, after: 2,
+    started: ["NVDA"], stopped: [], topics: {}, sectors: {}, quoteId: null };
+  const countries = { stats: [st], total: 6, matched: 2 };
+  const e = buildEvidence({ plan: planOf({ countries: ["TW"], groups: ["semiconductors"] }), companies, trend, stats, hits: [], portfolio: [], countries });
+  assert.match(e.facts[0].text, /^Taiwan is named .* 3 of 6 companies .*\(AAPL, NVDA, ON\)/);
+  assert.match(e.facts[1].text, /1 named Taiwan in the previous 10-K and 2 in the latest\. Started naming it: NVDA/);
+  assert.match(e.facts[2].text, /Within Semiconductors: 2 of 2 companies name Taiwan .*\(NVDA, ON\)/);
+  assert.equal(e.facts[0].page, "/countries");
+  assert.ok(e.gaps.some((g) => g.startsWith("Country counts use plain word matching")));
+  assert.ok(!buildEvidence({ plan: planOf({ countries: ["TW"] }), companies, trend, stats, hits: [], portfolio: [] }).facts.length);
 });
 
 test("excerpts skip weak matches and duplicates; unknown companies become gaps", () => {

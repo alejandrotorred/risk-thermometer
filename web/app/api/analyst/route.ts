@@ -16,7 +16,7 @@ import { buildEvidence, isEmpty, type Hit } from "@/lib/analyst/evidence";
 import { fallbackPlan, parsePlan, PLANNER_SYSTEM, plannerPrompt, scopeOf, universeOf, type Plan, type PlannerInput } from "@/lib/analyst/plan";
 import { parseAnalystRequest } from "@/lib/analyst/request";
 import type { AnalystError, AnalystResponse } from "@/lib/analyst/types";
-import { getCompanies, getFilingChanges, getTrendData } from "@/lib/data";
+import { getCompanies, getCountryData, getFilingChanges, getTrendData } from "@/lib/data";
 import { askJson, LLMConfigError, LLMQuotaError } from "@/lib/llm-client";
 import { toPgVector } from "@/lib/search";
 import { db } from "@/lib/supabase";
@@ -140,8 +140,11 @@ export async function POST(request: Request) {
     let hits: Hit[] = [];
     if (req.vector) hits = await retrieveHits(req.vector, plan, scope);
     else notice = notice === "none" ? "no-search" : notice;
+    // Country counts (same cached data as /countries) only when the question names a country.
+    const countries = plan.countries.length ? await getCountryData() : undefined;
     const evidence = buildEvidence({
       plan, companies, trend, stats: new Map(Object.entries(changes).map(([k, v]) => [Number(k), v])), hits, portfolio: req.portfolio, searched: !!req.vector,
+      countries,
     });
 
     // 4. Write (only when there is evidence to stand on).

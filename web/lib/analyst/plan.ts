@@ -8,6 +8,8 @@
 //
 // Pure functions, no database, no React: Node tests them directly (lib/analyst.test.mts).
 
+import { COUNTRIES } from "../countries.ts";
+
 export const INTENTS = ["company", "compare", "sector", "emerging", "topic-trend", "changes", "portfolio", "search"] as const;
 export type Intent = (typeof INTENTS)[number];
 
@@ -75,6 +77,8 @@ export type Plan = {
   topics: string[];
   sectors: string[];
   groups: string[];
+  /** Countries named in the question (keys from lib/countries.ts), found by code only. */
+  countries: string[];
   years: { from: number | null; to: number | null };
   /** Companies or things the visitor named that we do not cover (shown as a gap). */
   notCovered: string[];
@@ -116,6 +120,23 @@ export function detectGroups(text: string): string[] {
   if (/pharma|farmac/i.test(text)) out.push("pharma");
   if (/\boil\b|petrol/i.test(text)) out.push("oil");
   return out;
+}
+
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Countries named in the text (the /countries map's word patterns, plus the Spanish names). Code only. */
+export function detectCountries(...texts: string[]): string[] {
+  const found = new Set<string>();
+  for (const text of texts) {
+    const folded = fold(text);
+    for (const c of COUNTRIES) {
+      // Patterns run on the text without accents ("Taiwán" -> "taiwan"). The Spanish name only when it
+      // is not the English one ("México" must not undo the "New Mexico" rule).
+      const es = fold(c.name.es);
+      if (new RegExp(c.pattern.source, "i").test(folded) || (es !== fold(c.name.en) && new RegExp(`(^|[^a-z])${esc(es)}([^a-z]|$)`).test(folded))) found.add(c.key);
+    }
+  }
+  return [...found].slice(0, 3);
 }
 
 export type PlannerInput = {
@@ -171,11 +192,13 @@ export function parsePlan(raw: unknown, p: PlannerInput): Plan {
     topics: strings(r.topics).filter((t) => topicSet.has(t)).slice(0, 4),
     sectors: strings(r.sectors).filter((s) => sectorSet.has(s)).slice(0, 3),
     groups: [...new Set([...strings(r.groups).filter((g) => g in GROUPS), ...detectGroups(p.question)])].slice(0, 2),
+    countries: [],
     years: { from: year(r.year_from), to: year(r.year_to) },
     notCovered: strings(r.not_covered, 5).map((s) => s.slice(0, 60)).filter((s) => !known.has(s.toUpperCase())),
     standalone: typeof r.standalone === "string" && r.standalone.trim().length >= 3 ? r.standalone.trim().slice(0, 400) : p.question,
     source: "llm",
   };
+  plan.countries = detectCountries(p.question, plan.standalone);
   return settle(plan, p);
 }
 
@@ -204,6 +227,7 @@ export function fallbackPlan(p: PlannerInput): Plan {
     topics,
     sectors: followUp ? p.scope.sectors : [],
     groups,
+    countries: detectCountries(q),
     years: { from: null, to: null },
     notCovered: unknownNames(q, p.companies),
     standalone: q,

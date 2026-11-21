@@ -1076,5 +1076,5 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Found: "¿Cuántas empresas mencionan Taiwán?" answered "4" (only the paragraphs it found by search), while `/countries` counts 14. Count questions about a country should use the country counts.
 
 ### What comes next
-1. Fix country count questions in the analyst (use the `/countries` data).
+1. ~~Fix country count questions~~ done: questions that name a country now get the full `/countries` counts as facts (Taiwan: 14 of 43).
 2. Phase 0 labelling.
