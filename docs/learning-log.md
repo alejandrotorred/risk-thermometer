@@ -1069,3 +1069,12 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. Owner: add `GEMINI_API_KEY` and `ANALYST_RATE_TOKEN` in Vercel (Settings → Environment Variables), then push. The token value is in `web/.env.local`.
 2. Optional: a separate Google project key for the website (cleaner quota split; today the split is by model).
 3. Phase 0 labelling raises the label coverage, which makes the analyst's topic counts and trends stronger.
+
+### Session 30: AI Risk Analyst live (2026-11-21)
+- Owner added `ANALYST_RATE_TOKEN` and `GEMINI_API_KEY` in Vercel (Secret, Production); pushed the 4 analyst commits.
+- Checked live at risk-thermometer.vercel.app/analyst: an English question got a Gemini answer with F/E citations, and a Spanish question got an answer in Spanish.
+- Found: "¿Cuántas empresas mencionan Taiwán?" answered "4" (only the paragraphs it found by search), while `/countries` counts 14. Count questions about a country should use the country counts.
+
+### What comes next
+1. Fix country count questions in the analyst (use the `/countries` data).
+2. Phase 0 labelling.
