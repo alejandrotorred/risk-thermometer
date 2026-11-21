@@ -1078,3 +1078,12 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. ~~Fix country count questions~~ done: questions that name a country now get the full `/countries` counts as facts (Taiwan: 14 of 43).
 2. Phase 0 labelling.
+
+### Session 31: 15 more AI-hardware companies in the database (2026-11-21)
+- Labelling run (`label_all.py --group ai-hardware`): the Gemini daily limit was already used up today, but the labels saved earlier now cover 28 of 34 AI-hardware companies (only GEV, ROK, ZBRA, ISRG, EQIX, DLR left; GEV has 63 paragraphs to go).
+- Health check on the 15 finished ones: 14 healthy. **ETN flagged** (55% "new"): checked by hand, it is a real rewrite (Eaton changed "Eaton" to "we" everywhere and the section grew from 14k to 27k characters), not a broken extraction. Loaded.
+- **Loaded into Supabase:** TER, SNPS, CDNS, ANET, CSCO, APH, GLW, TEL, JBL, SMCI, DELL, HPE, ORCL, VRT, ETN. **58 companies** now (was 43). `embed_db.py`: 1,277 new search vectors. Live site already shows them (pages cache for hours).
+
+### What comes next
+1. After 08:00: `label_all.py --group ai-hardware` (GEV…DLR), health check + `load_db.py` for those 6, then `embed_db.py`.
+2. Then the `large` group (36 companies, none in the database yet), and `label_all.py --all` for the 30 (Phase 0).
