@@ -2,6 +2,7 @@
 // [ticker] in the folder name = this part of the address is a variable.
 import type { Metadata } from "next";
 import Link from "next/link";
+import CompanyLogo from "@/components/CompanyLogo";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
@@ -85,7 +86,8 @@ async function Report({ ticker }: { ticker: string }) {
           <span className="mx-2 text-line">/</span>
           <span className="font-semibold tracking-wide">{company.ticker}</span>
         </p>
-        <h1 className="font-condensed text-[clamp(52px,9vw,104px)] leading-[0.88] tracking-[-0.03em]">
+        <h1 className="flex items-center gap-4 font-condensed text-[clamp(52px,9vw,104px)] leading-[0.88] tracking-[-0.03em]">
+          <CompanyLogo ticker={company.ticker} className="size-11 sm:size-16 md:size-20" />
           {company.name}
         </h1>
         {peer && (

@@ -1125,5 +1125,6 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Checked at 1280 px and 375 px (home, company, topics, trends, sectors), no console errors, no overflow. Not pushed: waiting for the owner's OK on the preview.
 - Owner feedback round: hero now searches AI-hardware companies for an AI or supply chain paragraph (today: Lam Research, AI); brighter desk and stronger contrast (ink, muted text, lines); boxes look like a sheet on a small paper stack (dark top edge + a second sheet peeking out); fonts changed to the IBM Plex family (Sans, Sans Condensed for headlines, Serif for filing text). Checked 1280 px and 375 px, no console errors. Not pushed.
 - Round 2: hero animation about 2.5x slower; more colour: yellow highlighter behind new text, blue top edge on boxes, heat ramp now teal, blue, indigo, violet, magenta (all 4.5:1 on white, never red). Not pushed.
-- Next: owner review, logos (needs a source decision), then page-by-page polish.
+- Logos: owner chose Simple Icons (installed `simple-icons` as a dev dependency, CC0). `scripts/gen-logos.mjs` (`npm run logos`) copies only our companies' logos into `lib/logos.ts`. Only 35 of 100 companies are in Simple Icons (many big brands asked to be removed); the rest show their ticker. Logos appear in the grid squares, the company page title and the hero caption, in the text colour. Not pushed.
+- Next: owner review, then page-by-page polish.
 

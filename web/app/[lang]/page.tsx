@@ -84,7 +84,7 @@ export default async function Home() {
       if (hero || !r || !r.oldYear) continue;
       const pick = pickHeroParagraph(r.paragraphs, topics ?? []);
       if (pick && (topics === null || topics.includes(pick.topic))) {
-        hero = { company: r.company.name, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
+        hero = { company: r.company.name, ticker: r.company.ticker, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
       }
     }
   }

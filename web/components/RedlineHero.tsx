@@ -5,8 +5,9 @@
 import type { Piece } from "@/lib/diff";
 import type { Paragraph } from "@/lib/data";
 import { wordDiff } from "@/lib/diff";
+import CompanyLogo from "@/components/CompanyLogo";
 
-export type HeroParagraph = { company: string; y0: number; y1: number; url: string | null; pieces: Piece[]; topic: string };
+export type HeroParagraph = { company: string; ticker: string; y0: number; y1: number; url: string | null; pieces: Piece[]; topic: string };
 
 /** Picks the hero paragraph: a rewritten body paragraph of readable length, with words both
  *  removed and added, on a preferred topic if possible. Fixed order, so the page never shuffles. */
@@ -105,7 +106,10 @@ export default function RedlineHero({
         <figure className="relative border border-line bg-panel px-6 py-8 sm:px-10">
           {/* The margin bar lawyers draw next to a changed paragraph. */}
           <span aria-hidden className="rl-bar absolute top-20 bottom-24 left-0 w-[3px] bg-insert" />
-          <figcaption className="mb-4 text-[13px] font-semibold text-ink-soft">{t.label(para.company, para.y0, para.y1)}</figcaption>
+          <figcaption className="mb-4 flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
+            <CompanyLogo ticker={para.ticker} className="size-4 text-ink" />
+            {t.label(para.company, para.y0, para.y1)}
+          </figcaption>
           <blockquote className="font-serif text-[18px] leading-[1.7] sm:text-[19px]">
             {para.pieces.map((k, i) => {
               if (k.kind === "same") return <span key={i}>{k.text} </span>;
