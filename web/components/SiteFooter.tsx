@@ -13,6 +13,7 @@ export default async function SiteFooter() {
     { href: "/emerging", label: dict(lang).nav.emerging },
     { href: "/trends", label: dict(lang).nav.trends },
     { href: "/alerts", label: dict(lang).nav.alerts },
+    { href: "/reports", label: dict(lang).nav.reports },
     { href: "/sectors", label: dict(lang).nav.sectors },
     { href: "/compare", label: dict(lang).nav.compare },
     { href: "/methodology", label: t.method },

@@ -24,6 +24,9 @@ from google.genai import errors, types
 #   gemini-3.5-flash-lite  -> works, 1.3 s  <- good enough to pick topics from a list
 # To see what your key can use: client.models.list()
 MODEL = "gemini-3.5-flash-lite"
+# The monthly report (monthly_report.py) uses another model on purpose: Google's free daily
+# limit is PER MODEL, so the labelling can use up its 500 without blocking the report.
+REPORT_MODEL = "gemini-3.1-flash-lite"
 MAX_ATTEMPTS = 4            # retry when Google says "too many requests"
 TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 
@@ -60,7 +63,7 @@ def _get_client() -> genai.Client:
     return _client
 
 
-def ask_json(prompt: str, system: str = "") -> dict:
+def ask_json(prompt: str, system: str = "", model: str = MODEL) -> dict:
     """Send a prompt, get back the answer parsed as JSON (a Python dict).
 
     Raises ValueError if the model's answer is not valid JSON.
@@ -74,7 +77,7 @@ def ask_json(prompt: str, system: str = "") -> dict:
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             response = _get_client().models.generate_content(
-                model=MODEL, contents=prompt, config=config
+                model=model, contents=prompt, config=config
             )
             break
         except errors.APIError as e:

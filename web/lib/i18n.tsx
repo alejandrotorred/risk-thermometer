@@ -55,8 +55,8 @@ const num = (x: ReactNode) => <span className="tabular-nums">{x}</span>;
 // English
 // ---------------------------------------------------------------------------
 const en = {
-  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", about: "About", method: "Methodology" },
-  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", search: "Search the filings", analyst: "AI Risk Analyst", countries: "Countries", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
+  meta: { description: site.tagline, risks: "Risks", supply: "Supply chain", emerging: "Emerging risks", sectors: "Risks by sector", compare: "Compare companies", trends: "Risk trends", reports: "Monthly report", about: "About", method: "Methodology" },
+  nav: { main: "Main", menu: "Menu", closeMenu: "Close menu", alerts: "Alerts", portfolio: "My portfolio", search: "Search the filings", analyst: "AI Risk Analyst", reports: "Monthly report", countries: "Countries", risks: "Risks", emerging: "Emerging", sectors: "Sectors", compare: "Compare", trends: "Trends", companies: "Companies", how: "How it works", about: "About", language: "Language" },
   heat: {
     // By heat step (lib/heat.ts): 1 = cold ... 5 = very hot.
     word: { 1: "cold", 2: "cool", 3: "warm", 4: "hot", 5: "very hot" } as Record<number, string>,
@@ -1067,6 +1067,7 @@ const es: Dict = {
     sectors: "Riesgos por sector",
     compare: "Comparar empresas",
     trends: "Tendencias de riesgo",
+    reports: "Informe mensual",
     about: "Acerca de",
     method: "Metodología",
   },
@@ -1078,6 +1079,7 @@ const es: Dict = {
     portfolio: "Mi cartera",
     search: "Buscar en los informes",
     analyst: "Analista con IA",
+    reports: "Informe mensual",
     countries: "Países",
     risks: "Riesgos",
     emerging: "Emergentes",

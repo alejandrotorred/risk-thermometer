@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
+import type { Report, ReportListItem } from "./reports";
 import type { UCompany, UFiling, Universe } from "./portfolio";
 import { COUNTRIES, countryStats, type CountryCount, type CountryData, type CountryHit } from "./countries";
 
@@ -747,4 +748,42 @@ export async function getFilingChanges(): Promise<Record<number, { new: number; 
     db.from("filing_stats").select("filing_id, new, changed").order("filing_id").range(from, to),
   );
   return Object.fromEntries(rows.map((r) => [r.filing_id, { new: r.new, changed: r.changed }]));
+}
+
+// ---------- Monthly report (decision 011, pipeline/monthly_report.py) ----------
+
+/** The months that have a report, newest first (for the archive list). */
+export async function getReportMonths(): Promise<ReportListItem[]> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("monthly_reports").select("month, status, summary")
+    .order("month", { ascending: false });
+  if (error) throw new Error(`getReportMonths: ${error.message}`);
+  return (data as { month: string; status: Report["status"]; summary: Report["summary"] }[]).map((r) => ({
+    month: r.month.slice(0, 7),
+    status: r.status,
+    headline: { en: r.summary.en.headline, es: r.summary.es.headline },
+  }));
+}
+
+/** One month's report ("2026-11"), or null. */
+export async function getReport(month: string): Promise<Report | null> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("monthly_reports")
+    .select("month, status, generated_at, facts, summary, writer, model")
+    .eq("month", `${month}-01`).maybeSingle();
+  if (error) throw new Error(`getReport: ${error.message}`);
+  if (!data) return null;
+  const r = data as Report;
+  return { ...r, month: r.month.slice(0, 7) };
+}
+
+/** 8-K item -> English name, e.g. "1.05" -> "Material cyberattack". */
+export async function getEventTypeNames(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await db.from("event_types").select("item, label");
+  if (error) throw new Error(`getEventTypeNames: ${error.message}`);
+  return Object.fromEntries(data.map((t) => [t.item, t.label]));
 }

@@ -67,4 +67,4 @@ risk-thermometer/
 ```
 
 ## Current phase
-Sprint 1, Week 3: database and first website online (live since 2026-11-17 at risk-thermometer.vercel.app). Update this line every week.
+Growth releases (after v1, live since 2026-11-17 at risk-thermometer.vercel.app): scaling to the `large` group + Phase 0 labelling, and the monthly report (plan item 7). Update this line every week.

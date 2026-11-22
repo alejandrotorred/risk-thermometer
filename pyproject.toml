@@ -18,3 +18,9 @@ events = [
     "edgartools>=6.1.0",
     "psycopg[binary]>=3.3.9",
 ]
+# Only what the monthly report step needs (pipeline/monthly_report.py): the database
+# and the LLM client, without PyTorch.
+report = [
+    "google-genai>=3.3.0",
+    "psycopg[binary]>=3.3.9",
+]

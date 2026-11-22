@@ -1087,3 +1087,14 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. After 08:00: `label_all.py --group ai-hardware` (GEV…DLR), health check + `load_db.py` for those 6, then `embed_db.py`.
 2. Then the `large` group (36 companies, none in the database yet), and `label_all.py --all` for the 30 (Phase 0).
+
+### Session 32: Monthly report (2026-11-22)
+- **New page `/reports`** (EN + ES, decision 011, MASTER_PLAN growth item 7): the month's summary on top, then new 10-Ks (most rewritten first), big rewrites, serious 8-K events (by type, the most serious, ours), risks with the most new text, the numbered facts and an archive. `/reports/2026-11` for one month. Linked in the menu, footer and sitemap.
+- **`pipeline/monthly_report.py`:** code counts the facts (F1…, EN + ES), Gemini writes a headline + 3–6 sentences from them, and code drops any sentence whose numbers are not in the facts it cites (fallback: code-written summary). One AI call only when the facts change. Own model (`REPORT_MODEL = gemini-3.1-flash-lite`), so a day when the labelling used up its quota does not block it.
+- Table `monthly_reports` (`pipeline/schema_reports.sql`, applied). Nightly 10-K job: new "Monthly report" step with a light `report` dependency group; `tenk_loader` tested in a rolled-back transaction.
+- First report saved: November 2026 (draft, written by AI): 4 new 10-Ks (Visa 75% rewritten), 138 serious 8-K events, 17 of the most serious kinds.
+- Tests: 12 new Python (21 total), 3 new web (50 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, no sideways scroll). `CLAUDE.md` "Current phase" updated. Not pushed.
+
+### What comes next
+1. Push (website + workflow step).
+2. After 08:00: label the last 6 AI-hardware companies, then the `large` group.

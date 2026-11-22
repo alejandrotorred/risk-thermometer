@@ -2324,6 +2324,10 @@ events = [
     { name = "edgartools" },
     { name = "psycopg", extra = ["binary"] },
 ]
+report = [
+    { name = "google-genai" },
+    { name = "psycopg", extra = ["binary"] },
+]
 
 [package.metadata]
 requires-dist = [
@@ -2337,6 +2341,10 @@ requires-dist = [
 [package.metadata.requires-dev]
 events = [
     { name = "edgartools", specifier = ">=6.1.0" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
+]
+report = [
+    { name = "google-genai", specifier = ">=3.3.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
 ]
 

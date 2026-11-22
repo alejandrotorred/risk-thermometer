@@ -98,7 +98,7 @@ export default async function SiteHeader() {
           <MobileMenu
             label={t.menu}
             close={t.closeMenu}
-            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }].map((l) => ({
+            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }, { href: "/reports", label: t.reports }].map((l) => ({
               href: localePath(lang, l.href),
               path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
               label: l.label,
