@@ -8,6 +8,7 @@ import EventFeed from "@/components/EventFeed";
 import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
 import HeatScale from "@/components/HeatScale";
+import ScrollFilm from "@/components/ScrollFilm";
 import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
@@ -96,7 +97,21 @@ export default async function Home() {
 
       {/* 01 What we measure: the method comes first, so the data that follows can be read. */}
       <Chapter n={ch("what")} chapter={chapters[ch("what")]} total={chapters.length} first>
-        <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ScrollFilm
+          steps={STEPS}
+          t={t.film}
+          bars={grid.topics
+            .toSorted((a, b) => addedN(b.slug) - addedN(a.slug))
+            .slice(0, 4)
+            .map((x) => ({
+              name: topicName(lang, x.slug, x.name),
+              n: addedN(x.slug),
+              total,
+              step: heatOf((addedN(x.slug) / total) * 100).step,
+            }))}
+        />
+        {/* The same steps as a plain list: for screen readers always, on screen when motion is reduced. */}
+        <ol className="sr-only grid gap-8 motion-reduce:not-sr-only sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="text-[15px] text-ink-soft">
               <span aria-hidden className="mb-3 block font-display text-[32px] leading-none font-extrabold text-line">

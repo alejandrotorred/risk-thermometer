@@ -97,6 +97,8 @@ const en = {
     // The homepage is one story in 5 chapters; each title is the question a visitor has next.
     onPage: "On this page",
     start: "Start reading",
+    // The scroll film in chapter 01 (components/ScrollFilm.tsx).
+    film: { page: "10-K · Item 1A, Risk Factors", lastYear: "Last year", isNew: "New", note: "The bars are real: the 4 risks with the most companies writing something new today." },
     chapters: [
       {
         id: "what",
@@ -1206,6 +1208,7 @@ const es: Dict = {
     aboutLink: "¿Primera visita? Qué es este sitio, y qué no es",
     onPage: "En esta página",
     start: "Empezar a leer",
+    film: { page: "10-K · Item 1A, Factores de riesgo", lastYear: "Año pasado", isNew: "Nuevo", note: "Las barras son reales: los 4 riesgos con más empresas que escribieron algo nuevo hoy." },
     chapters: [
       {
         id: "what",
