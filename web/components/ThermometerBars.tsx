@@ -9,6 +9,7 @@
 // matters, which companies mention it, and real 10-K paragraphs "in their own words".
 // Wide screens: the panel sits on the right and follows you down the page (sticky).
 // Narrow screens: it opens right under the bar you clicked.
+import RiskArt from "@/components/RiskArt";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -88,18 +89,21 @@ export default function ThermometerBars({
                   isOpen ? "bg-off" : ""
                 }`}
               >
-                <span className="text-[15px] font-medium">
-                  <span aria-hidden className="mr-2 inline-block w-5 text-right text-xs tabular-nums text-ink-soft">
+                <span className="grid grid-cols-[1.25rem_2rem_minmax(0,1fr)] items-center gap-x-2 text-[15px] font-medium">
+                  <span aria-hidden className="text-right text-xs tabular-nums text-ink-soft">
                     {i + 1}
                   </span>
+                  <RiskArt slug={r.slug} className="size-8" />
+                  <span>
                   {r.name}
                   {r.slug === FEATURED && (
                     <span className="ml-1 text-heat-3" aria-label={d.grid.featured}>
                       ★
                     </span>
                   )}
-                  <span aria-hidden className="block pl-7 text-xs font-normal text-ink-soft">
+                  <span aria-hidden className="block text-xs font-normal text-ink-soft">
                     {t.mentionedBy(r.m, total)}
+                  </span>
                   </span>
                 </span>
 
@@ -210,7 +214,10 @@ function TopicPanel({
         >
           {t.badge(d.heat.word[row.heat.step], row.n, total)}
         </span>
-        <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
+        <div className="flex items-center gap-4">
+          <RiskArt slug={row.slug} className="size-16" />
+          <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
+        </div>
         {/* Only supply chain has its own deep page so far (design.md, section 8). */}
         {row.slug === "supply-chain" && (
           <Link href={localePath(lang, "/topics/supply-chain")} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">

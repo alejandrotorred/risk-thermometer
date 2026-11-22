@@ -6,6 +6,7 @@
 //  2. Change strip: every risk paragraph in reading order. Hover to preview, click to open it.
 //  3. Paragraph list with tabs (New / Rewritten / Removed / Same). Rewritten paragraphs show
 //     a word-by-word comparison with last year.
+import RiskArt from "@/components/RiskArt";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
@@ -105,7 +106,10 @@ export default function CompanyExplorer({
                     topic && !on ? "opacity-45" : ""
                   }`}
                 >
-                  <span className="text-sm leading-snug font-medium">{x.name}</span>
+                  <span className="flex w-full items-start justify-between gap-2">
+                    <span className="text-sm leading-snug font-medium">{x.name}</span>
+                    <RiskArt slug={x.slug} className="size-8 text-current" />
+                  </span>
                   <span className="flex w-full items-end justify-between gap-2">
                     <span className="font-display text-3xl leading-none font-bold tabular-nums">{x.here}</span>
                     <span className="text-[11px] opacity-80">{t.newAt(x.share)}</span>
