@@ -55,7 +55,7 @@ export const EMERGING_THEMES: EmergingTheme[] = [
         why: "It changes how much tax companies pay and ends some credits that solar, wind and electric cars relied on.",
       },
       es: {
-        name: "La nueva ley fiscal de EE. UU. (OBBBA)",
+        name: "La nueva ley fiscal de EE. UU. (OBBBA)",
         plain: "La «One Big Beautiful Bill Act», firmada en julio de 2025. Cambió impuestos y créditos para energía limpia.",
         why: "Cambia cuánto pagan las empresas en impuestos y elimina créditos de los que dependían la energía solar, la eólica y los autos eléctricos.",
       },
@@ -104,7 +104,7 @@ export const EMERGING_THEMES: EmergingTheme[] = [
       },
       es: {
         name: "Represalias comerciales",
-        plain: "Otros países que responden a los aranceles de EE. UU. con aranceles o límites propios.",
+        plain: "Otros países que responden a los aranceles de EE. UU. con aranceles o límites propios.",
         why: "Una empresa puede recibir dos golpes: costos más altos en casa y menos ventas afuera.",
       },
     },

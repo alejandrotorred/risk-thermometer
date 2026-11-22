@@ -1058,7 +1058,7 @@ export type Dict = typeof en;
 // ---------------------------------------------------------------------------
 const es: Dict = {
   meta: {
-    description: "Lo que las grandes empresas de EE. UU. admiten oficialmente sobre sus riesgos",
+    description: "Lo que las grandes empresas de EE. UU. admiten oficialmente sobre sus riesgos",
     risks: "Riesgos",
     supply: "Cadena de suministro",
     emerging: "Riesgos emergentes",
@@ -1142,12 +1142,12 @@ const es: Dict = {
     intro: (n: number) => (
       <>
         Sobre qué riesgos escribieron algo nuevo{" "}
-        <b className="font-medium text-ink">{n} grandes empresas de EE. UU.</b> este año.
+        <b className="font-medium text-ink">{n} grandes empresas de EE. UU.</b> este año.
       </>
     ),
     howTitle: "Cómo se hace una medición",
     steps: [
-      ["Descargar", "El último 10-K de cada empresa llega directo de la SEC, el regulador del mercado de EE. UU."],
+      ["Descargar", "El último 10-K de cada empresa llega directo de la SEC, el regulador del mercado de EE. UU."],
       ["Comparar", "Cada párrafo de riesgo se compara con el informe del año pasado: nuevo, reescrito o igual."],
       ["Etiquetar", "Un modelo de IA marca cada párrafo nuevo o reescrito con los riesgos de los que habla."],
       ["Medir", "Contamos cuántas empresas escribieron algo nuevo sobre cada riesgo. Más empresas, color más caliente."],
@@ -1168,7 +1168,7 @@ const es: Dict = {
       <>
         Casi todos los informes anuales (el 10‑K) mencionan casi todos los riesgos, muchas veces con
         las mismas palabras cada año. Por eso nuestro termómetro mide lo <em>nuevo</em>: cuanto más
-        larga y caliente es la barra, más de nuestras {total} grandes empresas de EE. UU. escribieron
+        larga y caliente es la barra, más de nuestras {total} grandes empresas de EE. UU. escribieron
         un párrafo nuevo sobre ese riesgo en su último informe. Haz clic en un riesgo para ver qué
         significa, quién lo menciona y qué escribieron. Para ver todas las empresas a la vez, usa la{" "}
         <Link href={home} className="text-ink underline underline-offset-4">
@@ -1338,7 +1338,7 @@ const es: Dict = {
       <>
         El informe anual dice lo que <em>podría</em> pasar. Otro documento, el{" "}
         <b className="font-medium text-ink">8‑K</b>, dice lo que <em>pasó</em>, en un plazo de 4 días
-        hábiles. Revisamos cada 8‑K de cada empresa que cotiza en EE. UU. y guardamos los eventos de
+        hábiles. Revisamos cada 8‑K de cada empresa que cotiza en EE. UU. y guardamos los eventos de
         riesgo: {num(events)} en {num(filings)} documentos en los últimos {days} días hábiles revisados.
       </>
     ),
@@ -1378,7 +1378,7 @@ const es: Dict = {
       </>
     ),
     intro: (total: number) =>
-      `Comparamos los dos últimos informes anuales (10‑K) de ${total} grandes empresas de EE. UU. y contamos las palabras de sus secciones de riesgo. Las empresas deben poner por escrito lo que podría dañarlas, así que las palabras nuevas son una alerta temprana de preocupaciones nuevas.`,
+      `Comparamos los dos últimos informes anuales (10‑K) de ${total} grandes empresas de EE. UU. y contamos las palabras de sus secciones de riesgo. Las empresas deben poner por escrito lo que podría dañarlas, así que las palabras nuevas son una alerta temprana de preocupaciones nuevas.`,
     risingTitle: "En aumento",
     risingText: "Ordenados según cuántas empresas empezaron a usar esas palabras este año.",
     fadingTitle: "En baja",
@@ -1634,8 +1634,8 @@ const es: Dict = {
     events: "Eventos de riesgo, últimos 7 días",
     eventsText: (ours: number) =>
       ours === 0
-        ? "De todas las empresas públicas de EE. UU. Ninguno de nuestra lista."
-        : `De todas las empresas públicas de EE. UU. ${ours} de nuestra lista.`,
+        ? "De todas las empresas públicas de EE. UU. Ninguno de nuestra lista."
+        : `De todas las empresas públicas de EE. UU. ${ours} de nuestra lista.`,
     eventsUnit: "eventos",
     compareTitle: "Comparar dos empresas",
     compareText: "Mismo sector, preocupaciones distintas: mira sobre qué riesgos escribió solo una de ellas este año.",
@@ -1651,11 +1651,11 @@ const es: Dict = {
   about: {
     h1: "Invertir no es tan complicado. Los riesgos sí.",
     lead: (name: string) =>
-      `${name} muestra, en palabras simples, qué peligros dicen enfrentar las grandes empresas de EE. UU. y qué cambió este año.`,
+      `${name} muestra, en palabras simples, qué peligros dicen enfrentar las grandes empresas de EE. UU. y qué cambió este año.`,
     whyTitle: "Por qué existe",
     why: [
       <>
-        Por ley, cada empresa que cotiza en EE. UU. debe contar en su informe anual, el {b("10‑K")}, qué
+        Por ley, cada empresa que cotiza en EE. UU. debe contar en su informe anual, el {b("10‑K")}, qué
         podría perjudicar su negocio. Esa lista tiene su propia sección: {b("Item 1A, “Risk Factors”")}{" "}
         (factores de riesgo).
       </>,
@@ -1701,7 +1701,7 @@ const es: Dict = {
     ],
     howTitle: "Cómo funciona, en tres líneas",
     how: [
-      ["Descargar", "Los documentos de cada empresa llegan directo de la SEC, el regulador del mercado de EE. UU."],
+      ["Descargar", "Los documentos de cada empresa llegan directo de la SEC, el regulador del mercado de EE. UU."],
       ["Comparar", "Cada párrafo de riesgo se compara con el informe del año pasado: nuevo, reescrito o igual."],
       ["Etiquetar", "Un modelo de IA marca cada párrafo nuevo o reescrito con los riesgos de los que habla. El conteo lo hace código normal."],
     ],
@@ -1721,7 +1721,7 @@ const es: Dict = {
     minuteTitle: "En un minuto",
     minute: [
       <>
-        Cada empresa que cotiza en EE. UU. cuenta sus riesgos en su informe anual, el {b("10‑K")}. Casi
+        Cada empresa que cotiza en EE. UU. cuenta sus riesgos en su informe anual, el {b("10‑K")}. Casi
         todo ese texto se copia del año anterior. Por eso comparamos cada informe con el anterior y nos
         quedamos con lo {b("nuevo o reescrito")}.
       </>,
@@ -1859,7 +1859,7 @@ const es: Dict = {
       ["Un retoque puede importar.", "“Podría afectarnos” que pasa a “nos ha afectado” sigue siendo el mismo riesgo, así que conserva la etiqueta. La página de la empresa igual muestra los dos textos, para que veas el cambio."],
       ["Los montos quedan ocultos.", "Una pérdida de 5 millones de dólares que pasa a 500 millones hoy cuenta como el “mismo” párrafo. El riesgo es el mismo, pero el tamaño no."],
       ["“Este año” no es la misma fecha para todos.", "Comparamos los dos últimos 10‑K de cada empresa. Sus años de negocio terminan en meses distintos."],
-      ["Una muestra pequeña.", "Solo grandes empresas de EE. UU., no todo el mercado. Una empresa más o menos puede mover un riesgo un paso en la escala."],
+      ["Una muestra pequeña.", "Solo grandes empresas de EE. UU., no todo el mercado. Una empresa más o menos puede mover un riesgo un paso en la escala."],
       ["Escribir sobre un riesgo no es sufrirlo.", "Las empresas escriben sobre peligros que nunca ocurren, y pueden enfrentar peligros sobre los que no escriben."],
       ["Algunos archivos son raros.", "Algunas empresas ponen sus riesgos en otro documento o usan un formato extraño. El control de salud los detecta y quedan fuera hasta que se corrigen."],
     ],
@@ -1938,7 +1938,7 @@ const es: Dict = {
       "topic-rewrite": "La mayor parte de lo que una empresa escribe sobre un riesgo es nuevo o reescrito.",
       "sector-spread": "Dos o más empresas del mismo sector empezaron a cubrir el mismo riesgo.",
       "tenk-filed": "Un nuevo informe anual (10‑K), con cuánto cambió su sección de riesgos.",
-      "eightk-event": "Un aviso de un hecho importante (8‑K): cualquier evento de riesgo de nuestras empresas, y los raros y graves (ciberataque, cuentas no confiables, quiebra) de cualquier empresa de EE. UU.",
+      "eightk-event": "Un aviso de un hecho importante (8‑K): cualquier evento de riesgo de nuestras empresas, y los raros y graves (ciberataque, cuentas no confiables, quiebra) de cualquier empresa de EE. UU.",
       "market-trend": "Muchas empresas empezaron a cubrir el mismo riesgo, o un tipo de evento 8‑K se presenta mucho más que lo normal.",
     } as Record<string, string>,
     levels: { top: "Alta", notable: "Media", fyi: "Informativa" } as Record<string, string>,
@@ -2006,13 +2006,13 @@ const es: Dict = {
           return [
             <>La empresa presentó un {b("8‑K")} (aviso de un hecho importante, dentro de 4 días hábiles) con: {n.items(f.items).join(", ")}.</>,
             (f.severe as string[]).length
-              ? "Este tipo es raro y grave, así que se muestra para cualquier empresa que cotiza en EE. UU., no solo las de este sitio."
+              ? "Este tipo es raro y grave, así que se muestra para cualquier empresa que cotiza en EE. UU., no solo las de este sitio."
               : "Es una de las empresas de este sitio, así que se muestra cada evento de riesgo que informa.",
             "El tipo sale del número de item del propio documento. Sin IA.",
           ];
         default:
           return f.source === "8-K"
-            ? [<>{num(f.recent)} documentos de este tipo en los últimos 30 días, frente a unos {num(f.usual)} en 30 días normales (los 90 días anteriores).</>, "Contado con código común sobre todas las empresas que cotizan en EE. UU."]
+            ? [<>{num(f.recent)} documentos de este tipo en los últimos 30 días, frente a unos {num(f.usual)} en 30 días normales (los 90 días anteriores).</>, "Contado con código común sobre todas las empresas que cotizan en EE. UU."]
             : [
                 <>{num((f.companies as string[]).length)} de las {num(f.sample)} empresas que podemos comparar ({b(pct((f.companies as string[]).length / (f.sample as number)))}) empezaron a cubrir {n.topicLower(a.topic)} en su último informe anual: {(f.companies as string[]).join(", ")}.</>,
                 ai,
@@ -2092,7 +2092,7 @@ const es: Dict = {
       {
         title: "Los datos de este sitio",
         body: [
-          "Todo lo que lees aquí viene de documentos públicos que las empresas presentan ante la SEC, el regulador del mercado de EE. UU. Nada de eso es sobre ti.",
+          "Todo lo que lees aquí viene de documentos públicos que las empresas presentan ante la SEC, el regulador del mercado de EE. UU. Nada de eso es sobre ti.",
         ],
       },
       {

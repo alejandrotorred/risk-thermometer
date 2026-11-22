@@ -43,7 +43,7 @@ const en = {
 const es: typeof en = {
   h1: "Informe mensual",
   intro:
-    "Una vez al mes, qué se movió en los riesgos que admiten las grandes empresas de EE. UU.: nuevos informes anuales (10-K), grandes reescrituras, hechos graves informados en formularios 8-K y los riesgos sobre los que más empresas escriben texto nuevo.",
+    "Una vez al mes, qué se movió en los riesgos que admiten las grandes empresas de EE. UU.: nuevos informes anuales (10-K), grandes reescrituras, hechos graves informados en formularios 8-K y los riesgos sobre los que más empresas escriben texto nuevo.",
   draft: "En curso: se actualiza cada noche hasta que termine el mes",
   final: "Final",
   byAi: (model: string) =>
@@ -64,7 +64,7 @@ const es: typeof en = {
   added: (topic: string) => `agregó un riesgo que antes no cubría: «${topic}»`,
   eventsTitle: "Hechos graves (8-K)",
   eventsText: (days: number, total: number) =>
-    `En ${days} ${days === 1 ? "día revisado" : "días revisados"}, empresas de EE. UU. presentaron ${total} informes (formulario 8-K) sobre hechos graves. Cuenta todas las empresas de EE. UU., no solo las de este sitio.`,
+    `En ${days} ${days === 1 ? "día revisado" : "días revisados"}, empresas de EE. UU. presentaron ${total} informes (formulario 8-K) sobre hechos graves. Cuenta todas las empresas de EE. UU., no solo las de este sitio.`,
   noEvents: "No se recogieron eventos 8-K este mes.",
   severeTitle: "Los más graves",
   oursTitle: "De empresas de este sitio",

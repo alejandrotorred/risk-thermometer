@@ -117,7 +117,7 @@ const es: Copy = {
   },
   limitsTitle: "Cómo leer los resultados",
   limits: [
-    "Busca solo en la sección de riesgos del último 10-K de cada empresa (unas 100 grandes empresas de EE. UU.).",
+    "Busca solo en la sección de riesgos del último 10-K de cada empresa (unas 100 grandes empresas de EE. UU.).",
     "Los resultados se ordenan por cercanía de significado, medida por un pequeño modelo de IA. Un párrafo cercano puede no responder exactamente a tu pregunta: léelo.",
     "El modelo se entrenó con texto en inglés. Las preguntas en otros idiomas funcionan peor.",
     "El texto es lo que las empresas escribieron sobre posibles riesgos. No es una predicción ni asesoramiento de inversión.",

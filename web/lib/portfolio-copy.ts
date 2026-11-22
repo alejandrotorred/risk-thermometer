@@ -257,7 +257,7 @@ const es: Copy = {
   coverageHelp: {
     covered: "Tenemos su último 10-K y la IA etiquetó al menos el 70% de sus párrafos de riesgo.",
     partial: "Tenemos su 10-K pero la IA etiquetó menos del 70% por ahora. Los riesgos encontrados son reales; uno que falte puede estar sin leer.",
-    unavailable: "Sin datos de riesgo: no está en nuestros datos (cubrimos unas 100 grandes empresas de EE. UU.) o su 10-K aún no se ha leído. Cuenta en tu valor total pero no en los números de riesgo. Nunca inventamos.",
+    unavailable: "Sin datos de riesgo: no está en nuestros datos (cubrimos unas 100 grandes empresas de EE. UU.) o su 10-K aún no se ha leído. Cuenta en tu valor total pero no en los números de riesgo. Nunca inventamos.",
   },
   unknownCompany: "Sin cobertura en Risk Thermometer",
   addHint: "Empieza a escribir: se sugieren las empresas cubiertas. Puedes añadir otros tickers, pero aparecerán sin cobertura.",
@@ -381,7 +381,7 @@ const es: Copy = {
   limitList: [
     "Los factores de riesgo describen lo que una empresa dice que podría perjudicarla. Los escriben abogados y suelen enumerar todos los peligros posibles. No son probabilidades de pérdida.",
     "Los temas los asigna un modelo de IA que lee cada párrafo. Sus etiquetas se compararon con una muestra etiquetada por otra IA, todavía no por una persona: tómalas como buenas estimaciones.",
-    "Cubrimos unas 100 grandes empresas de EE. UU. que presentan 10-K. Otras posiciones (fondos, empresas extranjeras, pequeñas) aparecen sin cobertura.",
+    "Cubrimos unas 100 grandes empresas de EE. UU. que presentan 10-K. Otras posiciones (fondos, empresas extranjeras, pequeñas) aparecen sin cobertura.",
     "No consultamos precios. Los pesos salen solo de los números que escribes.",
     "“Nuevo” significa nuevo frente al 10-K anterior de la empresa, que puede tener hasta un año.",
     "Es una herramienta educativa, no asesoramiento de inversión.",

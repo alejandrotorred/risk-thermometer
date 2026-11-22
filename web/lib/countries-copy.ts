@@ -66,7 +66,7 @@ const es: Copy = {
   title: "Mapa de riesgo por país",
   h1: "Dónde están los riesgos",
   intro:
-    "¿Qué países nombran las grandes empresas de EE. UU. al describir sus riesgos? Fábricas en Taiwán, ventas en China, impuestos en Irlanda, una guerra en Ucrania. Haz clic en un país para ver quién lo nombra, por qué y qué cambió este año.",
+    "¿Qué países nombran las grandes empresas de EE. UU. al describir sus riesgos? Fábricas en Taiwán, ventas en China, impuestos en Irlanda, una guerra en Ucrania. Haz clic en un país para ver quién lo nombra, por qué y qué cambió este año.",
   takeaway: (top: string, n: number, total: number, second: string, m: number) =>
     `${top} aparece en la sección de riesgos de ${n} de ${total} empresas, más que cualquier otro país. Le sigue ${second} (${m}).`,
   risers: (list: string) => `Lo nombran más empresas que el año pasado: ${list}.`,
@@ -115,7 +115,7 @@ const es: Copy = {
     "Cuenta menciones, no exposición. Una empresa puede nombrar un país por sus fábricas, ventas, impuestos, una demanda o solo como ejemplo.",
     "Búsqueda simple de palabras (en inglés), sin IA: “Taiwan” y “Taiwanese” cuentan; regiones como “Europe” o “Asia” no. Algunas coincidencias falsas se quitan con reglas (New Mexico, British Columbia, Corea del Norte frente a Corea del Sur), pero puede quedar alguna.",
     "Estados Unidos queda fuera: todas las empresas lo nombran.",
-    "Último 10-K de unas 100 grandes empresas de EE. UU. “Texto nuevo” compara con el 10-K anterior de cada empresa.",
+    "Último 10-K de unas 100 grandes empresas de EE. UU. “Texto nuevo” compara con el 10-K anterior de cada empresa.",
     "Es lo que escribieron las empresas, no un pronóstico ni asesoramiento de inversión.",
   ],
   methodLink: "Cómo se elaboran los datos",

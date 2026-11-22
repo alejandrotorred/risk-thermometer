@@ -153,7 +153,7 @@ const es: typeof en = {
   dataset: "Datos analizados",
   datasetLine: (d) =>
     `${d.filings} 10-K de ${d.companies} empresa${d.companies === 1 ? "" : "s"}, años fiscales ${d.years}, presentados ${d.filed}, ${d.coverage} de sus párrafos de riesgo etiquetados por IA`,
-  databaseLine: (n, years) => `Base de datos completa: ${n} grandes empresas de EE. UU., 10-K de los años fiscales ${years}.`,
+  databaseLine: (n, years) => `Base de datos completa: ${n} grandes empresas de EE. UU., 10-K de los años fiscales ${years}.`,
   dropped: (n) => `Se ${n === 1 ? "quitó 1 afirmación" : `quitaron ${n} afirmaciones`} de la IA porque una cita o un número no coincidía con la evidencia.`,
   notice: {
     "llm-busy": "La IA que escribe está ocupada o superó su límite gratuito diario, así que esta respuesta muestra los datos tal como los contó el código.",
