@@ -26,7 +26,7 @@ export default function ScrollFilm({ steps, bars, t }: { steps: [string, string]
 
   // Stage 1: the page rises in. Stage 4: it steps back so the bars take the front.
   const pageY = useTransform(p, [0, 0.12], [60, 0]);
-  const pageOpacity = useTransform(p, [0, 0.08, 0.76, 0.86], [0, 1, 1, 0.12]);
+  const pageOpacity = useTransform(p, [0, 0.08, 0.76, 0.84], [0, 1, 1, 0]);
   const pageScale = useTransform(p, [0.76, 0.86], [1, 0.92]);
   // Stage 2: last year's page appears behind and to the left.
   const ghostOpacity = useTransform(p, [0.25, 0.33, 0.76, 0.86], [0, 0.55, 0.55, 0]);
