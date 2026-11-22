@@ -1114,4 +1114,5 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - The homepage felt disordered (the method came after the data, the compare strip before the grid). Rebuilt it as 5 numbered chapters, each titled with the visitor's next question: 01 what we measure (steps + heat scale), 02 which risks are hot (headline cards + thermal grid), 03 read a company or compare two, 04 live 8-K events, 05 where to go next (cards to every page).
 - Chapter numbers take the heat colour of their step, so the page "warms up" as you read. From 1536 px, a small thermometer index on the left fills up and marks the current chapter (`ChapterIndex.tsx`). Copy in English and Spanish.
 - Type check and lint pass; checked in the browser pane at 1600 px and 375 px (EN and ES), no overflow, no console errors. Not pushed.
+- Colour legends where they were missing: 8-K event chips (colour = how serious), the heat scale on the Risks page (shared `HeatScale.tsx`, now with a line on what the % means), and the up/down line colours on Trends.
 - Next: the `large` group labelling and the monthly report.

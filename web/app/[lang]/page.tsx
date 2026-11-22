@@ -7,9 +7,10 @@ import CompanyGrid from "@/components/CompanyGrid";
 import EventFeed from "@/components/EventFeed";
 import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
+import HeatScale from "@/components/HeatScale";
 import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
-import { heatOf, LEGEND } from "@/lib/heat";
+import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
@@ -106,7 +107,7 @@ export default async function Home() {
             </li>
           ))}
         </ol>
-        <HeatScale lang={lang} />
+        <HeatScale lang={lang} className="mt-10" />
       </Chapter>
 
       {/* 02 Which risks are hot: the headline numbers, then the grid that shows them. */}
@@ -208,29 +209,6 @@ function Chapter({
       </header>
       {children}
     </section>
-  );
-}
-
-/** The heat scale, so "hotter colour" in the grid has a meaning before you see the grid. */
-function HeatScale({ lang }: { lang: Locale }) {
-  const h = dict(lang).heat;
-  return (
-    <div className="mt-10 flex flex-col gap-2">
-      <p className="text-sm font-semibold text-ink-soft">{h.scale}</p>
-      <ul className="grid grid-cols-5 gap-1.5">
-        {LEGEND.map((l) => (
-          <li key={l.step} className="flex flex-col gap-1.5">
-            <span aria-hidden className="h-2 rounded-full" style={{ background: `var(--heat-${l.step})` }} />
-            <span className="text-sm">
-              <b className="font-semibold" style={{ color: `var(--heat-${l.step})` }}>
-                {h.legend[l.step]}
-              </b>
-              <span className="block text-xs text-ink-soft">{h.range[l.step]}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

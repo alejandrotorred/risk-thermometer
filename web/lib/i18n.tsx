@@ -63,6 +63,7 @@ const en = {
     legend: { 1: "Cold", 2: "Cool", 3: "Warm", 4: "Hot", 5: "Very hot" } as Record<number, string>,
     range: { 1: "under 10%", 2: "10–25%", 3: "25–50%", 4: "50–75%", 5: "75%+" } as Record<number, string>,
     scale: "Heat scale",
+    scaleNote: "The share of our companies that wrote something new about a risk this year.",
   },
   topicNames: {} as Record<string, string>, // English names come from the database
   sectors: {} as Record<string, string>,
@@ -323,6 +324,9 @@ const en = {
     ours: "Our list",
     source: "SEC filing",
     empty: "No events of this type in these days.",
+    // The chip colours = how serious the event is (an editorial choice, see EventFeed.tsx).
+    severityTitle: "Colour = how serious",
+    severity: { 5: "Very serious", 4: "Serious", 3: "Notable", 2: "Mild" } as Record<number, string>,
     note: "Checked once a day for now. A “listing problem or move” can also be a simple move to another stock exchange. A company can report a smaller cyberattack under another item, so “material cyberattack” counts only the serious ones.",
     itemNames: {} as Record<string, string>, // English labels come from the database
   },
@@ -436,7 +440,7 @@ const en = {
     supported: (cos: number, filings: number) => `${cos} companies, ${filings} filings`,
     explorerTitle: "Every risk category, previous vs latest report",
     explorerText:
-      "Share of the companies' risk paragraphs about each risk. Hollow dot = previous report, solid dot = latest. Pick a row to see its history.",
+      "Share of the companies' risk paragraphs about each risk. Hollow dot = previous report, solid dot = latest. Orange line = the share went up, blue line = it went down. Pick a row to see its history.",
     previous: "Previous report",
     latest: "Latest report",
     pp: (x: number) => `${x > 0.05 ? "+" : x < -0.05 ? "−" : "±"}${Math.abs(x).toFixed(1)} pts`,
@@ -1138,6 +1142,7 @@ const es: Dict = {
     legend: { 1: "Frío", 2: "Fresco", 3: "Templado", 4: "Caliente", 5: "Muy caliente" },
     range: { 1: "menos de 10%", 2: "10–25%", 3: "25–50%", 4: "50–75%", 5: "75%+" },
     scale: "Escala de calor",
+    scaleNote: "La parte de nuestras empresas que escribió algo nuevo sobre un riesgo este año.",
   },
   topicNames: {
     macroeconomy: "La economía",
@@ -1435,6 +1440,8 @@ const es: Dict = {
     ours: "En nuestra lista",
     source: "Documento en la SEC",
     empty: "No hay eventos de este tipo en estos días.",
+    severityTitle: "Color = qué tan grave",
+    severity: { 5: "Muy grave", 4: "Grave", 3: "Notable", 2: "Leve" },
     note: "Por ahora se revisa una vez al día. Un “problema o cambio de bolsa” también puede ser un simple traslado a otra bolsa. Una empresa puede informar un ciberataque menor bajo otro apartado, así que “ciberataque grave” cuenta solo los serios.",
     itemNames: {
       "1.02": "Terminó un contrato importante",
@@ -1558,7 +1565,7 @@ const es: Dict = {
     supported: (cos: number, filings: number) => `${cos} empresas, ${filings} documentos`,
     explorerTitle: "Cada categoría de riesgo, informe anterior vs más reciente",
     explorerText:
-      "Parte de los párrafos de riesgo de las empresas que habla de cada riesgo. Punto hueco = informe anterior, punto lleno = más reciente. Elijan una fila para ver su historia.",
+      "Parte de los párrafos de riesgo de las empresas que habla de cada riesgo. Punto hueco = informe anterior, punto lleno = más reciente. Línea naranja = la parte subió, línea azul = bajó. Elige una fila para ver su historia.",
     previous: "Informe anterior",
     latest: "Informe más reciente",
     pp: (x: number) => `${x > 0.05 ? "+" : x < -0.05 ? "−" : "±"}${Math.abs(x).toFixed(1).replace(".", ",")} pts`,

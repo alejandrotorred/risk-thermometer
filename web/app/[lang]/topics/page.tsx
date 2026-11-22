@@ -2,6 +2,7 @@
 // this page ranks the risks themselves, hottest first (the thermometer bars).
 // Server Component: the data is fetched here and handed to the bars as plain data.
 import type { Metadata } from "next";
+import HeatScale from "@/components/HeatScale";
 import ProgressNote from "@/components/ProgressNote";
 import ThermometerBars from "@/components/ThermometerBars";
 import { getTopicExamples, getTopicGrid } from "@/lib/data";
@@ -42,6 +43,9 @@ export default async function TopicsPage() {
         )}
         <p className="max-w-[60ch] text-ink-soft">{t.intro(total, localePath(lang, "/"))}</p>
       </header>
+
+      {/* What the bar colours mean, before the bars. */}
+      <HeatScale lang={lang} />
 
       <ThermometerBars {...grid} examples={examples} lang={lang} />
 

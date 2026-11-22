@@ -89,6 +89,17 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
         ))}
       </div>
 
+      {/* What the chip colours mean (Green is never used: none of these events is good news). */}
+      <div className="-mt-3 mb-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-soft">
+        <span className="font-semibold">{t.severityTitle}</span>
+        {[5, 4, 3, 2].map((n) => (
+          <span key={n} className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2.5 rounded-full" style={{ background: `var(--heat-${n})` }} />
+            {t.severity[n]}
+          </span>
+        ))}
+      </div>
+
       {list.length === 0 ? (
         <p className="text-ink-soft">{t.empty}</p>
       ) : (
