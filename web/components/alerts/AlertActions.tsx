@@ -24,7 +24,7 @@ export default function AlertActions({ lang, alert }: { lang: Locale; alert: Ale
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">{t.detail.priority}</h2>
         <span className={`rounded-full border px-3 py-1 text-sm font-semibold ${LEVEL_STYLE[p.level]}`}>
-          {t.levels[p.level]} · <span className="tabular-nums">{t.priority(p.total)}</span>
+          {t.levels[p.level]}, <span className="tabular-nums">{t.priority(p.total)}</span>
         </span>
       </div>
       <dl className="flex flex-col gap-3">

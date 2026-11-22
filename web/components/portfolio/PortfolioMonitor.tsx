@@ -24,7 +24,7 @@ const EXAMPLE: Holding[] = [
 ];
 
 const input =
-  "min-h-10 rounded-md border border-line bg-paper px-3 text-ink placeholder:text-ink-soft/60 focus:border-ink-soft focus:outline-none";
+  "min-h-10 rounded-md border border-line bg-paper px-3 text-ink placeholder:text-ink-soft/60 focus:border-ink-soft";
 const btn =
   "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-line px-4 text-sm text-ink-soft hover:border-ink/50 hover:text-ink disabled:opacity-40";
 

@@ -440,7 +440,7 @@ function Stacked({ pts, lang }: { pts: YearPoint[]; lang: Locale }) {
                 <>
                   <span className="text-xs font-semibold tabular-nums">{total}</span>
                   <div className="flex w-full max-w-14 flex-col-reverse overflow-hidden rounded-t-md" style={{ height: `${(total / top) * 100}%`, minHeight: 2 }}
-                    title={`${t.newWord} ${p.added} · ${t.recurringWord} ${p.recurring} · ${t.unknownWord} ${p.firstSeen}`}>
+                    title={`${t.newWord} ${p.added}, ${t.recurringWord} ${p.recurring}, ${t.unknownWord} ${p.firstSeen}`}>
                     {parts.map((x) => <div key={x.k} className={x.cls} style={{ height: `${total ? (p[x.k] / total) * 100 : 0}%` }} />)}
                   </div>
                 </>
@@ -540,7 +540,7 @@ function CompanyTable({ data, ticker, name, lang, nameOf, focus }: {
           <h2 id="company-trend" className="text-[clamp(28px,4vw,40px)] leading-none">{t.companyTitle(name)}</h2>
           <p className="mt-2 max-w-[66ch] text-sm text-ink-soft">{t.companyText}</p>
         </div>
-        <Link href={localePath(lang, `/company/${ticker}`)} className="text-sm underline underline-offset-2">{t.openCompany} →</Link>
+        <Link href={localePath(lang, `/company/${ticker}`)} className="text-sm underline underline-offset-2">{t.openCompany}</Link>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] text-left text-sm">

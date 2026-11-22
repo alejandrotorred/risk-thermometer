@@ -191,7 +191,7 @@ export default function CompanyExplorer({
                 style={{ left: `clamp(0px, ${(hover! / body.length) * 100}%, calc(100% - 28rem))` }}
               >
                 <span className="mb-1 block text-xs font-medium text-ink-soft">
-                  {TABS.find((x) => x.id === tabOf(hovered))!.label} · {t.paragraphOf(hover! + 1, body.length)}
+                  {TABS.find((x) => x.id === tabOf(hovered))!.label}, {t.paragraphOf(hover! + 1, body.length)}
                 </span>
                 {hovered.text.slice(0, 180)}
                 {hovered.text.length > 180 ? "…" : ""}

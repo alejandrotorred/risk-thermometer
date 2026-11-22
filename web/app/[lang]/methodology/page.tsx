@@ -211,7 +211,7 @@ export default async function MethodologyPage() {
         <div className="flex max-w-[62ch] flex-col gap-3 text-ink-soft">
           <p>{t.checkText}</p>
           <Link href={localePath(lang, "/contact")} className="text-ink underline underline-offset-4">
-            {t.checkLink} →
+            {t.checkLink}
           </Link>
         </div>
       </PageSection>

@@ -59,7 +59,7 @@ const en = {
   followups: "Follow-up questions",
   dataset: "Dataset analysed",
   datasetLine: (d: { filings: number; companies: number; years: string; filed: string; coverage: string }) =>
-    `${d.filings} 10-K${d.filings === 1 ? "" : "s"} from ${d.companies} compan${d.companies === 1 ? "y" : "ies"} · fiscal years ${d.years} · filed ${d.filed} · ${d.coverage} of their risk paragraphs labelled by AI`,
+    `${d.filings} 10-K${d.filings === 1 ? "" : "s"} from ${d.companies} compan${d.companies === 1 ? "y" : "ies"}, fiscal years ${d.years}, filed ${d.filed}, ${d.coverage} of their risk paragraphs labelled by AI`,
   databaseLine: (n: number, years: string) => `Whole database: ${n} large US companies, 10-Ks for fiscal years ${years}.`,
   dropped: (n: number) => `${n} AI statement${n === 1 ? " was" : "s were"} removed because a citation or number did not match the evidence.`,
   notice: {
@@ -152,7 +152,7 @@ const es: typeof en = {
   followups: "Preguntas para seguir",
   dataset: "Datos analizados",
   datasetLine: (d) =>
-    `${d.filings} 10-K de ${d.companies} empresa${d.companies === 1 ? "" : "s"} · años fiscales ${d.years} · presentados ${d.filed} · ${d.coverage} de sus párrafos de riesgo etiquetados por IA`,
+    `${d.filings} 10-K de ${d.companies} empresa${d.companies === 1 ? "" : "s"}, años fiscales ${d.years}, presentados ${d.filed}, ${d.coverage} de sus párrafos de riesgo etiquetados por IA`,
   databaseLine: (n, years) => `Base de datos completa: ${n} grandes empresas de EE. UU., 10-K de los años fiscales ${years}.`,
   dropped: (n) => `Se ${n === 1 ? "quitó 1 afirmación" : `quitaron ${n} afirmaciones`} de la IA porque una cita o un número no coincidía con la evidencia.`,
   notice: {

@@ -71,7 +71,7 @@ export default async function SupplyChainPage() {
           <span aria-hidden>← </span>{t.back}
         </Link>
         <span
-          className="w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase"
+          className="w-fit rounded-full border px-2.5 py-0.5 text-sm font-semibold"
           style={tileStyle(heat.step)}
         >
           {d.bars.badge(d.heat.word[heat.step], added.length, total)}
@@ -110,11 +110,11 @@ export default async function SupplyChainPage() {
       {explainer && (
         <dl className="grid gap-6 border-y border-line py-8 text-[17px] leading-relaxed md:grid-cols-2 md:gap-12">
           <div>
-            <dt className="mb-2 text-xs font-semibold tracking-wide text-ink-soft uppercase">{d.bars.what}</dt>
+            <dt className="mb-2 text-sm font-semibold text-ink-soft">{d.bars.what}</dt>
             <dd>{explainer.what}</dd>
           </div>
           <div>
-            <dt className="mb-2 text-xs font-semibold tracking-wide text-ink-soft uppercase">{d.bars.why}</dt>
+            <dt className="mb-2 text-sm font-semibold text-ink-soft">{d.bars.why}</dt>
             <dd>{explainer.why}</dd>
           </div>
         </dl>

@@ -94,7 +94,7 @@ const en = {
     ] as [string, string][],
     readTitle: "Read one company",
     readText: "See what each company added, removed or rewrote in the risk section of its latest annual report.",
-    aboutLink: "New here? What this site is, and what it is not →",
+    aboutLink: "New here? What this site is, and what it is not",
   },
   topics: {
     h1: "Which risks are running hottest?",
@@ -157,7 +157,7 @@ const en = {
     sr: (n: number, total: number, name: string, word: string, m: number) =>
       `${n} of ${total} companies added new text about ${name} this year: ${word}. ${m} mention it.`,
     empty: "Click a risk to see what it means and read what companies wrote about it.",
-    badge: (word: string, n: number, total: number) => `${word} · ${n} of ${total} added new text`,
+    badge: (word: string, n: number, total: number) => `${word}, ${n} of ${total} added new text`,
     openSupply: "Open the full supply chain page",
     what: "What it is",
     why: "Why it matters",
@@ -391,7 +391,7 @@ const en = {
     shareLabel: "Share of risk paragraphs",
     strongLabel: "Paragraphs with strong words",
     cosLabel: "Companies mentioning it",
-    supported: (cos: number, filings: number) => `${cos} companies · ${filings} filings`,
+    supported: (cos: number, filings: number) => `${cos} companies, ${filings} filings`,
     explorerTitle: "Every risk category, previous vs latest report",
     explorerText:
       "Share of the companies' risk paragraphs about each risk. Hollow dot = previous report, solid dot = latest. Pick a row to see its history.",
@@ -479,7 +479,7 @@ const en = {
       `One tile is one company, so a bigger box is a sector with more companies. The colour shows how many of the ${k} risks a company added new text about this year. Pick a risk to see who added text about it. Click a tile to open the company.`,
     lensLabel: "Colour by",
     lensAll: "All risks",
-    boxAll: (avg: number, n: number) => `${n} · avg ${avg} risks`,
+    boxAll: (avg: number, n: number) => `${n}, avg ${avg} risks`,
     boxRisk: (added: number, n: number) => `${added} of ${n} added`,
     tileAll: (name: string, n: number, k: number) => `${name}: added new text about ${n} of ${k} risks this year.`,
     tileRisk: (name: string, risk: string, s: "added" | "mentions" | "none") =>
@@ -517,7 +517,7 @@ const en = {
       </>
     ),
     stat: (year: number, n: number, changed: number) =>
-      `${year} report · ${n} new and ${changed} rewritten paragraphs`,
+      `${year} report, ${n} new and ${changed} rewritten paragraphs`,
     onlyTitle: (name: string) => `Only ${name} added new text`,
     onlyText: (name: string, other: string) =>
       `Risks where ${name} wrote something new this year and ${other} did not. One new paragraph each, in the company's own words.`,
@@ -530,7 +530,7 @@ const en = {
     tableText: "Hottest for this pair first. The number is how many of the company's risk paragraphs are about each risk.",
     risk: "Risk",
     cell: (s: "added" | "mentions" | "none", n: number, added: number) =>
-      s === "added" ? `${n} · ${added} new` : s === "mentions" ? `${n} · nothing new` : "—",
+      s === "added" ? `${n}, ${added} new` : s === "mentions" ? `${n}, nothing new` : "—",
     stateLong: { added: "Added new text this year", mentions: "Mentions it, nothing new", none: "Not mentioned" },
     openCompany: (name: string) => `Open ${name}'s full report`,
     readFull: "Read it in the report",
@@ -885,7 +885,7 @@ const en = {
         case "topic-rewrite": return `${n.company(a)} rewrote its risks about ${n.topicLower(a.topic)}`;
         case "sector-spread": return `${n.topic(a.topic)} is spreading in ${n.sector(a.sector)}`;
         case "tenk-filed": return `${n.company(a)} filed its ${f.year} annual report`;
-        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(" · ")}`;
+        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(", ")}`;
         default:
           return f.source === "8-K"
             ? `More “${n.items([f.item]).join("")}” 8‑Ks than usual`
@@ -1158,7 +1158,7 @@ const es: Dict = {
     ],
     readTitle: "Lee una empresa",
     readText: "Mira qué agregó, eliminó o reescribió cada empresa en la sección de riesgos de su último informe anual.",
-    aboutLink: "¿Primera visita? Qué es este sitio, y qué no es →",
+    aboutLink: "¿Primera visita? Qué es este sitio, y qué no es",
   },
   topics: {
     h1: "¿Qué riesgos están más calientes?",
@@ -1222,7 +1222,7 @@ const es: Dict = {
     sr: (n: number, total: number, name: string, word: string, m: number) =>
       `${n} de ${total} empresas agregaron texto nuevo sobre ${name} este año: ${word}. ${m} lo mencionan.`,
     empty: "Haz clic en un riesgo para ver qué significa y leer lo que escribieron las empresas.",
-    badge: (word: string, n: number, total: number) => `${word} · ${n} de ${total} con texto nuevo`,
+    badge: (word: string, n: number, total: number) => `${word}, ${n} de ${total} con texto nuevo`,
     openSupply: "Abrir la página completa de cadena de suministro",
     what: "Qué es",
     why: "Por qué importa",
@@ -1472,7 +1472,7 @@ const es: Dict = {
     shareLabel: "Parte de los párrafos de riesgo",
     strongLabel: "Párrafos con palabras fuertes",
     cosLabel: "Empresas que lo mencionan",
-    supported: (cos: number, filings: number) => `${cos} empresas · ${filings} documentos`,
+    supported: (cos: number, filings: number) => `${cos} empresas, ${filings} documentos`,
     explorerTitle: "Cada categoría de riesgo, informe anterior vs más reciente",
     explorerText:
       "Parte de los párrafos de riesgo de las empresas que habla de cada riesgo. Punto hueco = informe anterior, punto lleno = más reciente. Elijan una fila para ver su historia.",
@@ -1561,7 +1561,7 @@ const es: Dict = {
       `Cada recuadro es una empresa, así que una caja más grande es un sector con más empresas. El color muestra sobre cuántos de los ${k} riesgos agregó texto nuevo la empresa este año. Elige un riesgo para ver quién escribió sobre él. Haz clic en un recuadro para abrir la empresa.`,
     lensLabel: "Colorear por",
     lensAll: "Todos los riesgos",
-    boxAll: (avg: number, n: number) => `${n} · prom. ${avg} riesgos`,
+    boxAll: (avg: number, n: number) => `${n}, prom. ${avg} riesgos`,
     boxRisk: (added: number, n: number) => `${added} de ${n} agregaron`,
     tileAll: (name: string, n: number, k: number) => `${name}: agregó texto nuevo sobre ${n} de ${k} riesgos este año.`,
     tileRisk: (name: string, risk: string, s: "added" | "mentions" | "none") =>
@@ -1600,7 +1600,7 @@ const es: Dict = {
       </>
     ),
     stat: (year: number, n: number, changed: number) =>
-      `Informe ${year} · ${n} párrafos nuevos y ${changed} reescritos`,
+      `Informe ${year}, ${n} párrafos nuevos y ${changed} reescritos`,
     onlyTitle: (name: string) => `Solo ${name} escribió texto nuevo`,
     onlyText: (name: string, other: string) =>
       `Riesgos sobre los que ${name} escribió algo nuevo este año y ${other} no. Un párrafo nuevo de cada uno, con las palabras de la empresa (en inglés).`,
@@ -1613,7 +1613,7 @@ const es: Dict = {
     tableText: "Primero los más calientes para este par. El número es cuántos párrafos de riesgo de la empresa tratan cada riesgo.",
     risk: "Riesgo",
     cell: (s: "added" | "mentions" | "none", n: number, added: number) =>
-      s === "added" ? `${n} · ${added} nuevos` : s === "mentions" ? `${n} · nada nuevo` : "—",
+      s === "added" ? `${n}, ${added} nuevos` : s === "mentions" ? `${n}, nada nuevo` : "—",
     stateLong: { added: "Texto nuevo este año", mentions: "Lo menciona, nada nuevo", none: "No lo menciona" },
     openCompany: (name: string) => `Abrir el informe completo de ${name}`,
     readFull: "Leerlo en el informe",
@@ -1969,7 +1969,7 @@ const es: Dict = {
         case "topic-rewrite": return `${n.company(a)} reescribió sus riesgos sobre ${n.topicLower(a.topic)}`;
         case "sector-spread": return `${n.topic(a.topic)} se extiende en ${n.sector(a.sector)}`;
         case "tenk-filed": return `${n.company(a)} presentó su informe anual ${f.year}`;
-        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(" · ")}`;
+        case "eightk-event": return `${n.company(a)}: ${n.items(f.items).join(", ")}`;
         default:
           return f.source === "8-K"
             ? `Más 8‑K de “${n.items([f.item]).join("")}” que lo normal`

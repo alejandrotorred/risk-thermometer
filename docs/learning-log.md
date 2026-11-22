@@ -1098,3 +1098,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### What comes next
 1. Push (website + workflow step).
 2. After 08:00: label the last 6 AI-hardware companies, then the `large` group.
+
+### Session 33: Design clean-up from Hallmark (2026-11-22)
+- Checked the site against the "AI-made look" tells listed in Nutlope/hallmark (a design skill; not installed). Fixed 5: a clear, instant keyboard focus ring (inputs no longer remove it), a global reduced-motion rule, no more small tracked capital labels, no arrows glued to link text, middle-dot meta lines now use commas, and buttons no longer use `transition-all`.
+- Type check and lint pass; focus ring checked with the keyboard in the browser pane. Not pushed.
+- Also: Remote Control is on for new sessions (phone access).

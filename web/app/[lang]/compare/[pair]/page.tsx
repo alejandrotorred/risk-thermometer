@@ -94,7 +94,7 @@ async function Comparison({ pair, lang }: { pair: string; lang: Locale }) {
             {cmp.both.map((r) => (
               <li key={r.slug} className="rounded-full border px-3 py-1.5 text-sm font-medium" style={tileStyle(4)}>
                 {r.name}
-                <span className="ml-2 tabular-nums opacity-80">{r.a.added} · {r.b.added}</span>
+                <span className="ml-2 tabular-nums opacity-80">{r.a.added}, {r.b.added}</span>
               </li>
             ))}
           </ul>
@@ -147,7 +147,7 @@ function CompanyCard({ report, lang }: { report: CompanyReport; lang: Locale }) 
       className="flex flex-col gap-1 rounded-2xl border border-line bg-panel p-4 transition hover:border-ink/50"
     >
       <span className="text-sm text-ink-soft">
-        {sectorName(lang, report.company.sector)} · <span className="font-semibold tracking-wide">{report.company.ticker}</span>
+        {sectorName(lang, report.company.sector)}, <span className="font-semibold tracking-wide">{report.company.ticker}</span>
       </span>
       <span className="text-lg font-semibold">{report.company.name}</span>
       <span className="text-sm text-ink-soft tabular-nums">{t.stat(report.newYear, added, changed)}</span>

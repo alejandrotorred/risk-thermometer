@@ -68,7 +68,7 @@ export default async function PrivacyPage() {
 
       <p className="max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">
         <Link href={localePath(lang, "/contact")} className="text-ink underline underline-offset-4 hover:text-heat-4">
-          {dict(lang).footer.contact} →
+          {dict(lang).footer.contact}
         </Link>
       </p>
     </main>

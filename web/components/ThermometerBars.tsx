@@ -204,7 +204,7 @@ function TopicPanel({
     <article className="flex flex-col gap-6 rounded-2xl border border-line bg-panel p-5 sm:p-6">
       <header className="flex flex-col gap-3">
         <span
-          className="w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase"
+          className="w-fit rounded-full border px-2.5 py-0.5 text-sm font-semibold"
           style={tileStyle(row.heat.step)}
         >
           {t.badge(d.heat.word[row.heat.step], row.n, total)}
@@ -213,7 +213,7 @@ function TopicPanel({
         {/* Only supply chain has its own deep page so far (design.md, section 8). */}
         {row.slug === "supply-chain" && (
           <Link href={localePath(lang, "/topics/supply-chain")} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
-            {t.openSupply}<span aria-hidden> →</span>
+            {t.openSupply}
           </Link>
         )}
       </header>
@@ -221,18 +221,18 @@ function TopicPanel({
       {explainer && (
         <dl className="flex flex-col gap-4 text-[15px]">
           <div>
-            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.what}</dt>
+            <dt className="mb-1 text-sm font-semibold text-ink-soft">{t.what}</dt>
             <dd>{explainer.what}</dd>
           </div>
           <div>
-            <dt className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</dt>
+            <dt className="mb-1 text-sm font-semibold text-ink-soft">{t.why}</dt>
             <dd>{explainer.why}</dd>
           </div>
         </dl>
       )}
 
       <section>
-        <h3 className="mb-1 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.whoTitle}</h3>
+        <h3 className="mb-1 text-sm font-semibold text-ink-soft">{t.whoTitle}</h3>
         <p className="mb-2.5 text-xs text-ink-soft">
           {t.whoText(row.m, total, row.n)}
         </p>
@@ -264,7 +264,7 @@ function TopicPanel({
 
       {examples.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.ownWords}</h3>
+          <h3 className="text-sm font-semibold text-ink-soft">{t.ownWords}</h3>
           {t.quotesNote && <p className="-mt-1.5 text-xs text-ink-soft">{t.quotesNote}</p>}
           {examples.map((e) => (
             <Quote key={e.ticker} example={e} name={nameOf.get(e.ticker) ?? e.ticker} lang={lang} t={t} />

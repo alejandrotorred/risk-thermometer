@@ -48,7 +48,7 @@ const en = {
   supply: "The supply chain lens",
   supplyMore: "More on supply chain risks",
   supplyLead: "Countries most often named in paragraphs the AI labelled as supply chain risk.",
-  supplyRow: (p: number, c: number) => `${p} ${p === 1 ? "paragraph" : "paragraphs"} · ${c} ${c === 1 ? "company" : "companies"}`,
+  supplyRow: (p: number, c: number) => `${p} ${p === 1 ? "paragraph" : "paragraphs"}, ${c} ${c === 1 ? "company" : "companies"}`,
   limitsTitle: "How to read this map",
   limits: [
     "It counts names, not exposure. A company may name a country for factories, sales, taxes, a lawsuit or just as an example.",
@@ -109,7 +109,7 @@ const es: Copy = {
   supply: "La lente de la cadena de suministro",
   supplyMore: "Más sobre la cadena de suministro",
   supplyLead: "Países que más aparecen en párrafos que la IA etiquetó como riesgo de cadena de suministro.",
-  supplyRow: (p: number, c: number) => `${p} ${p === 1 ? "párrafo" : "párrafos"} · ${c} ${c === 1 ? "empresa" : "empresas"}`,
+  supplyRow: (p: number, c: number) => `${p} ${p === 1 ? "párrafo" : "párrafos"}, ${c} ${c === 1 ? "empresa" : "empresas"}`,
   limitsTitle: "Cómo leer este mapa",
   limits: [
     "Cuenta menciones, no exposición. Una empresa puede nombrar un país por sus fábricas, ventas, impuestos, una demanda o solo como ejemplo.",

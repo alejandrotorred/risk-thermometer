@@ -117,7 +117,7 @@ export default function AnalystChat({ lang }: { lang: Locale }) {
     <div className="flex flex-col gap-8">
       {turns.length === 0 && (
         <section aria-labelledby="suggested" className="flex flex-col gap-3">
-          <h2 id="suggested" className="text-sm font-semibold uppercase tracking-wider text-ink-soft">{t.suggested}</h2>
+          <h2 id="suggested" className="text-sm font-semibold text-ink-soft">{t.suggested}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {t.examples.map((ex) => (
               <button
@@ -145,7 +145,7 @@ export default function AnalystChat({ lang }: { lang: Locale }) {
                 <span className="sr-only">{t.you}: </span>{turn.q}
               </div>
               <div className="flex flex-col gap-2 rounded-2xl rounded-bl-sm border border-line p-4 sm:p-6">
-                <span className="text-xs font-semibold uppercase tracking-wider text-heat-2">{t.analyst}</span>
+                <span className="text-sm font-semibold text-heat-2">{t.analyst}</span>
                 {turn.res ? (
                   <AnswerView lang={lang} res={turn.res} busy={!!busy} onFollowup={(f) => void ask(f)} />
                 ) : turn.error ? (
@@ -183,7 +183,7 @@ export default function AnalystChat({ lang }: { lang: Locale }) {
                 void ask(q);
               }
             }}
-            className="min-h-12 flex-1 resize-none rounded-md border border-line bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/60 focus:border-ink-soft focus:outline-none"
+            className="min-h-12 flex-1 resize-none rounded-md border border-line bg-paper px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/60 focus:border-ink-soft"
           />
           <button type="submit" disabled={!!busy || q.trim().length < 3} aria-label={t.ask} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-paper hover:opacity-90 disabled:opacity-40">
             <ArrowUp className="size-5" aria-hidden />

@@ -49,7 +49,7 @@ export default async function AboutPage() {
                 <b className="font-semibold text-ink">{item.title}</b>
                 <span className="text-[15px] text-ink-soft">{item.text}</span>
                 <span className="mt-auto pt-2 text-sm font-medium text-ink underline-offset-4 group-hover:underline">
-                  {item.cta} →
+                  {item.cta}
                 </span>
               </Link>
             </li>
@@ -92,7 +92,7 @@ export default async function AboutPage() {
         <p className="mt-6 max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">
           {t.methodNote}{" "}
           <Link href={localePath(lang, "/methodology")} className="text-ink underline underline-offset-4">
-            {t.methodLink} →
+            {t.methodLink}
           </Link>
         </p>
       </PageSection>

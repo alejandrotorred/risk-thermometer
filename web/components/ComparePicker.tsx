@@ -25,7 +25,7 @@ export default function ComparePicker({ lang, companies, a = "", b = "" }: Props
         id={id}
         value={value}
         onChange={(e) => set(e.target.value)}
-        className="min-h-11 w-full rounded-xl border border-line bg-panel px-3 text-base text-ink focus:border-ink focus:outline-none"
+        className="min-h-11 w-full rounded-xl border border-line bg-panel px-3 text-base text-ink focus:border-ink"
       >
         <option value="">—</option>
         {sorted.map((c) => (

@@ -100,7 +100,7 @@ export default function CountryMap({ lang, data, quotes, topicNames }: Props) {
               <Detail lang={lang} s={current} q={quotes[current.key]} total={data.total} matched={data.matched}
                 name={name(current.key)} pct={pct.format(current.share)} topicNames={topicNames} onClose={() => setSel(null)} />
             ) : current ? (
-              <div className="rounded-lg border border-line p-5 text-ink-soft"><b className="text-ink">{name(current.key)}</b> · {t.legendNone}</div>
+              <div className="rounded-lg border border-line p-5 text-ink-soft"><b className="text-ink">{name(current.key)}</b>, {t.legendNone}</div>
             ) : (
               <p className="rounded-lg border border-dashed border-line p-5 text-ink-soft">{t.pick}</p>
             )}
@@ -173,7 +173,7 @@ function Detail({ lang, s, q, total, matched, name, pct, topicNames, onClose }: 
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="country-title" className="text-2xl leading-tight font-semibold">{name}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.namedBy(s.companies.length, total, pct)} · {t.paragraphs(s.paragraphs)}</p>
+          <p className="mt-1 text-sm text-ink-soft">{t.namedBy(s.companies.length, total, pct)}, {t.paragraphs(s.paragraphs)}</p>
         </div>
         <button type="button" onClick={onClose} aria-label={t.close} title={t.close} className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-soft hover:text-ink">
           <X className="size-4" aria-hidden />
@@ -217,13 +217,13 @@ function Detail({ lang, s, q, total, matched, name, pct, topicNames, onClose }: 
             </Link>
           ))}
         </div>
-        <p className="text-xs text-ink-soft">{t.sectors}: {sectors.map(([sec, n]) => `${sectorName(lang, sec)} ${n}`).join(" · ")}</p>
+        <p className="text-xs text-ink-soft">{t.sectors}: {sectors.map(([sec, n]) => `${sectorName(lang, sec)} ${n}`).join(", ")}</p>
       </div>
 
       {q && text && (
         <figure className="flex flex-col gap-2 border-l-2 border-heat-3 pl-3">
           <figcaption className="text-xs text-ink-soft">
-            {t.quote} · {t.quoteFrom(q.ticker, q.year)}
+            {t.quote}, {t.quoteFrom(q.ticker, q.year)}
             {q.status === "new" && <span className="ml-2 text-heat-4">{t.newBadge}</span>}
           </figcaption>
           <blockquote className="text-sm leading-relaxed">“{full || !long ? text : `${text.slice(0, 400).replace(/\s+\S*$/, "")}…`}”</blockquote>

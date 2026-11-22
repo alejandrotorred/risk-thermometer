@@ -46,7 +46,7 @@ export default function AnswerView({ lang, res, onFollowup, busy }: { lang: Loca
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
         <span className="rounded-full border border-line px-2 py-0.5">{t.intents[res.intent]}</span>
-        {res.planner === "fallback" && <span>· {t.plannedByCode}</span>}
+        {res.planner === "fallback" && <span>{t.plannedByCode}</span>}
       </div>
 
       {t.notice[res.notice] && (
@@ -61,14 +61,14 @@ export default function AnswerView({ lang, res, onFollowup, busy }: { lang: Loca
 
           {answer.findings.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-ink-soft">{t.fromData}<Hint text={t.fromDataHelp} /></h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-soft">{t.fromData}<Hint text={t.fromDataHelp} /></h3>
               <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-heat-2">{answer.findings.map((c, i) => claim(c, `f${i}`))}</ul>
             </section>
           )}
 
           {answer.interpretation.length > 0 && (
             <section className="flex flex-col gap-3 rounded-lg border border-dashed border-ink-soft/50 p-4">
-              <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-ink-soft"><Sparkles className="size-4" aria-hidden />{t.interpretation}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-soft"><Sparkles className="size-4" aria-hidden />{t.interpretation}</h3>
               <p className="text-xs text-ink-soft">{t.interpretationHelp}</p>
               <ul className="flex list-disc flex-col gap-3 pl-5 italic">{answer.interpretation.map((c, i) => claim(c, `i${i}`))}</ul>
             </section>
@@ -81,7 +81,7 @@ export default function AnswerView({ lang, res, onFollowup, busy }: { lang: Loca
 
       {gaps.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-soft">{t.limits}</h3>
+          <h3 className="text-sm font-semibold text-ink-soft">{t.limits}</h3>
           <ul className="flex flex-col gap-1.5 text-sm text-ink-soft">
             {gaps.map((g) => <li key={g} className="flex gap-2"><Info className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{g}</span></li>)}
           </ul>
@@ -103,7 +103,7 @@ export default function AnswerView({ lang, res, onFollowup, busy }: { lang: Loca
 
       {tickers.length > 0 && tickers.length <= 15 && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-soft">{t.companies}</h3>
+          <h3 className="text-sm font-semibold text-ink-soft">{t.companies}</h3>
           <div className="flex flex-wrap gap-2">
             {tickers.map((tk) => (
               <Link key={tk} href={localePath(lang, `/company/${tk}`)} className="inline-flex min-h-9 items-center rounded-full border border-line px-3 font-mono text-xs hover:border-ink-soft">{tk}</Link>
@@ -116,7 +116,7 @@ export default function AnswerView({ lang, res, onFollowup, busy }: { lang: Loca
 
       {answer.followups.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-soft">{t.followups}</h3>
+          <h3 className="text-sm font-semibold text-ink-soft">{t.followups}</h3>
           <div className="flex flex-wrap gap-2">
             {answer.followups.map((q) => (
               <button key={q} type="button" disabled={busy} onClick={() => onFollowup(q)} className="min-h-10 rounded-full border border-line px-3 py-1.5 text-left text-sm hover:border-ink-soft disabled:opacity-50">{q}</button>
@@ -138,7 +138,7 @@ function EvidenceItem({ lang, t, item, showId }: { lang: Locale; t: T; item: Fac
     const shown = item.sources.slice(0, more ? 60 : 4);
     return (
       <div className="flex flex-col gap-2 rounded-md bg-panel p-3 text-sm">
-        <p className="text-xs uppercase tracking-wider text-ink-soft">{showId && <b className="mr-2 font-mono text-ink">{item.id}</b>}{t.fact}</p>
+        <p className="text-sm text-ink-soft">{showId && <b className="mr-2 font-mono text-ink">{item.id}</b>}{t.fact}</p>
         <p>{item.text}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
           <span>{t.sources}:</span>
@@ -158,15 +158,15 @@ function EvidenceItem({ lang, t, item, showId }: { lang: Locale; t: T; item: Fac
       <figcaption className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
         {showId && <b className="font-mono text-ink">{item.id}</b>}
         <span className="text-ink">{item.name} ({item.ticker})</span>
-        <span>· {item.form} {t.fy(item.year)}{item.filed ? ` · ${t.filed(item.filed)}` : ""}</span>
+        <span>{item.form} {t.fy(item.year)}{item.filed ? `, ${t.filed(item.filed)}` : ""}</span>
         {item.status && t.status[item.status] && <span className="rounded border border-heat-1/40 px-1 text-heat-1">{t.status[item.status]}</span>}
-        <span>· {t.similarity(item.similarity.toFixed(2))}</span>
+        <span>{t.similarity(item.similarity.toFixed(2))}</span>
       </figcaption>
       <blockquote className="leading-relaxed">“{item.text.length > 700 && !more ? `${item.text.slice(0, 700)}…` : item.text}”
         {item.text.length > 700 && <button type="button" onClick={() => setMore(!more)} className="ml-2 text-xs underline">{more ? "−" : "+"}</button>}
       </blockquote>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {item.topics.length > 0 && <span className="text-ink-soft">{item.topics.map((s) => topicName(lang, s, s)).join(" · ")}</span>}
+        {item.topics.length > 0 && <span className="text-ink-soft">{item.topics.map((s) => topicName(lang, s, s)).join(", ")}</span>}
         <Link href={localePath(lang, `/company/${item.ticker}`)} className="underline underline-offset-2">{t.openCompany}</Link>
         {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">{t.openFiling}<ExternalLink className="size-3" aria-hidden /></a>}
       </div>
@@ -189,7 +189,7 @@ function BarChart({ lang, chart }: { lang: Locale; chart: Chart }) {
           <li key={b.label} className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 text-xs sm:grid-cols-[minmax(0,13rem)_1fr]">
             <span className="truncate" title={b.label}>{b.key ? topicName(lang, b.key, b.label) : b.label}</span>
             <span className="flex flex-col gap-1">
-              <span className="flex items-center gap-2"><span className="h-2.5 rounded-sm bg-heat-2" style={{ width: `${(b.a / max) * 100}%`, minWidth: b.a ? 2 : 0 }} /><span className="tabular-nums text-ink-soft">{fmt(b.a)}{b.note ? ` · ${b.note}` : ""}</span></span>
+              <span className="flex items-center gap-2"><span className="h-2.5 rounded-sm bg-heat-2" style={{ width: `${(b.a / max) * 100}%`, minWidth: b.a ? 2 : 0 }} /><span className="tabular-nums text-ink-soft">{fmt(b.a)}{b.note ? `, ${b.note}` : ""}</span></span>
               {b.b !== undefined && <span className="flex items-center gap-2"><span className="h-2.5 rounded-sm bg-heat-4" style={{ width: `${(b.b / max) * 100}%`, minWidth: b.b ? 2 : 0 }} /><span className="tabular-nums text-ink-soft">{fmt(b.b)}</span></span>}
             </span>
           </li>
@@ -225,7 +225,7 @@ function DatasetBar({ lang, t, e }: { lang: Locale; t: T; e: Evidence }) {
   const range = (r: [number, number] | null) => (r ? (r[0] === r[1] ? String(r[0]) : `${r[0]}–${r[1]}`) : "–");
   return (
     <div className="flex flex-col gap-1 rounded-md border border-line bg-panel px-4 py-3 text-xs text-ink-soft">
-      <span className="font-semibold uppercase tracking-wider">{t.dataset}</span>
+      <span className="font-semibold">{t.dataset}</span>
       {d.filings > 0 && (
         <span>{t.datasetLine({
           filings: d.filings, companies: d.companies, years: range(d.years),

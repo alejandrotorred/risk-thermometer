@@ -162,7 +162,7 @@ function RisingTheme({
 
         {c.why && (
           <p className="text-[15px] leading-relaxed">
-            <span className="mr-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</span>
+            <span className="mr-1.5 text-sm font-semibold text-ink-soft">{t.why}</span>
             {c.why}
           </p>
         )}
@@ -189,7 +189,7 @@ function RisingTheme({
 
       {x.quote && (
         <div className="flex flex-col gap-2">
-          <h4 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.ownWords}</h4>
+          <h4 className="text-sm font-semibold text-ink-soft">{t.ownWords}</h4>
           <Quote quote={{ ...x.quote, text: excerpt(x.quote.text, def.pattern) }} pattern={def.pattern} name={nameOf.get(x.quote.ticker) ?? x.quote.ticker} lang={lang} d={d} />
         </div>
       )}

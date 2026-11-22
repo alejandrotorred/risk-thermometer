@@ -126,9 +126,9 @@ export default function AlertCenter({ lang, alerts, look, lastRun }: Props) {
           {groups.map((g) => (
             <section key={g.key} aria-label={g.key === "all" ? t.views[f.view] : g.key}>
               {g.key !== "all" && (
-                <h2 className="mb-3 text-sm font-semibold tracking-wide text-ink-soft uppercase">
+                <h2 className="mb-3 text-sm font-semibold text-ink-soft">
                   {(state.prefs.frequency === "daily" ? t.daily : t.weekly)(formatDay(lang, g.key))}
-                  <span className="ml-2 font-normal tabular-nums normal-case">· {t.count(g.items.length)}</span>
+                  <span className="ml-2 font-normal tabular-nums normal-case">{t.count(g.items.length)}</span>
                 </h2>
               )}
               <ul className="flex flex-col gap-3">
@@ -164,7 +164,7 @@ function Card({ lang, alert, p, title, isRead, isArchived, followed, onRead, onA
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {!isRead && <span className="size-2 rounded-full bg-heat-4" aria-label={t.unread} />}
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${LEVEL_STYLE[p.level]}`} title={t.levelRule}>
-          {t.levels[p.level]} · <span className="tabular-nums">{t.priority(p.total)}</span>
+          {t.levels[p.level]}, <span className="tabular-nums">{t.priority(p.total)}</span>
         </span>
         <span className="rounded-full border border-line px-2 py-0.5 text-ink-soft" title={t.kindHelp[alert.kind]}>
           {t.kinds[alert.kind]}
@@ -176,7 +176,7 @@ function Card({ lang, alert, p, title, isRead, isArchived, followed, onRead, onA
         <Link href={href} className="hover:underline hover:underline-offset-4">{title}</Link>
       </h3>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-soft">
-        <Link href={href} className="text-heat-3 underline underline-offset-4 hover:text-ink">{t.open} →</Link>
+        <Link href={href} className="text-heat-3 underline underline-offset-4 hover:text-ink">{t.open}</Link>
         {alert.url && (
           <a href={alert.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
             {alert.form ?? "SEC"} <ExternalLink className="size-3.5" aria-hidden />

@@ -93,7 +93,7 @@ async function Report({ ticker }: { ticker: string }) {
             href={localePath(lang, `/compare/${pairSlug(company.ticker, peer.ticker)}`)}
             className="w-fit rounded-full border border-line px-3 py-1.5 text-sm hover:border-ink/50"
           >
-            {t.compareLink(peer.name)} →
+            {t.compareLink(peer.name)}
           </Link>
         )}
         <p className="text-ink-soft">

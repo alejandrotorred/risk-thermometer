@@ -108,7 +108,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
           />
           <Stat
             label={t.topSector}
-            big={a.topSector?.sector ? `${sectorName(lang, a.topSector.sector)} · ${fmtPct(a.topSector.weight)}` : "—"}
+            big={a.topSector?.sector ? `${sectorName(lang, a.topSector.sector)}, ${fmtPct(a.topSector.weight)}` : "—"}
             sub={a.topSector?.sector ? (a.concentrated ? t.concentrated : t.diversified) : ""}
             warn={a.concentrated}
             small
@@ -117,7 +117,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
         </div>
         {highlights.length > 0 && (
           <div className="rounded-lg border border-line bg-panel p-5">
-            <h3 className="mb-3 text-sm font-semibold tracking-wide text-ink-soft uppercase">{t.highlights}</h3>
+            <h3 className="mb-3 text-sm font-semibold text-ink-soft">{t.highlights}</h3>
             <ul className="flex flex-col gap-2.5">
               {highlights.map((h) => (
                 <li key={h} className="flex gap-3">
@@ -160,7 +160,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
                 <span className="text-xs text-ink-soft">{t.ofValue}</span>
                 <Bar value={s.value} marker={s.holdings} />
                 <span className="text-xs text-ink-soft">
-                  {fmtPct(s.holdings)} {t.ofHoldings} · {t.of(s.companies, n)} {t.companiesWord}
+                  {fmtPct(s.holdings)} {t.ofHoldings}, {t.of(s.companies, n)} {t.companiesWord}
                 </span>
                 {th.key === "rates" && <span className="text-xs text-ink-soft italic">{t.ratesNote}</span>}
                 {th.key === "geopolitics" && <span className="text-xs text-ink-soft italic">{t.geoNote}</span>}
@@ -232,8 +232,8 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
                     const c = r.topics[x.slug];
                     const step = c ? textStep(c.share) : 0;
                     const label = r.coverage === "unavailable"
-                      ? `${r.ticker} · ${tn(x.slug)}: ${t.noData}`
-                      : `${r.ticker} · ${tn(x.slug)}: ${c ? `${t.paragraphs(c.p)} (${(c.share * 100).toFixed(1)}%)${c.a && r.previous ? `, ${t.added(c.a)}` : ""}` : t.heatLegend[0]}`;
+                      ? `${r.ticker}, ${tn(x.slug)}: ${t.noData}`
+                      : `${r.ticker}, ${tn(x.slug)}: ${c ? `${t.paragraphs(c.p)} (${(c.share * 100).toFixed(1)}%)${c.a && r.previous ? `, ${t.added(c.a)}` : ""}` : t.heatLegend[0]}`;
                     return (
                       <td
                         key={x.slug}
@@ -271,7 +271,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
               <li key={x.slug} className="flex flex-col gap-2 rounded-lg border border-line p-4">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold">{tn(x.slug)}</span>
-                  <span className="text-sm text-ink-soft tabular-nums">{t.of(x.companies, n)} · {fmtPct(x.value)}</span>
+                  <span className="text-sm text-ink-soft tabular-nums">{t.of(x.companies, n)}, {fmtPct(x.value)}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {x.tickers.map((tk) => (
@@ -352,7 +352,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
                       </div>
                       {r.previous ? (
                         <span className="text-sm">
-                          <b className="text-heat-4">{t.newParas(r.latest!.new)}</b> · {t.changedParas(r.latest!.changed)}
+                          <b className="text-heat-4">{t.newParas(r.latest!.new)}</b>, {t.changedParas(r.latest!.changed)}
                         </span>
                       ) : <span className="text-sm text-ink-soft">{t.excludedReason["one-filing"]}</span>}
                       {added.length > 0 && <span className="text-xs text-ink-soft">{t.newTopics}: {listFmt.format(added.slice(0, 4).map(tn))}</span>}
@@ -371,7 +371,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
                   <li key={e.key} className="flex flex-col gap-1.5 rounded-lg border border-line p-3">
                     <div className="flex items-baseline justify-between gap-2">
                       <Link href={localePath(lang, "/emerging")} className="font-semibold hover:underline">{themeName(e.key)}</Link>
-                      <span className="text-xs text-ink-soft tabular-nums">{fmtPct(e.value)} · {t.of(e.tickers.length, n)}</span>
+                      <span className="text-xs text-ink-soft tabular-nums">{fmtPct(e.value)}, {t.of(e.tickers.length, n)}</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {e.tickers.map((tk) => <TickerChip key={tk} ticker={tk} onSelect={pick} active={selected === tk} />)}
@@ -436,7 +436,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
                     <li key={x.slug} className="flex justify-between gap-3 border-b border-line py-1 last:border-0">
                       <span>{tn(x.slug)}</span>
                       <span className="tabular-nums text-ink-soft">
-                        {fmtPct(x.before)} → <b className="text-ink">{fmtPct(x.after)}</b> {t.ofValue} · {x.companiesBefore} → {x.companiesAfter}
+                        {fmtPct(x.before)} → <b className="text-ink">{fmtPct(x.after)}</b> {t.ofValue}, {x.companiesBefore} → {x.companiesAfter}
                       </span>
                     </li>
                   ))}
@@ -506,13 +506,13 @@ function Drill({ lang, row, tn, themeName, fmtPct, onClose }: {
     <section id="drill" aria-labelledby="drill-title" className="flex flex-col gap-4 rounded-lg border border-ink/30 bg-panel p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs tracking-wide text-ink-soft uppercase">{t.drill}</span>
+          <span className="text-sm text-ink-soft">{t.drill}</span>
           <h2 id="drill-title" className="text-2xl leading-tight font-semibold">
-            <span className="font-mono">{row.ticker}</span> {row.name && <span className="text-ink-soft">· {row.name}</span>}
+            <span className="font-mono">{row.ticker}</span> {row.name && <span className="text-ink-soft">{row.name}</span>}
           </h2>
           <span className="text-sm text-ink-soft">
             {fmtPct(row.weight)} {t.ofValue}
-            {row.sector && ` · ${sectorName(lang, row.sector)}`}
+            {row.sector && `, ${sectorName(lang, row.sector)}`}
           </span>
         </div>
         <button type="button" onClick={onClose} aria-label={t.close} title={t.close} className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink-soft hover:text-ink">
@@ -526,8 +526,8 @@ function Drill({ lang, row, tn, themeName, fmtPct, onClose }: {
         <>
           <p className="text-sm text-ink-soft">
             {row.latest && t.fy(row.latest.year)}
-            {row.latest?.filed && ` · ${t.filed(formatDay(lang, row.latest.filed))}`}
-            {` · ${t.labelled(fmtPct(row.labelledShare))}`}
+            {row.latest?.filed && `, ${t.filed(formatDay(lang, row.latest.filed))}`}
+            {`, ${t.labelled(fmtPct(row.labelledShare))}`}
           </p>
           {row.coverage === "partial" && <p className="text-sm text-heat-3">{t.coverageHelp.partial}</p>}
           <h3 className="text-sm font-semibold">{t.drillTopics}</h3>

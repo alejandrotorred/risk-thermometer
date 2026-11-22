@@ -27,7 +27,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
     <article className="flex flex-col gap-14">
       <header className="flex flex-col gap-5">
         <p className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="font-mono tracking-wide text-ink-soft uppercase">{monthName(lang, report.month)}</span>
+          <span className="font-semibold text-ink-soft">{monthName(lang, report.month)}</span>
           <span
             className={`rounded-full border px-2.5 py-0.5 text-xs ${report.status === "draft" ? "border-heat-3 text-heat-3" : "border-line text-ink-soft"}`}
           >
@@ -143,10 +143,10 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
                   <li key={e.url} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line py-2">
                     <span className="min-w-0">
                       <b className="font-semibold">{e.company}</b>
-                      <span className="text-ink-soft"> · {e.items.map(en).join(", ")}</span>
+                      <span className="text-ink-soft">{e.items.map(en).join(", ")}</span>
                     </span>
                     <a href={e.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-ink-soft tabular-nums hover:text-ink">
-                      {formatDay(lang, e.filed)} · {t.source} ↗
+                      {formatDay(lang, e.filed)}, {t.source} ↗
                     </a>
                   </li>
                 ))}

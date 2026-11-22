@@ -26,7 +26,7 @@ export default async function SiteFooter() {
     <footer className="mt-auto border-t border-line">
       <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          <b className="font-semibold text-ink">{site.name}</b> · {t.note}
+          <b className="font-semibold text-ink">{site.name}</b>, {t.note}
         </p>
         <nav aria-label={t.label} className="flex flex-wrap gap-x-6 gap-y-2">
           {links.map((l) => (

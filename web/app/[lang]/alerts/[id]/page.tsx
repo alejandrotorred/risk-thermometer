@@ -97,7 +97,7 @@ async function Detail({ id }: { id: string }) {
         )}
         {alert.ticker && companies.some((c) => c.ticker === alert.ticker) && alert.form === "10-K" && (
           <Link href={localePath(lang, `/company/${alert.ticker}`)} className="w-fit text-heat-3 underline underline-offset-4">
-            {t.detail.companyPage} →
+            {t.detail.companyPage}
           </Link>
         )}
         {listed.length > 0 && (

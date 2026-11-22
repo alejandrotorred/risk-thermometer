@@ -182,7 +182,7 @@ function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale 
             href={localePath(lang, "/compare")}
             className="flex min-h-10 items-center rounded-full bg-ink px-3.5 text-sm font-semibold whitespace-nowrap text-paper"
           >
-            {s.compareOwn} →
+            {s.compareOwn}
           </Link>
         </li>
       </ul>
@@ -193,7 +193,7 @@ function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale 
 function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; lang: Locale }) {
   return (
     <section aria-labelledby="today" className="mb-10 flex flex-col gap-3">
-      <h2 id="today" className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
+      <h2 id="today" className="text-sm font-semibold text-ink-soft">
         {title}
       </h2>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -29,7 +29,7 @@ const STRENGTH_STYLE: Record<string, string> = {
   weak: "border-line text-ink-soft",
 };
 const select =
-  "min-h-10 w-full rounded-md border border-line bg-paper px-2 text-sm text-ink focus:border-ink-soft focus:outline-none";
+  "min-h-10 w-full rounded-md border border-line bg-paper px-2 text-sm text-ink focus:border-ink-soft";
 
 export default function SemanticSearch({ lang, companies, topics }: Props) {
   const t = SEARCH_COPY[lang];
@@ -117,7 +117,7 @@ export default function SemanticSearch({ lang, companies, topics }: Props) {
             maxLength={300}
             placeholder={t.placeholder}
             onChange={(e) => setQ(e.target.value)}
-            className="min-h-12 flex-1 rounded-md border border-line bg-paper px-4 text-lg text-ink placeholder:text-ink-soft/60 focus:border-ink-soft focus:outline-none"
+            className="min-h-12 flex-1 rounded-md border border-line bg-paper px-4 text-lg text-ink placeholder:text-ink-soft/60 focus:border-ink-soft"
           />
           <button
             type="submit"
@@ -151,7 +151,7 @@ export default function SemanticSearch({ lang, companies, topics }: Props) {
             {t.company}
             <select className={select} value={f.ticker ?? ""} onChange={(e) => setFilter({ ticker: e.target.value || undefined })}>
               <option value="">{t.any}</option>
-              {companies.map((c) => <option key={c.ticker} value={c.ticker}>{c.ticker} · {c.name}</option>)}
+              {companies.map((c) => <option key={c.ticker} value={c.ticker}>{c.ticker}, {c.name}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1.5 text-sm text-ink-soft">
@@ -251,9 +251,9 @@ function Hit({ lang, h, words, tn, sim }: { lang: Locale; h: SearchHit; words: s
     <li className="flex flex-col gap-3 rounded-lg border border-line p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
         <Link href={localePath(lang, `/company/${h.ticker}`)} className="font-mono font-semibold hover:underline">{h.ticker}</Link>
-        <span className="text-ink-soft">{h.name} · {sectorName(lang, h.sector)} · {t.fy(h.year)}</span>
+        <span className="text-ink-soft">{h.name}, {sectorName(lang, h.sector)}, {t.fy(h.year)}</span>
         <span title={t.similarityHelp} className={`ml-auto rounded-full border px-2 py-0.5 text-xs whitespace-nowrap ${STRENGTH_STYLE[strength]}`}>
-          {t.match[strength]} · {t.similarity(sim)}
+          {t.match[strength]}, {t.similarity(sim)}
         </span>
       </div>
       {h.category && !/^\s*\d|10-K/i.test(h.category) && <p className="text-xs text-ink-soft italic">{t.under(h.category.length > 160 ? `${h.category.slice(0, 157)}…` : h.category)}</p>}
