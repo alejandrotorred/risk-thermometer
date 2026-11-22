@@ -74,7 +74,7 @@ export default function AlertSettings({ lang, companies, topics }: Props) {
             <label key={k} className="flex cursor-pointer items-start gap-3 text-sm">
               <input type="checkbox" className="mt-1 size-4 accent-heat-4" checked={state.prefs.kinds.includes(k)}
                 onChange={() => setPrefs({ kinds: KINDS.filter((x) => (x === k ? !state.prefs.kinds.includes(k) : state.prefs.kinds.includes(x))) })} />
-              <span><b className="font-medium text-ink">{t.kinds[k]}</b> <span className="text-ink-soft">— {t.kindHelp[k]}</span></span>
+              <span><b className="font-medium text-ink">{t.kinds[k]}</b><span className="text-ink-soft">: {t.kindHelp[k]}</span></span>
             </label>
           ))}
         </fieldset>

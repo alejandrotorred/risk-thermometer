@@ -1103,3 +1103,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Checked the site against the "AI-made look" tells listed in Nutlope/hallmark (a design skill; not installed). Fixed 5: a clear, instant keyboard focus ring (inputs no longer remove it), a global reduced-motion rule, no more small tracked capital labels, no arrows glued to link text, middle-dot meta lines now use commas, and buttons no longer use `transition-all`.
 - Type check and lint pass; focus ring checked with the keyboard in the browser pane. Not pushed.
 - Also: Remote Control is on for new sessions (phone access).
+
+### Session 34: Hallmark installed and audit fixes (2026-11-22)
+- Installed the Hallmark skill for this project only (`.claude/skills/hallmark`). Read its scripts first: one (`imagegen.mjs`) calls Together AI's paid image service, but only if `TOGETHER_API_KEY` is set (it is not). Its edit-time hook is not installed.
+- `/hallmark audit web/`: 7 FAIL, 3 WARN. Fixed all: `overflow-x: clip` on html and body, progress bar animates `transform` instead of width, home cards lost the decorative dot and the lone arrow, no dash in copy, ticker input uppercases the value instead of using CSS capitals, balanced headings, themed text selection/scrollbar/caret, tooltip keeps its border and drops the big shadow. Hallmark stamp added at the top of `globals.css`.
+- sloplint clean, type check and lint pass, checked in the browser pane. Not done: Hallmark's screenshot checks (need `puppeteer-core`). The 45-word hero text breaks Hallmark's rule 58 and cannot be waived; kept for now on purpose (owner's choice pending). Not pushed.

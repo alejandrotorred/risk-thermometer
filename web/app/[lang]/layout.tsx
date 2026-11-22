@@ -49,9 +49,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html
       lang={HTML_LANG[lang]}
       // "dark" switches on the dark styles inside shadcn components: the site is always dark.
-      className={cn("dark h-full antialiased font-sans", display.variable, body.variable)}
+      className={cn("dark h-full overflow-x-clip antialiased font-sans", display.variable, body.variable)}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col overflow-x-clip">
         <SiteHeader />
         {children}
         <SiteFooter />

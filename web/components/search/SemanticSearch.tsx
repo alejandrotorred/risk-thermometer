@@ -176,7 +176,7 @@ export default function SemanticSearch({ lang, companies, topics }: Props) {
           <div className="flex flex-col gap-2 text-ink-soft">
             <p>{t.loadingModel(state.pct)}</p>
             <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-off">
-              <div className="h-full bg-heat-2 transition-[width]" style={{ width: `${state.pct ?? 5}%` }} />
+              <div className="h-full w-full origin-left bg-heat-2 transition-transform" style={{ transform: `scaleX(${(state.pct ?? 5) / 100})` }} />
             </div>
             <p className="text-xs">{t.modelSize}</p>
           </div>

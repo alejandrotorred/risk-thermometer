@@ -201,12 +201,9 @@ function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; l
           <li key={c.href}>
             <Link
               href={localePath(lang, c.href)}
-              className="group flex h-full flex-col gap-2 rounded-2xl border border-line bg-panel p-4 transition-colors hover:border-ink-soft"
+              className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-panel p-4 transition-colors hover:border-ink-soft"
             >
-              <span className="flex items-center gap-2 text-sm text-ink-soft">
-                <span aria-hidden className="size-2 rounded-full" style={{ background: `var(--heat-${c.step})` }} />
-                {c.label}
-              </span>
+              <span className="text-sm text-ink-soft">{c.label}</span>
               <span
                 className={`font-display leading-none font-bold tracking-tight tabular-nums ${c.small ? "text-[28px]" : "text-[40px]"}`}
                 style={{ color: `var(--heat-${c.step})` }}
@@ -216,9 +213,6 @@ function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; l
               </span>
               {c.name && <span className="font-semibold">{c.name}</span>}
               <span className="text-sm text-ink-soft">{c.text}</span>
-              <span aria-hidden className="mt-auto pt-1 text-sm text-ink-soft group-hover:text-ink">
-                →
-              </span>
             </Link>
           </li>
         ))}

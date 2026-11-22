@@ -186,7 +186,7 @@ export default function CompanyExplorer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.12 }}
-                className="pointer-events-none absolute top-full z-10 mt-2 w-full max-w-md rounded-lg border border-line bg-panel p-3 text-sm shadow-xl shadow-black/40"
+                className="pointer-events-none absolute top-full z-10 mt-2 w-full max-w-md rounded-lg border border-line bg-panel p-3 text-sm"
                 // Follows the mouse, but never leaves the strip's width.
                 style={{ left: `clamp(0px, ${(hover! / body.length) * 100}%, calc(100% - 28rem))` }}
               >

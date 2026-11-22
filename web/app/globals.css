@@ -1,3 +1,6 @@
+/* Hallmark · shape: kept · genre: atmospheric · theme: brand (dark "thermal camera", docs/design.md 8c) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
+ * axes: night/Bricolage Grotesque/heat scale · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · audit 2026-11-22, polish depth: fixes only what a gate named */
 @import "tailwindcss";
 @import "tw-animate-css"; /* small animation helpers used by shadcn components */
 @import "shadcn/tailwind.css";
@@ -128,6 +131,14 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
+  ::selection {
+    background: var(--heat-4);
+    color: var(--paper);
+  }
+  html {
+    scrollbar-color: var(--line) var(--paper);
+    caret-color: var(--heat-4);
+  }
   /* Headlines use the display font (Bricolage Grotesque), heavy and tight.
      Inside @layer base, so a Tailwind class on one heading can still override it. */
   h1,
@@ -135,6 +146,7 @@
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   /* Keyboard focus: one clear, instant ring on every control (no fade-in). */
   a:focus-visible,

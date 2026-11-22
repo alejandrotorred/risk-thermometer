@@ -261,7 +261,7 @@ function HoldingsEditor({ lang, p, universe, rows, fmtPct, patch, selected, onSe
           <label className="flex flex-col gap-1.5 text-sm text-ink-soft">
             {t.ticker}
             <input
-              className={`${input} uppercase`}
+              className={input}
               list="covered-tickers"
               placeholder={t.tickerPlaceholder}
               value={form.ticker}
@@ -269,7 +269,7 @@ function HoldingsEditor({ lang, p, universe, rows, fmtPct, patch, selected, onSe
               autoComplete="off"
               aria-invalid={error === "ticker" || error === "duplicate"}
               aria-describedby={error ? errId : "holding-hint"}
-              onChange={(e) => setForm({ ...form, ticker: e.target.value })}
+              onChange={(e) => setForm({ ...form, ticker: e.target.value.toUpperCase() })}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm text-ink-soft">
