@@ -29,7 +29,7 @@ const STRENGTH_STYLE: Record<string, string> = {
   weak: "border-line text-ink-soft",
 };
 const select =
-  "min-h-10 w-full rounded-md border border-line bg-paper px-2 text-sm text-ink focus:border-ink-soft";
+  "min-h-10 w-full rounded-md border border-ink-soft/70 bg-paper px-2 text-sm text-ink focus:border-ink";
 
 export default function SemanticSearch({ lang, companies, topics }: Props) {
   const t = SEARCH_COPY[lang];

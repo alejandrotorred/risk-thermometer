@@ -266,7 +266,7 @@ export default function TrendsExplorer({ lang, data }: Props) {
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="text-ink-soft">
                   <tr className="border-b border-line">
-                    <th className="py-2 pr-3 font-normal">{t.colCompany}</th>
+                    <th className="sticky left-0 z-[1] bg-paper py-2 pr-3 font-normal">{t.colCompany}</th>
                     <th className="py-2 pr-3 font-normal">{t.colYear}</th>
                     <th className="py-2 pr-3 font-normal">{t.colFiled}</th>
                     <th className="py-2 pr-3 font-normal">{t.colRead}</th>
@@ -276,7 +276,7 @@ export default function TrendsExplorer({ lang, data }: Props) {
                 <tbody>
                   {pairs.flatMap((p) => [p.before, p.after]).map((x) => (
                     <tr key={x.id} className="border-b border-line/60">
-                      <td className="py-2 pr-3">
+                      <td className="sticky left-0 z-[1] bg-paper py-2 pr-3">
                         <Link href={localePath(lang, `/company/${x.ticker}`)} className="font-semibold hover:underline">{x.ticker}</Link>{" "}
                         <span className="text-ink-soft">{x.name}</span>
                       </td>
@@ -309,7 +309,7 @@ function Select({ label, value, onChange, options, hint }: {
     <label className="flex min-w-0 flex-col gap-1 text-sm" title={hint}>
       <span className="text-ink-soft">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 w-full min-w-0 truncate rounded-md border border-line bg-paper px-2 text-ink">
+        className="min-h-11 w-full min-w-0 truncate rounded-md border border-ink-soft/70 bg-paper px-2 text-ink">
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>
@@ -546,7 +546,7 @@ function CompanyTable({ data, ticker, name, lang, nameOf, focus }: {
         <table className="w-full min-w-[420px] text-left text-sm">
           <thead>
             <tr className="border-b border-line align-bottom">
-              <th className="py-2 pr-3 font-normal text-ink-soft">{t.topic}</th>
+              <th className="sticky left-0 z-[1] bg-paper py-2 pr-3 font-normal text-ink-soft">{t.topic}</th>
               {tl.map(({ filing: x, usable }) => (
                 <th key={x.id} className={`py-2 pr-3 text-right font-normal ${usable ? "" : "opacity-50"}`}>
                   <div className="font-semibold">{t.fiscal(x.year)}</div>
@@ -560,7 +560,7 @@ function CompanyTable({ data, ticker, name, lang, nameOf, focus }: {
           <tbody>
             {topics.map((x) => (
               <tr key={x.slug} className={`border-b border-line/60 ${x.slug === focus ? "bg-ink/5" : ""}`}>
-                <td className="py-2 pr-3">{nameOf.get(x.slug) ?? x.slug}</td>
+                <td className="sticky left-0 z-[1] max-w-[40vw] bg-paper py-2 pr-3">{nameOf.get(x.slug) ?? x.slug}</td>
                 {tl.map(({ filing, usable, rows }) => {
                   const r = rows.get(x.slug);
                   return (

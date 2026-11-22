@@ -212,7 +212,7 @@ function Pick({ label, value, onChange, options, all }: {
     <label className="flex min-w-0 flex-col gap-1 text-xs text-ink-soft">
       {label}
       <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-sm text-ink">
+        className="min-h-10 w-full min-w-0 rounded-lg border border-ink-soft/70 bg-paper px-2 text-sm text-ink">
         <option value="">{all}</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>

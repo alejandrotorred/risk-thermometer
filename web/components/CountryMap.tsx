@@ -116,7 +116,7 @@ export default function CountryMap({ lang, data, quotes, topicNames }: Props) {
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="border-b border-line bg-panel text-ink-soft">
               <tr>
-                <th scope="col" className="px-3 py-2.5 font-medium">{t.country}</th>
+                <th scope="col" className="sticky left-0 z-[1] bg-panel px-3 py-2.5 font-medium">{t.country}</th>
                 <th scope="col" className="w-[34%] px-3 py-2.5 font-medium">{t.colCompanies}</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">{t.colShare}</th>
                 <th scope="col" className="px-3 py-2.5 text-right font-medium">{t.colFresh}</th>
@@ -128,8 +128,8 @@ export default function CountryMap({ lang, data, quotes, topicNames }: Props) {
                 const diff = s.after - s.before;
                 return (
                   <tr key={s.key} onClick={() => setSel(s.key)} className={`cursor-pointer border-b border-line last:border-0 hover:bg-off ${sel === s.key ? "bg-off" : ""}`}>
-                    <th scope="row" className="px-3 py-2 font-normal">
-                      <button type="button" onClick={() => setSel(s.key)} className="text-left hover:underline">{name(s.key)}</button>
+                    <th scope="row" className={`sticky left-0 z-[1] px-3 py-2 font-normal ${sel === s.key ? "bg-off" : "bg-paper"}`}>
+                      <button type="button" onClick={() => setSel(s.key)} className="text-left whitespace-nowrap hover:underline">{name(s.key)}</button>
                     </th>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
@@ -203,7 +203,7 @@ function Detail({ lang, s, q, total, matched, name, pct, topicNames, onClose }: 
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-ink-soft">{t.howHelp}</p>
+          <p className="text-xs text-ink-soft">{t.howHelp}</p>
         </div>
       )}
 
@@ -227,8 +227,8 @@ function Detail({ lang, s, q, total, matched, name, pct, topicNames, onClose }: 
             {q.status === "new" && <span className="ml-2 text-heat-4">{t.newBadge}</span>}
           </figcaption>
           <blockquote className="text-sm leading-relaxed">“{full || !long ? text : `${text.slice(0, 400).replace(/\s+\S*$/, "")}…`}”</blockquote>
-          <div className="flex gap-4 text-xs">
-            {long && <button type="button" onClick={() => setFull(!full)} aria-expanded={full} className="text-ink-soft underline underline-offset-4 hover:text-ink">{full ? t.showLess : t.showMore}</button>}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+            {long && <button type="button" onClick={() => setFull(!full)} aria-expanded={full} className="whitespace-nowrap text-ink-soft underline underline-offset-4 hover:text-ink">{full ? t.showLess : t.showMore}</button>}
             {q.url && (
               <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink-soft underline underline-offset-4 hover:text-ink">
                 {t.openFiling} <ExternalLink className="size-3" aria-hidden />
