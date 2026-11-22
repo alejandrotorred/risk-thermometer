@@ -1,12 +1,15 @@
-// The Home page: /. Today's reading (4 headline numbers, each linking to its page); the
-// thermal grid; then the live 8-K risk events; then how a reading is made; then every company.
+// The Home page: /. One story in 5 chapters, each answering the next question a visitor has:
+// 01 what we measure -> 02 which risks are hot (headline numbers + thermal grid) ->
+// 03 read one company or compare two -> 04 live 8-K events -> 05 where to go next.
+import type { ReactNode } from "react";
 import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
 import EventFeed from "@/components/EventFeed";
 import ProgressNote from "@/components/ProgressNote";
+import ChapterIndex from "@/components/ChapterIndex";
 import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
-import { heatOf } from "@/lib/heat";
+import { heatOf, LEGEND } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
@@ -23,8 +26,6 @@ export default async function Home() {
   const hottest = grid.topics.toSorted((a, b) => addedN(b.slug) - addedN(a.slug))[0];
   const rising = risingThemes(emerging.themes)[0];
   const standout = standouts(sectorMatrix(grid), 1)[0];
-  const since = feed.days[Math.min(6, feed.days.length - 1)]?.day; // the 7 latest days we checked
-  const recent = since ? feed.events.filter((e) => e.filed >= since) : [];
   const cards: Card[] = [];
   if (hottest)
     cards.push({
@@ -53,15 +54,6 @@ export default async function Home() {
       href: "/sectors",
       small: true,
     });
-  if (since)
-    cards.push({
-      label: s.events,
-      value: `${recent.length}`,
-      unit: s.eventsUnit,
-      step: 3,
-      text: s.eventsText(recent.filter((e) => e.ticker).length),
-      href: "/#events",
-    });
   // A real sequence (it is the pipeline), so numbering the steps is honest here.
   const STEPS = t.steps;
 
@@ -70,43 +62,43 @@ export default async function Home() {
     a[0].localeCompare(b[0], lang),
   );
 
+  const chapters = t.chapters;
+  const ch = (id: string) => chapters.findIndex((c) => c.id === id);
+
   return (
     <main className="mx-auto flex w-full max-w-[1180px] flex-col px-4 pb-24 sm:px-6">
+      <ChapterIndex chapters={chapters} label={t.onPage} />
+
       {/* Hero: the question on the left, what the site does on the right. */}
-      <section className="grid gap-6 pt-14 pb-8 md:grid-cols-[1fr_340px] md:items-end md:gap-12 md:pt-20">
+      <section className="grid gap-6 pt-14 pb-10 md:grid-cols-[1fr_340px] md:items-end md:gap-12 md:pt-20">
         <h1 className="font-condensed text-[clamp(56px,10vw,132px)] leading-[0.86] tracking-[-0.03em]">
           {t.h1}
         </h1>
         <div className="flex max-w-[40ch] flex-col gap-3">
           <p className="text-lg text-ink-soft md:text-xl">{t.intro(grid.companies.length)}</p>
-          <Link
-            href={localePath(lang, "/about")}
-            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-          >
-            {t.aboutLink}
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a
+              href="#what"
+              className="flex min-h-10 items-center rounded-full bg-ink px-4 text-sm font-semibold text-paper"
+            >
+              {t.start} <span aria-hidden className="ml-1.5">↓</span>
+            </a>
+            <Link
+              href={localePath(lang, "/about")}
+              className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            >
+              {t.aboutLink}
+            </Link>
+          </div>
         </div>
       </section>
 
-      {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
-      <CompareStrip companies={grid.companies} lang={lang} />
-
-      <CompanyGrid {...grid} lang={lang} />
-      <div className="mt-6">
-        <ProgressNote labelled={grid.labelled} total={grid.total} />
-      </div>
-
-      <section id="events" className="mt-24 scroll-mt-8 border-t border-line pt-10">
-        <h2 className="mb-3 text-[28px] tracking-tight">{dict(lang).events.title}</h2>
-        <EventFeed feed={feed} lang={lang} />
-      </section>
-
-      <section id="how" className="mt-24 scroll-mt-8 border-t border-line pt-10">
-        <h2 className="mb-8 text-[28px] tracking-tight">{t.howTitle}</h2>
+      {/* 01 What we measure: the method comes first, so the data that follows can be read. */}
+      <Chapter n={ch("what")} chapter={chapters[ch("what")]} total={chapters.length} first>
         <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="text-[15px] text-ink-soft">
-              <span aria-hidden className="mb-3 block font-display text-[44px] leading-none font-extrabold text-line">
+              <span aria-hidden className="mb-3 block font-display text-[32px] leading-none font-extrabold text-line">
                 {i + 1}
               </span>
               <b className="mb-1 block font-semibold text-ink">{title}</b>
@@ -114,13 +106,21 @@ export default async function Home() {
             </li>
           ))}
         </ol>
-      </section>
+        <HeatScale lang={lang} />
+      </Chapter>
 
-      <section id="companies" className="mt-24 scroll-mt-8 border-t border-line pt-10">
-        <div className="mb-8 flex flex-col gap-2">
-          <h2 className="text-[28px] tracking-tight">{t.readTitle}</h2>
-          <p className="max-w-[60ch] text-ink-soft">{t.readText}</p>
+      {/* 02 Which risks are hot: the headline numbers, then the grid that shows them. */}
+      <Chapter n={ch("hot")} chapter={chapters[ch("hot")]} total={chapters.length}>
+        {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
+        <CompanyGrid {...grid} lang={lang} />
+        <div className="mt-6">
+          <ProgressNote labelled={grid.labelled} total={grid.total} />
         </div>
+      </Chapter>
+
+      {/* 03 Read one company, or compare two. */}
+      <Chapter n={ch("companies")} chapter={chapters[ch("companies")]} total={chapters.length}>
+        <CompareStrip companies={grid.companies} lang={lang} />
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {bySector.map(([sector, list]) => (
             <div key={sector}>
@@ -143,14 +143,99 @@ export default async function Home() {
             </div>
           ))}
         </div>
-      </section>
+      </Chapter>
+
+      {/* 04 Right now: the live 8-K events (the fast signal). */}
+      <Chapter n={ch("events")} chapter={chapters[ch("events")]} total={chapters.length}>
+        <EventFeed feed={feed} lang={lang} />
+      </Chapter>
+
+      {/* 05 Go deeper: one clear exit to every other page. */}
+      <Chapter n={ch("deeper")} chapter={chapters[ch("deeper")]} total={chapters.length}>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {t.deeper.map(([href, title, text]) => (
+            <li key={href}>
+              <Link
+                href={localePath(lang, href)}
+                className="group flex h-full flex-col gap-1 rounded-2xl border border-line bg-panel p-4 transition-colors hover:border-ink-soft"
+              >
+                <span className="font-semibold">
+                  {title}{" "}
+                  <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </span>
+                <span className="text-sm text-ink-soft">{text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Chapter>
     </main>
+  );
+}
+
+/** One chapter of the homepage story: "01 / 05", the question as the title, one plain sentence.
+ *  The number takes the heat colour of its step, so the page warms up as you read down. */
+function Chapter({
+  n,
+  chapter,
+  total,
+  first,
+  children,
+}: {
+  n: number;
+  chapter: { id: string; title: string; text: string };
+  total: number;
+  first?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={chapter.id}
+      aria-labelledby={`${chapter.id}-title`}
+      className={`scroll-mt-8 border-t border-line pt-10 ${first ? "mt-6" : "mt-24"}`}
+    >
+      <header className="mb-8 flex flex-col gap-2">
+        <p className="font-display text-sm font-bold tracking-wide tabular-nums">
+          <span style={{ color: `var(--heat-${n + 1})` }}>{String(n + 1).padStart(2, "0")}</span>
+          <span className="text-ink-soft"> / {String(total).padStart(2, "0")}</span>
+        </p>
+        <h2 id={`${chapter.id}-title`} className="text-[clamp(28px,4vw,40px)] leading-tight tracking-tight">
+          {chapter.title}
+        </h2>
+        <p className="max-w-[62ch] text-ink-soft md:text-lg">{chapter.text}</p>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** The heat scale, so "hotter colour" in the grid has a meaning before you see the grid. */
+function HeatScale({ lang }: { lang: Locale }) {
+  const h = dict(lang).heat;
+  return (
+    <div className="mt-10 flex flex-col gap-2">
+      <p className="text-sm font-semibold text-ink-soft">{h.scale}</p>
+      <ul className="grid grid-cols-5 gap-1.5">
+        {LEGEND.map((l) => (
+          <li key={l.step} className="flex flex-col gap-1.5">
+            <span aria-hidden className="h-2 rounded-full" style={{ background: `var(--heat-${l.step})` }} />
+            <span className="text-sm">
+              <b className="font-semibold" style={{ color: `var(--heat-${l.step})` }}>
+                {h.legend[l.step]}
+              </b>
+              <span className="block text-xs text-ink-soft">{h.range[l.step]}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 type Card = { label: string; value: string; unit?: string; step: number; name?: string; text: string; href: string; small?: boolean };
 
-/** Four headline numbers, each a link to the page that explains it. */
 /** A way into /compare from the first screen: three suggested pairs + "pick your own". */
 function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale }) {
   const s = dict(lang).summary;
@@ -190,13 +275,14 @@ function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale 
   );
 }
 
+/** The headline numbers, each a link to the page that explains it. */
 function TodaysReading({ title, cards, lang }: { title: string; cards: Card[]; lang: Locale }) {
   return (
     <section aria-labelledby="today" className="mb-10 flex flex-col gap-3">
       <h2 id="today" className="text-sm font-semibold text-ink-soft">
         {title}
       </h2>
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
           <li key={c.href}>
             <Link
