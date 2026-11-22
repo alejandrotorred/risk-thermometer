@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed, IBM_Plex_Serif } from "next/font/google";
 import "../globals.css";
 import site from "@/site.config.json";
 import { cn } from "@/lib/utils";
@@ -11,18 +11,12 @@ import { getLang } from "@/lib/i18n-server";
 // Fonts from docs/design.md, section 4. next/font downloads them when the
 // site is built and serves them from our own domain (no request to Google
 // from the visitor's browser). Each font gets a CSS variable name.
-// Archivo: one family for interface, numbers and headlines (its width axis narrows the headlines).
-const display = Archivo({
-  variable: "--font-display-face",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
-
-// Source Serif 4: the filing text itself (real 10-K paragraphs), because it IS a document.
-const serif = Source_Serif_4({
-  variable: "--font-serif-face",
-  subsets: ["latin"],
-});
+// The IBM Plex family (free, Google Fonts): engineered and plain, close to the world of
+// official documents. next/font serves the files from our own domain.
+const body = IBM_Plex_Sans({ variable: "--font-body-face", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const display = IBM_Plex_Sans_Condensed({ variable: "--font-display-face", subsets: ["latin"], weight: ["600", "700"] });
+// Plex Serif: the filing text itself (real 10-K paragraphs), because it IS a document.
+const serif = IBM_Plex_Serif({ variable: "--font-serif-face", subsets: ["latin"], weight: ["400", "500"] });
 
 // Build every page once per language: /... (English) and /es/... (Spanish).
 export async function generateStaticParams() {
@@ -51,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html
       lang={HTML_LANG[lang]}
       // "dark" switches on the dark styles inside shadcn components: the site is always dark.
-      className={cn("h-full overflow-x-clip antialiased font-sans", display.variable, serif.variable)}
+      className={cn("h-full overflow-x-clip antialiased font-sans", body.variable, display.variable, serif.variable)}
     >
       <body className="min-h-full flex flex-col overflow-x-clip">
         <SiteHeader />

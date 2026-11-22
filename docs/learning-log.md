@@ -1123,5 +1123,6 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - New tokens in `globals.css`: grey desk, white pages, ink, insert blue, delete red; heat = slate-to-navy blue ramp, so red only means "removed". Fonts: Archivo (interface, headlines, narrowed) + Source Serif 4 (filing text).
 - New homepage hero (`RedlineHero.tsx`): a REAL rewritten 10-K paragraph (AMD today), shown as a blackline that plays once on load, with the real count for its topic. Chapter numbers removed. Company-page word diff and delete buttons now use the same blue/red.
 - Checked at 1280 px and 375 px (home, company, topics, trends, sectors), no console errors, no overflow. Not pushed: waiting for the owner's OK on the preview.
+- Owner feedback round: hero now searches AI-hardware companies for an AI or supply chain paragraph (today: Lam Research, AI); brighter desk and stronger contrast (ink, muted text, lines); boxes look like a sheet on a small paper stack (dark top edge + a second sheet peeking out); fonts changed to the IBM Plex family (Sans, Sans Condensed for headlines, Serif for filing text). Checked 1280 px and 375 px, no console errors. Not pushed.
 - Next: owner review, then page-by-page polish in the new look.
 

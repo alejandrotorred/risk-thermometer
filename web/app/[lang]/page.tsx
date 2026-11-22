@@ -18,8 +18,9 @@ import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
-const HERO_TICKERS = ["NVDA", "AMD", "INTC", "AAPL", "MSFT", "AMZN"];
-const HERO_TOPICS = ["artificial-intelligence", "supply-chain", "geopolitics", "tariffs-trade"];
+// AI-hardware and chip supply-chain companies (the site's focus), searched in this order.
+const HERO_TICKERS = ["NVDA", "AVGO", "MU", "AMAT", "LRCX", "KLAC", "SMCI", "VRT", "AMD"];
+const HERO_TOPICS = ["artificial-intelligence", "supply-chain"];
 
 export default async function Home() {
   const [grid, feed, emerging, lang, ...reports] = await Promise.all([
@@ -76,13 +77,15 @@ export default async function Home() {
   );
 
   // The hero: the first candidate company with a clear rewritten paragraph.
+  // Topic first (AI, then supply chain), then company order; any topic only as a last resort.
   let hero: HeroParagraph | null = null;
-  for (const r of reports) {
-    if (!r || !r.oldYear) continue;
-    const pick = pickHeroParagraph(r.paragraphs, HERO_TOPICS);
-    if (pick) {
-      hero = { company: r.company.name, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
-      break;
+  for (const topics of [...HERO_TOPICS.map((tp) => [tp]), null]) {
+    for (const r of reports) {
+      if (hero || !r || !r.oldYear) continue;
+      const pick = pickHeroParagraph(r.paragraphs, topics ?? []);
+      if (pick && (topics === null || topics.includes(pick.topic))) {
+        hero = { company: r.company.name, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
+      }
     }
   }
   const heroTopic = hero ? grid.topics.find((x) => x.slug === hero.topic) : undefined;

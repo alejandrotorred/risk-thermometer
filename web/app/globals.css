@@ -1,5 +1,5 @@
 /* Hallmark · shape: kept · genre: atmospheric · theme: brand ("Redline", docs/redesign-brief.md) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
- * axes: desk+page/Archivo+Source Serif 4/blue heat ramp · contrast: pass · fold: pass · v2.0.0 */
+ * axes: desk+page/IBM Plex Sans+Condensed+Serif/blue heat ramp · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · audit 2026-11-22, polish depth: fixes only what a gate named */
 /* Hallmark · waive 72 · methodology step cards, the overflow is the text of a closed details element · Chrome keeps closed details text in layout, nothing shows outside the card */
 /* Hallmark · waive 71 · trends highlight cards open with their h3 · the head is the first thing inside its card, so the space above it is the card padding */
@@ -21,13 +21,13 @@
   color-scheme: light;
 
   /* 1) Our tokens */
-  --paper: #dcdfe3; /* the desk */
+  --paper: #f3f5f8; /* the desk: almost white, a cool tint so white pages still stand out */
   --panel: #ffffff; /* a page: boxes, the grid frame */
-  --ink: #161b26;
-  --ink-soft: #4b5262; /* muted text, 5:1 on the desk */
-  --line: #c3c8cf;
-  --off: #e7eaee; /* a company square that does not mention the topic */
-  --insert: #1a47c8; /* new text (underlined) */
+  --ink: #0d1424; /* deep navy-black, high contrast */
+  --ink-soft: #3b4356; /* muted text, about 9:1 on the desk */
+  --line: #aeb6c3; /* box edges: clearly visible */
+  --off: #eaedf2; /* a company square that does not mention the topic */
+  --insert: #1640d6; /* new text (underlined) */
   --delete: #b3261e; /* removed text (struck) */
 
   /* Heat scale: share of companies that added new text about a risk. Cold slate -> deep blue.
@@ -118,8 +118,9 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Fonts (loaded in layout.tsx): Archivo for interface and headlines, Source Serif 4 for filing text */
-  --font-sans: var(--font-display-face);
+  /* Fonts (loaded in layout.tsx): the IBM Plex family. Plex Sans for the interface, Plex Sans
+     Condensed for headlines, Plex Serif for real filing text. One family, three voices. */
+  --font-sans: var(--font-body-face);
   --font-serif: var(--font-serif-face);
   --font-display: var(--font-display-face);
   --font-heading: var(--font-display-face);
@@ -149,14 +150,13 @@
     scrollbar-color: var(--line) var(--paper);
     caret-color: var(--insert);
   }
-  /* Headlines use Archivo, narrowed and heavy.
+  /* Headlines use IBM Plex Sans Condensed, bold.
      Inside @layer base, so a Tailwind class on one heading can still override it. */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-stretch: 85%;
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   /* Keyboard focus: one clear, instant ring on every control (no fade-in). */
@@ -184,10 +184,19 @@
   }
 }
 
-/* Big condensed headline: Archivo at 76% width. */
+/* Big condensed headline: IBM Plex Sans Condensed. */
 @utility font-condensed {
   font-family: var(--font-display);
-  font-stretch: 76%;
+  font-weight: 700;
+}
+
+/* Boxes look like a sheet on a short stack of paper: a white page with a dark top edge,
+   and the corner of a second sheet peeking out underneath. Any bordered white box gets it. */
+.bg-panel.border {
+  border-top: 2px solid var(--ink);
+  box-shadow:
+    5px 5px 0 -1px var(--panel),
+    5px 5px 0 0 var(--line);
 }
 
 /* The redline hero (components/RedlineHero.tsx): the one moment of motion on the homepage.

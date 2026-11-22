@@ -102,7 +102,7 @@ export default function RedlineHero({
       </div>
 
       {para && (
-        <figure className="relative bg-panel px-6 py-8 shadow-[0_1px_0_var(--line),0_24px_48px_-24px_rgba(22,27,38,0.35)] sm:px-10">
+        <figure className="relative border border-line bg-panel px-6 py-8 sm:px-10">
           {/* The margin bar lawyers draw next to a changed paragraph. */}
           <span aria-hidden className="rl-bar absolute top-20 bottom-24 left-0 w-[3px] bg-insert" />
           <figcaption className="mb-4 text-[13px] font-semibold text-ink-soft">{t.label(para.company, para.y0, para.y1)}</figcaption>
