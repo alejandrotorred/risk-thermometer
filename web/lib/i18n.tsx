@@ -79,10 +79,8 @@ const en = {
     h1: "Which risks are running hot?",
     intro: (n: number) => (
       <>
-        {/* "10‑K" uses a non-breaking hyphen, so it never splits across two lines. */}
-        Every year, big US companies must list what could hurt them in their annual report (the
-        10‑K). We read the risk sections of <b className="font-medium text-ink">{n} companies</b> and
-        measure how many wrote something new about each risk this year.
+        {/* One short sentence (Hallmark rule 58); the 10-K is explained on /about and in "How a reading is made". */}
+        What <b className="font-medium text-ink">{n} big US companies</b> wrote new warnings about this year.
       </>
     ),
     howTitle: "How a reading is made",
@@ -1143,10 +1141,8 @@ const es: Dict = {
     h1: "¿Qué riesgos están calientes?",
     intro: (n: number) => (
       <>
-        Cada año, las grandes empresas de EE. UU. deben contar en su informe anual (el 10‑K) qué
-        podría perjudicarlas. Leemos las secciones de riesgo de{" "}
-        <b className="font-medium text-ink">{n} empresas</b> y medimos cuántas escribieron algo nuevo
-        sobre cada riesgo este año.
+        Sobre qué riesgos escribieron algo nuevo{" "}
+        <b className="font-medium text-ink">{n} grandes empresas de EE. UU.</b> este año.
       </>
     ),
     howTitle: "Cómo se hace una medición",

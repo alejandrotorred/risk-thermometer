@@ -78,7 +78,7 @@ export default async function Home() {
           {t.h1}
         </h1>
         <div className="flex max-w-[40ch] flex-col gap-3">
-          <p className="text-ink-soft">{t.intro(grid.companies.length)}</p>
+          <p className="text-lg text-ink-soft md:text-xl">{t.intro(grid.companies.length)}</p>
           <Link
             href={localePath(lang, "/about")}
             className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
