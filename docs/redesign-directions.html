@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign directions: A Redline, B Infrared, C Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Big+Shoulders+Display:wght@500;800&family=Hanken+Grotesk:wght@400;600&family=Barlow+Condensed:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, sans-serif; }
+  .tag { position: absolute; top: 14px; right: 16px; font: 600 12px/1 system-ui; padding: 6px 10px; border-radius: 99px; background: rgba(127,127,127,.18); }
+  section { position: relative; min-height: 100svh; overflow: hidden; }
+
+  /* ---------- A. Redline ---------- */
+  .a { background: #DCDFE3; color: #161B26; font-family: Archivo, sans-serif; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,560px); gap: 56px; align-items: center; padding: 64px clamp(20px,6vw,96px); }
+  .a h1 { font-stretch: 78%; font-weight: 800; font-size: clamp(44px,6.4vw,92px); line-height: .92; letter-spacing: -.02em; }
+  .a p.lead { margin-top: 22px; font-size: 19px; line-height: 1.5; max-width: 34ch; color: #3B4252; }
+  .a .how { margin-top: 28px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; }
+  .a .how del { color: #B3261E; text-decoration-thickness: 2px; }
+  .a .how ins { color: #1A47C8; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .a .page { position: relative; background: #fff; padding: 40px 40px 40px 44px; box-shadow: 0 1px 0 #c5c9cf, 0 24px 48px -24px rgba(22,27,38,.35); }
+  .a .page small { display: block; font: 600 13px Archivo; color: #6B7280; margin-bottom: 18px; }
+  .a .page .txt { font-family: "Source Serif 4", serif; font-size: 19px; line-height: 1.65; }
+  .a del, .a ins { transition: all .6s; }
+  .a .txt del { color: #B3261E; text-decoration: line-through 2px; opacity: 0; animation: strike .5s 1.2s forwards; }
+  .a .txt ins { color: #1A47C8; text-decoration: underline 2px; text-underline-offset: 4px; opacity: 0; animation: show .6s 2s forwards; }
+  .a .margin { position: absolute; left: -2px; top: 112px; bottom: 56px; width: 3px; background: #1A47C8; transform: scaleY(0); transform-origin: top; animation: grow .6s 2s forwards; }
+  .a .note { margin-top: 26px; padding-top: 18px; border-top: 1px solid #E5E7EB; font-size: 15px; display: flex; align-items: baseline; gap: 12px; opacity: 0; animation: show .6s 2.8s forwards; }
+  .a .note b { font-stretch: 78%; font-size: 40px; color: #1A47C8; font-weight: 800; }
+  .a .ramp { display: flex; gap: 3px; margin-top: 10px; }
+  .a .ramp span { height: 8px; flex: 1; }
+  @keyframes strike { to { opacity: 1; } }
+  @keyframes show { to { opacity: 1; } }
+  @keyframes grow { to { transform: scaleY(1); } }
+
+  /* ---------- B. Infrared ---------- */
+  .b { background: #07060B; color: #E8E6EF; font-family: "Hanken Grotesk", sans-serif; cursor: crosshair; }
+  .b canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .b .copy { position: relative; padding: 64px clamp(20px,6vw,96px); max-width: 640px; pointer-events: none; }
+  .b h1 { font-family: "Big Shoulders Display"; font-weight: 800; font-size: clamp(52px,8vw,120px); line-height: .88; text-transform: none; }
+  .b p { margin-top: 20px; font-size: 19px; line-height: 1.5; color: #B9B4C6; max-width: 36ch; }
+  .b .hud { position: absolute; pointer-events: none; font-family: "Big Shoulders Display"; font-weight: 500; font-size: 18px; transform: translate(18px,18px); white-space: nowrap; }
+  .b .hud b { display: block; font-size: 44px; font-weight: 800; color: #FCFDBF; line-height: 1; }
+  .b .cross { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; border: 1px solid #FCFDBF; border-radius: 50%; }
+  .b .cross::before, .b .cross::after { content: ""; position: absolute; background: #FCFDBF; }
+  .b .cross::before { left: 50%; top: -10px; bottom: -10px; width: 1px; }
+  .b .cross::after { top: 50%; left: -10px; right: -10px; height: 1px; }
+  .b .scale { position: absolute; right: clamp(20px,4vw,56px); top: 50%; transform: translateY(-50%); width: 14px; height: 280px; background: linear-gradient(#FCFDBF,#FB8761,#B5367A,#3B0F70,#07060B); outline: 1px solid #3a3446; }
+  .b .scale i { position: absolute; right: 22px; font: 500 14px "Big Shoulders Display"; white-space: nowrap; }
+
+  /* ---------- C. Instrument ---------- */
+  .c { background: #F2F3F1; color: #23262B; font-family: "IBM Plex Sans", sans-serif; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,520px); gap: 48px; padding: 64px clamp(20px,6vw,96px); align-items: center; }
+  .c h1 { font-family: "Barlow Condensed"; font-weight: 600; font-size: clamp(48px,7vw,104px); line-height: .9; letter-spacing: -.01em; }
+  .c p { margin-top: 20px; font-size: 18px; line-height: 1.55; max-width: 36ch; color: #4A4F57; }
+  .c .meter { position: relative; height: 560px; display: grid; grid-template-columns: 70px 18px 1fr; gap: 0 18px; }
+  .c .nums { position: relative; font-family: "Barlow Condensed"; font-size: 15px; color: #9AA0A6; }
+  .c .nums span { position: absolute; right: 0; transform: translateY(-50%); }
+  .c .tube { position: relative; background: #fff; border: 1px solid #C9CDD1; border-radius: 9px; }
+  .c .mercury { position: absolute; left: 4px; right: 4px; bottom: 4px; border-radius: 6px; background: #D0021B; height: 0; animation: rise 1.6s .4s cubic-bezier(.2,.7,.2,1) forwards; }
+  .c .bulb { position: absolute; left: 50%; bottom: -26px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: #D0021B; }
+  .c .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(to top, #9AA0A6 0 1px, transparent 1px 11.2px); width: 10px; left: -14px; }
+  .c .readings { position: relative; }
+  .c .r { position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: baseline; gap: 12px; border-top: 1px solid #C9CDD1; padding-top: 6px; }
+  .c .r b { font-family: "Barlow Condensed"; font-weight: 600; font-size: 34px; line-height: 1; }
+  .c .r:first-child b { color: #D0021B; }
+  .c .r span { font-size: 15px; }
+  @keyframes rise { to { height: 70.7%; } }
+
+  @media (max-width: 860px) {
+    .a, .c { grid-template-columns: minmax(0,1fr); }
+    .c .meter { height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0s !important; animation-delay: 0s !important; } }
+</style>
+</head>
+<body>
+
+<!-- A. Redline -->
+<section class="a" id="a">
+  <span class="tag">A · Redline</span>
+  <div>
+    <h1>Every year, companies rewrite their list of dangers. We read the changes.</h1>
+    <p class="lead">58 big US companies, their annual reports to the SEC, last year against this year. When many of them add the same new risk, that risk is heating up.</p>
+    <div class="how"><span><del>struck</del> removed</span><span><ins>underlined</ins> new this year</span></div>
+  </div>
+  <div class="page">
+    <span class="margin"></span>
+    <small>Risk Factors, annual report (example sentence for this preview)</small>
+    <p class="txt">We depend on a limited number of suppliers to manufacture our products<del> in Asia</del><ins>, and new export controls on advanced chips and AI hardware could stop us from selling to some of our largest customers</ins>.</p>
+    <div class="note"><b>31 of 58</b><span>companies added new text about artificial intelligence this year.</span></div>
+    <div class="ramp" aria-hidden="true"><span style="background:#E3E9F8"></span><span style="background:#B7C6EE"></span><span style="background:#7F99E0"></span><span style="background:#4268D2"></span><span style="background:#1A47C8"></span></div>
+  </div>
+</section>
+
+<!-- B. Infrared -->
+<section class="b" id="b">
+  <span class="tag" style="color:#E8E6EF">B · Infrared (spots are a sketch, not real data)</span>
+  <canvas></canvas>
+  <div class="copy">
+    <h1>See where the risk runs hot.</h1>
+    <p>Each glow is a company. The brighter it burns, the more new risks it wrote into its annual report this year. Move the crosshair to read one.</p>
+  </div>
+  <div class="scale" aria-hidden="true"><i style="top:-8px">many new risks</i><i style="bottom:-8px">none</i></div>
+  <div class="cross"></div><div class="hud"></div>
+</section>
+
+<!-- C. Instrument -->
+<section class="c" id="c">
+  <span class="tag">C · Instrument</span>
+  <div>
+    <h1>A thermometer for the risks companies report.</h1>
+    <p>We read the Risk Factors section of 58 US annual reports and measure how many companies added something new about each risk. The higher on the scale, the more companies.</p>
+  </div>
+  <div class="meter">
+    <div class="nums"><span style="top:0%">100%</span><span style="top:25%">75%</span><span style="top:50%">50%</span><span style="top:75%">25%</span><span style="top:100%">0%</span></div>
+    <div class="tube"><span class="ticks"></span><span class="mercury"></span><span class="bulb"></span></div>
+    <div class="readings">
+      <div class="r" style="top:29.3%"><b>71%</b><span>Laws, lawsuits, investigations (41 of 58)</span></div>
+      <div class="r" style="top:39.7%"><b>60%</b><span>Money and markets (35)</span></div>
+      <div class="r" style="top:46.6%"><b>53%</b><span>Artificial intelligence (31)</span></div>
+      <div class="r" style="top:53.5%"><b>50%</b><span>Supply chain (29)</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+// B: a sketch heat field. Fixed seed so it looks the same each time. Not real data.
+(() => {
+  const sec = document.getElementById("b"), cv = sec.querySelector("canvas"), ctx = cv.getContext("2d");
+  const hud = sec.querySelector(".hud"), cross = sec.querySelector(".cross");
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const names = ["Apple","Microsoft","NVIDIA","Amazon","Alphabet","Meta","Tesla","Broadcom","Intel","AMD","Qualcomm","TSMC ADR","Micron","Applied Materials","Lam Research","Cisco","Oracle","IBM","Texas Instruments","Caterpillar"];
+  const spots = names.map((n) => ({ n, x: .35 + rnd() * .6, y: .12 + rnd() * .8, v: Math.round(1 + rnd() * 11) }));
+  const ramp = ["#07060B","#3B0F70","#B5367A","#FB8761","#FCFDBF"];
+  function draw() {
+    cv.width = sec.clientWidth; cv.height = sec.clientHeight;
+    ctx.fillStyle = "#07060B"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of spots) {
+      const r = 40 + s.v * 9, x = s.x * cv.width, y = s.y * cv.height;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const hot = Math.min(4, Math.round(s.v / 3));
+      g.addColorStop(0, ramp[hot]); g.addColorStop(.45, ramp[Math.max(1, hot - 1)] + "aa"); g.addColorStop(1, "#07060B00");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+  draw(); addEventListener("resize", draw);
+  sec.addEventListener("pointermove", (e) => {
+    const b = sec.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = spots[0], d = 1e9;
+    for (const s of spots) { const dd = (s.x * b.width - x) ** 2 + (s.y * b.height - y) ** 2; if (dd < d) { d = dd; best = s; } }
+    cross.style.left = x + "px"; cross.style.top = y + "px";
+    hud.style.left = x + "px"; hud.style.top = y + "px";
+    hud.innerHTML = d < 9000 ? `<b>${best.v}</b>${best.n}: new risk paragraphs` : "";
+  });
+})();
+</script>
+</body>
+</html>
