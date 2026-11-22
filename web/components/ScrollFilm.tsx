@@ -71,7 +71,7 @@ export default function ScrollFilm({ steps, bars, t }: { steps: [string, string]
 
           <motion.div
             style={{ y: pageY, opacity: pageOpacity, scale: pageScale }}
-            className="absolute inset-0 flex flex-col gap-[6%] overflow-hidden rounded-2xl border border-line bg-panel p-5 shadow-2xl shadow-black/40"
+            className="absolute inset-0 flex flex-col gap-[6%] overflow-hidden rounded-2xl border border-line bg-panel p-5 shadow-[0_24px_48px_-24px_rgba(22,27,38,0.35)]"
           >
             <p className="text-xs font-semibold tracking-wide text-ink-soft">{t.page}</p>
             {LINES.map((l, i) => (

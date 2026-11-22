@@ -95,7 +95,7 @@ export default function AlertSettings({ lang, companies, topics }: Props) {
       <section className="flex flex-col gap-2 text-sm">
         <p className="text-ink-soft">{t.privacy}</p>
         <button type="button" onClick={() => { update(() => DEFAULT_STATE); setCleared(true); }}
-          className="min-h-10 w-fit rounded-full border border-heat-5/60 px-4 text-heat-5 hover:bg-heat-5-bg">
+          className="min-h-10 w-fit rounded-full border border-delete/60 px-4 text-delete hover:bg-delete/10">
           {s.clear}
         </button>
         {cleared && <p role="status" className="text-ink-soft">{s.cleared}</p>}

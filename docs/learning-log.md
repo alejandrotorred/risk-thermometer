@@ -1117,3 +1117,11 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Colour legends where they were missing: 8-K event chips (colour = how serious), the heat scale on the Risks page (shared `HeatScale.tsx`, now with a line on what the % means), and the up/down line colours on Trends.
 - Scroll film in chapter 01 (`ScrollFilm.tsx`, free `motion` library, idea from a Higgsfield guide but no paid video): the scene sticks while you scroll through 4 stages (download, compare, label, measure). A drawn 10-K page appears, last year's page slides behind, a thermal scan line colours the new paragraphs, then the page turns into the 4 hottest risks as REAL bars. Reduced motion shows the plain list; screen readers always get the list. Checked at 1280 px and 375 px, no console errors. Not pushed.
 - Next: the `large` group labelling and the monthly report.
+
+### Session 36: Redesign, "Redline" look (2026-11-22)
+- Owner felt the site looked AI-made. Wrote `docs/redesign-brief.md` (why: Tailwind stock heat colours, navy + rounded-card kit, common font, no filing shown) and 3 visual directions (`docs/redesign-directions.html`). Owner chose A, Redline. Higgsfield (from a PDF guide) was rejected: paid, and it makes hosted ad pages, not our site.
+- New tokens in `globals.css`: grey desk, white pages, ink, insert blue, delete red; heat = slate-to-navy blue ramp, so red only means "removed". Fonts: Archivo (interface, headlines, narrowed) + Source Serif 4 (filing text).
+- New homepage hero (`RedlineHero.tsx`): a REAL rewritten 10-K paragraph (AMD today), shown as a blackline that plays once on load, with the real count for its topic. Chapter numbers removed. Company-page word diff and delete buttons now use the same blue/red.
+- Checked at 1280 px and 375 px (home, company, topics, trends, sectors), no console errors, no overflow. Not pushed: waiting for the owner's OK on the preview.
+- Next: owner review, then page-by-page polish in the new look.
+

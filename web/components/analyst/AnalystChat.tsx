@@ -149,7 +149,7 @@ export default function AnalystChat({ lang }: { lang: Locale }) {
                 {turn.res ? (
                   <AnswerView lang={lang} res={turn.res} busy={!!busy} onFollowup={(f) => void ask(f)} />
                 ) : turn.error ? (
-                  <p role="alert" className="text-heat-1">{t.errors[turn.error] ?? t.errors.server}</p>
+                  <p role="alert" className="text-delete">{t.errors[turn.error] ?? t.errors.server}</p>
                 ) : (
                   <p className="flex items-center gap-3 text-ink-soft"><span className="size-2 animate-pulse rounded-full bg-heat-2" aria-hidden />{status}</p>
                 )}

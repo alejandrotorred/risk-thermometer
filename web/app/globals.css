@@ -1,5 +1,5 @@
-/* Hallmark · shape: kept · genre: atmospheric · theme: brand (dark "thermal camera", docs/design.md 8c) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
- * axes: night/Bricolage Grotesque/heat scale · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · shape: kept · genre: atmospheric · theme: brand ("Redline", docs/redesign-brief.md) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
+ * axes: desk+page/Archivo+Source Serif 4/blue heat ramp · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · audit 2026-11-22, polish depth: fixes only what a gate named */
 /* Hallmark · waive 72 · methodology step cards, the overflow is the text of a closed details element · Chrome keeps closed details text in layout, nothing shows outside the card */
 /* Hallmark · waive 71 · trends highlight cards open with their h3 · the head is the first thing inside its card, so the space above it is the card padding */
@@ -10,38 +10,43 @@
 /* `dark:` classes apply inside an element with class "dark" (set on <html> in layout.tsx). */
 @custom-variant dark (&:is(.dark *));
 
-/* Dark "thermal camera" look, decided 2026-11-16 (docs/design.md, section 8c).
+/* "Redline" look, decided 2026-11-22 (docs/redesign-brief.md, direction A).
+   The site looks like a marked-up annual report: white pages on a grey desk, new text
+   underlined in blue, removed text struck in red. Heat = one blue ramp (more companies =
+   deeper blue), so red only ever means "removed".
    1) OUR tokens: the only place where colours are chosen.
    2) shadcn tokens: the names shadcn components expect, pointing at our tokens.
-   "paper" = page background, "ink" = main text (light on dark). */
+   "paper" = page background (the desk), "panel" = a white page, "ink" = main text. */
 :root {
-  color-scheme: dark; /* dark scrollbars and form controls */
+  color-scheme: light;
 
   /* 1) Our tokens */
-  --paper: #080c1c; /* night */
-  --panel: #0e1430; /* raised surfaces: boxes, the grid frame */
-  --ink: #e9edf7; /* frost: main text */
-  --ink-soft: #8790ae; /* muted text */
-  --line: #1c2448;
-  --off: #121a3a; /* a company square that does not mention the topic */
+  --paper: #dcdfe3; /* the desk */
+  --panel: #ffffff; /* a page: boxes, the grid frame */
+  --ink: #161b26;
+  --ink-soft: #4b5262; /* muted text, 5:1 on the desk */
+  --line: #c3c8cf;
+  --off: #e7eaee; /* a company square that does not mention the topic */
+  --insert: #1a47c8; /* new text (underlined) */
+  --delete: #b3261e; /* removed text (struck) */
 
-  /* Heat scale (owner's palette, 2026-11-16): share of companies that disclose a risk.
+  /* Heat scale: share of companies that added new text about a risk. Cold slate -> deep blue.
      Each step has a full colour (text, marks), a 10% tint (tile background) and a 30% border. */
-  --heat-1: #10b981; /* cold = risk-safe: green */
-  --heat-1-bg: rgba(16, 185, 129, 0.1);
-  --heat-1-border: rgba(16, 185, 129, 0.3);
-  --heat-2: #0ea5e9; /* cool = risk-low: sky blue */
-  --heat-2-bg: rgba(14, 165, 233, 0.1);
-  --heat-2-border: rgba(14, 165, 233, 0.3);
-  --heat-3: #eab308; /* warm = risk-medium: yellow */
-  --heat-3-bg: rgba(234, 179, 8, 0.1);
-  --heat-3-border: rgba(234, 179, 8, 0.3);
-  --heat-4: #f97316; /* hot = risk-high: orange */
-  --heat-4-bg: rgba(249, 115, 22, 0.1);
-  --heat-4-border: rgba(249, 115, 22, 0.3);
-  --heat-5: #ef4444; /* very hot = risk-critical: red */
-  --heat-5-bg: rgba(239, 68, 68, 0.1);
-  --heat-5-border: rgba(239, 68, 68, 0.3);
+  --heat-1: #6b7a99; /* cold */
+  --heat-1-bg: rgba(107, 122, 153, 0.1);
+  --heat-1-border: rgba(107, 122, 153, 0.3);
+  --heat-2: #4a72c4; /* cool */
+  --heat-2-bg: rgba(74, 114, 196, 0.1);
+  --heat-2-border: rgba(74, 114, 196, 0.3);
+  --heat-3: #2f57c8; /* warm */
+  --heat-3-bg: rgba(47, 87, 200, 0.1);
+  --heat-3-border: rgba(47, 87, 200, 0.3);
+  --heat-4: #1a3fb0; /* hot */
+  --heat-4-bg: rgba(26, 63, 176, 0.1);
+  --heat-4-border: rgba(26, 63, 176, 0.3);
+  --heat-5: #0b2477; /* very hot */
+  --heat-5-bg: rgba(11, 36, 119, 0.1);
+  --heat-5-border: rgba(11, 36, 119, 0.3);
 
   /* 2) shadcn tokens, mapped to ours */
   --background: var(--paper);
@@ -58,7 +63,7 @@
   --muted-foreground: var(--ink-soft);
   --accent: var(--off);
   --accent-foreground: var(--ink);
-  --destructive: var(--heat-3);
+  --destructive: var(--delete);
   --border: var(--line);
   --input: var(--line);
   --ring: var(--ink-soft); /* keyboard focus outline */
@@ -67,7 +72,7 @@
   --chart-3: var(--heat-3);
   --chart-4: var(--heat-4);
   --chart-5: var(--heat-5);
-  --radius: 0.625rem;
+  --radius: 0.25rem; /* paper has nearly square corners */
 }
 
 @theme inline {
@@ -78,6 +83,8 @@
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-off: var(--off);
+  --color-insert: var(--insert);
+  --color-delete: var(--delete);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
@@ -111,8 +118,9 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Fonts (loaded in layout.tsx): Public Sans for text, Bricolage Grotesque for headlines */
-  --font-sans: var(--font-body-face);
+  /* Fonts (loaded in layout.tsx): Archivo for interface and headlines, Source Serif 4 for filing text */
+  --font-sans: var(--font-display-face);
+  --font-serif: var(--font-serif-face);
   --font-display: var(--font-display-face);
   --font-heading: var(--font-display-face);
 
@@ -134,20 +142,21 @@
     @apply bg-background text-foreground font-sans;
   }
   ::selection {
-    background: var(--heat-4);
-    color: var(--paper);
+    background: var(--insert);
+    color: #fff;
   }
   html {
     scrollbar-color: var(--line) var(--paper);
-    caret-color: var(--heat-4);
+    caret-color: var(--insert);
   }
-  /* Headlines use the display font (Bricolage Grotesque), heavy and tight.
+  /* Headlines use Archivo, narrowed and heavy.
      Inside @layer base, so a Tailwind class on one heading can still override it. */
   h1,
   h2 {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.02em;
+    font-stretch: 85%;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   /* Keyboard focus: one clear, instant ring on every control (no fade-in). */
@@ -175,8 +184,38 @@
   }
 }
 
-/* Big condensed headline: Bricolage Grotesque at 75% width, optical size for display. */
+/* Big condensed headline: Archivo at 76% width. */
 @utility font-condensed {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 75, "opsz" 96;
+  font-stretch: 76%;
+}
+
+/* The redline hero (components/RedlineHero.tsx): the one moment of motion on the homepage.
+   Removed words get a line drawn through them; new words appear underlined; then the margin
+   bar and the count. Each element's delay is set inline, so the changes play one by one. */
+.rl-del {
+  text-decoration: none;
+  background: linear-gradient(var(--delete), var(--delete)) 0 58% / 0% 2px no-repeat;
+  animation: rl-strike 0.45s ease-out forwards;
+}
+.rl-ins {
+  text-decoration: underline 2px var(--insert);
+  text-underline-offset: 4px;
+  opacity: 0;
+  animation: rl-show 0.5s ease-out forwards;
+}
+.rl-bar {
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: rl-grow 0.6s 0.8s ease-out forwards;
+}
+.rl-note {
+  opacity: 0;
+  animation: rl-show 0.6s ease-out forwards;
+}
+@keyframes rl-strike { to { background-size: 100% 2px; } }
+@keyframes rl-show { to { opacity: 1; } }
+@keyframes rl-grow { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .rl-del, .rl-ins, .rl-bar, .rl-note { animation-delay: 0s !important; }
 }

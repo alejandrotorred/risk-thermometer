@@ -9,7 +9,8 @@ import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
 import HeatScale from "@/components/HeatScale";
 import ScrollFilm from "@/components/ScrollFilm";
-import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
+import RedlineHero, { pickHeroParagraph, type HeroParagraph } from "@/components/RedlineHero";
+import { getCompanyReport, getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -17,8 +18,18 @@ import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
+const HERO_TICKERS = ["NVDA", "AMD", "INTC", "AAPL", "MSFT", "AMZN"];
+const HERO_TOPICS = ["artificial-intelligence", "supply-chain", "geopolitics", "tariffs-trade"];
+
 export default async function Home() {
-  const [grid, feed, emerging, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getEmerging(), getLang()]);
+  const [grid, feed, emerging, lang, ...reports] = await Promise.all([
+    getTopicGrid(),
+    getEventFeed(),
+    getEmerging(),
+    getLang(),
+    // Candidates for the hero paragraph (AI hardware and supply chain first: the site's focus).
+    ...HERO_TICKERS.map((tk) => getCompanyReport(tk)),
+  ]);
   const t = dict(lang).home;
   const s = dict(lang).summary;
   const total = grid.companies.length;
@@ -64,6 +75,21 @@ export default async function Home() {
     a[0].localeCompare(b[0], lang),
   );
 
+  // The hero: the first candidate company with a clear rewritten paragraph.
+  let hero: HeroParagraph | null = null;
+  for (const r of reports) {
+    if (!r || !r.oldYear) continue;
+    const pick = pickHeroParagraph(r.paragraphs, HERO_TOPICS);
+    if (pick) {
+      hero = { company: r.company.name, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
+      break;
+    }
+  }
+  const heroTopic = hero ? grid.topics.find((x) => x.slug === hero.topic) : undefined;
+  const heroCount = heroTopic
+    ? { n: addedN(heroTopic.slug), total, topicName: topicName(lang, heroTopic.slug, heroTopic.name) }
+    : null;
+
   const chapters = t.chapters;
   const ch = (id: string) => chapters.findIndex((c) => c.id === id);
 
@@ -71,32 +97,30 @@ export default async function Home() {
     <main className="mx-auto flex w-full max-w-[1180px] flex-col px-4 pb-24 sm:px-6">
       <ChapterIndex chapters={chapters} label={t.onPage} />
 
-      {/* Hero: the question on the left, what the site does on the right. */}
-      <section className="grid gap-6 pt-14 pb-10 md:grid-cols-[1fr_340px] md:items-end md:gap-12 md:pt-20">
-        <h1 className="font-condensed text-[clamp(56px,10vw,132px)] leading-[0.86] tracking-[-0.03em]">
-          {t.h1}
-        </h1>
-        <div className="flex max-w-[40ch] flex-col gap-3">
-          <p className="text-lg text-ink-soft md:text-xl">{t.intro(grid.companies.length)}</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a
-              href="#what"
-              className="flex min-h-10 items-center rounded-full bg-ink px-4 text-sm font-semibold text-paper"
-            >
-              {t.start} <span aria-hidden className="ml-1.5">↓</span>
-            </a>
-            <Link
-              href={localePath(lang, "/about")}
-              className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-            >
-              {t.aboutLink}
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* Hero: a real paragraph rewritten as a blackline (Redline look). */}
+      <RedlineHero
+        h1={t.h1}
+        intro={t.intro(grid.companies.length)}
+        para={hero}
+        count={heroCount}
+        t={t.redline}
+        start={
+          <a href="#what" className="flex min-h-10 items-center rounded-sm bg-ink px-4 text-sm font-semibold text-paper">
+            {t.start}
+          </a>
+        }
+        aboutLink={
+          <Link
+            href={localePath(lang, "/about")}
+            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+          >
+            {t.aboutLink}
+          </Link>
+        }
+      />
 
       {/* 01 What we measure: the method comes first, so the data that follows can be read. */}
-      <Chapter n={ch("what")} chapter={chapters[ch("what")]} total={chapters.length} first>
+      <Chapter chapter={chapters[ch("what")]} first>
         <ScrollFilm
           steps={STEPS}
           t={t.film}
@@ -126,7 +150,7 @@ export default async function Home() {
       </Chapter>
 
       {/* 02 Which risks are hot: the headline numbers, then the grid that shows them. */}
-      <Chapter n={ch("hot")} chapter={chapters[ch("hot")]} total={chapters.length}>
+      <Chapter chapter={chapters[ch("hot")]}>
         {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
         <CompanyGrid {...grid} lang={lang} />
         <div className="mt-6">
@@ -135,7 +159,7 @@ export default async function Home() {
       </Chapter>
 
       {/* 03 Read one company, or compare two. */}
-      <Chapter n={ch("companies")} chapter={chapters[ch("companies")]} total={chapters.length}>
+      <Chapter chapter={chapters[ch("companies")]}>
         <CompareStrip companies={grid.companies} lang={lang} />
         <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {bySector.map(([sector, list]) => (
@@ -162,12 +186,12 @@ export default async function Home() {
       </Chapter>
 
       {/* 04 Right now: the live 8-K events (the fast signal). */}
-      <Chapter n={ch("events")} chapter={chapters[ch("events")]} total={chapters.length}>
+      <Chapter chapter={chapters[ch("events")]}>
         <EventFeed feed={feed} lang={lang} />
       </Chapter>
 
       {/* 05 Go deeper: one clear exit to every other page. */}
-      <Chapter n={ch("deeper")} chapter={chapters[ch("deeper")]} total={chapters.length}>
+      <Chapter chapter={chapters[ch("deeper")]}>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {t.deeper.map(([href, title, text]) => (
             <li key={href}>
@@ -191,18 +215,14 @@ export default async function Home() {
   );
 }
 
-/** One chapter of the homepage story: "01 / 05", the question as the title, one plain sentence.
- *  The number takes the heat colour of its step, so the page warms up as you read down. */
+/** One chapter of the homepage story: the visitor's next question as the title, one plain sentence.
+ *  (The side index shows where you are; the chapters are not numbered, they are not steps.) */
 function Chapter({
-  n,
   chapter,
-  total,
   first,
   children,
 }: {
-  n: number;
   chapter: { id: string; title: string; text: string };
-  total: number;
   first?: boolean;
   children: ReactNode;
 }) {
@@ -213,10 +233,6 @@ function Chapter({
       className={`scroll-mt-8 border-t border-line pt-10 ${first ? "mt-6" : "mt-24"}`}
     >
       <header className="mb-8 flex flex-col gap-2">
-        <p className="font-display text-sm font-bold tracking-wide tabular-nums">
-          <span style={{ color: `var(--heat-${n + 1})` }}>{String(n + 1).padStart(2, "0")}</span>
-          <span className="text-ink-soft"> / {String(total).padStart(2, "0")}</span>
-        </p>
         <h2 id={`${chapter.id}-title`} className="text-[clamp(28px,4vw,40px)] leading-tight tracking-tight">
           {chapter.title}
         </h2>

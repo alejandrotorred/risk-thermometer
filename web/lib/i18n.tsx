@@ -77,13 +77,21 @@ const en = {
     </>
   ),
   home: {
-    h1: "Which risks are running hot?",
+    h1: "Every year, companies rewrite their list of dangers. We read the changes.",
     intro: (n: number) => (
       <>
-        {/* One short sentence (Hallmark rule 58); the 10-K is explained on /about and in "How a reading is made". */}
-        What <b className="font-medium text-ink">{n} big US companies</b> wrote new warnings about this year.
+        {n} big US companies, their annual reports to the SEC, last year against this year. When many of them add
+        the same new risk, that risk is heating up.
       </>
     ),
+    // The redline hero (components/RedlineHero.tsx): a real rewritten paragraph.
+    redline: {
+      label: (co: string, y0: number, y1: number) => `${co}, Risk Factors, ${y0} report against ${y1}`,
+      removed: "removed",
+      added: "new this year",
+      note: (n: number, total: number, topic: string) => `of ${total} companies added new text about ${topic.toLowerCase()} this year.`,
+      source: "Read it in the filing",
+    },
     howTitle: "How a reading is made",
     steps: [
       ["Download", "Each company's latest 10-K comes straight from the SEC, the US market regulator."],
@@ -1189,13 +1197,20 @@ const es: Dict = {
     </>
   ),
   home: {
-    h1: "¿Qué riesgos están calientes?",
+    h1: "Cada año, las empresas reescriben su lista de peligros. Nosotros leemos los cambios.",
     intro: (n: number) => (
       <>
-        Sobre qué riesgos escribieron algo nuevo{" "}
-        <b className="font-medium text-ink">{n} grandes empresas de EE. UU.</b> este año.
+        {n} grandes empresas de EE.&nbsp;UU., sus informes anuales a la SEC, el año pasado contra este año. Cuando
+        muchas agregan el mismo riesgo nuevo, ese riesgo se está calentando.
       </>
     ),
+    redline: {
+      label: (co: string, y0: number, y1: number) => `${co}, factores de riesgo, informe ${y0} contra ${y1}`,
+      removed: "eliminado",
+      added: "nuevo este año",
+      note: (n: number, total: number, topic: string) => `de ${total} empresas agregaron texto nuevo sobre ${topic.toLowerCase()} este año.`,
+      source: "Leerlo en el informe",
+    },
     howTitle: "Cómo se hace una medición",
     steps: [
       ["Descargar", "El último 10-K de cada empresa llega directo de la SEC, el regulador del mercado de EE. UU."],

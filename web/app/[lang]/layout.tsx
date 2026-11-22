@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
+import { Archivo, Source_Serif_4 } from "next/font/google";
 import "../globals.css";
 import site from "@/site.config.json";
 import { cn } from "@/lib/utils";
@@ -11,14 +11,16 @@ import { getLang } from "@/lib/i18n-server";
 // Fonts from docs/design.md, section 4. next/font downloads them when the
 // site is built and serves them from our own domain (no request to Google
 // from the visitor's browser). Each font gets a CSS variable name.
-const display = Bricolage_Grotesque({
+// Archivo: one family for interface, numbers and headlines (its width axis narrows the headlines).
+const display = Archivo({
   variable: "--font-display-face",
   subsets: ["latin"],
-  axes: ["wdth", "opsz"], // width axis: lets big headlines be condensed (.font-condensed)
+  axes: ["wdth"],
 });
 
-const body = Public_Sans({
-  variable: "--font-body-face",
+// Source Serif 4: the filing text itself (real 10-K paragraphs), because it IS a document.
+const serif = Source_Serif_4({
+  variable: "--font-serif-face",
   subsets: ["latin"],
 });
 
@@ -49,7 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html
       lang={HTML_LANG[lang]}
       // "dark" switches on the dark styles inside shadcn components: the site is always dark.
-      className={cn("dark h-full overflow-x-clip antialiased font-sans", display.variable, body.variable)}
+      className={cn("h-full overflow-x-clip antialiased font-sans", display.variable, serif.variable)}
     >
       <body className="min-h-full flex flex-col overflow-x-clip">
         <SiteHeader />

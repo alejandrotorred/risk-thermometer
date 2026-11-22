@@ -194,7 +194,7 @@ function Settings({ lang, p, patch, remove }: {
           </div>
         </fieldset>
       </div>
-      <button type="button" className={`${btn} hover:border-heat-5 hover:text-heat-5`} onClick={() => remove(p)}>
+      <button type="button" className={`${btn} hover:border-delete hover:text-delete`} onClick={() => remove(p)}>
         <Trash2 className="size-4" aria-hidden /> {t.delete}
       </button>
       <p className="text-sm text-ink-soft md:col-span-2">{t.modeHelp[p.mode]}</p>
@@ -438,7 +438,7 @@ function IconBtn({ label, onClick, danger, children }: { label: string; onClick:
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`grid size-9 place-items-center rounded-full text-ink-soft hover:bg-off ${danger ? "hover:text-heat-5" : "hover:text-ink"}`}
+      className={`grid size-9 place-items-center rounded-full text-ink-soft hover:bg-off ${danger ? "hover:text-delete" : "hover:text-ink"}`}
     >
       {children}
     </button>
