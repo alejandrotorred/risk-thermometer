@@ -7,7 +7,8 @@
 //  3. Paragraph list with tabs (New / Rewritten / Removed / Same). Rewritten paragraphs show
 //     a word-by-word comparison with last year.
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/use-reduce-motion";
 import { ChevronRight, X } from "lucide-react";
 import type { Paragraph } from "@/lib/data";
 import { wordDiff } from "@/lib/diff";
@@ -52,7 +53,7 @@ export default function CompanyExplorer({
   removed: Paragraph[]; // last year's paragraphs that are gone
   tiles: TopicTile[];
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const d = dict(lang);
   const t = d.explorer;
   const TABS = TAB_IDS.map((id) => ({ id, label: t.tabs[id] }));

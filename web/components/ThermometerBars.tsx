@@ -11,7 +11,8 @@
 // Narrow screens: it opens right under the bar you clicked.
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/use-reduce-motion";
 import type { Company, Example, TopicGrid } from "@/lib/data";
 import { heatOf, tileStyle, type Heat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
@@ -30,7 +31,7 @@ export default function ThermometerBars({
   examples,
   lang,
 }: TopicGrid & { examples: Record<string, Example[]>; lang: Locale }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const d = dict(lang);
   const t = d.bars;
   const total = companies.length;

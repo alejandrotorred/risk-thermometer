@@ -10,7 +10,8 @@
 // reacts to clicks. The page passes it plain data that was fetched on the server.
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/use-reduce-motion";
 import type { TopicGrid } from "@/lib/data";
 import { heatOf, LEGEND, tileStyle, topicHeat } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -38,7 +39,7 @@ export default function CompanyGrid({
   const [selected, setSelected] = useState(FEATURED);
   const [showAll, setShowAll] = useState(false);
   const [scan, setScan] = useState(0); // goes up by one per pick: restarts the scan line
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
 
   // How many columns the grid has right now (6 on a phone, 10 from 640 px), to time the scan.
   const gridRef = useRef<HTMLUListElement>(null);

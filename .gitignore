@@ -38,3 +38,6 @@ desktop.ini
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Hallmark audit output (screenshots, records)
+.hallmark/
