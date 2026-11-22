@@ -92,7 +92,7 @@ export default function RedlineHero({
             <del className="decoration-delete decoration-2 text-delete">{t.removed}</del>
           </span>
           <span>
-            <ins className="decoration-insert decoration-2 underline-offset-3 text-insert">{t.added}</ins>
+            <ins className="bg-mark decoration-insert decoration-2 underline-offset-3 text-insert">{t.added}</ins>
           </span>
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -109,7 +109,7 @@ export default function RedlineHero({
           <blockquote className="font-serif text-[18px] leading-[1.7] sm:text-[19px]">
             {para.pieces.map((k, i) => {
               if (k.kind === "same") return <span key={i}>{k.text} </span>;
-              const delay = { animationDelay: `${0.8 + step++ * 0.45}s` };
+              const delay = { animationDelay: `${1.4 + step++ * 1.3}s` };
               return k.kind === "removed" ? (
                 <del key={i} className="rl-del text-delete" style={delay}>
                   {k.text}{" "}
@@ -124,7 +124,7 @@ export default function RedlineHero({
           {count && (
             <p
               className="rl-note mt-6 flex items-baseline gap-3 border-t border-line pt-5 text-[15px]"
-              style={{ animationDelay: `${1 + step * 0.45}s` }}
+              style={{ animationDelay: `${1.8 + step * 1.3}s` }}
             >
               <b className="font-condensed text-[40px] leading-none text-insert tabular-nums">{count.n}</b>
               <span>{t.note(count.n, count.total, count.topicName)}</span>

@@ -353,7 +353,7 @@ function Card({
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
                     <span className="flex gap-3">
                       <span>
-                        <ins className="text-insert underline decoration-2 underline-offset-3">{t.added}</ins>
+                        <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{t.added}</ins>
                       </span>
                       <span>
                         <del className="text-delete decoration-2">{t.removed}</del>
@@ -377,7 +377,7 @@ function Card({
                           <span key={i}>
                             {gap}
                             {d.kind === "added" ? (
-                              <ins className="text-insert underline decoration-2 underline-offset-3">{d.text}</ins>
+                              <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{d.text}</ins>
                             ) : (
                               <del className="text-delete decoration-2">{d.text}</del>
                             )}
