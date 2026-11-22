@@ -1128,5 +1128,6 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Logos: owner chose Simple Icons (installed `simple-icons` as a dev dependency, CC0). `scripts/gen-logos.mjs` (`npm run logos`) copies only our companies' logos into `lib/logos.ts`. Only 35 of 100 companies are in Simple Icons (many big brands asked to be removed); the rest show their ticker. Logos appear in the grid squares, the company page title and the hero caption, in the text colour. Not pushed.
 - Pushed the redesign (live). Live check on a phone: fine; fixed ghost text behind the scroll film's bars.
 - Risk illustrations (`RiskArt.tsx`): 17 hand-drawn SVGs, one per risk topic (gavel, chip, container, padlock, storm cloud...), in the Redline style: ink pen lines, a yellow highlighter swipe, one blue detail. No image files, no outside service. Shown in the Risks page rows and topic panel, and in the company page risk tiles. Checked at 688 px and 375 px. Not pushed.
-- Next: owner review, then the share image for LinkedIn and page-by-page polish.
+- Share image (`app/[lang]/opengraph-image.tsx`, next/og, free): 1200x630 picture for LinkedIn/WhatsApp/X with the headline and TODAY's real redline (same paragraph and count as the hero, now shared in `lib/hero.ts`), in English and Spanish. Fonts: IBM Plex downloaded while the image is built, default font if that fails. Added openGraph/twitter metadata. Not pushed.
+- Next: test the link preview on LinkedIn's Post Inspector after pushing; page-by-page polish.
 

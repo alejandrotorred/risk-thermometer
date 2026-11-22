@@ -9,8 +9,9 @@ import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
 import HeatScale from "@/components/HeatScale";
 import ScrollFilm from "@/components/ScrollFilm";
-import RedlineHero, { pickHeroParagraph, type HeroParagraph } from "@/components/RedlineHero";
-import { getCompanyReport, getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
+import RedlineHero from "@/components/RedlineHero";
+import { getHero } from "@/lib/hero";
+import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -18,19 +19,10 @@ import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
-// AI-hardware and chip supply-chain companies (the site's focus), searched in this order.
-const HERO_TICKERS = ["NVDA", "AVGO", "MU", "AMAT", "LRCX", "KLAC", "SMCI", "VRT", "AMD"];
-const HERO_TOPICS = ["artificial-intelligence", "supply-chain"];
-
 export default async function Home() {
-  const [grid, feed, emerging, lang, ...reports] = await Promise.all([
-    getTopicGrid(),
-    getEventFeed(),
-    getEmerging(),
-    getLang(),
-    // Candidates for the hero paragraph (AI hardware and supply chain first: the site's focus).
-    ...HERO_TICKERS.map((tk) => getCompanyReport(tk)),
-  ]);
+  const [grid, feed, emerging, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getEmerging(), getLang()]);
+  // The hero: a real rewritten paragraph (lib/hero.ts), shared with the share image.
+  const { hero, count: heroCount } = await getHero(grid, lang);
   const t = dict(lang).home;
   const s = dict(lang).summary;
   const total = grid.companies.length;
@@ -75,23 +67,6 @@ export default async function Home() {
   const bySector = [...Map.groupBy(grid.companies, (c: Company) => sectorName(lang, c.sector))].sort((a, b) =>
     a[0].localeCompare(b[0], lang),
   );
-
-  // The hero: the first candidate company with a clear rewritten paragraph.
-  // Topic first (AI, then supply chain), then company order; any topic only as a last resort.
-  let hero: HeroParagraph | null = null;
-  for (const topics of [...HERO_TOPICS.map((tp) => [tp]), null]) {
-    for (const r of reports) {
-      if (hero || !r || !r.oldYear) continue;
-      const pick = pickHeroParagraph(r.paragraphs, topics ?? []);
-      if (pick && (topics === null || topics.includes(pick.topic))) {
-        hero = { company: r.company.name, ticker: r.company.ticker, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
-      }
-    }
-  }
-  const heroTopic = hero ? grid.topics.find((x) => x.slug === hero.topic) : undefined;
-  const heroCount = heroTopic
-    ? { n: addedN(heroTopic.slug), total, topicName: topicName(lang, heroTopic.slug, heroTopic.name) }
-    : null;
 
   const chapters = t.chapters;
   const ch = (id: string) => chapters.findIndex((c) => c.id === id);

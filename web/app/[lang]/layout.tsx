@@ -31,6 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
     // "%s" = each page's own title, e.g. "Risks | Risk Thermometer".
     title: { default: site.name, template: `%s | ${site.name}` },
     description: dict(lang).meta.description,
+    // How the link looks when shared (LinkedIn, WhatsApp, X...). The picture itself is
+    // app/[lang]/opengraph-image.tsx, which Next.js adds automatically.
+    openGraph: { type: "website", siteName: site.name, title: site.name, description: dict(lang).meta.description, url: lang === "es" ? "/es" : "/" },
+    twitter: { card: "summary_large_image", title: site.name, description: dict(lang).meta.description },
     // Tells search engines that the same page exists in the other language.
     alternates: { languages: { en: "/", "es-419": "/es" } },
     // Proves to Google Search Console that we own the site:
