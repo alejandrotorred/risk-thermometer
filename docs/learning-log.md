@@ -1137,5 +1137,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Checked at 800 px and 375 px (home, company, compare), no console errors, no overflow. Not pushed.
 - Logo fix pushed (logos load at once; lazy loading left grid logos blank). Live check on a phone: 57/57 grid logos, 121/121 on the homepage.
 - Filing images on the About page ("Why it exists"): 3 real captures from Apple's 10-K for fiscal 2026 on SEC EDGAR (public): the cover, the "Item 1A, Risk Factors" heading, and one long supply-chain risk paragraph, each on a white page with a caption, plus a link to the filing. Taken in the browser pane, saved in `web/public/filings/`, served through next/image. Checked at 1280 px and 375 px. Not pushed.
-- Next: owner review; page-by-page polish.
+- Compared the site with similar tools and sites (Quiver risk dashboards, edgar.tools YoY diff, V7/Octagon, Nasdaq Lens, Bloomberg Law AI study, Simply Wall St, Our World in Data, scrollytelling). 15 ideas in `docs/ideas-from-similar-sites.md` for the owner to choose; top 5: "Just filed" strip, "Cooling down" (removed risks), weekly data insights, download buttons, risk fingerprint.
+- Not pushed: the filing images (b1a0203) wait for the owner's OK.
+- Next: owner picks ideas from the list; push the filing images.
 
