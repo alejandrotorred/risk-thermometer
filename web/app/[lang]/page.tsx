@@ -19,6 +19,7 @@ import RiskArt from "@/components/RiskArt";
 import Anatomy10K from "@/components/Anatomy10K";
 import PagePreviews from "@/components/PagePreviews";
 import Reveal from "@/components/Reveal";
+import SceneArt from "@/components/SceneArt";
 import { getHeroes } from "@/lib/hero";
 import { getCompanyReport, getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
@@ -328,11 +329,15 @@ function Chapter({
       className={`scroll-mt-8 ${band ? `band band-${band} mt-24 py-16` : `border-t border-line pt-10 ${first ? "mt-6" : "mt-24"}`}`}
     >
       <Reveal>
-      <header className="mb-8 flex flex-col gap-2">
-        <h2 id={`${chapter.id}-title`} className="text-[clamp(28px,4vw,40px)] leading-tight tracking-tight">
-          {chapter.title}
-        </h2>
-        <p className="max-w-[62ch] text-ink-soft md:text-lg">{chapter.text}</p>
+      <header className="mb-8 grid items-center gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="flex flex-col gap-2">
+          <h2 id={`${chapter.id}-title`} className="text-[clamp(28px,4vw,40px)] leading-tight tracking-tight">
+            {chapter.title}
+          </h2>
+          <p className="max-w-[62ch] text-ink-soft md:text-lg">{chapter.text}</p>
+        </div>
+        {/* A pen drawing for the chapter (SceneArt.tsx); it draws itself when it scrolls in. */}
+        <SceneArt scene={chapter.id} className="order-first w-40 md:order-none md:w-full" />
       </header>
       </Reveal>
       <Reveal delay={0.1}>{children}</Reveal>
