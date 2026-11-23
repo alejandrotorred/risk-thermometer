@@ -16,8 +16,9 @@ export type HeroParagraph = { company: string; ticker: string; y0: number; y1: n
 export function pickHeroParagraph(
   paragraphs: Paragraph[],
   preferTopics: string[],
+  fits: (pieces: Piece[]) => boolean = () => true, // extra rule, e.g. "about as long as slide 1"
 ): { p: Paragraph; pieces: Piece[]; topic: string } | null {
-  const ok = paragraphs
+  const all = paragraphs
     .filter((p) => p.kind === "body" && p.status === "changed" && p.oldText && p.text.length >= 160 && p.text.length <= 560)
     // Bullet characters copied from the filing are dropped; they are layout, not words.
     .map((p) => ({ p, pieces: wordDiff(clean(p.oldText!), clean(p.text)) }))
@@ -33,13 +34,17 @@ export function pickHeroParagraph(
       return removed.length > 0 && addedWords >= 3 && changedWords >= 4 && changedWords <= 40;
     });
   // Show punctuation-only edits as unchanged text, so the eye goes to the real changes.
-  for (const x of ok) x.pieces = tidy(x.pieces);
+  for (const x of all) x.pieces = tidy(x.pieces);
+  const ok = all.filter((x) => fits(x.pieces));
   for (const t of preferTopics) {
     const hit = ok.find((x) => x.p.topics.includes(t));
     if (hit) return { ...hit, topic: t };
   }
   return ok[0] && ok[0].p.topics[0] ? { ...ok[0], topic: ok[0].p.topics[0] } : null;
 }
+
+/** How long a paragraph looks on screen: kept, struck and new words all take space. */
+export const shownLength = (pieces: Piece[]) => pieces.reduce((n, k) => n + k.text.length + 1, 0);
 
 const clean = (s: string) => s.replace(/[•●▪]\s*/g, "").trim();
 const letters = (s: string) => s.replace(/[^a-z]/gi, "").toLowerCase();

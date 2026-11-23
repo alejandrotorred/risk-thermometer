@@ -2,7 +2,7 @@
 // share image). AI-hardware and chip supply-chain companies (the site's focus), searched topic
 // first (AI, then supply chain), then in company order; any topic only as a last resort.
 import { getCompanyReport, type TopicGrid } from "@/lib/data";
-import { pickHeroParagraph, type HeroParagraph } from "@/components/RedlineHero";
+import { pickHeroParagraph, shownLength, type HeroParagraph } from "@/components/RedlineHero";
 import { topicName, type Locale } from "@/lib/i18n";
 
 const HERO_TICKERS = ["NVDA", "AVGO", "MU", "AMAT", "LRCX", "KLAC", "SMCI", "VRT", "AMD"];
@@ -20,7 +20,12 @@ export async function getHeroes(grid: TopicGrid, lang: Locale, max = 3): Promise
   for (const topics of [...HERO_TOPICS.map((tp) => [tp]), null]) {
     for (const r of reports) {
       if (out.length >= max || !r || !r.oldYear || out.some((h) => h.ticker === r.company.ticker)) continue;
-      const pick = pickHeroParagraph(r.paragraphs, topics ?? []);
+      // Slides 2 and 3 must be about as long as slide 1 (within 30%), so the box height
+      // (RedlineFilm.tsx) changes only a little between slides.
+      const first = out[0] ? shownLength(out[0].pieces) : null;
+      const fits = (pieces: Parameters<typeof shownLength>[0]) =>
+        first === null || Math.abs(shownLength(pieces) - first) <= first * 0.3;
+      const pick = pickHeroParagraph(r.paragraphs, topics ?? [], fits);
       if (pick && (topics === null || topics.includes(pick.topic))) {
         out.push({ company: r.company.name, ticker: r.company.ticker, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic });
       }
