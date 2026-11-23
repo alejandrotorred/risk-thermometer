@@ -3,6 +3,7 @@
 //  - One chip per type of event, with its count. Click a chip to show only that type.
 //  - Newest first, 8 at a time ("Show more"). Each event links to the filing on the SEC site;
 //    when the company is one of ours (matched by CIK), it also links to its company page.
+import CompanyLogo from "@/components/CompanyLogo";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -110,7 +111,8 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
                 {fmtDay(e.filed)}
               </time>
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1.5">
-                <span className="font-medium break-words" title={e.company}>
+                <span className="flex items-center gap-2 font-medium break-words" title={e.company}>
+                  {e.ticker && <CompanyLogo ticker={e.ticker} className="size-4" />}
                   {displayName(e.company)}
                 </span>
                 {e.ticker && (

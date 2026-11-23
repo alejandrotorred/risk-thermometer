@@ -2,6 +2,7 @@
 // [CODE] One answer of the AI Risk Analyst (decision 010): checked facts with citations, the AI's
 // interpretation kept apart, charts and tables drawn by code from the evidence, limits, the
 // dataset analysed, and every piece of evidence one click away (with its SEC link).
+import CompanyLogo from "@/components/CompanyLogo";
 import { ChevronDown, ExternalLink, Info, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -157,7 +158,10 @@ function EvidenceItem({ lang, t, item, showId }: { lang: Locale; t: T; item: Fac
     <figure className="flex flex-col gap-2 rounded-md border-l-2 border-heat-2 bg-panel p-3 text-sm">
       <figcaption className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
         {showId && <b className="font-mono text-ink">{item.id}</b>}
-        <span className="text-ink">{item.name} ({item.ticker})</span>
+        <span className="flex items-center gap-1.5 text-ink">
+          <CompanyLogo ticker={item.ticker} className="size-4" />
+          {item.name} ({item.ticker})
+        </span>
         <span>{item.form} {t.fy(item.year)}{item.filed ? `, ${t.filed(item.filed)}` : ""}</span>
         {item.status && t.status[item.status] && <span className="rounded border border-heat-1/40 px-1 text-heat-1">{t.status[item.status]}</span>}
         <span>{t.similarity(item.similarity.toFixed(2))}</span>

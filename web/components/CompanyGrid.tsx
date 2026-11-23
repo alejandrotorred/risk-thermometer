@@ -180,7 +180,7 @@ export default function CompanyGrid({
                       className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-ink sm:top-2.5 sm:right-2.5 sm:size-2"
                     />
                   )}
-                  <CompanyLogo ticker={c.ticker} className="absolute top-1.5 left-1.5 size-3.5 sm:top-2.5 sm:left-2.5 sm:size-5" />
+                  <CompanyLogo ticker={c.ticker} className="absolute top-1 left-1 size-3 sm:top-2 sm:left-2 sm:size-4 lg:size-5" />
                   <span className="text-[11px] font-semibold tracking-wide sm:text-[13px]">{c.ticker}</span>
                   {label && <span className="hidden text-xs tabular-nums opacity-80 md:block">{label}</span>}
                 </Link>

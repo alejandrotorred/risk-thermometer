@@ -1,6 +1,7 @@
 // The Home page: /. One story in 5 chapters, each answering the next question a visitor has:
 // 01 what we measure -> 02 which risks are hot (headline numbers + thermal grid) ->
 // 03 read one company or compare two -> 04 live 8-K events -> 05 where to go next.
+import CompanyLogo from "@/components/CompanyLogo";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
@@ -148,9 +149,12 @@ export default async function Home() {
                   <li key={c.ticker}>
                     <Link
                       href={localePath(lang, `/company/${c.ticker}`)}
-                      className="group flex items-baseline justify-between gap-4 rounded-md py-1.5 hover:text-ink"
+                      className="group flex items-center justify-between gap-4 rounded-md py-1.5 hover:text-ink"
                     >
-                      <span>{c.name}</span>
+                      <span className="flex items-center gap-2.5">
+                        <CompanyLogo ticker={c.ticker} className="size-5" />
+                        {c.name}
+                      </span>
                       <span className="text-xs font-semibold tracking-wide text-ink-soft group-hover:text-ink">
                         {c.ticker}
                       </span>
@@ -245,7 +249,10 @@ function CompareStrip({ companies, lang }: { companies: Company[]; lang: Locale 
               href={localePath(lang, `/compare/${pairSlug(a, b)}`)}
               className="flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-ink"
             >
-              {name.get(a)} <span className="mx-1.5 font-normal text-ink-soft">vs</span> {name.get(b)}
+              <CompanyLogo ticker={a} className="mr-1.5 size-4" />
+              {name.get(a)} <span className="mx-1.5 font-normal text-ink-soft">vs</span>
+              <CompanyLogo ticker={b} className="mr-1.5 size-4" />
+              {name.get(b)}
             </Link>
           </li>
         ))}

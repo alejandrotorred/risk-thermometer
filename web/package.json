@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test lib/*.test.mts",
-    "logos": "node scripts/gen-logos.mjs"
+    "logos": "node scripts/gen-logos.mjs",
+    "favicons": "node scripts/fetch-favicons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

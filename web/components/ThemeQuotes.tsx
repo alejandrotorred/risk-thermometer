@@ -4,6 +4,7 @@
 // Colour rule (design.md, section 3): heat colours mean heat, so the highlight is neutral.
 // Language: the labels follow the page (lib/i18n.tsx); the quotes stay in English
 // (the companies' own words), marked lang="en" so screen readers pronounce them right.
+import CompanyLogo from "@/components/CompanyLogo";
 import Link from "next/link";
 import type { Example, ThemeQuotes as Theme } from "@/lib/data";
 import { SUPPLY_THEMES } from "@/lib/supply-themes";
@@ -63,7 +64,8 @@ export function Quote({
         <Highlight text={text} pattern={pattern} />
       </blockquote>
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
-        <Link href={localePath(lang, `/company/${q.ticker}`)} className="font-semibold text-ink hover:underline">
+        <Link href={localePath(lang, `/company/${q.ticker}`)} className="flex items-center gap-1.5 font-semibold text-ink hover:underline">
+          <CompanyLogo ticker={q.ticker} className="size-4" />
           {name}
         </Link>
         <span>{d.bars.fiscalYear(q.year)}</span>

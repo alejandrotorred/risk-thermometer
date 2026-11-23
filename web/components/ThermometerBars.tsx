@@ -9,6 +9,7 @@
 // matters, which companies mention it, and real 10-K paragraphs "in their own words".
 // Wide screens: the panel sits on the right and follows you down the page (sticky).
 // Narrow screens: it opens right under the bar you clicked.
+import CompanyLogo from "@/components/CompanyLogo";
 import RiskArt from "@/components/RiskArt";
 import Link from "next/link";
 import { useState } from "react";
@@ -305,7 +306,8 @@ function Quote({ example: e, name, lang, t }: { example: Example; name: string; 
         </button>
       )}
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
-        <Link href={localePath(lang, `/company/${e.ticker}`)} className="font-semibold text-ink hover:underline">
+        <Link href={localePath(lang, `/company/${e.ticker}`)} className="flex items-center gap-1.5 font-semibold text-ink hover:underline">
+          <CompanyLogo ticker={e.ticker} className="size-4" />
           {name}
         </Link>
         <span>{t.fiscalYear(e.year)}</span>

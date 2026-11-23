@@ -1,4 +1,5 @@
 // The Compare page: /compare. Pick two companies, or start from a suggested pair.
+import CompanyLogo from "@/components/CompanyLogo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ComparePicker from "@/components/ComparePicker";
@@ -43,8 +44,11 @@ export default async function ComparePage() {
                   href={localePath(lang, `/compare/${pairSlug(a, b)}`)}
                   className="flex h-full flex-col gap-1 rounded-2xl border border-line bg-panel p-4 transition hover:border-ink/50"
                 >
-                  <span className="text-lg font-semibold">
-                    {ca.name} <span className="font-normal text-ink-soft">vs</span> {cb.name}
+                  <span className="flex flex-wrap items-center gap-x-2 text-lg font-semibold">
+                    <CompanyLogo ticker={a} className="size-5" />
+                    {ca.name} <span className="font-normal text-ink-soft">vs</span>
+                    <CompanyLogo ticker={b} className="size-5" />
+                    {cb.name}
                   </span>
                   <span className="text-sm text-ink-soft">{sectorName(lang, ca.sector)}</span>
                 </Link>

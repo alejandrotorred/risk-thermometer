@@ -87,7 +87,7 @@ async function Report({ ticker }: { ticker: string }) {
           <span className="font-semibold tracking-wide">{company.ticker}</span>
         </p>
         <h1 className="flex items-center gap-4 font-condensed text-[clamp(52px,9vw,104px)] leading-[0.88] tracking-[-0.03em]">
-          <CompanyLogo ticker={company.ticker} className="size-11 sm:size-16 md:size-20" />
+          <CompanyLogo ticker={company.ticker} variant="mark" className="size-11 sm:size-16 md:size-20" />
           {company.name}
         </h1>
         {peer && (

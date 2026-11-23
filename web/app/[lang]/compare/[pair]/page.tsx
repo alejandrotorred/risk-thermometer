@@ -1,5 +1,6 @@
 // One comparison: /compare/nvda-vs-amd. Suggested pairs are built ahead of time;
 // any other pair is built on its first visit and then kept (like the company pages).
+import CompanyLogo from "@/components/CompanyLogo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -149,7 +150,10 @@ function CompanyCard({ report, lang }: { report: CompanyReport; lang: Locale }) 
       <span className="text-sm text-ink-soft">
         {sectorName(lang, report.company.sector)}, <span className="font-semibold tracking-wide">{report.company.ticker}</span>
       </span>
-      <span className="text-lg font-semibold">{report.company.name}</span>
+      <span className="flex items-center gap-2.5 text-lg font-semibold">
+        <CompanyLogo ticker={report.company.ticker} className="size-7" />
+        {report.company.name}
+      </span>
       <span className="text-sm text-ink-soft tabular-nums">{t.stat(report.newYear, added, changed)}</span>
     </Link>
   );
