@@ -122,7 +122,7 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
         </div>
         <Link
           href={localePath(lang, `/company/${co.ticker}`)}
-          className="w-fit text-sm font-semibold underline decoration-line underline-offset-4 hover:decoration-ink"
+          className="-my-1 w-fit py-1 text-sm font-semibold underline decoration-line underline-offset-4 hover:decoration-ink"
         >
           {t.link(co.name)} →
         </Link>

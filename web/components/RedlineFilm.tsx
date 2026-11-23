@@ -159,7 +159,7 @@ function Slide({ s, active, source }: { s: FilmSlide; active: boolean; source: s
         <a
           href={para.url}
           tabIndex={active ? undefined : -1}
-          className="mt-4 inline-block text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink"
+          className="mt-3 -mb-1 inline-block py-1 text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink"
         >
           {source}
         </a>

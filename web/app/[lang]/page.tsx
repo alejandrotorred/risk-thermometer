@@ -119,13 +119,13 @@ export default async function Home() {
               <span aria-hidden>·</span>
               <span>{t.reassure[1]}</span>
               <span aria-hidden>·</span>
-              <Link href={localePath(lang, "/privacy")} className="underline decoration-line underline-offset-4 hover:decoration-ink">
+              <Link href={localePath(lang, "/privacy")} className="-my-1 inline-block py-1 underline decoration-line underline-offset-4 hover:decoration-ink">
                 {t.reassure[2]}
               </Link>
             </p>
             <Link
               href={localePath(lang, "/about")}
-              className="w-fit font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+              className="-my-1 w-fit py-1 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
             >
               {t.aboutLink}
             </Link>

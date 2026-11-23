@@ -127,7 +127,7 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
                 href={e.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
+                className="-my-1 inline-flex items-center gap-1 py-1 text-sm text-ink-soft hover:text-ink"
               >
                 {t.source}
                 <ArrowUpRight aria-hidden className="size-3.5" />
