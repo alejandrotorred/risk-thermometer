@@ -1,0 +1,11 @@
+In my last post I said I would build a website where anyone can explore this. It's live: risk-thermometer.vercel.app
+
+Every year, big US companies list their risks in a report to the SEC. Most of it is copied from the year before, so the site shows only what changed.
+
+It covers 58 companies so far. 31 of them added new text about AI this year, and 29 about supply chain. Micron, for example, now warns that AI data centers may compete with its chip factories for electricity.
+
+You can open any company and read the exact sentences it added or removed, with a link to the filing.
+
+The video is a one-minute tour. If something is confusing or missing, I'd like to know.
+
+#SupplyChain #RiskManagement #AI #LearningInPublic
