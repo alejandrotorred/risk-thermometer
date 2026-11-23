@@ -36,6 +36,9 @@ export default function CompanyLogo({
       width={128}
       height={128}
       unoptimized // already tiny files; no need for Vercel's image service
+      // Load at once (not "lazy"): about 3 KB each, so ~100 on a page is still small, and logos
+      // never pop in late while scrolling (lazy loading also failed in some embedded browsers).
+      loading="eager"
       className={`shrink-0 rounded-[3px] object-contain ${className}`}
     />
   );
