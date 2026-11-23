@@ -34,7 +34,7 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
 
   // Waterfall geometry (SVG units). Bars stand on a baseline; the two middle bars float.
   const W = 420;
-  const H = 260;
+  const H = 270;
   const base = 220;
   const top = 30;
   const max = Math.max(lastYear, thisYear, 1);
@@ -43,8 +43,8 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
   const x = (i: number) => 24 + i * 100;
   const label = (i: number, a: string, b: string) => (
     <g key={a}>
-      <text x={x(i) + bw / 2} y={base + 18} textAnchor="middle" className="fill-ink-soft text-[12px]">{a}</text>
-      <text x={x(i) + bw / 2} y={base + 33} textAnchor="middle" className="fill-ink-soft text-[11px]">{b}</text>
+      <text x={x(i) + bw / 2} y={base + 20} textAnchor="middle" className="fill-ink-soft text-[15px]">{a}</text>
+      <text x={x(i) + bw / 2} y={base + 38} textAnchor="middle" className="fill-ink-soft text-[14px]">{b}</text>
     </g>
   );
 
@@ -59,20 +59,20 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
           <line x1={10} x2={W - 10} y1={base} y2={base} stroke="var(--line)" />
           {/* 1. last year */}
           <rect x={x(0)} y={y(lastYear)} width={bw} height={base - y(lastYear)} fill="var(--line)" />
-          <text x={x(0) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-ink text-[15px] font-semibold">{fmt(lastYear)}</text>
+          <text x={x(0) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-ink text-[18px] font-semibold">{fmt(lastYear)}</text>
           {/* 2. removed: hangs from the top of last year's bar */}
           <rect x={x(1)} y={y(lastYear)} width={bw} height={y(kept) - y(lastYear)} fill={FILL.removed} />
           <line x1={x(0) + bw} x2={x(1)} y1={y(lastYear)} y2={y(lastYear)} stroke="var(--line)" strokeDasharray="3 3" />
-          <text x={x(1) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-delete text-[15px] font-semibold">−{fmt(removed)}</text>
+          <text x={x(1) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-delete text-[18px] font-semibold">−{fmt(removed)}</text>
           {/* 3. new: sits on what was kept */}
           <rect x={x(2)} y={y(kept + n.new)} width={bw} height={y(kept) - y(kept + n.new)} fill={FILL.new} stroke="var(--insert)" strokeWidth={1.5} />
           <line x1={x(1) + bw} x2={x(2)} y1={y(kept)} y2={y(kept)} stroke="var(--line)" strokeDasharray="3 3" />
-          <text x={x(2) + bw / 2} y={y(kept + n.new) - 8} textAnchor="middle" className="fill-insert text-[15px] font-semibold">+{fmt(n.new)}</text>
+          <text x={x(2) + bw / 2} y={y(kept + n.new) - 8} textAnchor="middle" className="fill-insert text-[18px] font-semibold">+{fmt(n.new)}</text>
           {/* 4. this year: same + rewritten + new, stacked */}
           <rect x={x(3)} y={y(n.same)} width={bw} height={base - y(n.same)} fill="var(--line)" />
           <rect x={x(3)} y={y(kept)} width={bw} height={y(n.same) - y(kept)} fill={FILL.rewritten} />
           <rect x={x(3)} y={y(thisYear)} width={bw} height={y(kept) - y(thisYear)} fill={FILL.new} stroke="var(--insert)" strokeWidth={1.5} />
-          <text x={x(3) + bw / 2} y={y(thisYear) - 8} textAnchor="middle" className="fill-ink text-[15px] font-semibold">{fmt(thisYear)}</text>
+          <text x={x(3) + bw / 2} y={y(thisYear) - 8} textAnchor="middle" className="fill-ink text-[18px] font-semibold">{fmt(thisYear)}</text>
           {label(0, String(y0), t.paragraphs)}
           {label(1, t.removed, "")}
           {label(2, t.added, "")}
