@@ -41,3 +41,7 @@ desktop.ini
 
 # Hallmark audit output (screenshots, records)
 .hallmark/
+
+# Demo videos for LinkedIn (web/scripts/record-demo.mjs): big files, kept out of git
+docs/linkedin/*.webm
+docs/linkedin/.video-tmp/
