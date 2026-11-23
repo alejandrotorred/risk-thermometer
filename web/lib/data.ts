@@ -87,12 +87,22 @@ export type TopicGrid = {
 
 type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
 
+/** One page of rows. A "statement timeout" (the free database is busy, e.g. many pages asking at
+ *  once during a build) is tried again after a short wait, up to 3 tries, instead of failing. */
+async function onePage<T>(what: string, ask: () => Page<T>): Promise<T[] | null> {
+  for (let attempt = 1; ; attempt++) {
+    const { data, error } = await ask();
+    if (!error) return data;
+    if (attempt >= 3 || !/statement timeout/i.test(error.message)) throw new Error(`${what}: ${error.message}`);
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+}
+
 /** Every row of a question. Supabase sends at most 1,000 rows per answer, so we ask page by page. */
 async function allRows<T>(what: string, page: (from: number, to: number) => Page<T>): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await page(from, from + 999);
-    if (error) throw new Error(`${what}: ${error.message}`);
+    const data = await onePage(what, () => page(from, from + 999));
     rows.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
