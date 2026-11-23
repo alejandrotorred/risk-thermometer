@@ -3,6 +3,7 @@
 //  - One chip per type of event, with its count. Click a chip to show only that type.
 //  - Newest first, 8 at a time ("Show more"). Each event links to the filing on the SEC site;
 //    when the company is one of ours (matched by CIK), it also links to its company page.
+import { displayName } from "@/lib/sec-name";
 import CompanyLogo from "@/components/CompanyLogo";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -27,13 +28,6 @@ const chipStyle = (item: string) => {
   return { color: `var(--heat-${n})`, background: `var(--heat-${n}-bg)`, borderColor: `var(--heat-${n}-border)` };
 };
 
-/** "CENTURY CASINOS INC /CO/" -> "Century Casinos Inc". The SEC often writes names in capitals
- *  with a state tag at the end; mixed-case names are kept as they are. */
-function displayName(sec: string): string {
-  const name = sec.replace(/\s*\/[A-Z]{2,3}\/?\s*$/, "").trim();
-  if (name !== name.toUpperCase()) return name;
-  return name.toLowerCase().replace(/(^|[\s(&-])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase());
-}
 
 export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) {
   const t = dict(lang).events;

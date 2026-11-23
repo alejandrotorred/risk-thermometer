@@ -228,6 +228,17 @@
   opacity: 0;
   animation: rl-show 1s ease-out forwards;
 }
+/* Homepage colour bands: a chapter's background runs to both edges of the screen, while its
+   content stays in the page column (box-shadow spreads the colour, clip-path cuts it top and bottom). */
+.band {
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+  background: var(--band);
+}
+.band-mark { --band: #fdf8dc; } /* a light stroke of highlighter */
+.band-blue { --band: #e9eefb; } /* a light wash of the "new text" blue */
+.band-desk { --band: #e4e8ee; } /* a darker desk */
+
 /* The hero film (components/RedlineFilm.tsx): the progress bar under the slides, and pause. */
 .rl-progress {
   width: 0;

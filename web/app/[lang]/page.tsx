@@ -1,7 +1,9 @@
 // The Home page: /. Hero (a looping redline film), a numbers strip and a "start here" block
-// (find a company, or start from a risk), then one story in 5 chapters, each answering the next question a visitor has:
-// 01 what we measure -> 02 which risks are hot (headline numbers + thermal grid) ->
-// 03 read one company or compare two -> 04 live 8-K events -> 05 where to go next.
+// (find a company, or start from a risk), then one story in 6 chapters: what we measure ->
+// inside one report (a real 10-K, paragraph by paragraph) -> which risks are hot -> read one
+// company or compare two -> live 8-K events -> where to go next (with live page previews).
+// Chapters fade in as you scroll; three have a colour band. Several parts come from Simply
+// Wall St ideas (docs/ideas-from-similar-sites.md).
 import CompanyLogo from "@/components/CompanyLogo";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -14,8 +16,11 @@ import ScrollFilm from "@/components/ScrollFilm";
 import RedlineHero from "@/components/RedlineHero";
 import CompanyFinder from "@/components/CompanyFinder";
 import RiskArt from "@/components/RiskArt";
+import Anatomy10K from "@/components/Anatomy10K";
+import PagePreviews from "@/components/PagePreviews";
+import Reveal from "@/components/Reveal";
 import { getHeroes } from "@/lib/hero";
-import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
+import { getCompanyReport, getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -24,7 +29,14 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
-  const [grid, feed, emerging, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getEmerging(), getLang()]);
+  const [grid, feed, emerging, lang, inside, preview] = await Promise.all([
+    getTopicGrid(),
+    getEventFeed(),
+    getEmerging(),
+    getLang(),
+    getCompanyReport(INSIDE), // "Inside one report"
+    getCompanyReport(PREVIEW), // the company card in "What you can read here"
+  ]);
   // The hero: a real rewritten paragraph (lib/hero.ts), shared with the share image.
   const heroes = await getHeroes(grid, lang, 3);
   const t = dict(lang).home;
@@ -197,8 +209,15 @@ export default async function Home() {
         <HeatScale lang={lang} className="mt-10" />
       </Chapter>
 
+      {/* Inside one report: one real 10-K, paragraph by paragraph (a waterfall + a strip). */}
+      {inside && (
+        <Chapter chapter={chapters[ch("inside")]} band="mark">
+          <Anatomy10K report={inside} lang={lang} />
+        </Chapter>
+      )}
+
       {/* 02 Which risks are hot: the headline numbers, then the grid that shows them. */}
-      <Chapter chapter={chapters[ch("hot")]}>
+      <Chapter chapter={chapters[ch("hot")]} band="blue">
         {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
         <CompanyGrid {...grid} lang={lang} />
         <div className="mt-6">
@@ -237,12 +256,13 @@ export default async function Home() {
       </Chapter>
 
       {/* 04 Right now: the live 8-K events (the fast signal). */}
-      <Chapter chapter={chapters[ch("events")]}>
+      <Chapter chapter={chapters[ch("events")]} band="desk">
         <EventFeed feed={feed} lang={lang} />
       </Chapter>
 
       {/* 05 Go deeper: one clear exit to every other page. */}
       <Chapter chapter={chapters[ch("deeper")]}>
+        <PagePreviews grid={grid} feed={feed} report={preview} lang={lang} />
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {t.deeper.map(([href, title, text]) => (
             <li key={href}>
@@ -268,6 +288,8 @@ export default async function Home() {
 
 // The "start here" block: popular companies, and the risks most visitors ask about first
 // (the site's focus, AI and supply chain, then trade and cyber).
+const INSIDE = "NVDA"; // the site's focus: AI hardware
+const PREVIEW = "AAPL";
 const POPULAR = ["NVDA", "AAPL", "MSFT", "AMZN", "TSLA", "KO"];
 const THEMES = ["artificial-intelligence", "supply-chain", "tariffs-trade", "cybersecurity"];
 
@@ -291,25 +313,29 @@ function StatsStrip({ items }: { items: [string, string][] }) {
 function Chapter({
   chapter,
   first,
+  band,
   children,
 }: {
   chapter: { id: string; title: string; text: string };
   first?: boolean;
+  band?: "mark" | "blue" | "desk"; // a coloured band from edge to edge (globals.css, .band)
   children: ReactNode;
 }) {
   return (
     <section
       id={chapter.id}
       aria-labelledby={`${chapter.id}-title`}
-      className={`scroll-mt-8 border-t border-line pt-10 ${first ? "mt-6" : "mt-24"}`}
+      className={`scroll-mt-8 ${band ? `band band-${band} mt-24 py-16` : `border-t border-line pt-10 ${first ? "mt-6" : "mt-24"}`}`}
     >
+      <Reveal>
       <header className="mb-8 flex flex-col gap-2">
         <h2 id={`${chapter.id}-title`} className="text-[clamp(28px,4vw,40px)] leading-tight tracking-tight">
           {chapter.title}
         </h2>
         <p className="max-w-[62ch] text-ink-soft md:text-lg">{chapter.text}</p>
       </header>
-      {children}
+      </Reveal>
+      <Reveal delay={0.1}>{children}</Reveal>
     </section>
   );
 }

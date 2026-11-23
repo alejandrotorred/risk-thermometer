@@ -116,6 +116,31 @@ const en = {
       popular: "Popular",
       none: "No company with that name in our list yet.",
     },
+    // "Inside one report" (components/Anatomy10K.tsx).
+    anatomy: {
+      caption: (co: string, y0: number, y1: number) => `${co}, risk paragraphs, ${y0} report against ${y1}`,
+      sr: (co: string, a: number, r: number, n: number, b: number) =>
+        `${co}: ${a} risk paragraphs last year, ${r} removed, ${n} new, ${b} this year.`,
+      paragraphs: "paragraphs",
+      removed: "Removed",
+      added: "New",
+      takeaway: (same: string, total: string, changed: string) =>
+        `${same} of ${total} paragraphs say the same as last year. We read the ${changed} that changed.`,
+      strip: (y: number) => `The ${y} report, one square per paragraph, in reading order`,
+      legend: { same: "same, or tiny edits", rewritten: "rewritten", new: "new this year", removed: "removed" },
+      link: (co: string) => `Read what ${co} changed`,
+    },
+    // "What you can read here" (components/PagePreviews.tsx).
+    previews: {
+      company: {
+        title: "One company",
+        text: "Every paragraph it added, rewrote or removed.",
+        counts: (n: number, r: number) => `${n} new · ${r} rewritten`,
+      },
+      compare: { title: "Two side by side", text: "Which risks each one wrote about.", risk: "Risk", yes: "new text", no: "nothing new" },
+      risks: { title: "Every risk", text: "From hottest to coldest, with real quotes." },
+      events: { title: "Right now", text: "Serious events, days after they happen." },
+    },
     themes: {
       title: "Or start from a risk",
       text: (total: number) => `of ${total} companies wrote something new`,
@@ -141,6 +166,12 @@ const en = {
         nav: "What we measure",
         title: "First: what do we measure?",
         text: "By law, every US public company lists its risks in an annual report, the 10-K. Most of that text repeats every year. So we only look at what is new.",
+      },
+      {
+        id: "inside",
+        nav: "Inside one report",
+        title: "What changes inside one report?",
+        text: "One real risk section, cut into its paragraphs. Most of it is copied from last year. The few that change are what we read.",
       },
       {
         id: "hot",
@@ -1267,6 +1298,29 @@ const es: Dict = {
       popular: "Populares",
       none: "Todavía no hay una empresa con ese nombre en nuestra lista.",
     },
+    anatomy: {
+      caption: (co: string, y0: number, y1: number) => `${co}, párrafos de riesgo, informe ${y0} contra ${y1}`,
+      sr: (co: string, a: number, r: number, n: number, b: number) =>
+        `${co}: ${a} párrafos de riesgo el año pasado, ${r} eliminados, ${n} nuevos, ${b} este año.`,
+      paragraphs: "párrafos",
+      removed: "Eliminados",
+      added: "Nuevos",
+      takeaway: (same: string, total: string, changed: string) =>
+        `${same} de ${total} párrafos dicen lo mismo que el año pasado. Leemos los ${changed} que cambiaron.`,
+      strip: (y: number) => `El informe ${y}, un cuadrado por párrafo, en orden de lectura`,
+      legend: { same: "iguales, o con cambios mínimos", rewritten: "reescritos", new: "nuevos este año", removed: "eliminados" },
+      link: (co: string) => `Leer lo que cambió ${co}`,
+    },
+    previews: {
+      company: {
+        title: "Una empresa",
+        text: "Cada párrafo que agregó, reescribió o eliminó.",
+        counts: (n: number, r: number) => `${n} nuevos · ${r} reescritos`,
+      },
+      compare: { title: "Dos lado a lado", text: "Sobre qué riesgos escribió cada una.", risk: "Riesgo", yes: "texto nuevo", no: "nada nuevo" },
+      risks: { title: "Todos los riesgos", text: "Del más caliente al más frío, con citas reales." },
+      events: { title: "Ahora mismo", text: "Eventos graves, días después de que pasan." },
+    },
     themes: {
       title: "O empieza por un riesgo",
       text: (total: number) => `de ${total} empresas escribieron algo nuevo`,
@@ -1290,6 +1344,12 @@ const es: Dict = {
         nav: "Qué medimos",
         title: "Primero: ¿qué medimos?",
         text: "Por ley, cada empresa pública de EE. UU. enumera sus riesgos en un informe anual, el 10-K. Casi todo ese texto se repite cada año. Por eso solo miramos lo nuevo.",
+      },
+      {
+        id: "inside",
+        nav: "Dentro de un informe",
+        title: "¿Qué cambia dentro de un informe?",
+        text: "Una sección de riesgos real, cortada en sus párrafos. Casi todo está copiado del año pasado. Los pocos que cambian son los que leemos.",
       },
       {
         id: "hot",
