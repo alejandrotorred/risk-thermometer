@@ -628,6 +628,13 @@ const en = {
     lead: (name: string) =>
       `${name} shows, in plain words, which dangers big US companies say they face, and what changed this year.`,
     whyTitle: "Why it exists",
+    // Real images from Apple's latest 10-K (public SEC filing), shown next to "Why it exists".
+    filings: {
+      cover: "The cover of a real annual report: Apple's 10‑K for the year to September 2026, as filed with the SEC.",
+      item1a: "Inside it, the section we read: Item 1A, Risk Factors.",
+      paragraph: "One single risk paragraph from that section, about supply chains and trade. Apple's section has dozens like it.",
+      source: "Open the original filing",
+    },
     why: [
       <>
         By law, every US public company must list what could hurt its business in its annual report,
@@ -1765,6 +1772,12 @@ const es: Dict = {
     lead: (name: string) =>
       `${name} muestra, en palabras simples, qué peligros dicen enfrentar las grandes empresas de EE. UU. y qué cambió este año.`,
     whyTitle: "Por qué existe",
+    filings: {
+      cover: "La portada de un informe anual real: el 10‑K de Apple del año a septiembre de 2026, tal como se presentó ante la SEC.",
+      item1a: "Dentro, la sección que leemos: Item 1A, Factores de riesgo.",
+      paragraph: "Un solo párrafo de riesgo de esa sección, sobre cadenas de suministro y comercio. La sección de Apple tiene decenas como este.",
+      source: "Abrir el informe original",
+    },
     why: [
       <>
         Por ley, cada empresa que cotiza en EE. UU. debe contar en su informe anual, el {b("10‑K")}, qué

@@ -1135,5 +1135,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Owner asked for logos wherever a company name appears. Simple Icons only had 35 of 100, so (with the owner's OK to download) `scripts/fetch-favicons.mjs` (`npm run favicons`) saved each company's website icon ONCE from Google's free favicon service into `public/logos/` (PNG or JPEG, 128 px, 296 KB in total). 96 of 100 found; Corning, Rockwell, Berkshire Hathaway and ConocoPhillips have none yet. Visitors load them from our own site.
 - `CompanyLogo` now uses the colour icon by default and the Simple Icons vector for big company titles. Logos added to: homepage company list and compare strip, compare pages, risk quotes (Risks, Emerging, supply chain), 8-K events for our companies, AI analyst answers, grid squares, company titles, hero.
 - Checked at 800 px and 375 px (home, company, compare), no console errors, no overflow. Not pushed.
+- Logo fix pushed (logos load at once; lazy loading left grid logos blank). Live check on a phone: 57/57 grid logos, 121/121 on the homepage.
+- Filing images on the About page ("Why it exists"): 3 real captures from Apple's 10-K for fiscal 2026 on SEC EDGAR (public): the cover, the "Item 1A, Risk Factors" heading, and one long supply-chain risk paragraph, each on a white page with a caption, plus a link to the filing. Taken in the browser pane, saved in `web/public/filings/`, served through next/image. Checked at 1280 px and 375 px. Not pushed.
 - Next: owner review; page-by-page polish.
 

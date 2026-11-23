@@ -2,6 +2,7 @@
 // What the site is, what you can do here, what it is NOT (no investment advice), how it
 // works in three lines, and who made it. All text lives in `about` in lib/i18n.tsx.
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import site from "@/site.config.json";
 import PageSection from "@/components/PageSection";
@@ -10,6 +11,21 @@ import { getLang } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).meta.about };
+}
+
+// The filing the three images come from (Apple's 10-K, fiscal year 2026, public on SEC EDGAR).
+const APPLE_10K = "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm";
+
+/** A real image from a filing, on a white "page" (the stacked-paper box), with a caption. */
+function FilingImage({ src, w, h, caption }: { src: string; w: number; h: number; caption: string }) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="border border-line bg-panel p-3 sm:p-4">
+        <Image src={src} width={w} height={h} alt={caption} sizes="(min-width: 768px) 420px, 100vw" className="h-auto w-full" />
+      </div>
+      <figcaption className="text-sm text-ink-soft">{caption}</figcaption>
+    </figure>
+  );
 }
 
 // Where each "What you can do here" card leads, in the same order as `about.do`.
@@ -31,10 +47,23 @@ export default async function AboutPage() {
       </header>
 
       <PageSection id="why" title={t.whyTitle}>
-        <div className="flex max-w-[62ch] flex-col gap-4 text-ink-soft">
-          {t.why.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+        <div className="flex flex-col gap-8">
+          <div className="flex max-w-[62ch] flex-col gap-4 text-ink-soft">
+            {t.why.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+          {/* Real pages from one filing: the cover, the section we read, and one of its long paragraphs. */}
+          <div className="grid gap-8 md:grid-cols-2 md:items-start">
+            <FilingImage src="/filings/apple-10k-2026-cover.png" w={680} h={534} caption={t.filings.cover} />
+            <div className="flex flex-col gap-8">
+              <FilingImage src="/filings/apple-10k-2026-item1a.png" w={799} h={220} caption={t.filings.item1a} />
+              <FilingImage src="/filings/apple-10k-2026-supply-paragraph.png" w={799} h={600} caption={t.filings.paragraph} />
+            </div>
+          </div>
+          <a href={APPLE_10K} className="w-fit text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            {t.filings.source}
+          </a>
         </div>
       </PageSection>
 
