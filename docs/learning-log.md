@@ -1159,3 +1159,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 4. Build safety: store theme counts in a table in the nightly pipeline, so builds stop running the heavy `theme_counts` scan (it timed out once today; a retry is in place).
 5. Phones: "What we measure" (scroll film) leaves a lot of empty space; the homepage is ~17,400 px long. Consider a shorter phone version.
 6. Then back to the phase work: the `large` group + Phase 0 labelling, and the monthly report.
+
+### Session 38: The "Change bar" logo (2026-11-23)
+- Owner chose logo A, "Change bar". One SVG source (`web/lib/logo.ts`) used by a new `Logo` component in the header, the tab icon (`app/icon.svg`, replaces Next.js's default `favicon.ico`), the iPhone home-screen icon (`app/apple-icon.tsx`) and the share image.
+- The language proxy redirected `/apple-icon` (no dot in the name); it is now excluded in the matcher.
+- Checked in the browser pane: header, share image, icon.svg 200, apple-icon 200. Type check and lint pass. Not pushed.
+- Next: push (with OK), re-record the demo video with the new logo, then theme counts in the nightly pipeline.

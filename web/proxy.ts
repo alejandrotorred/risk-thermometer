@@ -20,6 +20,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip Next.js's own files (_next), API routes (/api/..., they have no language) and any
-  // file with a dot, like favicon.ico.
-  matcher: ["/((?!_next|api/|.*\\..*).*)"],
+  // file with a dot, like icon.svg. apple-icon (the iPhone home-screen icon) has no dot, so it is named.
+  matcher: ["/((?!_next|api/|apple-icon|.*\\..*).*)"],
 };

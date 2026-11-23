@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import AlertBell from "@/components/alerts/AlertBell";
 import { getAlerts } from "@/lib/data";
 import site from "@/site.config.json";
+import { Logo } from "@/components/Logo";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import MobileMenu from "@/components/MobileMenu";
 import { dict, localePath } from "@/lib/i18n";
@@ -42,11 +43,7 @@ export default async function SiteHeader() {
     <header className="relative border-b border-line">
       <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={localePath(lang, "/")} className="flex shrink-0 items-center gap-2.5 font-semibold whitespace-nowrap">
-          {/* A tiny thermometer: the heat scale from cold (bottom) to very hot (top). */}
-          <span
-            aria-hidden
-            className="h-[22px] w-2.5 rounded-full bg-linear-to-t from-heat-1 via-heat-3 to-heat-5"
-          />
+          <Logo size={30} />
           {site.name}
         </Link>
         <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 2xl:gap-5">

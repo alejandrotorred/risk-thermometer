@@ -3,6 +3,7 @@
 // service at visit time), with TODAY's real redline: the same paragraph and count as the
 // homepage hero (lib/hero.ts). Pages without their own image inherit this one.
 import { ImageResponse } from "next/og";
+import { logoDataUri } from "@/lib/logo";
 import site from "@/site.config.json";
 import { getTopicGrid } from "@/lib/data";
 import { getHero } from "@/lib/hero";
@@ -64,8 +65,9 @@ export default async function Image({ params }: { params: Promise<{ lang: string
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.desk, padding: "52px 64px", fontFamily: "Sans", color: C.ink }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24 }}>
-          {/* The logo: a small thermometer (teal to magenta, the heat scale). */}
-          <div style={{ width: 12, height: 30, borderRadius: 6, background: "linear-gradient(#a3168f, #4b3fd6, #0f7187)" }} />
+          {/* The logo, "Change bar" (lib/logo.ts). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUri()} width={44} height={44} alt="" />
           <span style={{ fontWeight: 500 }}>{site.name}</span>
           <span style={{ color: C.soft, marginLeft: "auto" }}>{site.url.replace("https://", "")}</span>
         </div>
