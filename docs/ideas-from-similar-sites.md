@@ -64,3 +64,20 @@ Later, when there is time for a pipeline change: **5, five years of history**, t
 ## Notes
 - I read these sites through search summaries and their own pages. I did not create accounts or use paid tools. Quiver's per-company pages were only seen from the outside.
 - Nothing is copied: each idea is adapted to our own data, look and audiences.
+
+## Simply Wall St homepage, in depth (2026-11-23)
+
+What makes it feel rich when you scroll (seen in the browser, 17,800 px tall page):
+- **A real video near the top:** a muted, looping MP4 screen recording of the product (no sound, no controls).
+- **Hand-drawn ink characters** (a bull and a bear in suits) between sections: the brand's personality.
+- **Explainer diagrams:** for example a waterfall chart, "what your broker tells you" vs. real return, with a hand-drawn arrow.
+- **Product pictures in frames:** 7 report charts, each next to a short title (81 images on the page in total).
+- **Things appear as you scroll** (fade and slide in), and **colour bands** (cream, then gold, then dark cards).
+- Simple line icons for every list item; the same two buttons repeated after each section.
+
+How we could do the same with our data (free, no illustrator):
+1. Scroll reveals + colour bands per chapter (S).
+2. "Anatomy of one 10-K" diagram: one company's real paragraphs as same / rewritten / new / removed, like their waterfall (M).
+3. "What you can read here": live mini previews of our own pages (company, compare, risks, 8-K) instead of screenshots (M).
+4. Big section illustrations in the RiskArt pen style (objects and scenes drawn in code), or CC0 hand-drawn people (Open Peeps) if the owner OKs a download (M).
+5. Optional: a short muted screen recording of the site (needs a recording tool).
