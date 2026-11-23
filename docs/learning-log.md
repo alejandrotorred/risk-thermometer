@@ -1164,4 +1164,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Owner chose logo A, "Change bar". One SVG source (`web/lib/logo.ts`) used by a new `Logo` component in the header, the tab icon (`app/icon.svg`, replaces Next.js's default `favicon.ico`), the iPhone home-screen icon (`app/apple-icon.tsx`) and the share image.
 - The language proxy redirected `/apple-icon` (no dot in the name); it is now excluded in the matcher.
 - Checked in the browser pane: header, share image, icon.svg 200, apple-icon 200. Type check and lint pass. Not pushed.
-- Next: push (with OK), re-record the demo video with the new logo, then theme counts in the nightly pipeline.
+- Pushed; demo video re-recorded with logo A.
+- Owner wanted more options: `docs/logo-compare.html` (old pill vs A vs F), `docs/logo-mix.html` + `docs/logo-more.html` (9 mixes of the old pill and F's dark tile, no wave line: F looked like music), `docs/logo-round2.html` (5 marks from a short brand brief, frontend-design skill; brand-studio plugin must be installed by the owner).
+- Owner chose Mix 1, "Pill tile": the heat pill glowing in a dark ink tile. `lib/logo.ts` and `app/icon.svg` updated; apple icon now fills with ink. Checked in the browser pane. Not pushed.
+- Next: push (with OK), re-record the demo video again, then theme counts in the nightly pipeline.

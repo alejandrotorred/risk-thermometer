@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo compare — old, A, F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* The site's "Redline" tokens (web/app/globals.css). */
+  :root { --paper:#f3f5f8; --panel:#fff; --ink:#0d1424; --soft:#3b4356; --line:#aeb6c3; --insert:#1640d6; --delete:#b3261e; --mark:#fff0a3;
+          --h1:#0f7187; --h2:#2a5bd7; --h3:#4b3fd6; --h4:#7535d4; --h5:#a3168f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-family:"IBM Plex Sans Condensed",sans-serif; font-size:44px; line-height:1; margin:0 0 10px; }
+  .intro { color:var(--soft); max-width:70ch; margin:0 0 28px; font-size:17px; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--insert); padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .card.current { border-top-color:var(--line); }
+  .tag { font:600 12px/1 "IBM Plex Sans",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--insert); }
+  .current .tag { color:var(--soft); }
+  .name { font-family:"IBM Plex Sans Condensed",sans-serif; font-size:26px; font-weight:700; margin:0; }
+  .hero { height:150px; display:grid; place-items:center; background:var(--paper); }
+  .hero svg { width:120px; height:120px; }
+  .lockup { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid var(--line); background:#fff; }
+  .lockup svg { width:30px; height:30px; flex:none; }
+  .lockup span { font-family:"IBM Plex Sans",sans-serif; font-weight:600; font-size:17px; }
+  .row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .tab { display:flex; align-items:center; gap:6px; padding:6px 10px; background:#dfe3ea; border-radius:8px 8px 0 0; font-size:12px; color:var(--soft); }
+  .tab svg { width:16px; height:16px; }
+  .dark { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--ink); color:#fff; }
+  .dark svg { width:28px; height:28px; }
+  .dark span { font-weight:600; font-size:15px; }
+  .app svg { width:44px; height:44px; border-radius:10px; }
+  p.idea { margin:0; font-size:15px; }
+  ul { margin:0; padding-left:18px; font-size:14px; color:var(--soft); }
+  li b { color:var(--ink); }
+  .pick { margin-top:32px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--insert); padding:18px 22px; max-width:80ch; }
+  .pick h2 { margin:0 0 6px; font-family:"IBM Plex Sans Condensed",sans-serif; font-size:24px; }
+  .pick p { margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo compare: old pill, A (live now), F Signal tile</h1>
+  <p class="intro">The old logo (before today), A "Change bar" (live on the site now) and F "Signal tile", each shown large, next to the name like in the site header, as a 16 px browser tab icon, on dark and as an app icon.</p>
+  <div class="grid" id="grid"></div>
+
+  </main>
+
+<script>
+// Each mark is drawn in a 48x48 box. g() = the heat gradient, top cold (teal) to bottom hot (magenta).
+const g = (id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f7187"/><stop offset=".5" stop-color="#4b3fd6"/><stop offset="1" stop-color="#a3168f"/></linearGradient></defs>`;
+const svg = (body, bg) => `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">${bg ? `<rect width="48" height="48" rx="10" fill="${bg}"/>` : ""}${body}</svg>`;
+
+// ink = the colour of lines; on the dark background they turn white.
+const MARKS = {
+  current: (ink, id) => `${g(id)}<rect x="19" y="7" width="10" height="34" rx="5" fill="url(#${id})"/>`,
+  // A. Change bar: the margin bar next to a changed paragraph IS the thermometer.
+  A: (ink, id) => `${g(id)}
+    <rect x="21" y="18" width="21" height="9" rx="2" fill="#fff0a3"/>
+    <rect x="22" y="10" width="19" height="3.6" rx="1.8" fill="${ink}"/>
+    <rect x="22" y="20.7" width="16" height="3.6" rx="1.8" fill="#1640d6"/>
+    <rect x="22" y="31" width="18" height="3.6" rx="1.8" fill="${ink}"/>
+    <rect x="8.5" y="6" width="7" height="30" rx="3.5" fill="none" stroke="${ink}" stroke-width="2"/>
+    <rect x="10.5" y="16" width="3" height="22" rx="1.5" fill="url(#${id})"/>
+    <circle cx="12" cy="38.5" r="5.5" fill="#a3168f" stroke="${ink}" stroke-width="2"/>`,
+  // B. Heat T: the letter T, its stem a thermometer that ends in a hot bulb.
+  B: (ink, id) => `${g(id)}
+    <rect x="7" y="6" width="34" height="8" rx="2" fill="${ink}"/>
+    <rect x="20" y="14" width="8" height="21" fill="url(#${id})"/>
+    <circle cx="24" cy="36" r="8" fill="#a3168f"/>
+    <circle cx="21.5" cy="33.5" r="2" fill="#fff" opacity=".55"/>`,
+  // C. Insert caret: the editor's mark for "something was added here", over highlighted text.
+  C: (ink, id) => `
+    <rect x="5" y="27" width="38" height="13" rx="3" fill="#fff0a3"/>
+    <rect x="8" y="31.5" width="14" height="4" rx="2" fill="${ink}"/>
+    <rect x="26" y="31.5" width="14" height="4" rx="2" fill="#1640d6"/>
+    <path d="M13 23 24 7l11 16" fill="none" stroke="#1640d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // D. A page heating up: four lines of text, each line one step hotter, the last with the bulb.
+  D: (ink, id) => `
+    <rect x="12" y="7" width="28" height="4.5" rx="2.25" fill="#0f7187"/>
+    <rect x="12" y="16" width="32" height="4.5" rx="2.25" fill="#2a5bd7"/>
+    <rect x="12" y="25" width="24" height="4.5" rx="2.25" fill="#4b3fd6"/>
+    <rect x="12" y="34" width="34" height="4.5" rx="2.25" fill="#a3168f"/>
+    <circle cx="6.5" cy="36.25" r="4.5" fill="#a3168f"/>
+    <rect x="5" y="9" width="3" height="26" rx="1.5" fill="${ink}" opacity=".85"/>`,
+  // E. Lens: a magnifying glass (we read closely) whose handle is a thermometer (we measure).
+  E: (ink, id) => `${g(id)}
+    <circle cx="19" cy="19" r="12" fill="#fff" stroke="${ink}" stroke-width="3.5"/>
+    <rect x="12" y="14" width="14" height="3" rx="1.5" fill="${ink}"/>
+    <rect x="11" y="19" width="16" height="5" rx="1.5" fill="#fff0a3"/>
+    <rect x="12" y="20" width="12" height="3" rx="1.5" fill="#1640d6"/>
+    <path d="M28 28 39 39" stroke="url(#${id})" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="40" cy="40" r="5" fill="#a3168f"/>`,
+  // F. Signal tile: an app-style tile; a flat line of text, then the jump when a risk heats up.
+  F: (ink, id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a5bd7"/><stop offset="1" stop-color="#a3168f"/></linearGradient></defs>
+    <rect x="3" y="3" width="42" height="42" rx="10" fill="#0d1424"/>
+    <path d="M9 30h10l4-14 5 20 4-12 3 6h5" fill="none" stroke="url(#${id})" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="40" cy="36" r="3.5" fill="#fff0a3"/>`,
+};
+
+const CARDS = [
+  ["current", "Now", "Old pill (before today)", "A gradient pill next to the name. The tab icon is still Next.js's default.", ["<b>Good:</b> uses the heat colours", "<b>Weak:</b> reads as a generic loader or bar, says nothing about filings or changes", "<b>Weak:</b> no real tab icon yet"]],
+  ["A", "A", "Change bar", "The bar lawyers draw in the margin of a changed paragraph is the thermometer; one line is new (blue on yellow).", ["<b>Good:</b> tells the whole method in one shape", "<b>Good:</b> matches the hero's own margin bar", "<b>Watch:</b> the lines get thin at 16 px (a 3-line tab version could drop one line)"]],
+  ["B", "B", "Heat T", "A bold T whose stem is a thermometer, cold at the top, hot in the bulb.", ["<b>Good:</b> strongest at 16 px and as an app icon", "<b>Good:</b> very simple, easy to remember", "<b>Watch:</b> tied to the letter T, so to the working name"]],
+  ["C", "C", "Insert caret", "The editor's caret ^ that means \"text added here\", over a highlighted line.", ["<b>Good:</b> about change, not about money", "<b>Weak:</b> no heat idea", "<b>Weak:</b> could look like an arrow or 'up' icon"]],
+  ["D", "D", "Page heating up", "Four lines of a page, each one a step hotter on our heat scale; the last ends in the bulb.", ["<b>Good:</b> shows the heat scale itself", "<b>Good:</b> friendly and colourful", "<b>Watch:</b> could read as a bar chart"]],
+  ["E", "E", "Lens", "A magnifying glass over a rewritten line (we read closely), with a thermometer for a handle (we measure).", ["<b>Good:</b> 'reading + measuring' is the product", "<b>Watch:</b> magnifiers are common in search logos", "<b>Watch:</b> busy below 20 px"]],
+  ["F", "F", "Signal tile", "A dark app-style tile with a flat line that suddenly jumps, like the 8-K seismograph.", ["<b>Good:</b> bold, modern, great app icon", "<b>Weak:</b> close to 'stock chart' logos, the cliché we avoid", "<b>Weak:</b> dark tile is heavy in the light Redline look"]],
+];
+
+const NAME = "Risk Thermometer"; // the working name (site.config.json)
+let n = 0;
+const html = CARDS.filter((c) => ["current","A","F"].includes(c[0])).map(([key, tag, title, idea, notes]) => {
+  const m = (ink) => MARKS[key](ink, `g${n++}`);
+  return `<section class="card ${key === "current" ? "current" : ""}">
+    <div class="tag">${tag === "Now" ? "Now" : "Concept " + tag}</div>
+    <h2 class="name">${title}</h2>
+    <div class="hero">${svg(m("#0d1424"))}</div>
+    <div class="lockup">${svg(m("#0d1424"))}<span>${NAME}</span></div>
+    <div class="row">
+      <div class="tab">${svg(m("#0d1424"))}${NAME} · Home</div>
+      <div class="dark">${svg(m("#ffffff"))}<span>${NAME}</span></div>
+      <div class="app">${svg(m("#0d1424"), "#ffffff")}</div>
+    </div>
+    <p class="idea">${idea}</p>
+    <ul>${notes.map((x) => `<li>${x}</li>`).join("")}</ul>
+  </section>`;
+}).join("");
+document.getElementById("grid").innerHTML = html;
+</script>
+</body>
+</html>
