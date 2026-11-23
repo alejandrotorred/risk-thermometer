@@ -228,6 +228,15 @@
   opacity: 0;
   animation: rl-show 1s ease-out forwards;
 }
+/* The hero film (components/RedlineFilm.tsx): the progress bar under the slides, and pause. */
+.rl-progress {
+  width: 0;
+  animation: rl-fill linear forwards;
+}
+.rl-paused .rl-del, .rl-paused .rl-ins, .rl-paused .rl-bar, .rl-paused .rl-note, .rl-paused .rl-progress {
+  animation-play-state: paused;
+}
+@keyframes rl-fill { to { width: 100%; } }
 @keyframes rl-strike { to { background-size: 100% 2px; } }
 @keyframes rl-show { to { opacity: 1; } }
 @keyframes rl-grow { to { transform: scaleY(1); } }

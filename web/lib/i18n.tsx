@@ -91,6 +91,34 @@ const en = {
       added: "new this year",
       note: (n: number, total: number, topic: string) => `of ${total} companies added new text about ${topic.toLowerCase()} this year.`,
       source: "Read it in the filing",
+      pause: "Pause the paragraphs",
+      play: "Play the paragraphs",
+      slide: "Paragraph",
+      of: "of",
+    },
+    find: "Find a company",
+    // The line under the hero buttons. No cookie banner: the site has no cookies (see /privacy).
+    reassure: ["Free", "Official SEC filings", "No cookies, no tracking"] as [string, string, string],
+    // The numbers strip under the hero.
+    stats: {
+      companies: "big US companies",
+      paragraphs: "risk paragraphs read",
+      risks: "risks tracked",
+      dailyValue: "Daily",
+      daily: "new filings checked",
+    },
+    // The "start here" block: find a company, or start from a risk.
+    finder: {
+      title: "Which company are you curious about?",
+      label: "Company name or ticker",
+      placeholder: "Try Nvidia, Apple or KO",
+      go: "Open",
+      popular: "Popular",
+      none: "No company with that name in our list yet.",
+    },
+    themes: {
+      title: "Or start from a risk",
+      text: (total: number) => `of ${total} companies wrote something new`,
     },
     howTitle: "How a reading is made",
     steps: [
@@ -1217,6 +1245,31 @@ const es: Dict = {
       added: "nuevo este año",
       note: (n: number, total: number, topic: string) => `de ${total} empresas agregaron texto nuevo sobre ${topic.toLowerCase()} este año.`,
       source: "Leerlo en el informe",
+      pause: "Pausar los párrafos",
+      play: "Reproducir los párrafos",
+      slide: "Párrafo",
+      of: "de",
+    },
+    find: "Buscar una empresa",
+    reassure: ["Gratis", "Documentos oficiales de la SEC", "Sin cookies, sin rastreo"],
+    stats: {
+      companies: "grandes empresas de EE. UU.",
+      paragraphs: "párrafos de riesgo leídos",
+      risks: "riesgos seguidos",
+      dailyValue: "Cada día",
+      daily: "se revisan documentos nuevos",
+    },
+    finder: {
+      title: "¿Qué empresa te da curiosidad?",
+      label: "Nombre o ticker de la empresa",
+      placeholder: "Prueba Nvidia, Apple o KO",
+      go: "Abrir",
+      popular: "Populares",
+      none: "Todavía no hay una empresa con ese nombre en nuestra lista.",
+    },
+    themes: {
+      title: "O empieza por un riesgo",
+      text: (total: number) => `de ${total} empresas escribieron algo nuevo`,
     },
     howTitle: "Cómo se hace una medición",
     steps: [

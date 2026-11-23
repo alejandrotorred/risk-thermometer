@@ -10,21 +10,33 @@ const HERO_TOPICS = ["artificial-intelligence", "supply-chain"];
 
 export type HeroCount = { n: number; total: number; topicName: string };
 
-export async function getHero(grid: TopicGrid, lang: Locale): Promise<{ hero: HeroParagraph | null; count: HeroCount | null }> {
+export type HeroSlide = { para: HeroParagraph; count: HeroCount | null };
+
+/** Up to `max` hero paragraphs, one per company, in the same fixed order as before: the first
+ *  is the one the share image uses. The homepage plays them one after the other, like a film. */
+export async function getHeroes(grid: TopicGrid, lang: Locale, max = 3): Promise<HeroSlide[]> {
   const reports = await Promise.all(HERO_TICKERS.map((tk) => getCompanyReport(tk)));
-  let hero: HeroParagraph | null = null;
+  const out: HeroParagraph[] = [];
   for (const topics of [...HERO_TOPICS.map((tp) => [tp]), null]) {
     for (const r of reports) {
-      if (hero || !r || !r.oldYear) continue;
+      if (out.length >= max || !r || !r.oldYear || out.some((h) => h.ticker === r.company.ticker)) continue;
       const pick = pickHeroParagraph(r.paragraphs, topics ?? []);
       if (pick && (topics === null || topics.includes(pick.topic))) {
-        hero = { company: r.company.name, ticker: r.company.ticker, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic };
+        out.push({ company: r.company.name, ticker: r.company.ticker, y0: r.oldYear, y1: r.newYear, url: r.url, pieces: pick.pieces, topic: pick.topic });
       }
     }
   }
-  const topic = hero ? grid.topics.find((x) => x.slug === hero.topic) : undefined;
-  const count = topic
-    ? { n: grid.added[topic.slug]?.length ?? 0, total: grid.companies.length, topicName: topicName(lang, topic.slug, topic.name) }
-    : null;
-  return { hero, count };
+  return out.map((para) => {
+    const topic = grid.topics.find((x) => x.slug === para.topic);
+    const count = topic
+      ? { n: grid.added[topic.slug]?.length ?? 0, total: grid.companies.length, topicName: topicName(lang, topic.slug, topic.name) }
+      : null;
+    return { para, count };
+  });
+}
+
+/** The single redline (share image): the first hero slide. */
+export async function getHero(grid: TopicGrid, lang: Locale): Promise<{ hero: HeroParagraph | null; count: HeroCount | null }> {
+  const [first] = await getHeroes(grid, lang, 1);
+  return { hero: first?.para ?? null, count: first?.count ?? null };
 }

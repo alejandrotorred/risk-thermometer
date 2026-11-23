@@ -1,4 +1,5 @@
-// The Home page: /. One story in 5 chapters, each answering the next question a visitor has:
+// The Home page: /. Hero (a looping redline film), a numbers strip and a "start here" block
+// (find a company, or start from a risk), then one story in 5 chapters, each answering the next question a visitor has:
 // 01 what we measure -> 02 which risks are hot (headline numbers + thermal grid) ->
 // 03 read one company or compare two -> 04 live 8-K events -> 05 where to go next.
 import CompanyLogo from "@/components/CompanyLogo";
@@ -11,11 +12,13 @@ import ChapterIndex from "@/components/ChapterIndex";
 import HeatScale from "@/components/HeatScale";
 import ScrollFilm from "@/components/ScrollFilm";
 import RedlineHero from "@/components/RedlineHero";
-import { getHero } from "@/lib/hero";
+import CompanyFinder from "@/components/CompanyFinder";
+import RiskArt from "@/components/RiskArt";
+import { getHeroes } from "@/lib/hero";
 import { getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
-import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
+import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
@@ -23,10 +26,11 @@ import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 export default async function Home() {
   const [grid, feed, emerging, lang] = await Promise.all([getTopicGrid(), getEventFeed(), getEmerging(), getLang()]);
   // The hero: a real rewritten paragraph (lib/hero.ts), shared with the share image.
-  const { hero, count: heroCount } = await getHero(grid, lang);
+  const heroes = await getHeroes(grid, lang, 3);
   const t = dict(lang).home;
   const s = dict(lang).summary;
   const total = grid.companies.length;
+  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
 
   // Today's reading: every number comes from the same functions as its own page.
   const addedN = (slug: string) => grid.added[slug]?.length ?? 0;
@@ -80,23 +84,88 @@ export default async function Home() {
       <RedlineHero
         h1={t.h1}
         intro={t.intro(grid.companies.length)}
-        para={hero}
-        count={heroCount}
+        slides={heroes}
         t={t.redline}
-        start={
-          <a href="#what" className="flex min-h-10 items-center rounded-sm bg-ink px-4 text-sm font-semibold text-paper">
-            {t.start}
-          </a>
+        actions={
+          <>
+            <a href="#what" className="flex min-h-11 items-center rounded-sm bg-ink px-5 text-sm font-semibold text-paper">
+              {t.start}
+            </a>
+            <a
+              href="#start"
+              className="flex min-h-11 items-center rounded-sm border border-ink px-5 text-sm font-semibold text-ink hover:bg-off"
+            >
+              {t.find}
+            </a>
+          </>
         }
-        aboutLink={
-          <Link
-            href={localePath(lang, "/about")}
-            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
-          >
-            {t.aboutLink}
-          </Link>
+        reassure={
+          <div className="flex flex-col gap-2">
+            <p className="flex flex-wrap gap-x-2">
+              <span>{t.reassure[0]}</span>
+              <span aria-hidden>·</span>
+              <span>{t.reassure[1]}</span>
+              <span aria-hidden>·</span>
+              <Link href={localePath(lang, "/privacy")} className="underline decoration-line underline-offset-4 hover:decoration-ink">
+                {t.reassure[2]}
+              </Link>
+            </p>
+            <Link
+              href={localePath(lang, "/about")}
+              className="w-fit font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            >
+              {t.aboutLink}
+            </Link>
+          </div>
         }
       />
+
+      {/* The numbers strip: how big the reading is, in four plain numbers. */}
+      <StatsStrip
+        items={[
+          [fmt(total), t.stats.companies],
+          [fmt(grid.total), t.stats.paragraphs],
+          [fmt(grid.topics.filter((x) => x.slug !== "other").length), t.stats.risks],
+          [t.stats.dailyValue, t.stats.daily],
+        ]}
+      />
+
+      {/* Start here: two fast ways in, for visitors who do not want the whole story. */}
+      <section id="start" aria-label={t.find} className="mt-10 grid scroll-mt-8 gap-8 md:grid-cols-2 md:gap-12">
+        <CompanyFinder
+          companies={grid.companies.map((c) => ({ ticker: c.ticker, name: c.name }))}
+          popular={POPULAR.flatMap((tk) => grid.companies.filter((c) => c.ticker === tk)).map((c) => ({ ticker: c.ticker, name: c.name }))}
+          lang={lang}
+          t={t.finder}
+        />
+        <div className="flex flex-col gap-4">
+          <h2 className="text-xl font-semibold tracking-tight">{t.themes.title}</h2>
+          <ul className="grid grid-cols-2 gap-3">
+            {THEMES.flatMap((slug) => grid.topics.filter((x) => x.slug === slug)).map((x) => {
+              const n = addedN(x.slug);
+              return (
+                <li key={x.slug}>
+                  <Link
+                    href={localePath(lang, `/topics#${x.slug}`)}
+                    className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-panel p-3.5 transition-colors hover:border-ink-soft"
+                  >
+                    <span className="flex items-center gap-2 font-semibold leading-tight">
+                      <RiskArt slug={x.slug} className="size-7 shrink-0" />
+                      {topicName(lang, x.slug, x.name)}
+                    </span>
+                    <span className="text-sm text-ink-soft">
+                      <b className="tabular-nums" style={{ color: `var(--heat-${heatOf((n / total) * 100).step})` }}>
+                        {n}
+                      </b>{" "}
+                      {t.themes.text(total)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
       {/* 01 What we measure: the method comes first, so the data that follows can be read. */}
       <Chapter chapter={chapters[ch("what")]} first>
@@ -194,6 +263,26 @@ export default async function Home() {
         </ul>
       </Chapter>
     </main>
+  );
+}
+
+// The "start here" block: popular companies, and the risks most visitors ask about first
+// (the site's focus, AI and supply chain, then trade and cyber).
+const POPULAR = ["NVDA", "AAPL", "MSFT", "AMZN", "TSLA", "KO"];
+const THEMES = ["artificial-intelligence", "supply-chain", "tariffs-trade", "cybersecurity"];
+
+
+/** Four big numbers under the hero, like a ratings strip. */
+function StatsStrip({ items }: { items: [string, string][] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-y-6 border-y border-line py-6 md:grid-cols-4">
+      {items.map(([value, label]) => (
+        <li key={label} className="flex flex-col gap-1 px-2 md:border-l md:border-line md:px-6 md:first:border-l-0 md:first:pl-0">
+          <span className="font-condensed text-[clamp(32px,4vw,44px)] leading-none tabular-nums">{value}</span>
+          <span className="text-sm text-ink-soft">{label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

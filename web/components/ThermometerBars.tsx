@@ -12,7 +12,7 @@
 import CompanyLogo from "@/components/CompanyLogo";
 import RiskArt from "@/components/RiskArt";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
 import type { Company, Example, TopicGrid } from "@/lib/data";
@@ -38,6 +38,21 @@ export default function ThermometerBars({
   const t = d.bars;
   const total = companies.length;
   const [open, setOpen] = useState<string | null>(FEATURED);
+  // A link like /topics#cybersecurity (homepage theme tiles) opens that topic and scrolls to it.
+  useEffect(() => {
+    const fromHash = () => {
+      const slug = decodeURIComponent(window.location.hash.slice(1));
+      if (!topics.some((x) => x.slug === slug)) return;
+      setOpen(slug);
+      document.getElementById(`bar-${slug}`)?.scrollIntoView({ block: "center" });
+    };
+    const frame = requestAnimationFrame(fromHash); // after the first paint, so the page matches the server
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, [topics]);
 
   // 1. map: one row per topic with its counts, share and heat.
   // 2. sort: most "added new text" first, then most mentioned, then A to Z,
@@ -76,7 +91,7 @@ export default function ThermometerBars({
         {rows.map((r, i) => {
           const isOpen = r.slug === open;
           return (
-            <li key={r.slug}>
+            <li key={r.slug} id={`bar-${r.slug}`} className="scroll-mt-8">
               {/* aria-expanded tells screen readers whether this topic's panel is open. */}
               <button
                 type="button"

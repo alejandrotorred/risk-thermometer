@@ -1,11 +1,13 @@
 // [CODE] The homepage hero (Redline look, docs/redesign-brief.md): one REAL risk paragraph that a
 // company rewrote this year, shown as a lawyer's blackline. On load, last year's words get struck
 // out and this year's new words appear underlined, one after the other: the whole method in one
-// look. A margin note gives the real count for the paragraph's topic.
+// look. A margin note gives the real count for the paragraph's topic. Several paragraphs play
+// in turn, like a short film (components/RedlineFilm.tsx).
 import type { Piece } from "@/lib/diff";
 import type { Paragraph } from "@/lib/data";
 import { wordDiff } from "@/lib/diff";
-import CompanyLogo from "@/components/CompanyLogo";
+import RedlineFilm, { type FilmSlide } from "@/components/RedlineFilm";
+import type { HeroSlide } from "@/lib/hero";
 
 export type HeroParagraph = { company: string; ticker: string; y0: number; y1: number; url: string | null; pieces: Piece[]; topic: string };
 
@@ -62,27 +64,34 @@ type Texts = {
   added: string;
   note: (n: number, total: number, topic: string) => string;
   source: string;
+  pause: string;
+  play: string;
+  slide: string; // "Paragraph" in "Paragraph 2 of 3"
+  of: string;
 };
 
 export default function RedlineHero({
   h1,
   intro,
-  start,
-  aboutLink,
-  para,
-  count,
+  actions,
+  reassure,
+  slides,
   t,
 }: {
   h1: string;
   intro: React.ReactNode;
-  start: React.ReactNode;
-  aboutLink: React.ReactNode;
-  para: HeroParagraph | null;
-  count: { n: number; total: number; topicName: string } | null;
+  actions: React.ReactNode;
+  reassure: React.ReactNode;
+  slides: HeroSlide[];
   t: Texts;
 }) {
-  // Each change is revealed in turn: removed words strike, then added words appear.
-  let step = 0;
+  // The texts with numbers are made here (server): functions cannot be sent to the browser part.
+  const film: FilmSlide[] = slides.map(({ para, count }) => ({
+    para,
+    label: t.label(para.company, para.y0, para.y1),
+    n: count?.n ?? null,
+    note: count ? t.note(count.n, count.total, count.topicName) : null,
+  }));
   return (
     <section className="grid gap-10 pt-12 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,540px)] md:items-center md:gap-14 md:pt-20">
       <div className="flex flex-col gap-6">
@@ -96,53 +105,12 @@ export default function RedlineHero({
             <ins className="bg-mark decoration-insert decoration-2 underline-offset-3 text-insert">{t.added}</ins>
           </span>
         </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {start}
-          {aboutLink}
-        </div>
+        <div className="flex flex-wrap items-center gap-3">{actions}</div>
+        <div className="text-sm text-ink-soft">{reassure}</div>
       </div>
 
-      {para && (
-        <figure className="relative border border-line bg-panel px-6 py-8 sm:px-10">
-          {/* The margin bar lawyers draw next to a changed paragraph. */}
-          <span aria-hidden className="rl-bar absolute top-20 bottom-24 left-0 w-[3px] bg-insert" />
-          <figcaption className="mb-4 flex items-center gap-2 text-[13px] font-semibold text-ink-soft">
-            <CompanyLogo ticker={para.ticker} className="size-4 text-ink" />
-            {t.label(para.company, para.y0, para.y1)}
-          </figcaption>
-          <blockquote className="font-serif text-[18px] leading-[1.7] sm:text-[19px]">
-            {para.pieces.map((k, i) => {
-              if (k.kind === "same") return <span key={i}>{k.text} </span>;
-              const delay = { animationDelay: `${1.4 + step++ * 1.3}s` };
-              return k.kind === "removed" ? (
-                <del key={i} className="rl-del text-delete" style={delay}>
-                  {k.text}{" "}
-                </del>
-              ) : (
-                <ins key={i} className="rl-ins text-insert" style={delay}>
-                  {k.text}{" "}
-                </ins>
-              );
-            })}
-          </blockquote>
-          {count && (
-            <p
-              className="rl-note mt-6 flex items-baseline gap-3 border-t border-line pt-5 text-[15px]"
-              style={{ animationDelay: `${1.8 + step * 1.3}s` }}
-            >
-              <b className="font-condensed text-[40px] leading-none text-insert tabular-nums">{count.n}</b>
-              <span>{t.note(count.n, count.total, count.topicName)}</span>
-            </p>
-          )}
-          {para.url && (
-            <a
-              href={para.url}
-              className="mt-4 inline-block text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink"
-            >
-              {t.source}
-            </a>
-          )}
-        </figure>
+      {film.length > 0 && (
+        <RedlineFilm slides={film} t={{ source: t.source, pause: t.pause, play: t.play, slide: t.slide, of: t.of }} />
       )}
     </section>
   );
