@@ -9,6 +9,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import CompanyGrid from "@/components/CompanyGrid";
 import EventFeed from "@/components/EventFeed";
+import LiveStatus from "@/components/LiveStatus";
+import VisitBanner from "@/components/VisitBanner";
+import GuessCards from "@/components/GuessCards";
+import { AFFECTS_COPY } from "@/lib/affects-copy";
 import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
 import HeatScale from "@/components/HeatScale";
@@ -23,7 +27,7 @@ import SceneArt from "@/components/SceneArt";
 import { CoolingDown, JustFiled } from "@/components/FreshBlocks";
 import { justFiled } from "@/lib/fresh";
 import { getHeroes } from "@/lib/hero";
-import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getTopicGrid, getTrendData, fadingThemes, risingThemes, type Company } from "@/lib/data";
+import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getPipelineStatus, getTopicGrid, getTrendData, fadingThemes, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -32,7 +36,7 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
-  const [grid, feed, emerging, lang, inside, preview, trend, filingChanges] = await Promise.all([
+  const [grid, feed, emerging, lang, inside, preview, trend, filingChanges, jobs] = await Promise.all([
     getTopicGrid(),
     getEventFeed(),
     getEmerging(),
@@ -41,6 +45,7 @@ export default async function Home() {
     getCompanyReport(PREVIEW), // the company card in "What you can read here"
     getTrendData(), // "Just filed" (lib/fresh.ts)
     getFilingChanges(),
+    getPipelineStatus(), // the freshness badge (components/LiveStatus.tsx)
   ]);
   const filed = justFiled(trend, filingChanges, 5);
   const cooling = fadingThemes(emerging.themes).slice(0, 3);
@@ -149,6 +154,13 @@ export default async function Home() {
         ]}
       />
 
+      {/* What is new since this browser's last visit (lib/visit.ts). */}
+      <VisitBanner
+        events={feed.events.map((e) => ({ key: e.accession, ticker: e.ticker }))}
+        reports={trend.filings.map((f) => ({ key: `r:${f.ticker}-${f.year}`, ticker: f.ticker }))}
+        lang={lang}
+      />
+
       {/* Start here: two fast ways in, for visitors who do not want the whole story. */}
       <section id="start" aria-label={t.find} className="mt-10 grid scroll-mt-8 gap-8 md:grid-cols-2 md:gap-12">
         <CompanyFinder
@@ -185,6 +197,21 @@ export default async function Home() {
           </ul>
         </div>
       </section>
+
+      {/* Which risks affect me? The friendliest door for visitors with no finance background. */}
+      <Link
+        href={localePath(lang, "/affects-me")}
+        className="group mt-8 flex flex-col gap-3 rounded-2xl border border-ink bg-panel p-5 transition-colors hover:bg-off sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+      >
+        <span>
+          <span className="block text-xl font-semibold tracking-tight">{AFFECTS_COPY[lang].title}</span>
+          <span className="mt-1 block max-w-[60ch] text-ink-soft">{AFFECTS_COPY[lang].home.text}</span>
+        </span>
+        <span className="flex min-h-11 shrink-0 items-center rounded-sm bg-ink px-5 text-sm font-semibold text-paper">
+          {AFFECTS_COPY[lang].home.cta}{" "}
+          <span aria-hidden className="ml-1 inline-block transition-transform group-hover:translate-x-0.5">→</span>
+        </span>
+      </Link>
 
       {/* 01 What we measure: the method comes first, so the data that follows can be read. */}
       <Chapter chapter={chapters[ch("what")]} first>
@@ -225,6 +252,16 @@ export default async function Home() {
 
       {/* 02 Which risks are hot: the headline numbers, then the grid that shows them. */}
       <Chapter chapter={chapters[ch("hot")]} band="blue">
+        <GuessCards
+          lang={lang}
+          cards={GUESS.flatMap((slug) => grid.topics.filter((x) => x.slug === slug)).map((x) => ({
+            slug: x.slug,
+            name: topicName(lang, x.slug, x.name),
+            real: addedN(x.slug),
+            total,
+            step: heatOf((addedN(x.slug) / total) * 100).step,
+          }))}
+        />
         {cards.length > 0 && <TodaysReading title={s.title} cards={cards} lang={lang} />}
         <CompanyGrid {...grid} lang={lang} />
         <div className="mt-6">
@@ -265,6 +302,7 @@ export default async function Home() {
 
       {/* 04 Right now: the live 8-K events (the fast signal). */}
       <Chapter chapter={chapters[ch("events")]} band="desk">
+        <LiveStatus jobs={jobs} lang={lang} className="mb-8 border-y border-line py-3" />
         <JustFiled filings={filed} lang={lang} />
         <EventFeed feed={feed} lang={lang} />
       </Chapter>
@@ -301,6 +339,9 @@ const INSIDE = "NVDA"; // the site's focus: AI hardware
 const PREVIEW = "AAPL";
 const POPULAR = ["NVDA", "AAPL", "MSFT", "AMZN", "TSLA", "KO"];
 const THEMES = ["artificial-intelligence", "supply-chain", "tariffs-trade", "cybersecurity"];
+// "Guess first" cards: the site's focus (AI), a risk in the news (tariffs) and one that has
+// faded from the news (pandemics).
+const GUESS = ["artificial-intelligence", "tariffs-trade", "health-crises"];
 
 
 /** Four big numbers under the hero, like a ratings strip. */

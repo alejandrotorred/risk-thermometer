@@ -4,6 +4,7 @@ import { BotMessageSquare, BriefcaseBusiness, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import AlertBell from "@/components/alerts/AlertBell";
+import { AFFECTS_COPY } from "@/lib/affects-copy";
 import { getAlerts } from "@/lib/data";
 import site from "@/site.config.json";
 import { Logo } from "@/components/Logo";
@@ -95,7 +96,7 @@ export default async function SiteHeader() {
           <MobileMenu
             label={t.menu}
             close={t.closeMenu}
-            links={[...links, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }, { href: "/reports", label: t.reports }].map((l) => ({
+            links={[...links, { href: "/affects-me", label: AFFECTS_COPY[lang].title }, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }, { href: "/reports", label: t.reports }].map((l) => ({
               href: localePath(lang, l.href),
               path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
               label: l.label,

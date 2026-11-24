@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
+import FollowButton from "@/components/FollowButton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
@@ -90,14 +91,17 @@ async function Report({ ticker }: { ticker: string }) {
           <CompanyLogo ticker={company.ticker} variant="mark" className="size-11 sm:size-16 md:size-20" />
           {company.name}
         </h1>
-        {peer && (
-          <Link
-            href={localePath(lang, `/compare/${pairSlug(company.ticker, peer.ticker)}`)}
-            className="w-fit rounded-full border border-line px-3 py-1.5 text-sm hover:border-ink/50"
-          >
-            {t.compareLink(peer.name)}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <FollowButton ticker={company.ticker} lang={lang} />
+          {peer && (
+            <Link
+              href={localePath(lang, `/compare/${pairSlug(company.ticker, peer.ticker)}`)}
+              className="w-fit rounded-full border border-line px-3 py-1.5 text-sm hover:border-ink/50"
+            >
+              {t.compareLink(peer.name)}
+            </Link>
+          )}
+        </div>
         <p className="text-ink-soft">
           {t.subtitle(newYear, oldYear)}{" "}
           {report.url && (

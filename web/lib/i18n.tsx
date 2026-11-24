@@ -104,8 +104,8 @@ const en = {
       companies: "big US companies",
       paragraphs: "risk paragraphs read",
       risks: "risks tracked",
-      dailyValue: "Daily",
-      daily: "new filings checked",
+      dailyValue: "Hourly",
+      daily: "new 8-K filings checked while the SEC is open",
     },
     // The "start here" block: find a company, or start from a risk.
     finder: {
@@ -396,7 +396,7 @@ const en = {
     // The chip colours = how serious the event is (an editorial choice, see EventFeed.tsx).
     severityTitle: "Colour = how serious",
     severity: { 5: "Very serious", 4: "Serious", 3: "Notable", 2: "Mild" } as Record<number, string>,
-    note: "Checked once a day for now. A “listing problem or move” can also be a simple move to another stock exchange. A company can report a smaller cyberattack under another item, so “material cyberattack” counts only the serious ones.",
+    note: "Checked every hour while the SEC accepts filings (06:00–22:00 New York time, Monday to Friday), and once more each morning from the SEC’s full daily list. A “listing problem or move” can also be a simple move to another stock exchange. A company can report a smaller cyberattack under another item, so “material cyberattack” counts only the serious ones.",
     itemNames: {} as Record<string, string>, // English labels come from the database
   },
   shift: {
@@ -733,7 +733,7 @@ const en = {
       ],
       [
         "Not news.",
-        "We do not follow the press. We only use what companies file with the SEC: annual reports once a year, and 8‑Ks checked once a day.",
+        "We do not follow the press. We only use what companies file with the SEC: annual reports once a year, and 8‑Ks checked every hour while the SEC is open.",
       ],
       [
         "Not the full story of a company.",
@@ -907,7 +907,7 @@ const en = {
     ] as [string, string][],
     eventsTitle: "The 8‑K feed: no AI",
     eventsText:
-      "The live feed uses a different form, the 8‑K, which companies must file within 4 working days of an important event. Each 8‑K lists numbered “items” (1.05 = material cyberattack, 1.03 = bankruptcy), so plain code is enough to know what happened. It is checked once a day.",
+      "The live feed uses a different form, the 8‑K, which companies must file within 4 working days of an important event. Each 8‑K lists numbered “items” (1.05 = material cyberattack, 1.03 = bankruptcy), so plain code is enough to know what happened. It is checked every hour while the SEC accepts filings, then once more each morning from the SEC’s full daily list.",
     toolsTitle: "Tools",
     tools: [
       ["Python + uv", "the pipeline"],
@@ -1105,11 +1105,11 @@ const en = {
     title: "Privacy",
     h1: "We don't know who you are.",
     lead: "No accounts, no cookies, no tracking, no ads. Here is everything that happens when you visit.",
-    updated: "Last updated: 20 November 2026",
+    updated: "Last updated: 24 November 2026",
     // The short version, shown as a checklist at the top.
     shortTitle: "The short version",
     short: [
-      ["No cookies.", "Only if you use Alerts or My portfolio: your watchlist, read marks and portfolios are saved in your own browser (local storage) and never sent to us. You can delete them on the alerts settings page and the portfolio page."],
+      ["No cookies.", "Some features save things in your own browser (local storage), never sent to us: your watchlist and read marks (Alerts, the Follow button), your portfolios, your choices on “Which risks affect me?”, and which filings were on the homepage at your last visit (for “Since your last visit”). You can delete the first two on the alerts settings page and the portfolio page, or all of them by clearing this site’s data in your browser."],
       ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
       ["Private search.", "When you search the filings, a small AI model in your browser turns your question into numbers. Only the numbers reach our server, never your words, and they are not stored. The model is downloaded from this site, not from another company."],
       ["AI Risk Analyst.", "If you use the AI Risk Analyst, your question is sent to our server and to Google's Gemini AI to write the answer. On Gemini's free plan Google may use it to improve its products, so don't type personal information. We do not store or log questions. To limit use of the free AI plan we keep, for up to 2 days, a scrambled code made from your IP address and the date (not the IP itself). Your conversation stays in your browser; “New investigation” deletes it. If you choose “Use my portfolio”, only the tickers are sent, never amounts."],
@@ -1287,8 +1287,8 @@ const es: Dict = {
       companies: "grandes empresas de EE. UU.",
       paragraphs: "párrafos de riesgo leídos",
       risks: "riesgos seguidos",
-      dailyValue: "Cada día",
-      daily: "se revisan documentos nuevos",
+      dailyValue: "Cada hora",
+      daily: "se revisan 8-K nuevos mientras la SEC está abierta",
     },
     finder: {
       title: "¿Qué empresa te da curiosidad?",
@@ -1580,7 +1580,7 @@ const es: Dict = {
     empty: "No hay eventos de este tipo en estos días.",
     severityTitle: "Color = qué tan grave",
     severity: { 5: "Muy grave", 4: "Grave", 3: "Notable", 2: "Leve" },
-    note: "Por ahora se revisa una vez al día. Un “problema o cambio de bolsa” también puede ser un simple traslado a otra bolsa. Una empresa puede informar un ciberataque menor bajo otro apartado, así que “ciberataque grave” cuenta solo los serios.",
+    note: "Se revisa cada hora mientras la SEC recibe documentos (06:00–22:00 hora de Nueva York, de lunes a viernes), y otra vez cada mañana con la lista diaria completa de la SEC. Un “problema o cambio de bolsa” también puede ser un simple traslado a otra bolsa. Una empresa puede informar un ciberataque menor bajo otro apartado, así que “ciberataque grave” cuenta solo los serios.",
     itemNames: {
       "1.02": "Terminó un contrato importante",
       "1.03": "Quiebra",
@@ -1930,7 +1930,7 @@ const es: Dict = {
       ],
       [
         "No son noticias.",
-        "No seguimos la prensa. Solo usamos lo que las empresas presentan ante la SEC: informes anuales una vez al año y 8‑K revisados una vez al día.",
+        "No seguimos la prensa. Solo usamos lo que las empresas presentan ante la SEC: informes anuales una vez al año y 8‑K revisados cada hora mientras la SEC está abierta.",
       ],
       [
         "No es toda la historia de una empresa.",
@@ -2103,7 +2103,7 @@ const es: Dict = {
     ],
     eventsTitle: "El feed de 8‑K: sin IA",
     eventsText:
-      "El feed en vivo usa otro formulario, el 8‑K, que las empresas deben presentar dentro de 4 días hábiles después de un hecho importante. Cada 8‑K lista “items” numerados (1.05 = ciberataque importante, 1.03 = quiebra), así que basta con código común para saber qué pasó. Se revisa una vez al día.",
+      "El feed en vivo usa otro formulario, el 8‑K, que las empresas deben presentar dentro de 4 días hábiles después de un hecho importante. Cada 8‑K lista “items” numerados (1.05 = ciberataque importante, 1.03 = quiebra), así que basta con código común para saber qué pasó. Se revisa cada hora mientras la SEC recibe documentos, y otra vez cada mañana con la lista diaria completa de la SEC.",
     toolsTitle: "Herramientas",
     tools: [
       ["Python + uv", "el proceso de datos"],
@@ -2301,12 +2301,12 @@ const es: Dict = {
     title: "Privacidad",
     h1: "No sabemos quién eres.",
     lead: "Sin cuentas, sin cookies, sin rastreo, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
-    updated: "Última actualización: 20 de noviembre de 2026",
+    updated: "Última actualización: 24 de noviembre de 2026",
     shortTitle: "En pocas palabras",
     short: [
       ["Búsqueda privada.", "Cuando buscas en los informes, un pequeño modelo de IA en tu navegador convierte tu pregunta en números. A nuestro servidor solo llegan los números, nunca tus palabras, y no se guardan. El modelo se descarga de este sitio, no de otra empresa."],
       ["Analista de riesgos con IA.", "Si usas el analista con IA, tu pregunta se envía a nuestro servidor y a la IA Gemini de Google para escribir la respuesta. En el plan gratuito de Gemini, Google puede usarla para mejorar sus productos, así que no escribas datos personales. No guardamos ni registramos las preguntas. Para limitar el uso del plan gratuito de IA guardamos, hasta 2 días, un código cifrado hecho con tu dirección IP y la fecha (no la IP en sí). Tu conversación se queda en tu navegador; “Nueva investigación” la borra. Si eliges “Usar mi cartera”, solo se envían los tickers, nunca los montos."],
-      ["Sin cookies.", "Solo si usas las Alertas o Mi cartera: tu lista de seguimiento, lo que marcaste como leído y tus carteras se guardan en tu propio navegador (almacenamiento local) y nunca se nos envían. Puedes borrarlos en la página de ajustes de alertas y en la página de la cartera."],
+      ["Sin cookies.", "Algunas funciones guardan datos en tu propio navegador (almacenamiento local), nunca se nos envían: tu lista de seguimiento y lo que marcaste como leído (Alertas, el botón Seguir), tus carteras, tus elecciones en “¿Qué riesgos me afectan?” y qué documentos había en la portada en tu última visita (para “Desde tu última visita”). Puedes borrar los dos primeros en la página de ajustes de alertas y en la de la cartera, o todo borrando los datos de este sitio en tu navegador."],
       ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
       ["Sin ventas.", "No tenemos datos tuyos para vender ni compartir."],

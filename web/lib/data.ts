@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
+import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
 import type { UCompany, UFiling, Universe } from "./portfolio";
 import { COUNTRIES, countryStats, type CountryCount, type CountryData, type CountryHit } from "./countries";
@@ -508,6 +509,9 @@ export const fadingThemes = (themes: ThemeTrend[]) =>
 
 // ---- Live 8-K risk events (decision 005) ----
 
+/** Cache time for the "live" data: served for up to 5 min, then refreshed in the background. */
+const LIVE = { stale: 300, revalidate: 300, expire: 3600 };
+
 export type RiskEvent = {
   accession: string;
   company: string; // as the SEC writes it, e.g. "CENTURY CASINOS INC /CO/"
@@ -526,7 +530,10 @@ export type EventFeed = {
 /** The risk events of the last `daysBack` days we checked, plus what was checked. */
 export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
   "use cache";
-  cacheLife("hours");
+  // Refreshed at most every 5 minutes: the hourly job (pipeline/events_live.py) adds events during
+  // the day, and visitors should see them soon after, not up to an hour later. Not every minute:
+  // each refresh rebuilds the homepage, and Vercel's free plan limits those writes.
+  cacheLife(LIVE);
   const [days, types, companies] = await Promise.all([
     db.from("event_days").select("day, n_8k").order("day", { ascending: false }).limit(daysBack),
     db.from("event_types").select("item, label").order("item"),
@@ -558,6 +565,15 @@ export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
     types: types.data!,
     days: days.data!.map((d) => ({ day: d.day, n8k: d.n_8k })),
   };
+}
+
+/** When each automatic job last finished well (pipeline_status, pipeline/status.py). */
+export async function getPipelineStatus(): Promise<JobStatus[]> {
+  "use cache";
+  cacheLife(LIVE);
+  const { data, error } = await db.from("pipeline_status").select("job, last_ok_at, detail");
+  if (error) throw new Error(`getPipelineStatus: ${error.message}`);
+  return data.map((r) => ({ job: r.job as JobKey, lastOk: r.last_ok_at, detail: r.detail ?? {} }));
 }
 
 // ---- Historical risk trends (lib/trends.ts, Feature 2) ----

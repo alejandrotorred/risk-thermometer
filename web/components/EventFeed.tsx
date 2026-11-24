@@ -46,6 +46,10 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
 
   const list = type ? feed.events.filter((e) => e.items.includes(type)) : feed.events;
   const filings = feed.days.reduce((s, d) => s + d.n8k, 0);
+  // The intro counts only the fully checked days (event_days); events the hourly job added
+  // today are in the list but not yet in that count of filings.
+  const newestDay = feed.days[0]?.day ?? "";
+  const inDays = feed.events.filter((e) => e.filed <= newestDay).length;
   // Dates are plain days ("2026-11-16"). Read them in UTC so server and browser agree.
   const fmtDay = (d: string) =>
     new Date(`${d}T00:00:00Z`).toLocaleDateString(NUMBER_LOCALE[lang], { day: "numeric", month: "short", timeZone: "UTC" });
@@ -58,7 +62,7 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
   return (
     <div>
       <p className="mb-6 max-w-[62ch] text-ink-soft">
-        {t.intro(feed.events.length, filings.toLocaleString(NUMBER_LOCALE[lang]), feed.days.length)}
+        {t.intro(inDays, filings.toLocaleString(NUMBER_LOCALE[lang]), feed.days.length)}
       </p>
 
       <div role="group" aria-label={t.filter} className="mb-6 flex flex-wrap gap-2">

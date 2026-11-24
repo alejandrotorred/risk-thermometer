@@ -1,0 +1,128 @@
+// [CODE] All text of "Which risks affect me?" (/affects-me), English and Spanish.
+import type { Locale } from "./i18n";
+import type { Level } from "./affects";
+
+const en = {
+  title: "Which risks affect me?",
+  h1: "Which risks affect me?",
+  intro:
+    "Pick where you work and a few companies in your life. We show what those companies say worries them most this year, in their own annual reports.",
+  privacy: "Your choices stay in this browser. Nothing is sent to us.",
+  step1: "Where do you work?",
+  step1Hint: "Pick the closest sector. Examples of jobs are under each one.",
+  notSure: "Not sure / none of these",
+  step2: "Companies in your life",
+  step2Hint: (max: number) => `Optional. Up to ${max}: where you shop, the apps you use, your employer.`,
+  search: "Type a company name",
+  remove: (name: string) => `Remove ${name}`,
+  step3: "Where do you live?",
+  step3Hint: "Optional. We show how often big US companies name your country in their risks.",
+  noCountry: "Skip",
+  reset: "Start again",
+  empty: "Pick a sector or at least one company to see your list.",
+  // The result
+  basedOn: (n: number) => `Based on ${n} ${n === 1 ? "company" : "companies"}`,
+  small: "A small group: one company more or less changes these numbers a lot.",
+  headline: "Companies like these wrote most about:",
+  added: (a: number, g: number) => `${a} of ${g} added new text about it this year`,
+  mentioned: (m: number, g: number) => `${m} of ${g} mention it`,
+  compare: (pct: number) => `${pct}% of all the companies we follow added new text`,
+  level: { more: "More than most companies", same: "About the same as most companies", less: "Less than most companies" } as Record<Level, string>,
+  including: (names: string) => `Including ${names}.`,
+  quoteFrom: (company: string, year: number) => `${company}, annual report for fiscal ${year}`,
+  meaning: "What it means",
+  readMore: "Read every paragraph about it",
+  disclaimer:
+    "This shows what big companies say worries them in their official filings. It is not the chance that something happens to you, and it is not advice to buy or sell anything.",
+  country: (name: string, n: number, total: number) => `${n} of ${total} companies name ${name} in their risk sections`,
+  countryTopics: (topics: string) => `mostly about ${topics}.`,
+  countryNone: (name: string) => `None of the companies we follow name ${name} in their risk sections.`,
+  countryMore: "See the country map",
+  expert: "All 17 risks, as numbers",
+  table: { risk: "Risk", added: "Added new text", mentioned: "Mention it", all: "All companies" },
+  how: "How we match",
+  howText:
+    "Your group is every company in the sector you picked, plus the companies you picked. For each risk we count how many of them added new paragraphs about it in their latest annual report (10-K), and compare that share with all the companies we follow. A gap of 15 points or more is “more” or “less”. The same rule is used for everyone.",
+  jobs: {
+    Technology: "software developers, IT support, chip and electronics engineers",
+    Communication: "media, telecoms, advertising, video games, streaming",
+    Consumer: "shops, restaurants, hotels, cars, travel, clothing",
+    "Consumer staples": "supermarkets, food and drink, household products",
+    "Health care": "hospitals, nurses, pharmacies, medicines, medical devices",
+    Financials: "banks, insurance, payments, investment firms",
+    Energy: "oil and gas, fuel, refineries",
+    Industrials: "factories, airlines, logistics, construction, machinery",
+    Materials: "chemicals, mining, packaging",
+    Utilities: "electricity, gas and water supply",
+    "Real estate": "property, offices, data centres, phone towers",
+  } as Record<string, string>,
+  sectorCount: (n: number) => `${n} ${n === 1 ? "company" : "companies"}`,
+  home: {
+    text: "Pick your job's sector and a few companies you know. Get the risks they write about most, in plain words.",
+    cta: "Find my risks",
+  },
+};
+
+type Copy = typeof en;
+
+const es: Copy = {
+  title: "¿Qué riesgos me afectan?",
+  h1: "¿Qué riesgos me afectan?",
+  intro:
+    "Elige dónde trabajas y algunas empresas de tu vida. Te mostramos qué dicen esas empresas que más les preocupa este año, en sus propios informes anuales.",
+  privacy: "Tus elecciones se quedan en este navegador. No nos llega nada.",
+  step1: "¿Dónde trabajas?",
+  step1Hint: "Elige el sector más cercano. Debajo de cada uno hay ejemplos de trabajos.",
+  notSure: "No estoy seguro / ninguno",
+  step2: "Empresas de tu vida",
+  step2Hint: (max) => `Opcional. Hasta ${max}: donde compras, las apps que usas, tu empresa.`,
+  search: "Escribe el nombre de una empresa",
+  remove: (name) => `Quitar ${name}`,
+  step3: "¿Dónde vives?",
+  step3Hint: "Opcional. Mostramos cuántas grandes empresas de EE. UU. nombran tu país en sus riesgos.",
+  noCountry: "Omitir",
+  reset: "Empezar de nuevo",
+  empty: "Elige un sector o al menos una empresa para ver tu lista.",
+  basedOn: (n) => `Basado en ${n} ${n === 1 ? "empresa" : "empresas"}`,
+  small: "Un grupo pequeño: una empresa más o menos cambia mucho estas cifras.",
+  headline: "Las empresas como estas escribieron sobre todo de:",
+  added: (a, g) => `${a} de ${g} añadieron texto nuevo sobre esto este año`,
+  mentioned: (m, g) => `${m} de ${g} lo mencionan`,
+  compare: (pct) => `${pct}% de todas las empresas que seguimos añadieron texto nuevo`,
+  level: { more: "Más que la mayoría de empresas", same: "Parecido a la mayoría de empresas", less: "Menos que la mayoría de empresas" },
+  including: (names) => `Entre ellas ${names}.`,
+  quoteFrom: (company, year) => `${company}, informe anual del año fiscal ${year}`,
+  meaning: "Qué significa",
+  readMore: "Leer todos los párrafos sobre esto",
+  disclaimer:
+    "Esto muestra lo que las grandes empresas dicen que les preocupa en sus documentos oficiales. No es la probabilidad de que algo te pase a ti, ni un consejo para comprar o vender nada.",
+  country: (name, n, total) => `${n} de ${total} empresas nombran ${name} en sus secciones de riesgos`,
+  countryTopics: (topics) => `sobre todo por ${topics}.`,
+  countryNone: (name) => `Ninguna de las empresas que seguimos nombra ${name} en sus secciones de riesgos.`,
+  countryMore: "Ver el mapa de países",
+  expert: "Los 17 riesgos, en números",
+  table: { risk: "Riesgo", added: "Añadieron texto nuevo", mentioned: "Lo mencionan", all: "Todas las empresas" },
+  how: "Cómo lo calculamos",
+  howText:
+    "Tu grupo son todas las empresas del sector que elegiste, más las empresas que elegiste. Para cada riesgo contamos cuántas añadieron párrafos nuevos sobre él en su último informe anual (10-K), y comparamos esa proporción con todas las empresas que seguimos. Una diferencia de 15 puntos o más es “más” o “menos”. La misma regla para todos.",
+  jobs: {
+    Technology: "programadores, soporte informático, ingenieros de chips y electrónica",
+    Communication: "medios, telecomunicaciones, publicidad, videojuegos, streaming",
+    Consumer: "tiendas, restaurantes, hoteles, coches, viajes, ropa",
+    "Consumer staples": "supermercados, comida y bebida, productos del hogar",
+    "Health care": "hospitales, enfermería, farmacias, medicamentos, aparatos médicos",
+    Financials: "bancos, seguros, pagos, empresas de inversión",
+    Energy: "petróleo y gas, combustibles, refinerías",
+    Industrials: "fábricas, aerolíneas, logística, construcción, maquinaria",
+    Materials: "química, minería, envases",
+    Utilities: "electricidad, gas y agua",
+    "Real estate": "inmuebles, oficinas, centros de datos, torres de telefonía",
+  },
+  sectorCount: (n) => `${n} ${n === 1 ? "empresa" : "empresas"}`,
+  home: {
+    text: "Elige el sector de tu trabajo y algunas empresas que conoces. Mira los riesgos de los que más escriben, en palabras simples.",
+    cta: "Ver mis riesgos",
+  },
+};
+
+export const AFFECTS_COPY: Record<Locale, Copy> = { en, es };
