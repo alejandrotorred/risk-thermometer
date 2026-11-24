@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
+import type { TimelineFiling } from "./timeline";
 import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
 import type { UCompany, UFiling, Universe } from "./portfolio";
@@ -548,6 +549,43 @@ export type EventFeed = {
 };
 
 /** The risk events of the last `daysBack` days we checked, plus what was checked. */
+/**
+ * One company's 10-Ks, 10-Qs and 8-Ks since 2023 (company_filings, pipeline/timeline.py), newest
+ * first, for the event timeline. 10-Ks we compared carry their risk-section change counts.
+ */
+export async function getCompanyTimeline(ticker: string): Promise<{ filings: TimelineFiling[]; today: string }> {
+  "use cache";
+  cacheLife("hours");
+  const t = ticker.toUpperCase();
+  const [rows, filings, stats] = await Promise.all([
+    allRows("getCompanyTimeline", (from, to) =>
+      db.from("company_filings").select("accession_no, form, filed_at, items, url")
+        .eq("ticker", t).order("filed_at", { ascending: false }).order("accession_no").range(from, to),
+    ),
+    db.from("filings").select("id, filed_at, companies!inner(ticker)").eq("companies.ticker", t),
+    db.from("filing_stats").select("filing_id, body, changed, new").eq("ticker", t),
+  ]);
+  for (const r of [filings, stats]) if (r.error) throw new Error(`getCompanyTimeline: ${r.error.message}`);
+  const statOf = new Map(stats.data!.map((s) => [s.filing_id, s]));
+  const changeOn = new Map<string, TimelineFiling["change"]>();
+  for (const f of filings.data!) {
+    const s = statOf.get(f.id);
+    // The first 10-K we have has nothing to compare with: every paragraph counts as "new".
+    if (s && s.new + s.changed < s.body) changeOn.set(f.filed_at, { added: s.new, changed: s.changed, body: s.body });
+  }
+  // "today" is the day this answer was made (cached for hours): the end of the time axis.
+  const today = new Date().toISOString().slice(0, 10);
+  const filingsOut = rows.map((r) => ({
+    accession: r.accession_no,
+    form: r.form as TimelineFiling["form"],
+    filed: r.filed_at,
+    items: r.items,
+    url: r.url,
+    change: r.form === "10-K" ? changeOn.get(r.filed_at) : undefined,
+  }));
+  return { filings: filingsOut, today };
+}
+
 export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
   "use cache";
   // Refreshed at most every 5 minutes: the hourly job (pipeline/events_live.py) adds events during

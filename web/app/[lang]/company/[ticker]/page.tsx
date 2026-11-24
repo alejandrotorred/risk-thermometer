@@ -7,8 +7,9 @@ import FollowButton from "@/components/FollowButton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
+import CompanyTimeline from "@/components/CompanyTimeline";
 import { pairSlug, peerOf } from "@/lib/compare";
-import { getCompanies, getCompanyReport, getTopicGrid } from "@/lib/data";
+import { getCompanies, getCompanyReport, getCompanyTimeline, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -56,7 +57,7 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/company
 async function Report({ ticker }: { ticker: string }) {
   const report = await getCompanyReport(ticker);
   if (!report) notFound(); // unknown ticker -> the 404 page
-  const [grid, companies] = await Promise.all([getTopicGrid(), getCompanies()]); // both cached
+  const [grid, companies, timeline] = await Promise.all([getTopicGrid(), getCompanies(), getCompanyTimeline(ticker)]); // all cached
   const lang = await getLang();
   const t = dict(lang).company;
 
@@ -132,6 +133,8 @@ async function Report({ ticker }: { ticker: string }) {
       </p>
 
       <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
+
+      <CompanyTimeline filings={timeline.filings} today={timeline.today} lang={lang} />
     </>
   );
 }

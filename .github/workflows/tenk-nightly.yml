@@ -75,6 +75,12 @@ jobs:
         if: success() || failure()
         run: uv run --frozen --only-group events python pipeline/tenk_nightly.py --warm
 
+      # Company event timeline (research idea 11): every 10-K, 10-Q and 8-K of our companies
+      # from the SEC's submissions files (pipeline/timeline.py). One request per company, no AI.
+      - name: Filings for the company timelines
+        if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/timeline.py
+
       # Smart Risk Alerts (decision 006): new 10-Ks, new or rewritten risks, risks spreading
       # in a sector or the market. Every night (labelling of older reports also adds data),
       # light packages only, no AI. Runs even if one company failed above.
