@@ -829,3 +829,22 @@ export async function getEventTypeNames(): Promise<Record<string, string>> {
   if (error) throw new Error(`getEventTypeNames: ${error.message}`);
   return Object.fromEntries(data.map((t) => [t.item, t.label]));
 }
+
+/** The newest risk 8-Ks of ALL US companies with one item (or any item), for the Atom feeds. */
+export async function getRiskEventsByItem(item: string | null, limit = 100): Promise<RiskEvent[]> {
+  "use cache";
+  cacheLife(LIVE);
+  let q = db.from("risk_events").select("accession_no, cik, company, filed_at, items, url");
+  if (item) q = q.contains("items", [item]);
+  const [{ data, error }, companies] = await Promise.all([
+    q.order("filed_at", { ascending: false }).order("accession_no", { ascending: false }).limit(limit),
+    db.from("companies").select("ticker, cik"),
+  ]);
+  if (error) throw new Error(`getRiskEventsByItem: ${error.message}`);
+  if (companies.error) throw new Error(`getRiskEventsByItem: ${companies.error.message}`);
+  const tickerOf = new Map(companies.data.map((c) => [c.cik, c.ticker]));
+  return data.map((e) => ({
+    accession: e.accession_no, company: e.company, filed: e.filed_at, items: e.items, url: e.url,
+    ticker: tickerOf.get(e.cik) ?? null,
+  }));
+}

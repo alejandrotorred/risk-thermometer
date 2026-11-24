@@ -36,7 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", siteName: site.name, title: site.name, description: dict(lang).meta.description, url: lang === "es" ? "/es" : "/" },
     twitter: { card: "summary_large_image", title: site.name, description: dict(lang).meta.description },
     // Tells search engines that the same page exists in the other language.
-    alternates: { languages: { en: "/", "es-419": "/es" } },
+    // The Atom feed of every alert (lib/feed-data.ts): browsers and feed readers find it here.
+    alternates: { languages: { en: "/", "es-419": "/es" }, types: { "application/atom+xml": "/feeds/alerts.xml" } },
     // Proves to Google Search Console that we own the site:
     // <meta name="google-site-verification" ...>. Public on purpose, not a secret.
     verification: { google: site.googleVerification },

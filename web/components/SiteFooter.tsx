@@ -16,6 +16,7 @@ export default async function SiteFooter() {
     { href: "/reports", label: dict(lang).nav.reports },
     { href: "/sectors", label: dict(lang).nav.sectors },
     { href: "/compare", label: dict(lang).nav.compare },
+    { href: "/feeds", label: "RSS" },
     { href: "/methodology", label: t.method },
     { href: "/about", label: t.about },
     { href: "/privacy", label: t.privacy },
