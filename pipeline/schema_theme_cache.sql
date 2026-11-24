@@ -19,9 +19,15 @@
 -- Version = highest paragraph id + number of filings: both change whenever a 10-K is loaded,
 -- replaced or deleted. Topic labels do not matter here (theme_counts never reads them).
 --
--- Safety: visitors cannot touch the tables. The functions run as the owner (security
--- definer), check the patterns (check_theme_patterns) and store at most 40 pattern lists,
--- so nobody can fill the database by sending random patterns.
+-- Safety: visitors cannot touch the tables, and they can NOT add pattern lists: only the
+-- owner registers them (register_theme_list, or the one-time seed at the end of this file).
+-- A list that is not registered is simply counted live, as before the cache. So nobody can
+-- fill the cache with junk lists and push the real ones out. The key is the md5 of a JSON
+-- encoding (no two different lists share it), and every read checks the stored patterns too.
+--
+-- After changing a pattern list in the TypeScript theme files: the new list is counted live
+-- (slow, like before) until it is registered. Register it with:
+--   select register_theme_list(array['pattern 1', 'pattern 2'], true);
 --
 -- How to run it (once): Supabase dashboard -> SQL Editor -> paste -> Run, or from Python with
 -- the owner DATABASE_URL (as on 2026-11-24).
@@ -65,25 +71,39 @@ begin
   update theme_cache_keys set version = v where key = k;
 end $$;
 
+create or replace function theme_cache_key(patterns text[], body_only boolean) returns text
+language sql immutable set search_path = public as $$
+  select md5(to_jsonb(patterns)::text || '|' || body_only::text)
+$$;
+
+-- Owner only: add a pattern list to the cache (the nightly job then keeps it fresh).
+create or replace function register_theme_list(patterns text[], body_only boolean default true)
+returns text language plpgsql security definer set search_path = public as $$
+declare k text := theme_cache_key(patterns, body_only);
+begin
+  perform check_theme_patterns(patterns);
+  insert into theme_cache_keys (key, patterns, body_only) values (k, patterns, body_only)
+    on conflict (key) do nothing;
+  return k;
+end $$;
+
 create or replace function theme_counts_cached(patterns text[], body_only boolean default true)
 returns table (theme int, filing_id bigint, ticker text, rank int, mentions int)
 language plpgsql volatile security definer set search_path = public as $$
 declare
-  k text := md5(array_to_string(patterns, chr(1)) || body_only::text);
+  k text := theme_cache_key(patterns, body_only);
   v text := theme_data_version();
   stored text;
 begin
   perform check_theme_patterns(patterns);
-  select t.version into stored from theme_cache_keys t where t.key = k;
+  select t.version into stored from theme_cache_keys t
+    where t.key = k and t.patterns = theme_counts_cached.patterns
+      and t.body_only = theme_counts_cached.body_only;
 
   if not found then
-    if (select count(*) from theme_cache_keys) >= 40 then
-      -- Full: answer without storing (should never happen, the site uses ~10 lists).
-      return query select * from theme_counts(patterns, body_only);
-      return;
-    end if;
-    insert into theme_cache_keys (key, patterns, body_only) values (k, patterns, body_only)
-      on conflict (key) do nothing;
+    -- Not registered: count live, store nothing (visitors cannot add lists).
+    return query select * from theme_counts(patterns, body_only);
+    return;
   end if;
 
   if stored is distinct from v then
@@ -104,11 +124,12 @@ end $$;
 -- For the nightly job: recount stale keys, forget keys unused for 30 days. Returns how many
 -- keys it recounted.
 create or replace function warm_theme_cache() returns int
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public set statement_timeout = '5min' as $$
 declare v text := theme_data_version(); r record; n int := 0;
 begin
-  delete from theme_cache_keys where used_at < now() - interval '30 days';
-  for r in select key from theme_cache_keys where version is distinct from v loop
+  -- Lists no page has asked for in 30 days stay registered but are not recounted.
+  for r in select key from theme_cache_keys
+           where version is distinct from v and used_at > now() - interval '30 days' loop
     perform theme_cache_fill(r.key, v);
     n := n + 1;
   end loop;
@@ -116,10 +137,19 @@ begin
 end $$;
 
 revoke execute on function theme_data_version(), theme_cache_fill(text, text),
-                           theme_counts_cached(text[], boolean), warm_theme_cache() from public;
+                           theme_cache_key(text[], boolean), register_theme_list(text[], boolean),
+                           theme_counts_cached(text[], boolean), warm_theme_cache()
+  from public, anon, authenticated;  -- Supabase grants new functions to anon by default
 grant execute on function theme_counts_cached(text[], boolean) to anon, authenticated;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'tenk_loader') then
     grant execute on function warm_theme_cache() to tenk_loader;
   end if;
 end $$;
+
+-- 2026-11-24 fix (security review): keys were md5 of the patterns joined by chr(1), which a
+-- pattern containing chr(1) could imitate. Re-key the lists registered so far (all came from
+-- the website's own pages) with the JSON-based key. Safe to run again.
+delete from theme_cache where key in (select key from theme_cache_keys where key <> theme_cache_key(patterns, body_only));
+update theme_cache_keys set key = theme_cache_key(patterns, body_only), version = null
+  where key <> theme_cache_key(patterns, body_only);
