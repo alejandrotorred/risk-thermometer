@@ -12,6 +12,8 @@ import EventFeed from "@/components/EventFeed";
 import LiveStatus from "@/components/LiveStatus";
 import VisitBanner from "@/components/VisitBanner";
 import GuessCards from "@/components/GuessCards";
+import RiskOfDay from "@/components/RiskOfDay";
+import { pickRiskOfDay } from "@/lib/daily";
 import { AFFECTS_COPY } from "@/lib/affects-copy";
 import ProgressNote from "@/components/ProgressNote";
 import ChapterIndex from "@/components/ChapterIndex";
@@ -27,7 +29,7 @@ import SceneArt from "@/components/SceneArt";
 import { CoolingDown, JustFiled } from "@/components/FreshBlocks";
 import { justFiled } from "@/lib/fresh";
 import { getHeroes } from "@/lib/hero";
-import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getPipelineStatus, getTopicGrid, getTrendData, fadingThemes, risingThemes, type Company } from "@/lib/data";
+import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getPipelineStatus, getToday, getTopicGrid, getTrendData, fadingThemes, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -36,7 +38,7 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
-  const [grid, feed, emerging, lang, inside, preview, trend, filingChanges, jobs] = await Promise.all([
+  const [grid, feed, emerging, lang, inside, preview, trend, filingChanges, jobs, today] = await Promise.all([
     getTopicGrid(),
     getEventFeed(),
     getEmerging(),
@@ -46,9 +48,18 @@ export default async function Home() {
     getTrendData(), // "Just filed" (lib/fresh.ts)
     getFilingChanges(),
     getPipelineStatus(), // the freshness badge (components/LiveStatus.tsx)
+    getToday(), // "Risk of the day" (lib/daily.ts)
   ]);
   const filed = justFiled(trend, filingChanges, 5);
   const cooling = fadingThemes(emerging.themes).slice(0, 3);
+  const riskOfDay = pickRiskOfDay(
+    new Date(`${today}T12:00:00Z`),
+    grid.topics.map((x) => ({ slug: x.slug, mentions: grid.mentions[x.slug]?.length ?? 0, added: grid.added[x.slug]?.length ?? 0 })),
+    emerging.themes.map((x) => ({ key: x.key, before: x.before, after: x.after, cosBefore: x.cosBefore.length, cosAfter: x.cosAfter.length })),
+    feed.events,
+    grid.companies.length,
+    emerging.companies,
+  );
   // The hero: a real rewritten paragraph (lib/hero.ts), shared with the share image.
   const heroes = await getHeroes(grid, lang, 3);
   const t = dict(lang).home;
@@ -303,6 +314,14 @@ export default async function Home() {
       {/* 04 Right now: the live 8-K events (the fast signal). */}
       <Chapter chapter={chapters[ch("events")]} band="desk">
         <LiveStatus jobs={jobs} lang={lang} className="mb-8 border-y border-line py-3" />
+        {riskOfDay && (
+          <RiskOfDay
+            card={riskOfDay}
+            today={today}
+            lang={lang}
+            topicName={(slug) => topicName(lang, slug, grid.topics.find((x) => x.slug === slug)?.name ?? slug)}
+          />
+        )}
         <JustFiled filings={filed} lang={lang} />
         <EventFeed feed={feed} lang={lang} />
       </Chapter>

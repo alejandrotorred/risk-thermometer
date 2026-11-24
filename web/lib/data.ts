@@ -509,6 +509,16 @@ export const risingThemes = (themes: ThemeTrend[]) =>
 export const fadingThemes = (themes: ThemeTrend[]) =>
   themes.filter((x) => pctOf(x) <= -10).toSorted((a, b) => pctOf(a) - pctOf(b));
 
+/**
+ * Today's date (UTC, "2026-11-24") for "Risk of the day" (lib/daily.ts). Inside a cache, so
+ * pages can be prerendered; renewed every hour, so the card changes soon after midnight UTC.
+ */
+export async function getToday(): Promise<string> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 7200 });
+  return new Date().toISOString().slice(0, 10);
+}
+
 // ---- Live 8-K risk events (decision 005) ----
 
 /** Cache time for the "live" data: served for up to 5 min, then refreshed in the background. */

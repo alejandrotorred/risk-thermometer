@@ -1,0 +1,16 @@
+# Owner to-do (when you have a moment)
+
+Things only the owner can do (accounts, settings, posts). Claude adds items here and ticks them when you say they are done.
+
+## Vercel (5 minutes, from `docs/hosting-and-independence.md`)
+- [ ] Project → Settings → Build and Deployment → **Deployment Retention Policy**: Canceled, Errored, Pre-Production = shortest option; Production = 7 days.
+- [ ] Project → Settings → Environment Variables: check **"Automatically expose System Environment Variables"** is on (needed to skip builds when `web/` did not change).
+
+## Monthly check (5 minutes)
+- [ ] Vercel dashboard: storage and usage under 80%.
+- [ ] GitHub → Actions: the four workflows are green; Settings → Billing: Actions minutes used (~650 of ~2,000 expected).
+- [ ] Supabase: database size (35 MB on 2026-11-24, limit 500 MB).
+
+## Waiting for your decision
+- [ ] LinkedIn post #3 (`docs/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
+- [ ] Contact link + LinkedIn launch post: say when the site feels ready.
