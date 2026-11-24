@@ -5,19 +5,34 @@
 //     Click a tile to follow that topic through the strip and the paragraphs.
 //  2. Change strip: every risk paragraph in reading order. Hover to preview, click to open it.
 //  3. Paragraph list with tabs (New / Rewritten / Removed / Same). Rewritten paragraphs show
-//     a word-by-word comparison with last year.
+//     a word-by-word comparison with last year, a sentence-by-sentence view (lib/sentences.ts)
+//     and the two years side by side.
 import RiskArt from "@/components/RiskArt";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "@/lib/use-reduce-motion";
 import { ChevronRight, X } from "lucide-react";
 import type { Paragraph } from "@/lib/data";
-import { wordDiff } from "@/lib/diff";
+import { wordDiff, type Piece } from "@/lib/diff";
 import { LEGEND, tileStyle } from "@/lib/heat";
 import { dict, type Dict, type Locale } from "@/lib/i18n";
 import { WORDING_COPY } from "@/lib/wording-copy";
+import { sentenceDiff, summarize, type SentenceKind } from "@/lib/sentences";
+import { SENTENCE_COPY } from "@/lib/sentence-copy";
 
 type Wording = "all" | "specific" | "common";
+type View = "words" | "sentences" | "sides";
+const VIEWS: View[] = ["words", "sentences", "sides"];
+
+// Sentence label colours: added/removed reuse the redline ink; edits stay neutral.
+const KIND_STYLE: Record<SentenceKind, string> = {
+  added: "bg-mark text-insert",
+  removed: "text-delete border border-delete/40",
+  expanded: "bg-ink text-paper",
+  tightened: "border border-ink text-ink",
+  reworded: "border border-dashed border-ink-soft/60 text-ink-soft",
+  same: "text-ink-soft",
+};
 
 export type TopicTile = {
   slug: string;
@@ -292,6 +307,7 @@ export default function CompanyExplorer({
                 reduce={!!reduce}
                 t={t}
                 w={w}
+                sc={SENTENCE_COPY[lang]}
               />
             ))}
           </ul>
@@ -322,7 +338,9 @@ function Card({
   reduce,
   t,
   w,
+  sc,
 }: {
+  sc: (typeof SENTENCE_COPY)[Locale];
   t: Dict["explorer"];
   w: (typeof WORDING_COPY)[Locale];
   id: string;
@@ -335,8 +353,15 @@ function Card({
   topic: string | null;
   reduce: boolean;
 }) {
-  const [sideBySide, setSideBySide] = useState(false);
+  const [view, setView] = useState<View>("words");
   const diff = useMemo(() => (open && p.oldText ? wordDiff(p.oldText, p.text) : null), [open, p.oldText, p.text]);
+  // Sentence matching is cheap (a few sentences per paragraph), so it runs for every rewritten card.
+  const sentences = useMemo(
+    () => (tab === "changed" && p.oldText ? sentenceDiff(p.oldText, p.text) : null),
+    [tab, p.oldText, p.text],
+  );
+  const summary = sentences ? sc.summary(summarize(sentences)) : null;
+  const shownView: View = view === "words" && !diff ? "sides" : view;
   const stepOf = (slug: string) => tiles.find((t) => t.slug === slug)?.step ?? 1;
 
   return (
@@ -355,6 +380,7 @@ function Card({
           <span lang="en" className={`leading-relaxed ${tab === "removed" ? "text-ink-soft" : ""}`}>
             {open ? firstSentence(p.text) : p.text.slice(0, 170) + (p.text.length > 170 ? "…" : "")}
           </span>
+          {summary && <span className="font-mono text-xs text-ink-soft">{summary}</span>}
           {(p.topics.length > 0 || p.wording) && (
             <span className="flex flex-wrap gap-1.5">
               {p.wording && (
@@ -394,39 +420,61 @@ function Card({
               {tab === "changed" && p.oldText ? (
                 <>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
-                    <span className="flex gap-3">
-                      <span>
-                        <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{t.added}</ins>
+                    {shownView === "words" ? (
+                      <span className="flex gap-3">
+                        <span>
+                          <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{t.added}</ins>
+                        </span>
+                        <span>
+                          <del className="text-delete decoration-2">{t.removed}</del>
+                        </span>
                       </span>
-                      <span>
-                        <del className="text-delete decoration-2">{t.removed}</del>
-                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span role="group" className="inline-flex overflow-hidden rounded-full border border-line">
+                      {VIEWS.map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={shownView === v}
+                          onClick={() => setView(v)}
+                          className={`min-h-7 px-3 py-1 ${shownView === v ? "bg-ink text-paper" : "hover:text-ink"}`}
+                        >
+                          {sc.views[v]}
+                        </button>
+                      ))}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setSideBySide(!sideBySide)}
-                      className="underline underline-offset-4 hover:text-ink"
-                    >
-                      {sideBySide || !diff ? t.oneText : t.sideBySide}
-                    </button>
                   </div>
-                  {diff && !sideBySide ? (
+                  {shownView === "sentences" && sentences ? (
+                    <>
+                      <ol className="flex flex-col gap-2">
+                        {sentences.map((c, i) => (
+                          <li key={i} className="grid items-baseline gap-1 sm:grid-cols-[5.5rem_1fr] sm:gap-3">
+                            <span
+                              className={`justify-self-start rounded-full px-2 py-0.5 font-sans text-[11px] font-medium ${KIND_STYLE[c.kind]}`}
+                            >
+                              {sc.label[c.kind]}
+                            </span>
+                            <span lang="en" className={c.kind === "same" ? "text-ink-soft" : ""}>
+                              {c.kind === "removed" ? (
+                                <del className="text-delete decoration-2">{c.text}</del>
+                              ) : c.kind === "added" ? (
+                                <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{c.text}</ins>
+                              ) : c.kind === "same" || !c.old ? (
+                                c.text
+                              ) : (
+                                <Pieces pieces={wordDiff(c.old, c.text)} fallback={c.text} />
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                      <p className="mt-3 text-xs text-ink-soft">{sc.note}</p>
+                    </>
+                  ) : shownView === "words" && diff ? (
                     <p>
-                      {/* The pieces are whole words; a space goes between neighbours. */}
-                      {diff.map((d, i) => {
-                        const gap = i > 0 ? " " : "";
-                        if (d.kind === "same") return <span key={i}>{gap + d.text}</span>;
-                        return (
-                          <span key={i}>
-                            {gap}
-                            {d.kind === "added" ? (
-                              <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{d.text}</ins>
-                            ) : (
-                              <del className="text-delete decoration-2">{d.text}</del>
-                            )}
-                          </span>
-                        );
-                      })}
+                      <Pieces pieces={diff} fallback={p.text} />
                     </p>
                   ) : (
                     <div className="grid gap-4 text-sm sm:grid-cols-2">
@@ -449,6 +497,29 @@ function Card({
         )}
       </AnimatePresence>
     </li>
+  );
+}
+
+// Word changes as redline marks. The pieces are whole words; a space goes between neighbours.
+function Pieces({ pieces, fallback }: { pieces: Piece[] | null; fallback: string }) {
+  if (!pieces) return <>{fallback}</>;
+  return (
+    <>
+      {pieces.map((d, i) => {
+        const gap = i > 0 ? " " : "";
+        if (d.kind === "same") return <span key={i}>{gap + d.text}</span>;
+        return (
+          <span key={i}>
+            {gap}
+            {d.kind === "added" ? (
+              <ins className="bg-mark text-insert underline decoration-2 underline-offset-3">{d.text}</ins>
+            ) : (
+              <del className="text-delete decoration-2">{d.text}</del>
+            )}
+          </span>
+        );
+      })}
+    </>
   );
 }
 
