@@ -39,6 +39,12 @@ from config import PROJECT_NAME
 ROOT = Path(__file__).resolve().parent.parent  # the project folder
 KEEP = 8  # about two months of weekly backups
 
+# Never exported (security review 2026-11-24): analyst_config holds the analyst's secret
+# rate-limit token (set again by hand after a restore, see pipeline/schema_analyst.sql), and
+# analyst_calls only holds hashed visitor IDs for the hourly limit (no value in a backup).
+# The weekly zips are uploaded to GitHub, so no secret may be inside.
+SKIP_TABLES = {"analyst_config", "analyst_calls"}
+
 # "Risk Thermometer" -> "risk-thermometer" (the name lives in one place only).
 SLUG = re.sub(r"[^a-z0-9]+", "-", PROJECT_NAME.lower()).strip("-")
 
@@ -71,7 +77,7 @@ def add_database(zf: zipfile.ZipFile) -> dict:
         version = conn.execute("show server_version").fetchone()[0]
         names = [r[0] for r in conn.execute(
             "select tablename from pg_tables where schemaname = 'public' order by 1"
-        )]
+        ) if r[0] not in SKIP_TABLES]
         for name in names:
             buffer = io.BytesIO()
             # COPY sends the whole table as CSV in one stream (fast, exact).
