@@ -1,4 +1,4 @@
-// One comparison: /compare/nvda-vs-amd. Suggested pairs are built ahead of time;
+// One comparison: /compare/nvda-vs-amd. The first suggested pairs are built ahead of time;
 // any other pair is built on its first visit and then kept (like the company pages).
 import CompanyLogo from "@/components/CompanyLogo";
 import type { Metadata } from "next";
@@ -11,10 +11,11 @@ import { type CompanyReport, getCompanies, getCompanyReport, getTopicGrid } from
 import { tileStyle } from "@/lib/heat";
 import { dict, localePath, type Locale, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { PREBUILT_PAIRS } from "@/lib/prebuild";
 
 export async function generateStaticParams() {
   const have = new Set((await getCompanies()).map((c) => c.ticker));
-  return SUGGESTED.filter(([a, b]) => have.has(a) && have.has(b)).map(([a, b]) => ({ pair: pairSlug(a, b) }));
+  return SUGGESTED.slice(0, PREBUILT_PAIRS).filter(([a, b]) => have.has(a) && have.has(b)).map(([a, b]) => ({ pair: pairSlug(a, b) }));
 }
 
 /** Both companies, or null if the address is wrong or we do not follow one of them. */

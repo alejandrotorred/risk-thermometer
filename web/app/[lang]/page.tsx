@@ -34,6 +34,7 @@ import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { POPULAR } from "@/lib/prebuild";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
@@ -356,7 +357,6 @@ export default async function Home() {
 // (the site's focus, AI and supply chain, then trade and cyber).
 const INSIDE = "NVDA"; // the site's focus: AI hardware
 const PREVIEW = "AAPL";
-const POPULAR = ["NVDA", "AAPL", "MSFT", "AMZN", "TSLA", "KO"];
 const THEMES = ["artificial-intelligence", "supply-chain", "tariffs-trade", "cybersecurity"];
 // "Guess first" cards: the site's focus (AI), a risk in the news (tariffs) and one that has
 // faded from the news (pandemics).

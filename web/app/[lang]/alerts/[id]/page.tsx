@@ -9,10 +9,11 @@ import { alertNames, formatDay } from "@/lib/alert-names";
 import { getAlert, getAlerts, getCompanies, getTopicNames } from "@/lib/data";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { PREBUILT_ALERTS } from "@/lib/prebuild";
 
 // The newest alerts are built ahead of time; older ones are built on their first visit.
 export async function generateStaticParams() {
-  return (await getAlerts(100)).map((a) => ({ id: String(a.id) }));
+  return (await getAlerts(PREBUILT_ALERTS)).map((a) => ({ id: String(a.id) }));
 }
 
 const idOf = (s: string) => (/^\d{1,12}$/.test(s) ? Number(s) : null);

@@ -9,16 +9,20 @@ import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
 import CompanyTimeline from "@/components/CompanyTimeline";
 import RiskSnapshot from "@/components/RiskSnapshot";
-import { pairSlug, peerOf } from "@/lib/compare";
+import { pairSlug, peerOf, SUGGESTED } from "@/lib/compare";
 import { getCompanies, getCompanyReport, getCompanyTimeline, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
+import { POPULAR, PREBUILT_PAIRS } from "@/lib/prebuild";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
-// Build every company page ahead of time (at "build" time), so visitors get them instantly.
+// Build the most visited company pages ahead of time (lib/prebuild.ts): the homepage's popular
+// companies and both sides of the first suggested comparisons. Any other company is built on
+// its first visit and then kept, so each deployment stays small.
 export async function generateStaticParams() {
-  const companies = await getCompanies();
-  return companies.map((c) => ({ ticker: c.ticker }));
+  const have = new Set((await getCompanies()).map((c) => c.ticker));
+  const pick = new Set([...POPULAR, ...SUGGESTED.slice(0, PREBUILT_PAIRS).flat()]);
+  return [...pick].filter((t) => have.has(t)).map((ticker) => ({ ticker }));
 }
 
 // The browser-tab title and Google description, e.g. "Apple (AAPL) | Risk Thermometer".
