@@ -31,6 +31,10 @@
 - **Contact link:** hidden for now; turn it on before or with the post.
 - **Human gold-set labels** (60–90 min in `eval/gold/label.html`), the `large` group and the monthly report (phase work).
 
+## Deep research first (owner, 2026-11-24)
+
+The owner wants a deep research pass before picking: useful for everyone at once, and a "live" feel. Paste the prompt in `docs/prompts/deep-research-next.md` into a new chat.
+
 ## My pick for the next session
 
 Start with **1 (weekly insights)** and **2 (download buttons)**: both small, both visible, and the first insight can become the next LinkedIn post. Do the **build safety** fix in the same session if there is time.
