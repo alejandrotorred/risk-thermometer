@@ -25,6 +25,7 @@ import psycopg
 
 from events import OUT_DIR, RISK_ITEMS, events_on
 from load_events import UPSERT_TYPE, load_day
+from status import mark_ok
 
 LOOKBACK = 10  # calendar days
 MAX_FAILED = 0.05  # more than 5% unreadable headers = something is wrong
@@ -65,6 +66,8 @@ def main() -> None:
             print(f"  {day}: {n8k} 8-Ks, {n} risk events loaded, {failed} failed", flush=True)
             if failed > MAX_FAILED * n8k:
                 problems.append(f"{day}: {failed} of {n8k} headers could not be read")
+        if not problems:  # the website's "checked X ago" badge (pipeline/status.py)
+            mark_ok(conn, "8k-daily", days=len(days))
     if problems:
         sys.exit("Too many unreadable 8-K headers:\n  " + "\n  ".join(problems))
 

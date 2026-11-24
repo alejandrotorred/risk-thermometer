@@ -1,0 +1,46 @@
+# [CODE] + [EXTERNAL] Every hour while the SEC accepts filings: read the SEC's latest 8-Ks and add
+# the risk events to Supabase (docs/research-live-and-for-everyone.md, idea 3). The daily job
+# (events-daily.yml) still re-checks every full day from the official daily index.
+#
+# Same two repository secrets as the daily job: EDGAR_IDENTITY and DATABASE_URL (events_loader).
+#
+# Why hourly and not every 15 minutes: the repository is private, so Actions minutes count
+# against the free 2,000 per month. ~18 runs per working day x ~22 days x 1-2 min = ~400-800 min,
+# which leaves plenty of room for the nightly jobs. Over the limit GitHub stops the runs; it
+# does not charge unless a payment method and a spending limit above $0 are set.
+
+name: Hourly 8-K check
+
+on:
+  schedule:
+    # EDGAR accepts filings 06:00-22:00 New York time, Monday to Friday. In UTC that is
+    # 10:00-03:00 (summer) or 11:00-03:00 (winter); these two lines cover both. Minute 20,
+    # not :00, because GitHub delays many jobs at the start of each hour.
+    - cron: "20 10-23 * * 1-5"
+    - cron: "20 0-3 * * 2-6"
+  workflow_dispatch: # a "Run workflow" button, to run it by hand
+
+permissions:
+  contents: read # the job only reads the code
+
+concurrency:
+  group: events-live # never two runs at the same time; a late run simply waits
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.13"
+
+      # Same light, locked install as the daily job (see events-daily.yml).
+      - name: Read the newest 8-Ks and load their risk events
+        env:
+          EDGAR_IDENTITY: ${{ secrets.EDGAR_IDENTITY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --frozen --only-group events python pipeline/events_live.py

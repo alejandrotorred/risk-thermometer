@@ -37,6 +37,8 @@ from pathlib import Path
 
 import psycopg
 
+from status import mark_ok
+
 PIPELINE = Path(__file__).resolve().parent
 PROCESSED = Path("data/processed")
 
@@ -206,6 +208,7 @@ def main() -> None:
             if out := os.environ.get("GITHUB_OUTPUT"):  # tells the next workflow step
                 with open(out, "a", encoding="utf-8") as f:
                     f.write(f"tickers={' '.join(new)}\n")
+            mark_ok(conn, "10k-nightly", new=len(new))  # the website's freshness badge
             return
 
         tickers = [w.upper() for w in words if not w.startswith("--")]
