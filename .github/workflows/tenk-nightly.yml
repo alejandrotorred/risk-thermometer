@@ -97,6 +97,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen --only-group report python pipeline/monthly_report.py
 
+      # "In short" lines on the company risk cards: one AI call per company, only when its
+      # top-topic paragraphs changed (inputs_hash), so most nights it makes 0-2 calls.
+      # Stops cleanly at the free daily limit; the rest runs the next night.
+      - name: Risk card summaries
+        if: success() || failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run --frozen --only-group report python pipeline/risk_summary.py
+
       # The texts, comparisons and labels, kept 7 days as a download (for debugging).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.check.outputs.tickers != ''

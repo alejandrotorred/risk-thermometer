@@ -1,0 +1,31 @@
+-- Risk Thermometer: "In short" lines on the company risk cards (web/components/RiskSnapshot.tsx).
+--
+-- One row per (10-K, topic): one plain-language sentence in English and Spanish that says
+-- what could go wrong for THIS company on this risk. Written by the AI from the company's
+-- own paragraphs only (pipeline/risk_summary.py); code checks it (length, numbers must come
+-- from the source text). inputs_hash: same paragraphs -> no new AI call.
+--
+-- How to run it: Supabase dashboard -> SQL Editor -> paste -> Run (or psycopg as owner).
+-- Safe to run again.
+
+create table if not exists risk_summaries (
+    filing_id    bigint      not null references filings (id) on delete cascade,
+    topic        text        not null references topics (slug),
+    en           text        not null,
+    es           text        not null,
+    model        text        not null,
+    inputs_hash  text        not null,
+    generated_at timestamptz not null default now(),
+    primary key (filing_id, topic)
+);
+
+alter table risk_summaries enable row level security;
+drop policy if exists "anyone can read" on risk_summaries;
+create policy "anyone can read" on risk_summaries for select to anon, authenticated using (true);
+revoke all on risk_summaries from anon, authenticated;
+grant select on risk_summaries to anon, authenticated;
+
+-- The nightly 10-K job writes it with its own least-privilege user (no delete).
+grant select, insert, update on risk_summaries to tenk_loader;
+drop policy if exists "tenk loader" on risk_summaries;
+create policy "tenk loader" on risk_summaries for all to tenk_loader using (true) with check (true);

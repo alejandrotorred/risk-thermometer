@@ -1,0 +1,170 @@
+// [CODE] "Risk in 30 seconds": the company's top risks as plain-language cards, before the
+// detailed explorer. Each card answers What / Why / How (a real quote) / Now (new vs last
+// year) / Everyone (heat across all companies). No AI: explainers + this 10-K's own data.
+import type { CSSProperties } from "react";
+import type { Paragraph } from "@/lib/data";
+import { explainerFor } from "@/lib/topic-explainers";
+import type { Locale } from "@/lib/i18n";
+
+export type SnapshotTopic = { slug: string; name: string; step: 1 | 2 | 3 | 4 | 5; share: number; here: number };
+
+const COPY = {
+  en: {
+    h2: "Risk in 30 seconds",
+    short: "In short",
+    aiNote: "“In short” lines are written by AI from the company’s own 10-K text and checked by code. Read the quote and the full text below to be sure.",
+    intro: (name: string, n: number) => `The ${n} risks ${name} writes about most, in plain words. The full detail is below.`,
+    what: "What it is",
+    why: "Why it hurts",
+    how: "In their own words",
+    now: "This year",
+    all: "Across all companies",
+    paras: (n: number) => `${n} paragraph${n === 1 ? "" : "s"} in the risk section`,
+    nowLine: (a: number, c: number) =>
+      a + c === 0 ? "Same text as last year: no new worry here." : `${a} new and ${c} rewritten paragraph${a + c === 1 ? "" : "s"} vs last year.`,
+    allLine: (s: number) => `${s}% of companies added new text on this risk.`,
+    trend: (a: number, c: number) => (a > 0 ? "Growing" : c > 0 ? "Updated" : "Steady"),
+  },
+  es: {
+    h2: "El riesgo en 30 segundos",
+    short: "En resumen",
+    aiNote: "Las líneas “En resumen” las escribe una IA a partir del propio 10-K de la empresa y las revisa el código. Lee la cita y el texto completo abajo para confirmarlo.",
+    intro: (name: string, n: number) => `Los ${n} riesgos de los que ${name} más escribe, en palabras simples. El detalle completo está abajo.`,
+    what: "Qué es",
+    why: "Por qué duele",
+    how: "Con sus propias palabras",
+    now: "Este año",
+    all: "En todas las empresas",
+    paras: (n: number) => `${n} párrafo${n === 1 ? "" : "s"} en la sección de riesgos`,
+    nowLine: (a: number, c: number) =>
+      a + c === 0 ? "Mismo texto que el año pasado: nada nuevo aquí." : `${a} párrafos nuevos y ${c} reescritos frente al año pasado.`,
+    allLine: (s: number) => `El ${s}% de las empresas añadió texto nuevo sobre este riesgo.`,
+    trend: (a: number, c: number) => (a > 0 ? "Crece" : c > 0 ? "Actualizado" : "Estable"),
+  },
+};
+
+/** The best quote for a topic: new text first, then rewritten, then company-specific wording. */
+function pickQuote(paras: Paragraph[], used: Set<number>): string | null {
+  const score = (p: Paragraph) =>
+    (p.status === "new" ? 4 : p.status === "changed" ? 2 : 0) + (p.wording?.label === "specific" ? 1 : 0);
+  const best = paras.filter((p) => !used.has(p.position)).toSorted((a, b) => score(b) - score(a))[0];
+  if (!best) return null;
+  used.add(best.position); // one quote per card: never repeat a paragraph
+  // The first sentence is usually the risk itself; cut long ones at a word boundary.
+  const first = best.text.split(/(?<=[.;])\s+(?=[A-Z])/)[0];
+  return first.length <= 240 ? first : first.slice(0, 240).replace(/\s+\S*$/, "") + "…";
+}
+
+/** A small thermometer: the fill height and colour follow the topic's heat step. */
+function Thermometer({ step }: { step: number }) {
+  const fill = 8 + step * 9; // 17..53 of the 56px tube
+  const color = `var(--heat-${step})`;
+  return (
+    <svg viewBox="0 0 28 80" className="h-20 w-7 shrink-0" aria-hidden>
+      <rect x="9" y="4" width="10" height="58" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+      <rect x="11" y={60 - fill} width="6" height={fill} rx="3" fill={color} />
+      <circle cx="14" cy="68" r="9" fill={color} />
+    </svg>
+  );
+}
+
+export default function RiskSnapshot({
+  company,
+  topics,
+  body,
+  summaries,
+  lang,
+}: {
+  company: string;
+  topics: SnapshotTopic[];
+  body: Paragraph[];
+  summaries: Record<string, { en: string; es: string }>;
+  lang: Locale;
+}) {
+  const t = COPY[lang];
+  const top = topics.filter((x) => x.here > 0).slice(0, 4);
+  if (!top.length) return null;
+  const used = new Set<number>();
+
+  return (
+    <section className="flex flex-col gap-5" aria-labelledby="snapshot-h">
+      <div className="flex flex-col gap-1">
+        <h2 id="snapshot-h" className="font-condensed text-[clamp(30px,4.5vw,44px)] leading-none tracking-[-0.02em]">
+          {t.h2}
+        </h2>
+        <p className="text-ink-soft">{t.intro(company, top.length)}</p>
+      </div>
+
+      <ol className="grid gap-4 sm:grid-cols-2">
+        {top.map((x) => {
+          const ex = explainerFor(lang, x.slug);
+          const paras = body.filter((p) => p.topics.includes(x.slug));
+          const a = paras.filter((p) => p.status === "new").length;
+          const c = paras.filter((p) => p.status === "changed").length;
+          const quote = pickQuote(paras, used);
+          const accent = { "--accent": `var(--heat-${x.step})` } as CSSProperties;
+          return (
+            <li
+              key={x.slug}
+              style={accent}
+              className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5 shadow-[inset_4px_0_0_var(--accent)]"
+            >
+              <div className="flex items-start gap-3">
+                <Thermometer step={x.step} />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h3 className="font-display text-xl leading-tight font-bold">{x.name}</h3>
+                  <p className="text-xs text-ink-soft">{t.paras(x.here)}</p>
+                  <span
+                    className="mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold"
+                    style={{ background: `var(--heat-${x.step}-bg)`, color: `var(--heat-${x.step})` }}
+                  >
+                    {t.trend(a, c)}
+                  </span>
+                </div>
+              </div>
+
+              {summaries[x.slug] && (
+                <p className="font-display text-[17px] leading-snug font-semibold">
+                  <span className="mr-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.short}</span>
+                  {summaries[x.slug][lang]}
+                </p>
+              )}
+
+              <dl className="flex flex-col gap-3 text-[15px] leading-snug">
+                {ex && (
+                  <>
+                    <div>
+                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.what}</dt>
+                      <dd>{ex.what}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</dt>
+                      <dd>{ex.why}</dd>
+                    </div>
+                  </>
+                )}
+                {quote && (
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.how}</dt>
+                    <dd className="border-l-2 border-[var(--accent)] pl-3 text-ink-soft italic">“{quote}”</dd>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3 border-t border-line pt-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.now}</dt>
+                    <dd>{t.nowLine(a, c)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.all}</dt>
+                    <dd>{t.allLine(x.share)}</dd>
+                  </div>
+                </div>
+              </dl>
+            </li>
+          );
+        })}
+      </ol>
+      {top.some((x) => summaries[x.slug]) && <p className="text-xs text-ink-soft">{t.aiNote}</p>}
+    </section>
+  );
+}

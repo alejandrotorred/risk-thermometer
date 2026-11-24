@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
 import CompanyTimeline from "@/components/CompanyTimeline";
+import RiskSnapshot from "@/components/RiskSnapshot";
 import { pairSlug, peerOf } from "@/lib/compare";
 import { getCompanies, getCompanyReport, getCompanyTimeline, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
@@ -131,6 +132,8 @@ async function Report({ ticker }: { ticker: string }) {
       <p className="-mt-4 max-w-[46ch] text-[clamp(20px,2.4vw,26px)] leading-snug">
         {t.takeaway(company.name, added.length, changed.length, share, same)}
       </p>
+
+      <RiskSnapshot company={company.name} topics={tiles} body={body} summaries={report.summaries} lang={lang} />
 
       <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
 

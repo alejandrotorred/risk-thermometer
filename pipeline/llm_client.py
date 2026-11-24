@@ -27,6 +27,9 @@ MODEL = "gemini-3.5-flash-lite"
 # The monthly report (monthly_report.py) uses another model on purpose: Google's free daily
 # limit is PER MODEL, so the labelling can use up its 500 without blocking the report.
 REPORT_MODEL = "gemini-3.1-flash-lite"
+# The "In short" lines on the company risk cards (risk_summary.py): one call per company,
+# only when its paragraphs changed, so it shares the report's quota.
+SUMMARY_MODEL = REPORT_MODEL
 MAX_ATTEMPTS = 4            # retry when Google says "too many requests"
 TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 

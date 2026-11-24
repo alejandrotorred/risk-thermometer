@@ -40,6 +40,8 @@ export type CompanyReport = {
   url: string | null;
   paragraphs: Paragraph[]; // this year's 10-K, in order
   removed: Paragraph[]; // last year's paragraphs that are gone
+  // "In short" lines for the risk cards (pipeline/risk_summary.py): topic -> en/es sentence.
+  summaries: Record<string, { en: string; es: string }>;
 };
 
 /**
@@ -281,8 +283,13 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
     removed = old.map((p) => ({ ...p, topics: [], status: "removed", oldText: null, wording: null }));
   }
 
+  // 4. The AI's checked "In short" lines for this 10-K (none yet = cards show no line).
+  const { data: sums, error: e4 } = await db.from("risk_summaries").select("topic, en, es").eq("filing_id", latest.id);
+  if (e4) throw new Error(`getCompanyReport(${ticker}) summaries: ${e4.message}`);
+
   return {
     company: { ticker: company.ticker, name: company.name, sector: company.sector },
+    summaries: Object.fromEntries(sums.map((s) => [s.topic, { en: s.en, es: s.es }])),
     newYear: latest.fiscal_year,
     oldYear: previous?.fiscal_year ?? null,
     url: latest.url,
