@@ -15,6 +15,9 @@ import type { Paragraph } from "@/lib/data";
 import { wordDiff } from "@/lib/diff";
 import { LEGEND, tileStyle } from "@/lib/heat";
 import { dict, type Dict, type Locale } from "@/lib/i18n";
+import { WORDING_COPY } from "@/lib/wording-copy";
+
+type Wording = "all" | "specific" | "common";
 
 export type TopicTile = {
   slug: string;
@@ -62,11 +65,16 @@ export default function CompanyExplorer({
   const [tab, setTab] = useState<Tab>("new");
   const [open, setOpen] = useState<string | null>(null); // key of the open card
   const [hover, setHover] = useState<number | null>(null); // strip index under the mouse
+  const [wording, setWording] = useState<Wording>("all"); // common wording vs specific filter
+  const w = WORDING_COPY[lang];
 
   const picked = tiles.find((t) => t.slug === topic) ?? null;
   const keyOf = (p: Paragraph) => `${tabOf(p)}-${p.position}`;
   const all = useMemo(() => [...body, ...removed.map((p) => ({ ...p, status: "removed" as const }))], [body, removed]);
-  const inTab = (t: Tab) => all.filter((p) => tabOf(p) === t && (!topic || p.topics.includes(topic)));
+  const inTab = (t: Tab) =>
+    all.filter(
+      (p) => tabOf(p) === t && (!topic || p.topics.includes(topic)) && (wording === "all" || p.wording?.label === wording),
+    );
   const shown = inTab(tab);
   const nameOf = (slug: string) => tiles.find((t) => t.slug === slug)?.name ?? slug;
 
@@ -245,6 +253,25 @@ export default function CompanyExplorer({
           })}
         </div>
 
+        {/* Common wording vs specific (pipeline/commonness.py): a filter and what it means. */}
+        <div className="flex flex-col gap-2">
+          <div role="group" aria-label={w.filter} className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-ink-soft">{w.filter}:</span>
+            {(["all", "specific", "common"] as const).map((x) => (
+              <button
+                key={x}
+                type="button"
+                aria-pressed={wording === x}
+                onClick={() => setWording(x)}
+                className="min-h-8 rounded-full border border-line px-3 text-ink-soft hover:text-ink aria-pressed:border-ink aria-pressed:text-ink aria-pressed:font-semibold"
+              >
+                {x === "all" ? w.all : x === "specific" ? w.specificShort : w.commonShort}
+              </button>
+            ))}
+          </div>
+          <p className="max-w-[80ch] text-xs text-ink-soft">{w.note}</p>
+        </div>
+
         {shown.length === 0 ? (
           <p className="rounded-lg border border-dashed border-line p-6 text-ink-soft">
             {picked ? t.noneAbout(TABS.find((x) => x.id === tab)!.label, picked.name) : t.noParagraphs}
@@ -264,6 +291,7 @@ export default function CompanyExplorer({
                 topic={topic}
                 reduce={!!reduce}
                 t={t}
+                w={w}
               />
             ))}
           </ul>
@@ -293,8 +321,10 @@ function Card({
   topic,
   reduce,
   t,
+  w,
 }: {
   t: Dict["explorer"];
+  w: (typeof WORDING_COPY)[Locale];
   id: string;
   p: Paragraph;
   tab: Tab;
@@ -325,8 +355,17 @@ function Card({
           <span lang="en" className={`leading-relaxed ${tab === "removed" ? "text-ink-soft" : ""}`}>
             {open ? firstSentence(p.text) : p.text.slice(0, 170) + (p.text.length > 170 ? "…" : "")}
           </span>
-          {p.topics.length > 0 && (
+          {(p.topics.length > 0 || p.wording) && (
             <span className="flex flex-wrap gap-1.5">
+              {p.wording && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    p.wording.label === "specific" ? "bg-ink text-paper" : "border border-dashed border-ink-soft/60 text-ink-soft"
+                  }`}
+                >
+                  {p.wording.label === "specific" ? w.specific : w.common(p.wording.n)}
+                </span>
+              )}
               {p.topics.map((slug) => (
                 <span
                   key={slug}

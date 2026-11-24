@@ -27,6 +27,9 @@ export type Paragraph = {
   topics: string[]; // topic slugs, e.g. ["supply-chain"]
   status: Status | null;
   oldText: string | null; // last year's version, for "changed" and "minor"
+  // Common wording vs specific (pipeline/commonness.py): how many other companies say almost
+  // the same. null = no badge (in between, too short, or a removed paragraph).
+  wording: { label: "common" | "specific"; n: number } | null;
 };
 
 export type CompanyReport = {
@@ -257,7 +260,8 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
     .select(
       `position, kind, category, text,
        paragraph_topics(topic),
-       diff:paragraph_diff!new_paragraph_id(status, old:paragraphs!old_paragraph_id(text))`,
+       diff:paragraph_diff!new_paragraph_id(status, old:paragraphs!old_paragraph_id(text)),
+       wording:paragraph_commonness(n_similar, label)`,
     )
     .eq("filing_id", latest.id)
     .order("position");
@@ -273,7 +277,7 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
       .eq("diff.status", "removed")
       .order("position");
     if (e3) throw new Error(`getCompanyReport(${ticker}) removed: ${e3.message}`);
-    removed = old.map((p) => ({ ...p, topics: [], status: "removed", oldText: null }));
+    removed = old.map((p) => ({ ...p, topics: [], status: "removed", oldText: null, wording: null }));
   }
 
   return {
@@ -291,6 +295,10 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
         topics: p.paragraph_topics.map((t) => t.topic),
         status: diff?.status ?? null,
         oldText: one(diff?.old)?.text ?? null,
+        wording: (() => {
+          const w = one(p.wording);
+          return w?.label ? { label: w.label as "common" | "specific", n: w.n_similar } : null;
+        })(),
       };
     }),
     removed,

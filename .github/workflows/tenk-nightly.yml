@@ -61,6 +61,13 @@ jobs:
         if: (success() || failure()) && steps.check.outputs.tickers != ''
         run: uv run --frozen python pipeline/embed_db.py
 
+      # Common wording vs specific (research idea 8): compare every paragraph's vector with
+      # every other company's and rewrite paragraph_commonness. A few seconds, no AI quota.
+      # Same condition as the vectors: only nights with a new 10-K change the answer.
+      - name: Common wording vs specific
+        if: (success() || failure()) && steps.check.outputs.tickers != ''
+        run: uv run --frozen python pipeline/commonness.py
+
       # Word-pattern counts (Emerging, Supply chain, countries): recount the database cache
       # after new 10-Ks (pipeline/schema_theme_cache.sql), so website builds never run the
       # slow scan. Every night; it does nothing when no 10-K changed.
