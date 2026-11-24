@@ -5,16 +5,17 @@
 import type { MetadataRoute } from "next";
 import site from "@/site.config.json";
 import { pairSlug, SUGGESTED } from "@/lib/compare";
-import { getCompanies } from "@/lib/data";
+import { getCompanies, getTopicGrid } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
 const PAGES = ["/", "/affects-me", "/topics", "/topics/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/search", "/analyst", "/reports", "/sectors", "/countries", "/compare", "/feeds", "/methodology", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const companies = await getCompanies();
+  const [companies, grid] = await Promise.all([getCompanies(), getTopicGrid()]);
+  const topics = grid.topics.filter((t) => t.slug !== "supply-chain").map((t) => `/topics/${t.slug}`);
   const have = new Set(companies.map((c) => c.ticker));
   const pairs = SUGGESTED.filter(([a, b]) => have.has(a) && have.has(b)).map(([a, b]) => `/compare/${pairSlug(a, b)}`);
-  const paths = [...PAGES, ...companies.map((c) => `/company/${c.ticker}`), ...pairs];
+  const paths = [...PAGES, ...topics, ...companies.map((c) => `/company/${c.ticker}`), ...pairs];
   const full = (path: string) => `${site.url}${path === "/" ? "" : path}`;
 
   return paths.flatMap((path) => {

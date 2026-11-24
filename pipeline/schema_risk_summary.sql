@@ -29,3 +29,23 @@ grant select on risk_summaries to anon, authenticated;
 grant select, insert, update on risk_summaries to tenk_loader;
 drop policy if exists "tenk loader" on risk_summaries;
 create policy "tenk loader" on risk_summaries for all to tenk_loader using (true) with check (true);
+
+-- One row per topic: what is happening across companies, written by the AI ONLY from the
+-- checked company lines above plus counts made by code (pipeline/risk_summary.py --topics).
+create table if not exists topic_summaries (
+    topic        text        primary key references topics (slug),
+    en           text        not null,
+    es           text        not null,
+    model        text        not null,
+    inputs_hash  text        not null,
+    generated_at timestamptz not null default now()
+);
+
+alter table topic_summaries enable row level security;
+drop policy if exists "anyone can read" on topic_summaries;
+create policy "anyone can read" on topic_summaries for select to anon, authenticated using (true);
+revoke all on topic_summaries from anon, authenticated;
+grant select on topic_summaries to anon, authenticated;
+grant select, insert, update on topic_summaries to tenk_loader;
+drop policy if exists "tenk loader" on topic_summaries;
+create policy "tenk loader" on topic_summaries for all to tenk_loader using (true) with check (true);

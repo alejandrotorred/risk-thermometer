@@ -234,12 +234,10 @@ function TopicPanel({
           <RiskArt slug={row.slug} className="size-16" />
           <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
         </div>
-        {/* Only supply chain has its own deep page so far (design.md, section 8). */}
-        {row.slug === "supply-chain" && (
-          <Link href={localePath(lang, "/topics/supply-chain")} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
-            {t.openSupply}
-          </Link>
-        )}
+        {/* Every risk has its own page (supply chain: the deeper one). */}
+        <Link href={localePath(lang, `/topics/${row.slug}`)} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
+          {row.slug === "supply-chain" ? t.openSupply : t.openTopic}
+        </Link>
       </header>
 
       {explainer && (

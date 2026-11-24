@@ -189,6 +189,53 @@ export async function getTopicGrid(): Promise<TopicGrid> {
   };
 }
 
+/** One company on a risk page's "What each company says" list. */
+export type TopicCompanyLine = {
+  ticker: string;
+  name: string;
+  paragraphs: number; // its paragraphs on this risk (latest 10-K)
+  added: number; // ...of which new this year
+  line: { en: string; es: string } | null; // its checked AI "In short" line, if any
+};
+export type TopicSnapshotData = {
+  summary: { en: string; es: string } | null; // topic-level AI line (pipeline/risk_summary.py --topics)
+  companies: TopicCompanyLine[]; // most paragraphs first
+};
+
+/** For every risk page: the topic's AI line and each company's line on it. */
+export async function getTopicSnapshot(slug: string): Promise<TopicSnapshotData> {
+  "use cache";
+  cacheLife("hours");
+  const [rows, companies, top] = await Promise.all([
+    allRows("getTopicSnapshot", (from, to) =>
+      db.from("filing_topics").select("filing_id, ticker, paragraphs, added")
+        .eq("rank", 1).eq("topic", slug).order("filing_id").range(from, to),
+    ),
+    getCompanies(),
+    db.from("topic_summaries").select("en, es").eq("topic", slug).maybeSingle(),
+  ]);
+  if (top.error) throw new Error(`getTopicSnapshot(${slug}): ${top.error.message}`);
+  const ids = rows.map((r) => r.filing_id);
+  const { data: lines, error } = ids.length
+    ? await db.from("risk_summaries").select("filing_id, en, es").eq("topic", slug).in("filing_id", ids)
+    : { data: [], error: null };
+  if (error) throw new Error(`getTopicSnapshot(${slug}) lines: ${error.message}`);
+  const lineOf = new Map(lines.map((l) => [l.filing_id, { en: l.en, es: l.es }]));
+  const nameOf = new Map(companies.map((c) => [c.ticker, c.name]));
+  return {
+    summary: top.data ? { en: top.data.en, es: top.data.es } : null,
+    companies: rows
+      .map((r) => ({
+        ticker: r.ticker,
+        name: nameOf.get(r.ticker) ?? r.ticker,
+        paragraphs: r.paragraphs,
+        added: r.added,
+        line: lineOf.get(r.filing_id) ?? null,
+      }))
+      .sort((a, b) => b.paragraphs - a.paragraphs || a.name.localeCompare(b.name)),
+  };
+}
+
 /** For the Methodology page: how this year's risk paragraphs were sorted by the comparison. */
 export type PipelineStats = {
   companies: number;

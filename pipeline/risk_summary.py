@@ -13,6 +13,7 @@ why, in words anyone understands.
 Run:
     uv run --env-file .env python pipeline/risk_summary.py               # every company
     uv run --env-file .env python pipeline/risk_summary.py --ticker NVDA # one company
+    ... --topics    only the topic-level lines (one per risk, across companies)
     ... --dry-run   print, do not save
     ... --force     ask again even if the inputs did not change
 """
@@ -184,6 +185,109 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
     return f"{len(kept)}/{len(picked)} lines passed the checks"
 
 
+# ---------- topic level: one line per risk, across companies ----------
+
+TOPIC_SYSTEM = """You explain company risks to people with no finance or legal background.
+You get short, already checked sentences about ONE risk topic, one per company, plus counts.
+Write ONE or TWO sentences (max 45 words in total) on what is happening across these
+companies: the common worry, and what stands out this year. Name 1-3 companies as examples
+when it helps. Only use what the sentences and counts say; never invent facts.
+Say how many with the counts given (e.g. "41 of 58 companies"), not "most" or "many".
+No words like "record", "ever", "unprecedented": we only compare with last year.
+Plain words, no acronyms, no advice about buying or selling shares.
+Spanish: neutral Latin American Spanish, same meaning, not word for word.
+
+Answer JSON only: {"en": "...", "es": "..."}"""
+TOPIC_MAX_LEN = 360
+MIN_COMPANY_LINES = 3
+
+
+def gather_topics(conn) -> dict[str, dict]:
+    """topic -> its name, the companies' checked lines (latest 10-K) and code-made counts."""
+    with conn.cursor() as cur:
+        cur.execute("select slug, name from topics where slug <> 'other'")
+        topics = {slug: {"name": name, "lines": [], "mention": 0, "added": 0} for slug, name in cur.fetchall()}
+        cur.execute("select topic, count(*), count(*) filter (where added > 0) from filing_topics where rank = 1 group by topic")
+        for topic, mention, added in cur.fetchall():
+            if topic in topics:
+                topics[topic].update(mention=mention, added=added)
+        cur.execute("select count(*) from companies")
+        total = cur.fetchone()[0]
+        cur.execute(
+            """
+            select s.topic, c.name, s.en, ft.paragraphs
+            from risk_summaries s
+            join filing_topics ft on ft.filing_id = s.filing_id and ft.topic = s.topic and ft.rank = 1
+            join filings f on f.id = s.filing_id
+            join companies c on c.id = f.company_id
+            order by s.topic, ft.paragraphs desc, c.name
+            """
+        )
+        for topic, name, en, _ in cur.fetchall():
+            if topic in topics:
+                topics[topic]["lines"].append(f"{name}: {en}")
+    for t in topics.values():
+        t["total"] = total
+    return topics
+
+
+def topic_prompt(slug: str, t: dict) -> str:
+    lines = "\n".join(f"- {x}" for x in t["lines"][:15])
+    return (
+        f'Topic: {t["name"]} ("{slug}")\n'
+        f'Counts: {t["mention"]} of {t["total"]} companies mention it in their latest annual report; '
+        f'{t["added"]} added new text about it this year.\n\nCompany sentences:\n{lines}'
+    )
+
+
+def check_topic(answer: object, prompt: str) -> dict | None:
+    if not isinstance(answer, dict):
+        return None
+    allowed = numbers_in(prompt)
+    out = {}
+    for lang in ("en", "es"):
+        text = answer.get(lang)
+        if not isinstance(text, str):
+            return None
+        text = " ".join(text.split())
+        if not (MIN_LEN <= len(text) <= TOPIC_MAX_LEN) or not numbers_in(text) <= allowed:
+            return None
+        out[lang] = text
+    return out
+
+
+def run_topics(conn, dry_run: bool, force: bool) -> None:
+    from llm_client import SUMMARY_MODEL, ask_json
+
+    with conn.cursor() as cur:
+        cur.execute("select topic, inputs_hash from topic_summaries")
+        stored = dict(cur.fetchall())
+    for slug, t in gather_topics(conn).items():
+        if len(t["lines"]) < MIN_COMPANY_LINES:
+            print(f"topic {slug}: only {len(t['lines'])} company lines, skipped")
+            continue
+        prompt = topic_prompt(slug, t)
+        h = hashlib.sha256(prompt.encode()).hexdigest()
+        if not force and stored.get(slug) == h:
+            print(f"topic {slug}: up to date")
+            continue
+        line = check_topic(ask_json(prompt, system=TOPIC_SYSTEM, model=SUMMARY_MODEL), prompt)
+        if not line:
+            print(f"topic {slug}: answer failed the checks")
+            continue
+        print(f"topic {slug}:\n    EN {line['en']}\n    ES {line['es']}", flush=True)
+        if not dry_run:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    insert into topic_summaries (topic, en, es, model, inputs_hash) values (%s, %s, %s, %s, %s)
+                    on conflict (topic) do update set en = excluded.en, es = excluded.es,
+                        model = excluded.model, inputs_hash = excluded.inputs_hash, generated_at = now()
+                    """,
+                    (slug, line["en"], line["es"], SUMMARY_MODEL, h),
+                )
+
+
 def main() -> None:
     import psycopg
 
@@ -192,8 +296,9 @@ def main() -> None:
     args = sys.argv[1:]
     ticker = args[args.index("--ticker") + 1].upper() if "--ticker" in args else None
     dry_run, force = "--dry-run" in args, "--force" in args
+    only_topics = "--topics" in args
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
-        for f in gather(conn, ticker):
+        for f in [] if only_topics else gather(conn, ticker):
             try:
                 print(f"{f['ticker']}: {run_company(conn, f, dry_run, force)}", flush=True)
             except LLMQuotaError as e:
@@ -201,6 +306,13 @@ def main() -> None:
                 break
             except ValueError as e:  # the answer was not JSON: skip this company
                 print(f"{f['ticker']}: skipped ({e})")
+        else:
+            # After the companies (whole run only): the topic lines, built from their lines.
+            if ticker is None:
+                try:
+                    run_topics(conn, dry_run, force)
+                except LLMQuotaError as e:
+                    print(f"Topics stopped: {e}. The rest runs next night.")
 
 
 if __name__ == "__main__":

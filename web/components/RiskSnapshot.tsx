@@ -56,7 +56,7 @@ function pickQuote(paras: Paragraph[], used: Set<number>): string | null {
 }
 
 /** A small thermometer: the fill height and colour follow the topic's heat step. */
-function Thermometer({ step }: { step: number }) {
+export function Thermometer({ step }: { step: number }) {
   const fill = 8 + step * 9; // 17..53 of the 56px tube
   const color = `var(--heat-${step})`;
   return (

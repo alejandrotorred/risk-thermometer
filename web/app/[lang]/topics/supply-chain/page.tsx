@@ -8,7 +8,8 @@ import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
 import ShiftChart, { changeOf } from "@/components/ShiftChart";
 import ThemeQuotes from "@/components/ThemeQuotes";
-import { getSupplyQuotes, getSupplyShift, getTopicGrid, type Company } from "@/lib/data";
+import TopicSnapshot from "@/components/TopicSnapshot";
+import { getSupplyQuotes, getSupplyShift, getTopicExamples, getTopicGrid, getTopicSnapshot, type Company } from "@/lib/data";
 import { tileStyle, topicHeat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
 import { dict, localePath, sectorName } from "@/lib/i18n";
@@ -22,11 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SupplyChainPage() {
   // Promise.all: the questions at the same time. getTopicGrid is the same (cached) data as Home.
-  const [grid, shiftEn, quotes, lang] = await Promise.all([
+  const [grid, shiftEn, quotes, lang, snapshot, examples] = await Promise.all([
     getTopicGrid(),
     getSupplyShift(),
     getSupplyQuotes(),
     getLang(),
+    getTopicSnapshot(SLUG),
+    getTopicExamples(),
   ]);
   const nameOf = new Map(grid.companies.map((c) => [c.ticker, c.name]));
   const d = dict(lang);
@@ -107,18 +110,19 @@ export default async function SupplyChainPage() {
         )}
       </header>
 
-      {explainer && (
-        <dl className="grid gap-6 border-y border-line py-8 text-[17px] leading-relaxed md:grid-cols-2 md:gap-12">
-          <div>
-            <dt className="mb-2 text-sm font-semibold text-ink-soft">{d.bars.what}</dt>
-            <dd>{explainer.what}</dd>
-          </div>
-          <div>
-            <dt className="mb-2 text-sm font-semibold text-ink-soft">{d.bars.why}</dt>
-            <dd>{explainer.why}</dd>
-          </div>
-        </dl>
-      )}
+      {/* "Risk in 30 seconds" (same card as every risk page): summary + each company's line. */}
+      <TopicSnapshot
+        slug={SLUG}
+        name={d.meta.supply}
+        step={heat.step}
+        heatWord={d.heat.word[heat.step]}
+        total={total}
+        added={added.length}
+        explainer={explainer}
+        example={examples[SLUG]?.[0]}
+        data={snapshot}
+        lang={lang}
+      />
 
       <section aria-labelledby="shift" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
