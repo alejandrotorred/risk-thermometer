@@ -1187,3 +1187,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **"Which risks affect me?"** (`/affects-me`, EN + ES): sector (with example jobs), up to 5 companies, optional country. Counts, relative words, a real quote per risk, an expert table. Choices stay in the browser. Linked from the homepage and the menu.
 - **"Since your last visit"** banner + **Follow** button on company pages (reuses the alerts watchlist). **"Guess first"** cards (AI, tariffs, pandemics) on the homepage.
 - Privacy page updated (new local storage items). 62 tests pass, type check, lint and `next build` pass; checked in the browser (EN, ES, 375 px). Pushed.
+
+### Session 42: build safety, a cache for word-pattern counts (2026-11-24)
+- The `theme_counts` scan (Emerging, Supply chain, Countries, homepage "Cooling down") once hit Supabase's statement timeout during a Vercel build. New `pipeline/schema_theme_cache.sql` (already run): `theme_counts_cached()` returns stored rows while the data version (highest paragraph id + number of filings) is unchanged, and counts once otherwise. Visitors cannot touch the tables; at most 40 pattern lists are stored.
+- The nightly 10-K job has a new step, `tenk_nightly.py --warm`, that recounts stale lists after new 10-Ks, so builds only read the cache. Measured: 1.17 s scan vs 0.01 s from the cache, same 177 rows.
+- `web/lib/data.ts` now calls the cached function. 62 tests, type check pass; Emerging, Countries and Supply chain checked in the browser. Not pushed.
+- Next: push with the owner's OK; then the next research ideas (#5 "Risk of the day", #7 RSS feeds) or the `large` group + monthly report.

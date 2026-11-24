@@ -211,6 +211,13 @@ def main() -> None:
             mark_ok(conn, "10k-nightly", new=len(new))  # the website's freshness badge
             return
 
+        if "--warm" in words:
+            # Recount the cached word patterns (pipeline/schema_theme_cache.sql) after new
+            # 10-Ks, here with no visitor timeout, so website builds only read the cache.
+            n = conn.execute("select warm_theme_cache()").fetchone()[0]
+            print(f"Theme cache: {n} pattern lists recounted", flush=True)
+            return
+
         tickers = [w.upper() for w in words if not w.startswith("--")]
         problems = {}
         for i, ticker in enumerate(tickers, 1):

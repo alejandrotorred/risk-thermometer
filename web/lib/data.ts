@@ -337,7 +337,9 @@ type ThemeCount = { theme: number; filing_id: number; ticker: string; rank: numb
 
 function themeCounts(patterns: RegExp[], bodyOnly: boolean): Promise<ThemeCount[]> {
   return allRows<ThemeCount>("themeCounts", (from, to) =>
-    db.rpc("theme_counts", { patterns: toPostgres(patterns), body_only: bodyOnly })
+    // Cached copy (pipeline/schema_theme_cache.sql): the nightly job recounts after new 10-Ks,
+    // so builds never run the slow scan (it once timed out and failed a deploy).
+    db.rpc("theme_counts_cached", { patterns: toPostgres(patterns), body_only: bodyOnly })
       .order("theme").order("filing_id").range(from, to),
   );
 }

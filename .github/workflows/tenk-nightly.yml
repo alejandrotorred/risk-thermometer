@@ -61,6 +61,13 @@ jobs:
         if: (success() || failure()) && steps.check.outputs.tickers != ''
         run: uv run --frozen python pipeline/embed_db.py
 
+      # Word-pattern counts (Emerging, Supply chain, countries): recount the database cache
+      # after new 10-Ks (pipeline/schema_theme_cache.sql), so website builds never run the
+      # slow scan. Every night; it does nothing when no 10-K changed.
+      - name: Refresh the theme cache
+        if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/tenk_nightly.py --warm
+
       # Smart Risk Alerts (decision 006): new 10-Ks, new or rewritten risks, risks spreading
       # in a sector or the market. Every night (labelling of older reports also adds data),
       # light packages only, no AI. Runs even if one company failed above.
