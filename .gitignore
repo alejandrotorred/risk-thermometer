@@ -44,4 +44,5 @@ desktop.ini
 
 # Demo videos for LinkedIn (web/scripts/record-demo.mjs): big files, kept out of git
 docs/linkedin/*.webm
+docs/linkedin/*.mp4
 docs/linkedin/.video-tmp/

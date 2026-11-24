@@ -4,6 +4,7 @@
 // previews, Apple's page, then an end card with the address.
 // Output: docs/linkedin/demo-<date>.webm, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
 // the phone layout (540 px wide) at double sharpness, so the text is big enough on a phone.
+// For an MP4 copy (H.264, plays everywhere): ffmpeg -i demo.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart -an demo.mp4
 // WebM is accepted by LinkedIn. The video file is not committed (see .gitignore).
 // No cutting afterwards (Playwright's video tool cannot read its own VP8 files), so the video
 // starts on a title card instead of a blank loading page, with the site already in the cache.
