@@ -1175,3 +1175,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - "Just filed" (top of "Right now"): the 5 newest annual reports, each with how many risk paragraphs are new or rewritten, linking to the company page. Today: Disney, TE Connectivity, Visa, Qualcomm, Apple.
 - "Cooling down" (under the hot-risks grid): the 3 themes companies write about less, from the Emerging page's word patterns (all 58 companies). Today: Russia and Ukraine −26%, COVID −24%, climate −13%. First try used the AI topic labels, but most previous-year reports are not labelled yet (only 7 companies qualified), so it was switched. The "fading" rule is now one shared helper (`fadingThemes`) used by the homepage and /emerging.
 - Type check, lint and 50 tests pass; checked at 1280 px (EN) and 375 px (ES), no overflow. Not pushed.
+
+### Session 40: deep research, live feel + useful for everyone (2026-11-24)
+- Research only, nothing built: `docs/research-live-and-for-everyone.md` (who we looked at, 23 ranked ideas, top 5, "Which risks affect me?" design, legal do/don't, open questions). Six topic notes in `docs/research_notes/Live features for everyone/`.
+- Key facts: no free price API clearly allows public display (TradingView widget with attribution is the safe option); SEC EDGAR is public and near-instant; honest "live" = move only on new data; EU AI Act labels for AI text since 2 Aug 2026.
+- Next: owner picks ideas; suggested order is freshness badge, follow list, "Which risks affect me?" v1, guess-first cards, 15-minute 8-K feed.

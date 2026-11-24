@@ -33,7 +33,7 @@
 
 ## Deep research first (owner, 2026-11-24)
 
-The owner wants a deep research pass before picking: useful for everyone at once, and a "live" feel. Paste the prompt in `docs/prompts/deep-research-next.md` into a new chat.
+Done 2026-11-24: see `docs/research-live-and-for-everyone.md` (23 ranked ideas, top 5, legal rules, open questions). Source notes in `docs/research_notes/Live features for everyone/`. The owner picks from there.
 
 ## My pick for the next session
 
