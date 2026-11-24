@@ -26,7 +26,7 @@ import psycopg
 from companies import ALL_COMPANIES, COMPANIES
 from llm_client import MODEL  # the model that made the labels (one place only)
 from normalize import paragraph_hash
-from topics import DISPLAY_NAMES, TOPICS
+from topics import DISPLAY_NAMES, QUOTE_HINTS, TOPICS
 
 RAW = Path("data/raw")
 PROCESSED = Path("data/processed")
@@ -70,10 +70,11 @@ def load_topics(conn: psycopg.Connection) -> None:
     """The fixed topic list, always from topics.py (never typed in the database)."""
     with conn.cursor() as cur:
         cur.executemany(
-            """insert into topics (slug, name, description) values (%s, %s, %s)
+            """insert into topics (slug, name, description, quote_hint) values (%s, %s, %s, %s)
                on conflict (slug) do update
-                   set name = excluded.name, description = excluded.description""",
-            [(slug, DISPLAY_NAMES[slug], desc) for slug, desc in TOPICS.items()])
+                   set name = excluded.name, description = excluded.description,
+                       quote_hint = excluded.quote_hint""",
+            [(slug, DISPLAY_NAMES[slug], desc, QUOTE_HINTS.get(slug)) for slug, desc in TOPICS.items()])
 
 
 def upsert_many(cur: psycopg.Cursor, sql: str, rows: list[tuple]) -> list[int]:

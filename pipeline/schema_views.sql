@@ -57,19 +57,34 @@ where t.topic <> 'other'
 group by r.filing_id, r.ticker, r.fiscal_year, r.rank, t.topic;
 
 -- 4. Up to `per_topic` example paragraphs per topic from the latest 10-Ks, each from a
---    different company. Same choice as before (web/lib/data.ts): readable length
---    (250-900 characters) first, then fresh (new, then rewritten), then paragraph id,
+--    different company. Readable length (250-900 characters) first, then focus (fewest
+--    topic labels), then fresh (new, then rewritten), then paragraph id,
 --    so the page never shuffles.
+-- quote_hint (from pipeline/topics.py QUOTE_HINTS, written by load_db.py): words that name
+-- the topic. Named in the first 250 characters = best; later = +3; not at all = +6.
+alter table topics add column if not exists quote_hint text;
+
 create or replace function topic_examples(per_topic int default 3)
 returns table (topic text, ticker text, fiscal_year int, url text, text text, status text)
 language sql stable security invoker set search_path = public as $$
   with candidates as (
+    -- focus: a paragraph with fewer topic labels is more ABOUT this topic (a supply paragraph
+    -- that only mentions pandemics in passing should not be the pandemic example). Each extra
+    -- label costs 3, more than freshness (0-2), less than a bad length (10).
     select t.topic, r.ticker, r.fiscal_year, r.url, p.id, p.text, d.status,
            (case when length(p.text) between 250 and 900 then 0 else 10 end)
-           + (case d.status when 'new' then 0 when 'changed' then 1 else 2 end) as score
+           + (case d.status when 'new' then 0 when 'changed' then 1 else 2 end)
+           + 3 * (n.topics - 1)
+           + (case when tp.quote_hint is null or left(p.text, 250) ~* tp.quote_hint then 0
+                   when p.text ~* tp.quote_hint then 3 else 6 end) as score
     from filing_rank r
     join paragraphs p on p.filing_id = r.filing_id and p.kind = 'body'
     join paragraph_topics t on t.paragraph_id = p.id
+    join topics tp on tp.slug = t.topic
+    join lateral (
+      select count(distinct x.topic)::int as topics from paragraph_topics x
+      where x.paragraph_id = p.id and x.topic <> 'other'
+    ) n on true
     left join paragraph_diff d on d.new_paragraph_id = p.id
     where r.rank = 1 and t.topic <> 'other'
   ),

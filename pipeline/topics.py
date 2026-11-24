@@ -29,6 +29,29 @@ TOPICS: dict[str, str] = {
     "other": "Anything that does not fit the topics above.",
 }
 
+# Words that NAME each risk (Postgres regex, case-insensitive). Used only to choose the
+# example quote on the website (topic_examples in schema_views.sql): a paragraph that names
+# the risk near its start is a better example than one that mentions it in passing.
+QUOTE_HINTS: dict[str, str] = {
+    "macroeconomy": r"recession|inflation|interest rate|economic (condition|downturn|uncertaint|slowdown)|consumer (spending|demand|confidence)|macroeconomic",
+    "tariffs-trade": r"tariff|export control|export restriction|import|trade (polic|restriction|war|barrier|disput)|sanction",
+    "geopolitics": r"geopolitic|war\y|conflict|terroris|political (instabilit|tension|unrest)|china|taiwan|russia|ukraine|israel|middle east",
+    "supply-chain": r"supplier|supply chain|supply of|shortage|sole.source|single.source|manufactur|component",
+    "competition": r"compet|rival|market share|pricing pressure|new entrant",
+    "innovation-rd": r"new product|innovat|research and development|r&d|technolog(y|ies|ical) (change|develop|shift)|develop(ing|ment) of new",
+    "energy-commodities": r"energy|electricit|\yoil\y|natural gas|commodit|raw material|fuel",
+    "cybersecurity": r"cyber|hack|ransomware|data breach|security (breach|incident)|malware|unauthorized access|outage",
+    "artificial-intelligence": r"artificial intelligence|\yAI\y|machine learning|generative|large language model",
+    "regulation-legal": r"\ylaws?\y|regulat|litigation|lawsuit|legal proceeding|antitrust|competition law|investigation|privacy|compliance",
+    "tax": r"\ytax",
+    "climate-environment": r"climate|weather|natural disaster|earthquake|flood|hurricane|wildfire|environmental|emission|sustainab",
+    "talent-labor": r"employee|personnel|talent|workforce|labor|key (people|person|executive)|union|staff",
+    "financial": r"currenc|exchange rate|foreign exchange|\ydebt|indebtedness|credit|liquidity|stock price|share price|investment|borrow",
+    "intellectual-property": r"intellectual property|patent|trademark|copyright|trade secret|counterfeit|proprietary",
+    "product-quality": r"defect|recall|product (safety|liabilit|quality)|quality (problem|issue|control)|warranty",
+    "health-crises": r"pandemic|epidemic|covid|outbreak|public health|health (crisis|crises|emergenc)|infectious|disease",
+}
+
 # Plain-language names for readers (charts, website). From decision 002.
 DISPLAY_NAMES: dict[str, str] = {
     "macroeconomy": "The economy",
