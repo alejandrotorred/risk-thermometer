@@ -1180,3 +1180,10 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Research only, nothing built: `docs/research-live-and-for-everyone.md` (who we looked at, 23 ranked ideas, top 5, "Which risks affect me?" design, legal do/don't, open questions). Six topic notes in `docs/research_notes/Live features for everyone/`.
 - Key facts: no free price API clearly allows public display (TradingView widget with attribution is the safe option); SEC EDGAR is public and near-instant; honest "live" = move only on new data; EU AI Act labels for AI text since 2 Aug 2026.
 - Next: owner picks ideas; suggested order is freshness badge, follow list, "Which risks affect me?" v1, guess-first cards, 15-minute 8-K feed.
+
+### Session 41: top 5 live and "for everyone" features (2026-11-24)
+- **Hourly 8-K check:** `pipeline/events_live.py` reads the SEC's latest-filings feed (seconds old) instead of waiting for the daily index (one working day behind). New workflow `events-live.yml`, at :20 every hour while EDGAR is open. Hourly, not 15 min: private repo, free Actions minutes. First run found 11 risk events from 23 Nov the daily job had not loaded yet. New tables `pipeline_status` + `live_checked` (`pipeline/schema_live.sql`, already run).
+- **Freshness badge** (`LiveStatus`): "8-K risk events checked 11 min ago", amber when a job is late, grey when the SEC is closed. The three jobs write their time with `pipeline/status.py`. Live data cached 5 min; the page refreshes itself every 5 min while visible.
+- **"Which risks affect me?"** (`/affects-me`, EN + ES): sector (with example jobs), up to 5 companies, optional country. Counts, relative words, a real quote per risk, an expert table. Choices stay in the browser. Linked from the homepage and the menu.
+- **"Since your last visit"** banner + **Follow** button on company pages (reuses the alerts watchlist). **"Guess first"** cards (AI, tariffs, pandemics) on the homepage.
+- Privacy page updated (new local storage items). 62 tests pass, type check, lint and `next build` pass; checked in the browser (EN, ES, 375 px). Pushed.

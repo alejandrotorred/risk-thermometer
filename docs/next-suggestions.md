@@ -33,7 +33,7 @@
 
 ## Deep research first (owner, 2026-11-24)
 
-Done 2026-11-24: see `docs/research-live-and-for-everyone.md` (23 ranked ideas, top 5, legal rules, open questions). Source notes in `docs/research_notes/Live features for everyone/`. The owner picks from there.
+Done 2026-11-24: see `docs/research-live-and-for-everyone.md` (23 ranked ideas, top 5, legal rules, open questions). Source notes in `docs/research_notes/Live features for everyone/`. **Top 5 built and pushed the same day** (session 41). Next candidates from that list: #5 risk of the day, #7 RSS feeds, #10 8-K explainer cards + glossary, #13 downloads; and an AI label on the monthly report (EU AI Act Art. 50).
 
 ## My pick for the next session
 
