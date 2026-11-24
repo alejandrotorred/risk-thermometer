@@ -1167,4 +1167,5 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Pushed; demo video re-recorded with logo A.
 - Owner wanted more options: `docs/logo-compare.html` (old pill vs A vs F), `docs/logo-mix.html` + `docs/logo-more.html` (9 mixes of the old pill and F's dark tile, no wave line: F looked like music), `docs/logo-round2.html` (5 marks from a short brand brief, frontend-design skill; brand-studio plugin must be installed by the owner).
 - Owner chose Mix 1, "Pill tile": the heat pill glowing in a dark ink tile. `lib/logo.ts` and `app/icon.svg` updated; apple icon now fills with ink. Checked in the browser pane. Not pushed.
-- Next: push (with OK), re-record the demo video again, then theme counts in the nightly pipeline.
+- Pushed; demo re-recorded with Pill tile and converted to MP4 (ffmpeg installed with winget). LinkedIn post #3 approved (`docs/linkedin/week-3-ready/post-text.txt`, ~720 chars) but NOT posted: the owner wants to add more to the site first and will decide tomorrow.
+- Next: review the site together and pick new features; re-record the demo if the homepage changes; then post #3. Still open: theme counts in the nightly pipeline, shorter phone homepage, the `large` group and the monthly report.
