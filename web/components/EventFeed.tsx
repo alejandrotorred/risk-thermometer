@@ -3,6 +3,9 @@
 //  - One chip per type of event, with its count. Click a chip to show only that type.
 //  - Newest first, 8 at a time ("Show more"). Each event links to the filing on the SEC site;
 //    when the company is one of ours (matched by CIK), it also links to its company page.
+//  - Picking a type opens a plain-language explainer card (lib/event-explainers.ts);
+//    every chip also has a one-line tooltip.
+import { EVENT_EXPLAINERS, EXPLAINER_COPY, INVESTOR_GOV_8K } from "@/lib/event-explainers";
 import { displayName } from "@/lib/sec-name";
 import CompanyLogo from "@/components/CompanyLogo";
 import { useMemo, useState } from "react";
@@ -31,6 +34,8 @@ const chipStyle = (item: string) => {
 
 export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) {
   const t = dict(lang).events;
+  const ex = EVENT_EXPLAINERS[lang];
+  const xc = EXPLAINER_COPY[lang];
   const [type, setType] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
 
@@ -80,6 +85,7 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
             type="button"
             onClick={() => pick(type === item ? null : item)}
             aria-pressed={type === item}
+            title={ex[item]?.short}
             style={chipStyle(item)}
             className="rounded-full border px-3 py-1 text-sm opacity-70 transition-opacity hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-current"
           >
@@ -98,6 +104,42 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
           </span>
         ))}
       </div>
+
+      {/* Explainer for the picked type; a hint when none is picked. */}
+      {type && ex[type] ? (
+        <section
+          aria-live="polite"
+          className="mb-6 rounded-xl border border-l-4 bg-panel p-4 sm:p-5"
+          style={{ borderColor: `var(--heat-${HEAT[type] ?? 2}-border)`, borderLeftColor: `var(--heat-${HEAT[type] ?? 2})` }}
+        >
+          <p className="font-mono text-xs text-ink-soft">
+            8‑K · {xc.item} {type}
+          </p>
+          <h3 className="mt-1 text-lg font-semibold">{label(type)}</h3>
+          <dl className="mt-4 grid gap-4 text-[15px] leading-relaxed sm:grid-cols-3">
+            {(["what", "why", "watch"] as const).map((k) => (
+              <div key={k}>
+                <dt className="text-sm font-semibold">{xc[k]}</dt>
+                <dd className="mt-1">{ex[type][k]}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-sm text-ink-soft">
+            {xc.count(
+              counts.find(([i]) => i === type)?.[1] ?? 0,
+              filings
+                ? `${(((counts.find(([i]) => i === type)?.[1] ?? 0) / filings) * 100).toLocaleString(NUMBER_LOCALE[lang], { maximumFractionDigits: 2 })}%`
+                : "—",
+              feed.days.length,
+            )}{" "}
+            <a href={INVESTOR_GOV_8K} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
+              {xc.more}
+            </a>
+          </p>
+        </section>
+      ) : (
+        <p className="-mt-3 mb-6 text-sm text-ink-soft">{xc.hint}</p>
+      )}
 
       {list.length === 0 ? (
         <p className="text-ink-soft">{t.empty}</p>
@@ -122,7 +164,7 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
                   </Link>
                 )}
                 {e.items.map((i) => (
-                  <span key={i} style={chipStyle(i)} className="rounded-full border px-2 py-0.5 text-xs">
+                  <span key={i} title={ex[i]?.short} style={chipStyle(i)} className="rounded-full border px-2 py-0.5 text-xs">
                     {label(i)}
                   </span>
                 ))}
