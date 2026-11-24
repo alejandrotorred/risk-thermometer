@@ -21,8 +21,8 @@
 
 ### A. From the risk-factor tools (Quiver, edgar.tools, Nasdaq Lens)
 
-1. **"Just filed" strip on the homepage** (S, 🧑‍💼🙋). Quiver lists companies that filed in the last days. We could show the newest 10-Ks with one line each: "Nvidia filed 3 days ago: 17 new risk paragraphs". The site feels alive and gives a reason to come back. Data already exists.
-2. **"Cooling down": risks companies removed** (M, 🧑‍💼🙋). edgar.tools notes that a removed risk often means the danger went away. We already store removed paragraphs. A new view: "Risks that fewer companies wrote about this year", the opposite of the thermometer. Good news is also news.
+1. ✅ **Built 2026-11-24.** **"Just filed" strip on the homepage** (S, 🧑‍💼🙋). Quiver lists companies that filed in the last days. We could show the newest 10-Ks with one line each: "Nvidia filed 3 days ago: 17 new risk paragraphs". The site feels alive and gives a reason to come back. Data already exists.
+2. ✅ **Built 2026-11-24** (uses the Emerging word patterns, not AI labels). **"Cooling down": risks companies removed** (M, 🧑‍💼🙋). edgar.tools notes that a removed risk often means the danger went away. We already store removed paragraphs. A new view: "Risks that fewer companies wrote about this year", the opposite of the thermometer. Good news is also news.
 3. **"Expanded" as a third kind of change** (M, 🧑‍💼). Besides new and rewritten, mark paragraphs that grew a lot ("+120 words about export controls"). A rewrite that doubles in length says more than a comma change.
 4. **Peer comparison on every company page** (M, 🧑‍💼). Nasdaq Lens compares a company with its peers. One line per risk: "Nvidia added AI text. So did 8 of its 12 technology peers" (or "only Nvidia did": that is the interesting part). We already have /compare for two companies; this would be automatic for the whole sector.
 
