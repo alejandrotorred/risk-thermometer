@@ -64,3 +64,12 @@ jobs:
           path: data/processed/events/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Watchdog (docs/hosting-and-independence.md): fails this run, so GitHub emails the
+      # owner, if the hourly 8-K job or the nightly 10-K job has stopped finishing well.
+      # Last step, so a late job never stops today's 8-K loading.
+      - name: Are the other jobs on time?
+        if: success() || failure()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --frozen --only-group events python pipeline/job_watch.py

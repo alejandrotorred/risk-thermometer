@@ -92,3 +92,9 @@ jobs:
           path: data/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Watchdog (docs/hosting-and-independence.md): fails this run, so GitHub emails the
+      # owner, if the daily or hourly 8-K job has stopped finishing well. Last step.
+      - name: Are the other jobs on time?
+        if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/job_watch.py

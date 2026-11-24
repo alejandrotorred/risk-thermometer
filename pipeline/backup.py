@@ -16,6 +16,9 @@ Only the newest KEEP zips are kept. Change the folder with BACKUP_DIR in .env.
 Run:      uv run --env-file .env python pipeline/backup.py
           (add --log to write the output to last_run.log in the backup folder;
           the weekly Windows task does this, because it runs with no window)
+          --db-only: only the database (no data/ folder). The weekly GitHub job
+          (.github/workflows/backup-weekly.yml) uses it, so backups no longer need
+          this laptop; BACKUP_DIR then points to a folder the job uploads.
 Restore:  see docs/backup.md
 """
 
@@ -136,7 +139,7 @@ def main() -> None:
 def make_backup(partial: Path) -> None:
     """Write the zip to `partial` and check it. Stops with an error if anything is wrong."""
     with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        files = add_data_folder(zf)
+        files = 0 if "--db-only" in sys.argv else add_data_folder(zf)
         database = add_database(zf)
         for sql in sorted((ROOT / "pipeline").glob("*.sql")):
             zf.write(sql, f"db/sql/{sql.name}")

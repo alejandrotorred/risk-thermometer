@@ -1,5 +1,7 @@
 # Backup and restore
 
+> **Since 2026-11-24 there is also a cloud backup:** `.github/workflows/backup-weekly.yml` runs `backup.py --db-only` every Sunday on GitHub and keeps the zip 90 days (needs the one-time setup in `docs/hosting-and-independence.md`). The laptop task below stays as a second copy that also includes `data/`.
+
 ## What is backed up
 `pipeline/backup.py` makes one zip per week in `OneDrive\Backups\risk-thermometer\`. OneDrive copies it to the cloud. It keeps the newest 8 zips (about two months).
 

@@ -1193,3 +1193,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - The nightly 10-K job has a new step, `tenk_nightly.py --warm`, that recounts stale lists after new 10-Ks, so builds only read the cache. Measured: 1.17 s scan vs 0.01 s from the cache, same 177 rows.
 - `web/lib/data.ts` now calls the cached function. 62 tests, type check pass; Emerging, Countries and Supply chain checked in the browser. Not pushed.
 - Next: push with the owner's OK; then the next research ideas (#5 "Risk of the day", #7 RSS feeds) or the `large` group + monthly report.
+- Vercel warned "75% of Deployment Storage used" (Hobby: 10 GB, free; at the limit deploys are blocked, the site stays up, nothing is charged). Main cause: 95 of the last 177 commits did not touch `web/` but each made a full build. `web/vercel.json` now skips those builds (`ignoreCommand`, builds whenever unsure).
+- `docs/hosting-and-independence.md`: action plan by level (green/amber/red/black), plan B Cloudflare + OpenNext, plan C Netlify, and a table of what runs where.
+- Site runs on its own: new `pipeline/job_watch.py` (in the daily 8-K and nightly 10-K jobs) fails the run, so GitHub emails the owner, when another job is late; new weekly cloud backup (`backup-weekly.yml`, `backup.py --db-only`, 8.3 MB zip, kept 90 days) replaces the laptop task. Needs the owner's one-time setup: `pipeline/roles_backup.sql` + secret `BACKUP_DATABASE_URL`.
+- Owner to do in Vercel: Deployment Retention Policy to the shortest values; check "Automatically expose System Environment Variables" is on.
