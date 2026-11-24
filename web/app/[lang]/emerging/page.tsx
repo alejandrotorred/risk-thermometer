@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Quote } from "@/components/ThemeQuotes";
-import { getCompanies, getEmerging, pctOf, risingThemes, type ThemeTrend } from "@/lib/data";
+import { getCompanies, getEmerging, pctOf, fadingThemes, risingThemes, type ThemeTrend } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { dict, localePath, type Locale } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -40,7 +40,7 @@ export default async function EmergingPage() {
 
   // Rising / fading is decided by the live numbers (10% = more than noise), never by hand.
   const rising = risingThemes(themes);
-  const fading = themes.filter((x) => pctOf(x) <= -10).toSorted((a, b) => pctOf(a) - pctOf(b));
+  const fading = fadingThemes(themes);
   const top = rising[0];
 
   return (

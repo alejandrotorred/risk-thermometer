@@ -1169,3 +1169,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Owner chose Mix 1, "Pill tile": the heat pill glowing in a dark ink tile. `lib/logo.ts` and `app/icon.svg` updated; apple icon now fills with ink. Checked in the browser pane. Not pushed.
 - Pushed; demo re-recorded with Pill tile and converted to MP4 (ffmpeg installed with winget). LinkedIn post #3 approved (`docs/linkedin/week-3-ready/post-text.txt`, ~720 chars) but NOT posted: the owner wants to add more to the site first and will decide tomorrow.
 - Next: review the site together and pick new features; re-record the demo if the homepage changes; then post #3. Still open: theme counts in the nightly pipeline, shorter phone homepage, the `large` group and the monthly report.
+
+### Session 39: "Just filed" and "Cooling down" (2026-11-24)
+- Ideas 1 and 2 from `docs/ideas-from-similar-sites.md`, on the homepage, in English and Spanish (`components/FreshBlocks.tsx`, `lib/fresh.ts`, `lib/fresh-copy.ts`).
+- "Just filed" (top of "Right now"): the 5 newest annual reports, each with how many risk paragraphs are new or rewritten, linking to the company page. Today: Disney, TE Connectivity, Visa, Qualcomm, Apple.
+- "Cooling down" (under the hot-risks grid): the 3 themes companies write about less, from the Emerging page's word patterns (all 58 companies). Today: Russia and Ukraine −26%, COVID −24%, climate −13%. First try used the AI topic labels, but most previous-year reports are not labelled yet (only 7 companies qualified), so it was switched. The "fading" rule is now one shared helper (`fadingThemes`) used by the homepage and /emerging.
+- Type check, lint and 50 tests pass; checked at 1280 px (EN) and 375 px (ES), no overflow. Not pushed.

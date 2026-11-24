@@ -502,6 +502,10 @@ export const risingThemes = (themes: ThemeTrend[]) =>
     .filter((x) => pctOf(x) >= 10 && gained(x) >= 0)
     .toSorted((a, b) => b.newCos.length - a.newCos.length || gained(b) - gained(a) || pctOf(b) - pctOf(a));
 
+/** Fading themes: mentions down 10% or more (more than noise). Biggest drop first. */
+export const fadingThemes = (themes: ThemeTrend[]) =>
+  themes.filter((x) => pctOf(x) <= -10).toSorted((a, b) => pctOf(a) - pctOf(b));
+
 // ---- Live 8-K risk events (decision 005) ----
 
 export type RiskEvent = {

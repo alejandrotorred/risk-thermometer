@@ -20,8 +20,10 @@ import Anatomy10K from "@/components/Anatomy10K";
 import PagePreviews from "@/components/PagePreviews";
 import Reveal from "@/components/Reveal";
 import SceneArt from "@/components/SceneArt";
+import { CoolingDown, JustFiled } from "@/components/FreshBlocks";
+import { justFiled } from "@/lib/fresh";
 import { getHeroes } from "@/lib/hero";
-import { getCompanyReport, getEmerging, getEventFeed, getTopicGrid, risingThemes, type Company } from "@/lib/data";
+import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getTopicGrid, getTrendData, fadingThemes, risingThemes, type Company } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { dict, localePath, NUMBER_LOCALE, sectorName, topicName, type Locale } from "@/lib/i18n";
@@ -30,14 +32,18 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { colName, sectorMatrix, standouts } from "@/lib/sectors";
 
 export default async function Home() {
-  const [grid, feed, emerging, lang, inside, preview] = await Promise.all([
+  const [grid, feed, emerging, lang, inside, preview, trend, filingChanges] = await Promise.all([
     getTopicGrid(),
     getEventFeed(),
     getEmerging(),
     getLang(),
     getCompanyReport(INSIDE), // "Inside one report"
     getCompanyReport(PREVIEW), // the company card in "What you can read here"
+    getTrendData(), // "Just filed" (lib/fresh.ts)
+    getFilingChanges(),
   ]);
+  const filed = justFiled(trend, filingChanges, 5);
+  const cooling = fadingThemes(emerging.themes).slice(0, 3);
   // The hero: a real rewritten paragraph (lib/hero.ts), shared with the share image.
   const heroes = await getHeroes(grid, lang, 3);
   const t = dict(lang).home;
@@ -224,6 +230,7 @@ export default async function Home() {
         <div className="mt-6">
           <ProgressNote labelled={grid.labelled} total={grid.total} />
         </div>
+        <CoolingDown themes={cooling} companies={emerging.companies} lang={lang} />
       </Chapter>
 
       {/* 03 Read one company, or compare two. */}
@@ -258,6 +265,7 @@ export default async function Home() {
 
       {/* 04 Right now: the live 8-K events (the fast signal). */}
       <Chapter chapter={chapters[ch("events")]} band="desk">
+        <JustFiled filings={filed} lang={lang} />
         <EventFeed feed={feed} lang={lang} />
       </Chapter>
 
