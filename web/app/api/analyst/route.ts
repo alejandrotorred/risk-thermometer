@@ -24,7 +24,8 @@ import { db } from "@/lib/supabase";
 export const maxDuration = 60; // seconds (Vercel Hobby limit); two LLM calls take ~2-8 s
 
 const PER_HOUR = 10; // questions per visitor per hour
-const PER_DAY = 150; // questions per day for the whole site (below Gemini's free daily limit)
+const PER_DAY = 110; // questions per day for the whole site: 2 calls each = 220 of the shared model's 500 a day,
+// leaving room for the nightly report, summaries and 8-K reader (free-tier-guardian, 2026-11-25)
 
 const fail = (error: AnalystError["error"], status: number) => NextResponse.json({ error } satisfies AnalystError, { status });
 
