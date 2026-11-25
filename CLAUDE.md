@@ -52,7 +52,7 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 - The LLM only processes new or changed paragraphs. Always validate its output (valid JSON, allowed topics only).
 - Small commits with clear messages.
 - Before calling something done: run it and check that it works.
-- Specialist agents (`.claude/agents/`): run `pre-push-reviewer` before every `git push`, and `bilingual-copy-checker` after any change to visible text or EN/ES prompts. Fix real findings before pushing. More ideas: `docs/agents-roadmap.md`.
+- Specialist agents (`.claude/agents/`): run `pre-push-reviewer` before every `git push`, and `bilingual-copy-checker` after any change to visible text or EN/ES prompts. Run `free-tier-guardian` weekly and before adding a scheduled job, AI step, model or more pre-built pages. Fix real findings before pushing. More ideas: `docs/agents-roadmap.md`.
 
 ## Folder structure (target)
 ```
