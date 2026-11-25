@@ -3,7 +3,7 @@
 > One page that guides every page of the website. Started on 2026-11-16 (Sprint 1, Week 3).
 > If a design question comes up, check here first. If the answer changes, update this file.
 >
-> **Status (updated 2026-11-22):** direction = **"Redline"** (docs/redesign-brief.md, direction A), chosen by the owner: white pages on a near-white desk, IBM Plex Sans / Sans Condensed / Serif, boxes as stacked paper sheets, new text underlined blue, removed text struck red, yellow highlighter on new text, heat = teal-to-magenta ramp. It replaces the dark thermal look below; sections 4 and 8c are kept as history.
+> **Status (updated 2026-11-22):** direction = **"Redline"** (docs/redesign-brief.md, direction A), chosen by the owner: white pages on a near-white desk, IBM Plex Sans / Sans Condensed / Serif, boxes as stacked paper sheets, new text underlined blue, removed text struck red, yellow highlighter on new text, heat = teal-to-magenta ramp (steps 3-5 spread to violet, fuchsia, deep pink on 2026-11-25 so levels are easy to tell apart; heat word chip on risk cards). It replaces the dark thermal look below; sections 4 and 8c are kept as history.
 > Earlier status (2026-11-16): direction = **dark "thermal camera" look**, preview v3 (`docs/design-preview-v3-dark.html`), chosen by the owner. It replaces the light v2 as the main look. See section 8c.
 > History: `docs/design-preview.html` (v1, a calm newspaper look) was judged correct but "boring": cream paper + serif headline + orange-brown accent is a look many generated sites share.
 

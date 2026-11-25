@@ -42,15 +42,18 @@
   --heat-2: #2a5bd7; /* cool: blue */
   --heat-2-bg: rgba(42, 91, 215, 0.1);
   --heat-2-border: rgba(42, 91, 215, 0.3);
-  --heat-3: #4b3fd6; /* warm: indigo */
-  --heat-3-bg: rgba(75, 63, 214, 0.1);
-  --heat-3-border: rgba(75, 63, 214, 0.3);
-  --heat-4: #7535d4; /* hot: violet */
-  --heat-4-bg: rgba(117, 53, 212, 0.1);
-  --heat-4-border: rgba(117, 53, 212, 0.3);
-  --heat-5: #a3168f; /* very hot: magenta */
-  --heat-5-bg: rgba(163, 22, 143, 0.1);
-  --heat-5-border: rgba(163, 22, 143, 0.3);
+  /* 2026-11-25: steps 3-5 spread further apart (the old indigo #4b3fd6 and violet #7535d4 looked
+     the same). Hues ~190 -> 220 -> 260 -> 290 -> 330; all keep text contrast above 4.5:1 on white.
+     No true red: red only ever means "deleted" (Redline). */
+  --heat-3: #7c3aed; /* warm: violet */
+  --heat-3-bg: rgba(124, 58, 237, 0.1);
+  --heat-3-border: rgba(124, 58, 237, 0.3);
+  --heat-4: #a21caf; /* hot: fuchsia */
+  --heat-4-bg: rgba(162, 28, 175, 0.1);
+  --heat-4-border: rgba(162, 28, 175, 0.3);
+  --heat-5: #be185d; /* very hot: deep pink */
+  --heat-5-bg: rgba(190, 24, 93, 0.1);
+  --heat-5-border: rgba(190, 24, 93, 0.3);
 
   /* 2) shadcn tokens, mapped to ours */
   --background: var(--paper);

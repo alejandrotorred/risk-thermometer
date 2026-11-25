@@ -4,7 +4,7 @@
 import type { CSSProperties } from "react";
 import type { Paragraph } from "@/lib/data";
 import { explainerFor } from "@/lib/topic-explainers";
-import type { Locale } from "@/lib/i18n";
+import { dict, type Locale } from "@/lib/i18n";
 
 export type SnapshotTopic = { slug: string; name: string; step: 1 | 2 | 3 | 4 | 5; share: number; here: number };
 
@@ -55,13 +55,17 @@ function pickQuote(paras: Paragraph[], used: Set<number>): string | null {
   return first.length <= 240 ? first : first.slice(0, 240).replace(/\s+\S*$/, "") + "…";
 }
 
-/** A small thermometer: the fill height and colour follow the topic's heat step. */
+/** A small thermometer: the fill height and colour follow the topic's heat step. Five tick marks,
+ *  one per step, so the level reads without the colour (very hot = full tube). */
 export function Thermometer({ step }: { step: number }) {
-  const fill = 8 + step * 9; // 17..53 of the 56px tube
+  const fill = 6 + step * 10; // 16..56 of the 56px tube
   const color = `var(--heat-${step})`;
   return (
     <svg viewBox="0 0 28 80" className="h-20 w-7 shrink-0" aria-hidden>
       <rect x="9" y="4" width="10" height="58" rx="5" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+      {[1, 2, 3, 4, 5].map((s) => (
+        <line key={s} x1="20" x2="24" y1={60 - (6 + s * 10)} y2={60 - (6 + s * 10)} stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
+      ))}
       <rect x="11" y={60 - fill} width="6" height={fill} rx="3" fill={color} />
       <circle cx="14" cy="68" r="9" fill={color} />
     </svg>
@@ -114,12 +118,18 @@ export default function RiskSnapshot({
                 <div className="flex min-w-0 flex-col gap-1">
                   <h3 className="font-display text-xl leading-tight font-bold">{x.name}</h3>
                   <p className="text-xs text-ink-soft">{t.paras(x.here)}</p>
-                  <span
-                    className="mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold"
-                    style={{ background: `var(--heat-${x.step}-bg)`, color: `var(--heat-${x.step})` }}
-                  >
-                    {t.trend(a, c)}
-                  </span>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {/* The heat word in a solid chip: how hot this risk is across all companies. */}
+                    <span className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: `var(--heat-${x.step})` }}>
+                      {dict(lang).heat.legend[x.step]}
+                    </span>
+                    <span
+                      className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold"
+                      style={{ background: `var(--heat-${x.step}-bg)`, color: `var(--heat-${x.step})` }}
+                    >
+                      {t.trend(a, c)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
