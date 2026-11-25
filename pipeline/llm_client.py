@@ -30,7 +30,11 @@ REPORT_MODEL = "gemini-3.1-flash-lite"
 # The "In short" lines on the company risk cards (risk_summary.py): one call per company,
 # only when its paragraphs changed, so it shares the report's quota.
 SUMMARY_MODEL = REPORT_MODEL
-MAX_ATTEMPTS = 4            # retry when Google says "too many requests"
+# The 8-K reader agent (event_reader.py), tested 2026-11-25: gemini-3.5-flash read well but its
+# free tier is only 20 requests a day (one 8-K takes 4-9), and 2.5-flash-lite is closed to new
+# keys. This model shares the report's quota; the reader does at most a few 8-Ks per night.
+AGENT_MODEL = "gemini-3.1-flash-lite"
+MAX_ATTEMPTS = 4           # retry when Google says "too many requests"
 TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 
 _client = None  # created on first use, so importing this file needs no key
@@ -77,12 +81,97 @@ def ask_json(prompt: str, system: str = "", model: str = MODEL) -> dict:
         response_mime_type="application/json",  # ask Gemini to answer in JSON
         temperature=0,                          # same input -> (almost) same answer
     )
+    response = _generate(model, prompt, config)
+    text = response.text or ""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"LLM answer is not valid JSON: {text[:200]!r}") from e
+
+
+def run_agent(
+    system: str,
+    task: str,
+    tools: list[dict],
+    finish: dict,
+    max_steps: int = 8,
+    model: str = AGENT_MODEL,
+) -> tuple[dict, list[dict]]:
+    """A small agent loop: the model picks tools until it calls `finish`.
+
+    tools  = [{"name", "description", "parameters" (JSON schema), "fn" (Python function)}]
+    finish = {"name", "description", "parameters", "check" (optional)}: the model's final answer
+             goes in its arguments. check(args) returns None if the answer is fine, else a message
+             that goes back to the model so it can fix the answer (and the loop goes on).
+
+    Each step: send the conversation -> the model asks for one or more tool calls -> we run them
+    (in OUR code, so the model can only do what these functions allow) -> send back the results.
+    After max_steps the model is forced to call `finish`. Returns (finish arguments, the steps
+    taken: [{"tool", "args", "ok"}]). The caller must still check the answer's content.
+    """
+    by_name = {t["name"]: t for t in tools}
+    declare = lambda t: types.FunctionDeclaration(  # noqa: E731
+        name=t["name"], description=t["description"], parameters_json_schema=t["parameters"]
+    )
+    tool_box = [types.Tool(function_declarations=[declare(t) for t in [*tools, finish]])]
+    contents: list = [types.Content(role="user", parts=[types.Part(text=task)])]
+    steps: list[dict] = []
+
+    for step in range(1, max_steps + 2):
+        last = step > max_steps
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            tools=tool_box,
+            temperature=0,
+            # We run the tools ourselves (never Google's automatic mode), and on the last step
+            # the only allowed call is `finish`.
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
+                mode="ANY", allowed_function_names=[finish["name"]] if last else None,
+            )),
+        )
+        response = _generate(model, contents, config)
+        calls = response.function_calls or []
+        if not calls:
+            contents.append(types.Content(role="user", parts=[types.Part(text="Call a tool, or call finish.")]))
+            continue
+        contents.append(response.candidates[0].content)
+        replies = []
+        for call in calls:
+            args = dict(call.args or {})
+            if call.name == finish["name"]:
+                problem = finish["check"](args) if "check" in finish else None
+                steps.append({"tool": call.name, "args": {"rejected": problem} if problem else {}, "ok": problem is None})
+                if problem is None:
+                    return args, steps
+                if last:
+                    raise ValueError(f"final answer rejected: {problem}")
+                replies.append(types.Part.from_function_response(
+                    name=call.name, response={"error": f"Answer rejected, fix it and call finish again: {problem}"},
+                ))
+                continue
+            tool = by_name.get(call.name)
+            try:
+                if tool is None:
+                    raise ValueError(f"unknown tool {call.name!r}")
+                result = {"result": tool["fn"](**args)}
+                ok = True
+            except Exception as e:  # a bad call goes back to the model as an error, not a crash
+                result, ok = {"error": str(e)[:300]}, False
+            steps.append({"tool": call.name, "args": args, "ok": ok})
+            replies.append(types.Part.from_function_response(name=call.name, response=result))
+        if replies:
+            contents.append(types.Content(role="user", parts=replies))
+    raise ValueError(f"agent did not call {finish['name']} within {max_steps + 1} steps")
+
+
+def _generate(model: str, contents, config: types.GenerateContentConfig):
+    """One request to Gemini, with the retry rules for busy / rate-limited answers."""
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            response = _get_client().models.generate_content(
-                model=model, contents=prompt, config=config
+            return _get_client().models.generate_content(
+                model=model, contents=contents, config=config
             )
-            break
         except errors.APIError as e:
             # 429 = too many requests (free-tier rate limit), 503 = overloaded,
             # 500 / 504 = Google's server failed or timed out (seen 2026-11-19).
@@ -101,12 +190,7 @@ def ask_json(prompt: str, system: str = "", model: str = MODEL) -> dict:
                 raise LLMBusyError(f"Google still busy after {MAX_ATTEMPTS} tries: {e}") from e
             else:
                 raise
-
-    text = response.text or ""
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"LLM answer is not valid JSON: {text[:200]!r}") from e
+    raise AssertionError("unreachable")  # the loop always returns or raises
 
 
 if __name__ == "__main__":

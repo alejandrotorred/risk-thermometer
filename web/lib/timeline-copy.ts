@@ -50,6 +50,26 @@ const en = {
   filter: "Lanes",
   prev: "Older",
   next: "Newer",
+  reading: {
+    jump: (n: number) => `Read by AI (${n}):`,
+    badge: "Read by AI",
+    what: "What happened",
+    why: "Why it matters",
+    from8k: "From the 8‑K",
+    warnedTitle: "Did they warn about it before?",
+    warned: { yes: "Yes", partly: "Partly", no: "No" },
+    noTenk: "We don't have a 10‑K of this company from before this event.",
+    from10k: (y: number) => `From the ${y} 10‑K risk section`,
+    how: "How the AI read it",
+    steps: {
+      list_documents: "Listed the filing's documents",
+      read_document: (doc?: string) => `Read ${doc ?? "a document"}`,
+      search_10k: (q?: string, y?: number | null) => `Searched the${y ? ` ${y}` : ""} 10‑K${q ? `: “${q}”` : ""}`,
+      finish: "Wrote the answer; code checked it",
+      rejected: "Code sent the answer back to fix it",
+    },
+    note: "Written by an AI agent from the filing itself. Quotes are the filings' exact words, checked by code. Not investment advice.",
+  },
 };
 
 type Copy = typeof en;
@@ -102,6 +122,26 @@ const es: Copy = {
   filter: "Filas",
   prev: "Anterior",
   next: "Siguiente",
+  reading: {
+    jump: (n) => `Leídos por IA (${n}):`,
+    badge: "Leído por IA",
+    what: "Qué pasó",
+    why: "Por qué importa",
+    from8k: "Del 8‑K (en inglés)",
+    warnedTitle: "¿Lo advirtieron antes?",
+    warned: { yes: "Sí", partly: "En parte", no: "No" },
+    noTenk: "No tenemos un 10‑K de esta empresa anterior a este hecho.",
+    from10k: (y) => `De la sección de riesgos del 10‑K de ${y} (en inglés)`,
+    how: "Cómo lo leyó la IA",
+    steps: {
+      list_documents: "Listó los documentos del 8‑K",
+      read_document: (doc) => `Leyó ${doc ?? "un documento"}`,
+      search_10k: (q, y) => `Buscó en el 10‑K${y ? ` de ${y}` : ""}${q ? `: “${q}”` : ""}`,
+      finish: "Escribió la respuesta; el código la revisó",
+      rejected: "El código le devolvió la respuesta para corregirla",
+    },
+    note: "Escrito por un agente de IA a partir del propio documento. Las citas son las palabras exactas de los documentos, revisadas por código. No es una recomendación de inversión.",
+  },
 };
 
 export const TIMELINE_COPY: Record<Locale, Copy> = { en, es };

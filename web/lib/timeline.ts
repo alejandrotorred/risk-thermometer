@@ -10,6 +10,23 @@ export type TimelineFiling = {
   url: string;
   // 10-Ks we compared: risk paragraphs that are new or rewritten vs the year before.
   change?: { added: number; changed: number; body: number };
+  // Risk 8-Ks read by the AI agent (pipeline/event_reader.py, table event_readings).
+  reading?: EventReading;
+};
+
+export type Bi = { en: string; es: string };
+export type ReadingStep = { tool: string; ok: boolean; doc?: string; query?: string };
+export type EventReading = {
+  what: Bi;
+  why: Bi;
+  quote: string; // exact words from the 8-K (code-checked)
+  quoteUrl: string;
+  warned: "yes" | "partly" | "no" | null; // null: no 10-K of ours before the event
+  warnedText: Bi | null;
+  tenkQuote: string | null; // exact words from the 10-K paragraph (code-checked)
+  tenkYear: number | null;
+  tenkUrl: string | null;
+  steps: ReadingStep[];
 };
 
 export type Lane = "annual" | "quarterly" | "risk" | "results" | "leaders" | "deals" | "other";

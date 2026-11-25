@@ -106,6 +106,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen --only-group report python pipeline/risk_summary.py
 
+      # The 8-K reader agent: reads new risk 8-Ks of our companies (from the timeline step) and
+      # checks the last 10-K before each: "did they warn about it?". At most 8 per night, ~4-6 AI
+      # calls each (AGENT_MODEL). Needs the full install (local embedding model for the 10-K
+      # search). Stops cleanly at the free daily limit; the rest runs the next night.
+      - name: Read new risk 8-Ks (AI agent)
+        if: success() || failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run --frozen python -W ignore pipeline/event_reader.py
+
       # The texts, comparisons and labels, kept 7 days as a download (for debugging).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.check.outputs.tickers != ''

@@ -9,7 +9,7 @@ import { EMERGING_THEMES } from "./emerging-themes";
 import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
-import type { TimelineFiling } from "./timeline";
+import type { EventReading, TimelineFiling } from "./timeline";
 import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
 import type { UCompany, UFiling, Universe } from "./portfolio";
@@ -611,15 +611,38 @@ export async function getCompanyTimeline(ticker: string): Promise<{ filings: Tim
   "use cache";
   cacheLife("hours");
   const t = ticker.toUpperCase();
-  const [rows, filings, stats] = await Promise.all([
+  const [rows, filings, stats, readings] = await Promise.all([
     allRows("getCompanyTimeline", (from, to) =>
       db.from("company_filings").select("accession_no, form, filed_at, items, url")
         .eq("ticker", t).order("filed_at", { ascending: false }).order("accession_no").range(from, to),
     ),
     db.from("filings").select("id, filed_at, companies!inner(ticker)").eq("companies.ticker", t),
     db.from("filing_stats").select("filing_id, body, changed, new").eq("ticker", t),
+    db.from("event_readings").select("accession_no, what_en, what_es, why_en, why_es, event_quote, event_doc_url, warned, warned_en, warned_es, tenk_quote, tenk_year, tenk_url, steps").eq("ticker", t),
   ]);
-  for (const r of [filings, stats]) if (r.error) throw new Error(`getCompanyTimeline: ${r.error.message}`);
+  for (const r of [filings, stats, readings]) if (r.error) throw new Error(`getCompanyTimeline: ${r.error.message}`);
+  const readingOf = new Map<string, EventReading>(
+    readings.data!.map((r) => [
+      r.accession_no,
+      {
+        what: { en: r.what_en, es: r.what_es },
+        why: { en: r.why_en, es: r.why_es },
+        quote: r.event_quote,
+        quoteUrl: r.event_doc_url,
+        warned: r.warned as EventReading["warned"],
+        warnedText: r.warned_en && r.warned_es ? { en: r.warned_en, es: r.warned_es } : null,
+        tenkQuote: r.tenk_quote,
+        tenkYear: r.tenk_year,
+        tenkUrl: r.tenk_url,
+        steps: (r.steps as { tool: string; ok: boolean; args: Record<string, unknown> }[]).map((s) => ({
+          tool: s.tool,
+          ok: s.ok,
+          doc: typeof s.args?.name === "string" ? s.args.name : undefined,
+          query: typeof s.args?.query === "string" ? s.args.query : undefined,
+        })),
+      },
+    ]),
+  );
   const statOf = new Map(stats.data!.map((s) => [s.filing_id, s]));
   const changeOn = new Map<string, TimelineFiling["change"]>();
   for (const f of filings.data!) {
@@ -636,6 +659,7 @@ export async function getCompanyTimeline(ticker: string): Promise<{ filings: Tim
     items: r.items,
     url: r.url,
     change: r.form === "10-K" ? changeOn.get(r.filed_at) : undefined,
+    reading: readingOf.get(r.accession_no),
   }));
   return { filings: filingsOut, today };
 }
