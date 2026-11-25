@@ -205,8 +205,8 @@ def main() -> None:
             except LLMQuotaError as e:
                 print(f"stop: {e}", flush=True)
                 break
-            except ValueError as e:  # not JSON: skip this kind tonight
-                print(f"{kind}: bad answer: {e}", flush=True)
+            except Exception as e:  # not JSON, or Google still failing: skip this kind tonight
+                print(f"{kind}: no answer: {str(e)[:300]}", flush=True)
                 continue
             verdicts = check(answer, len(items))
             counts = {v: 0 for v in VERDICTS}

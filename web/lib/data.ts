@@ -267,7 +267,7 @@ export async function getAuditStats(): Promise<AuditStats> {
   "use cache";
   cacheLife("hours");
   const rows = await allRows("getAuditStats", (from, to) =>
-    db.from("ai_audits").select("kind, verdict, model, checked_at").order("checked_at", { ascending: false }).range(from, to),
+    db.from("ai_audits").select("kind, verdict, model, checked_at").order("checked_at", { ascending: false }).order("id").range(from, to),
   );
   const zero = () => ({ ok: 0, doubtful: 0, wrong: 0 });
   const counts: AuditStats["counts"] = { label: zero(), summary: zero(), reading: zero() };

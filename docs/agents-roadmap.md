@@ -38,6 +38,7 @@ Written 2026-11-25. An **agent** = an AI that decides its own steps and tools un
 
 ## Built
 
+- **P1 AI quality auditor** (2026-11-25): `pipeline/ai_audit.py`, methodology page "AI checks AI".
 - **S1 `pre-push-reviewer`** and **S2 `bilingual-copy-checker`** (2026-11-25): `.claude/agents/`. First test on
   the 8-K reader commit: S1 found 1 rule issue (nightly full install even with nothing to read) and 4 minor
   ones; S2 found the AI text used a plain hyphen in "8-K". All fixed the same day except the retry

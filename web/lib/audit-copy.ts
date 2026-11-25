@@ -6,7 +6,7 @@ export type Verdict = "ok" | "doubtful" | "wrong";
 
 const en = {
   title: "AI checks AI",
-  lead: "Every night a second, stronger AI model re-reads a random sample of what our other AI steps wrote and compares it with the same source text. Nothing is hidden or changed automatically: answers it doubts go on a list we review by hand.",
+  lead: "Every night a second, stronger AI model re-reads a random sample of what our other AI steps wrote and compares it with the same source text. Nothing is hidden or changed automatically: answers it is not sure about go on a list we review by hand.",
   kinds: {
     label: ["Topic labels", "Does each label fit the 10‑K paragraph?"],
     summary: [
@@ -33,9 +33,9 @@ type Copy = typeof en;
 
 const es: Copy = {
   title: "Una IA revisa a la IA",
-  lead: "Cada noche, un segundo modelo de IA, más potente, vuelve a leer una muestra al azar de lo que escribieron nuestros otros pasos con IA y lo compara con el mismo texto original. Nada se oculta ni se cambia solo: lo que le genera dudas va a una lista que revisamos a mano.",
+  lead: "Cada noche, un segundo modelo de IA, más potente, vuelve a leer una muestra al azar de lo que escribieron nuestros otros pasos con IA y lo compara con el mismo texto original. Nada se oculta ni se cambia solo: lo que genera dudas va a una lista que revisamos a mano.",
   kinds: {
-    label: ["Temas asignados", "¿Cada tema corresponde al párrafo del 10‑K?"],
+    label: ["Etiquetas de tema", "¿Cada etiqueta corresponde al párrafo del 10‑K?"],
     summary: [
       "Líneas “En resumen”",
       "¿Cada dato está en los propios párrafos de la empresa?",
