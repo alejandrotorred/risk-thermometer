@@ -44,6 +44,19 @@ Written 2026-11-25. An **agent** = an AI that decides its own steps and tools un
   ones; S2 found the AI text used a plain hyphen in "8-K". All fixed the same day except the retry
   of always-failing 8-Ks (in `docs/to-review.md`).
 
+## Next up: S3 free-tier guardian (brief, ready to start)
+
+Make `.claude/agents/free-tier-guardian.md` (read-only, model sonnet, tools Bash/Read/Grep/Glob), same
+style as the two reviewers. It checks, and reports in plain English with numbers and a verdict:
+- **Vercel**: size of one deployment (`web/.next/server` + `static` + `public`) vs the 10 GB storage
+  (filled on 2026-11-24, see `web/lib/prebuild.ts`), and pushes per day.
+- **Gemini**: free requests a day per model (MODEL, REPORT_MODEL/SUMMARY_MODEL/AGENT_MODEL =
+  gemini-3.1-flash-lite, AUDIT_MODEL = gemini-3.5-flash with only 20 a day) vs what the nightly steps
+  use (`pipeline/llm_client.py` comments, `.github/workflows/*.yml`).
+- **GitHub Actions**: minutes used this month vs 2,000 (`gh run list` durations; the repo is private).
+- **Supabase**: database size vs the free 500 MB (`select pg_database_size(current_database())`).
+Then test it once, add it to CLAUDE.md's agent rule ("before adding a job or weekly"), update this file.
+
 ## Suggested order
 
 1. **S1 Pre-push reviewer** and **S2 Bilingual checker**: cheap, protect every change from now on.
