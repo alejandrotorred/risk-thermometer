@@ -10,6 +10,7 @@ import { SUPPLY_THEMES } from "./supply-themes";
 import type { TrendData, TrendRow } from "./trends";
 import type { Alert } from "./alerts";
 import type { EventReading, TimelineFiling } from "./timeline";
+import type { Dependency, SupplyKind, SupplyLink } from "./supply-map";
 import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
 import type { UCompany, UFiling, Universe } from "./portfolio";
@@ -277,6 +278,36 @@ export async function getAuditStats(): Promise<AuditStats> {
     if (counts[k] && v in counts[k]) counts[k][v]++;
   }
   return { counts, model: rows[0]?.model ?? null, last: rows[0]?.checked_at?.slice(0, 10) ?? null };
+}
+
+/**
+ * Supply-chain map (pipeline/supply_mapper.py): every named dependency in the companies' latest
+ * mapped 10-Ks, plus which companies were mapped (also those that name nothing), with the year.
+ */
+export async function getSupplyLinks(): Promise<{ links: SupplyLink[]; mapped: Record<string, number> }> {
+  "use cache";
+  cacheLife("hours");
+  const [rows, maps] = await Promise.all([
+    allRows("getSupplyLinks", (from, to) =>
+      db.from("supply_links").select("ticker, fiscal_year, kind, entity, dependency, role_en, role_es, quote").order("id").range(from, to),
+    ),
+    db.from("supply_maps").select("ticker, fiscal_year"),
+  ]);
+  if (maps.error) throw new Error(`getSupplyLinks: ${maps.error.message}`);
+  const mapped: Record<string, number> = {};
+  for (const m of maps.data!) mapped[m.ticker] = Math.max(mapped[m.ticker] ?? 0, m.fiscal_year);
+  const links = rows
+    .filter((r) => mapped[r.ticker] === r.fiscal_year) // only each company's newest mapped 10-K
+    .map((r) => ({
+      ticker: r.ticker,
+      year: r.fiscal_year,
+      kind: r.kind as SupplyKind,
+      entity: r.entity,
+      dependency: r.dependency as Dependency,
+      role: { en: r.role_en, es: r.role_es },
+      quote: r.quote,
+    }));
+  return { links, mapped };
 }
 
 /** One real 10-K paragraph that shows a topic ("In their own words", design.md section 6). */

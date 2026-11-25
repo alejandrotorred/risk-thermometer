@@ -107,6 +107,8 @@ def run_agent(
     finish = {"name", "description", "parameters", "check" (optional)}: the model's final answer
              goes in its arguments. check(args) returns None if the answer is fine, else a message
              that goes back to the model so it can fix the answer (and the loop goes on).
+             "last_resort" (optional): called when check fails on the LAST step; returns None if it
+             could still accept part of the answer.
 
     Each step: send the conversation -> the model asks for one or more tool calls -> we run them
     (in OUR code, so the model can only do what these functions allow) -> send back the results.
@@ -149,6 +151,11 @@ def run_agent(
                 if problem is None:
                     return args, steps
                 if last:
+                    # No step left to fix it. finish["last_resort"](args) may still accept a part
+                    # of the answer (e.g. drop the bad items); it returns None when it did.
+                    if "last_resort" in finish and finish["last_resort"](args) is None:
+                        steps[-1]["ok"] = True
+                        return args, steps
                     raise ValueError(f"final answer rejected: {problem}")
                 replies.append(types.Part.from_function_response(
                     name=call.name, response={"error": f"Answer rejected, fix it and call finish again: {problem}"},

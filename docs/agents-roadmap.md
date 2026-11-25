@@ -43,6 +43,8 @@ Written 2026-11-25. An **agent** = an AI that decides its own steps and tools un
   the 8-K reader commit: S1 found 1 rule issue (nightly full install even with nothing to read) and 4 minor
   ones; S2 found the AI text used a plain hyphen in "8-K". All fixed the same day except the retry
   of always-failing 8-Ks (in `docs/to-review.md`).
+- **P2 Supply-chain mapper** (2026-11-25, decision 013): `pipeline/supply_mapper.py`, company page "Who and what it
+  depends on" and supply-chain page "Who depends on whom".
 - **S3 `free-tier-guardian`** (2026-11-25): `.claude/agents/free-tier-guardian.md`. Measures GitHub Actions
   minutes (run lengths rounded up), Gemini worst-case requests per model + quota errors in the logs,
   one Vercel deployment's size and pushes per day, Supabase database size. Runs weekly and before a new job.
@@ -53,4 +55,4 @@ Written 2026-11-25. An **agent** = an AI that decides its own steps and tools un
 2. **P1 AI quality auditor**: the most important product agent for trust (and a strong CV point:
    "AI that checks AI").
 3. ~~S3 Free-tier guardian~~ (built).
-4. **P2 Supply-chain mapper**: the big feature for the owner's focus.
+4. ~~P2 Supply-chain mapper~~ (built).

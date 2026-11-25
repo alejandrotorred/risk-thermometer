@@ -122,6 +122,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen python -W ignore pipeline/event_reader.py
 
+      # The supply-chain mapper agent (pipeline/supply_mapper.py): maps each NEW latest 10-K's
+      # named suppliers, factories, customers, materials and places, with exact quotes checked by
+      # code. Already-mapped 10-Ks are skipped, so most nights it makes 0 calls; at most 10 10-Ks,
+      # ~2-4 calls each (MODEL, the labelling quota). Light packages only.
+      - name: Map supply chains of new 10-Ks (AI agent)
+        if: success() || failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run --frozen --only-group report python -W ignore pipeline/supply_mapper.py
+
       # AI quality auditor ("AI checks AI", pipeline/ai_audit.py): a stronger, different model
       # (AUDIT_MODEL, its own 20-a-day free quota) re-checks a random sample of labels, "In short"
       # lines and 8-K readings: 3 batched calls a night. Light packages only.

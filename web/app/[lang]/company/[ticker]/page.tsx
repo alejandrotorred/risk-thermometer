@@ -9,8 +9,9 @@ import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
 import CompanyTimeline from "@/components/CompanyTimeline";
 import RiskSnapshot from "@/components/RiskSnapshot";
+import SupplyMap from "@/components/SupplyMap";
 import { pairSlug, peerOf, SUGGESTED } from "@/lib/compare";
-import { getCompanies, getCompanyReport, getCompanyTimeline, getTopicGrid } from "@/lib/data";
+import { getCompanies, getCompanyReport, getCompanyTimeline, getSupplyLinks, getTopicGrid } from "@/lib/data";
 import { heatOf } from "@/lib/heat";
 import { POPULAR, PREBUILT_PAIRS } from "@/lib/prebuild";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
@@ -62,7 +63,7 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/company
 async function Report({ ticker }: { ticker: string }) {
   const report = await getCompanyReport(ticker);
   if (!report) notFound(); // unknown ticker -> the 404 page
-  const [grid, companies, timeline] = await Promise.all([getTopicGrid(), getCompanies(), getCompanyTimeline(ticker)]); // all cached
+  const [grid, companies, timeline, supply] = await Promise.all([getTopicGrid(), getCompanies(), getCompanyTimeline(ticker), getSupplyLinks()]); // all cached
   const lang = await getLang();
   const t = dict(lang).company;
 
@@ -74,6 +75,16 @@ async function Report({ ticker }: { ticker: string }) {
   const changed = body.filter((p) => p.status === "changed");
   const same = body.length - added.length - changed.length;
   const share = body.length ? Math.round((100 * (added.length + changed.length)) / body.length) : 0;
+
+  // Supply-chain map: this company's named dependencies, and how many OTHER companies name each.
+  const supplyLinks = supply.links.filter((l) => l.ticker === company.ticker);
+  const namedBy = new Map<string, Set<string>>(); // entity (lower case) -> other tickers naming it
+  for (const l of supply.links) {
+    if (l.ticker === company.ticker || l.kind === "customer") continue; // the network has no customers
+    const k = l.entity.toLowerCase();
+    namedBy.set(k, (namedBy.get(k) ?? new Set()).add(l.ticker));
+  }
+  const othersOf = Object.fromEntries([...namedBy].map(([k, s]) => [k, s.size]));
 
   // Risk profile: per topic, this company's paragraphs on it + its heat across all 30
   // (share of companies that added new text about it this year).
@@ -138,6 +149,17 @@ async function Report({ ticker }: { ticker: string }) {
       </p>
 
       <RiskSnapshot company={company.name} topics={tiles} body={body} summaries={report.summaries} lang={lang} />
+
+      {supply.mapped[company.ticker] && (
+        <SupplyMap
+          company={company.name}
+          year={supply.mapped[company.ticker]}
+          links={supplyLinks}
+          others={othersOf}
+          companies={companies}
+          lang={lang}
+        />
+      )}
 
       <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
 

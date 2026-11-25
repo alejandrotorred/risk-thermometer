@@ -7,9 +7,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProgressNote from "@/components/ProgressNote";
 import ShiftChart, { changeOf } from "@/components/ShiftChart";
+import SupplyNetwork from "@/components/SupplyNetwork";
 import ThemeQuotes from "@/components/ThemeQuotes";
 import TopicSnapshot from "@/components/TopicSnapshot";
-import { getSupplyQuotes, getSupplyShift, getTopicExamples, getTopicGrid, getTopicSnapshot, type Company } from "@/lib/data";
+import { getSupplyLinks, getSupplyQuotes, getSupplyShift, getTopicExamples, getTopicGrid, getTopicSnapshot, type Company } from "@/lib/data";
+import { buildNetwork } from "@/lib/supply-map";
 import { tileStyle, topicHeat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
 import { dict, localePath, sectorName } from "@/lib/i18n";
@@ -23,13 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SupplyChainPage() {
   // Promise.all: the questions at the same time. getTopicGrid is the same (cached) data as Home.
-  const [grid, shiftEn, quotes, lang, snapshot, examples] = await Promise.all([
+  const [grid, shiftEn, quotes, lang, snapshot, examples, supply] = await Promise.all([
     getTopicGrid(),
     getSupplyShift(),
     getSupplyQuotes(),
     getLang(),
     getTopicSnapshot(SLUG),
     getTopicExamples(),
+    getSupplyLinks(),
   ]);
   const nameOf = new Map(grid.companies.map((c) => [c.ticker, c.name]));
   const d = dict(lang);
@@ -121,6 +124,14 @@ export default async function SupplyChainPage() {
         explainer={explainer}
         example={examples[SLUG]?.[0]}
         data={snapshot}
+        lang={lang}
+      />
+
+      {/* Who depends on whom: named suppliers, factories, materials and places (AI-found, code-checked). */}
+      <SupplyNetwork
+        nodes={buildNetwork(supply.links.filter((l) => l.kind !== "customer"))}
+        mapped={Object.keys(supply.mapped).length}
+        names={Object.fromEntries(nameOf)}
         lang={lang}
       />
 
