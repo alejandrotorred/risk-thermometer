@@ -1,12 +1,13 @@
 // Tests for lib/llm-client.ts model fallback (run: npm test). No real Gemini calls: fetch is replaced.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askJson, LLMQuotaError, MODELS } from "./llm-client.ts";
+import { askJson, LLMQuotaError, MODELS, resetModelSkips } from "./llm-client.ts";
 
 process.env.GEMINI_API_KEY = "test-key";
 const realFetch = globalThis.fetch;
 
 function fakeGemini(handler: (model: string) => { status: number; body: string }) {
+  resetModelSkips();
   const calls: string[] = [];
   globalThis.fetch = (async (url: string) => {
     const model = String(url).match(/models\/([^:]+):/)![1];
@@ -35,7 +36,8 @@ test("daily limit on the first model falls back, then skips it next time", async
 });
 
 test("daily limit on every model still throws LLMQuotaError", async () => {
-  fakeGemini(() => daily);
+  const calls = fakeGemini(() => daily);
   await assert.rejects(askJson("q", "s"), LLMQuotaError);
+  assert.deepEqual(calls, [...MODELS]);
   globalThis.fetch = realFetch;
 });

@@ -17,6 +17,8 @@ export const MODELS = ["gemini-3.6-flash", "gemini-3.1-flash-lite"] as const;
 export const MODEL = MODELS[0];
 const SKIP_AFTER_DAILY_LIMIT_MS = 60 * 60_000; // a model out of daily quota is skipped for 1 hour
 const exhaustedUntil = new Map<string, number>(); // per server instance; resets on a cold start
+/** For tests: forget which models were out of quota. */
+export const resetModelSkips = () => exhaustedUntil.clear();
 const ENDPOINT = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const TIMEOUT_MS = 25_000; // a visitor is waiting: never more than 25 s per call
 const MAX_ATTEMPTS = 2; // one quick retry for "busy"; daily-limit errors are never retried
