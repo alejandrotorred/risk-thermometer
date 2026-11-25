@@ -7,10 +7,16 @@
 // The key lives in GEMINI_API_KEY (server only, no NEXT_PUBLIC_ prefix): it never reaches a browser.
 // To switch provider later, only this file changes.
 
-// Not the pipeline's model on purpose: Google counts the free daily limit PER MODEL (500 requests
-// a day each, checked 2026-11-20), so the nightly labelling (gemini-3.5-flash-lite) and the
-// website's visitors never use up each other's quota. ~1 s per call in a test.
-export const MODEL = "gemini-3.1-flash-lite";
+// Google counts the free daily limit PER MODEL. The website's visitors get their OWN model first,
+// so the nightly pipeline (labelling: gemini-3.5-flash-lite; report, summaries, 8-K reader:
+// gemini-3.1-flash-lite) never uses up the Analyst's quota, and the other way round.
+// gemini-3.6-flash: no other user, ~2-3 s per call with thinking off, but only 20 free requests a
+// day (Google's 429 said quotaValue 20 on 2026-11-25), so ~10 questions; after that we fall back to
+// gemini-3.1-flash-lite (500 a day, SHARED with the pipeline's report, summaries and 8-K reader).
+export const MODELS = ["gemini-3.6-flash", "gemini-3.1-flash-lite"] as const;
+export const MODEL = MODELS[0];
+const SKIP_AFTER_DAILY_LIMIT_MS = 60 * 60_000; // a model out of daily quota is skipped for 1 hour
+const exhaustedUntil = new Map<string, number>(); // per server instance; resets on a cold start
 const ENDPOINT = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const TIMEOUT_MS = 25_000; // a visitor is waiting: never more than 25 s per call
 const MAX_ATTEMPTS = 2; // one quick retry for "busy"; daily-limit errors are never retried
@@ -34,18 +40,40 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * answer is not JSON. The caller checks the content (allowed values, citations, numbers).
  */
 export async function askJson(prompt: string, system: string, opts: { maxOutputTokens?: number } = {}): Promise<unknown> {
+  const now = Date.now();
+  const ready = MODELS.filter((m) => (exhaustedUntil.get(m) ?? 0) <= now);
+  const order = ready.length ? ready : [...MODELS]; // all marked out: try again anyway
+  for (let i = 0; i < order.length; i++) {
+    try {
+      return await askModel(order[i], prompt, system, opts);
+    } catch (e) {
+      // Only a DAILY limit moves to the next model; any other error stops here as before.
+      if (!(e instanceof LLMQuotaError) || /per minute/.test(e.message) || i === order.length - 1) throw e;
+      exhaustedUntil.set(order[i], now + SKIP_AFTER_DAILY_LIMIT_MS);
+    }
+  }
+  throw new LLMBusyError("no model available"); // not reached: the loop returns or throws
+}
+
+async function askModel(model: string, prompt: string, system: string, opts: { maxOutputTokens?: number }): Promise<unknown> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new LLMConfigError("GEMINI_API_KEY is missing on the server");
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0, responseMimeType: "application/json", maxOutputTokens: opts.maxOutputTokens ?? 2048 },
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: "application/json",
+      maxOutputTokens: opts.maxOutputTokens ?? 2048,
+      // No hidden "thinking": on flash models it used up maxOutputTokens (cut JSON) and took 10-50 s.
+      thinkingConfig: { thinkingBudget: 0 },
+    },
   });
 
   let res: Response | null = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      res = await fetch(ENDPOINT(MODEL), {
+      res = await fetch(ENDPOINT(model), {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body,
