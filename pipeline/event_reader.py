@@ -31,13 +31,12 @@ import sys
 from difflib import SequenceMatcher
 from functools import cache
 
-import numpy as np
 import psycopg
-from edgar import Filing
 
-from compare import embed
 from events import RISK_ITEMS
-from llm_client import AGENT_MODEL, LLMQuotaError, run_agent
+
+# numpy, edgartools' Filing, the embedding model and the LLM client are imported inside the
+# functions that use them, so `--count` runs with the light "events" install (no PyTorch).
 
 MAX_PER_RUN = 8   # 8-Ks per night: ~4-8 model calls each, well under the free daily limit
 MAX_STEPS = 10
@@ -60,6 +59,7 @@ TODO = """
 LAST_10K = """
     select f.id, f.fiscal_year, f.url from filings f
     where f.company_id = %s and f.form = '10-K' and f.filed_at < %s
+      and exists (select 1 from paragraphs p where p.filing_id = f.id and p.kind = 'body')
     order by f.filed_at desc limit 1
 """
 
@@ -168,13 +168,15 @@ def numbers_ok(text: str, source: str) -> str | None:
     """Every number in `text` must appear in `source` (separators ignored, so 1,200 = 1.200)."""
     src = digits(source)
     for n in NUMBER.findall(text):
-        if digits(n) not in src:
+        if not re.search(rf"(?<!\d){re.escape(digits(n))}(?!\d)", src):
             return f"the number {n} does not appear in the documents you read"
     return None
 
 
 @cache
-def model_vectors(filing_id: int, conn_url: str) -> tuple[list[int], list[str], np.ndarray]:
+def model_vectors(filing_id: int, conn_url: str):
+    from compare import embed
+
     with psycopg.connect(conn_url) as conn:
         rows = conn.execute(PARAGRAPHS, (filing_id,)).fetchall()
     ids, texts = [r[0] for r in rows], [r[1] for r in rows]
@@ -185,6 +187,8 @@ class Reader:
     """The tools for ONE 8-K, plus what the agent saw (to check its final answer)."""
 
     def __init__(self, ev: dict, tenk: tuple | None, conn_url: str):
+        from edgar import Filing
+
         self.ev, self.tenk, self.conn_url = ev, tenk, conn_url
         self.filing = Filing(form="8-K", filing_date=str(ev["filed_at"]), company=ev["name"],
                              cik=ev["cik"], accession_no=ev["accession_no"])
@@ -210,6 +214,10 @@ class Reader:
     def search_10k(self, query: str) -> list[dict]:
         if not self.tenk:
             raise ValueError("no 10-K before this 8-K is available; use warned = none")
+        import numpy as np
+
+        from compare import embed
+
         self.searched = True
         ids, texts, vecs = model_vectors(self.tenk[0], self.conn_url)
         q = embed([query])[0][0]
@@ -234,8 +242,8 @@ class Reader:
             return "event_quote was not found in event_document: copy one sentence from it word for word"
         a["event_quote"] = real  # save the source's own words
         read = " ".join(self.text.values())
-        for f in ("what_en", "what_es", "why_en", "why_es"):
-            if problem := numbers_ok(a[f], read):
+        for f in ("what_en", "what_es", "why_en", "why_es", "warned_en", "warned_es"):
+            if problem := numbers_ok(str(a.get(f) or ""), read + " " + " ".join(self.seen.values())):
                 return f"{f}: {problem}"
         warned = a.get("warned")
         if not self.tenk:
@@ -283,10 +291,14 @@ def task_for(ev: dict, tenk: tuple | None) -> str:
 
 
 def clean(s: str | None) -> str | None:
-    return (s or "").strip() or None
+    """Trimmed text, with the site's non-breaking hyphen in form names (8‑K, 10‑K, 10‑Q)."""
+    s = re.sub(r"\b(8|10)-(K|Q)\b", "\\1\u2011\\2", (s or "").strip())
+    return s or None
 
 
 def read_one(ev: dict, conn: psycopg.Connection, conn_url: str) -> tuple | None:
+    from llm_client import AGENT_MODEL, run_agent
+
     tenk = conn.execute(LAST_10K, (ev["company_id"], ev["filed_at"])).fetchone()
     reader = Reader(ev, tenk, conn_url)
     finish = {"name": "finish", "description": "Give the final answer (checked by code).",
@@ -297,7 +309,7 @@ def read_one(ev: dict, conn: psycopg.Connection, conn_url: str) -> tuple | None:
     keep_quote = warned in ("yes", "partly")
     return (
         ev["accession_no"], ev["ticker"], ev["filed_at"], ev["items"],
-        a["what_en"].strip(), a["what_es"].strip(), a["why_en"].strip(), a["why_es"].strip(),
+        clean(a["what_en"]), clean(a["what_es"]), clean(a["why_en"]), clean(a["why_es"]),
         a["event_quote"].strip(), f"{folder}/{a['event_document']}",
         warned, clean(a.get("warned_en")) if warned else None, clean(a.get("warned_es")) if warned else None,
         a["tenk_paragraph_id"] if keep_quote else None, a["tenk_quote"].strip() if keep_quote else None,
@@ -311,7 +323,18 @@ def main() -> None:
     p.add_argument("--max", type=int, default=MAX_PER_RUN)
     p.add_argument("--accession")
     p.add_argument("--dry-run", action="store_true", help="print the answers, save nothing")
+    p.add_argument("--count", action="store_true",
+                   help="only print how many risk 8-Ks wait (light install; for the nightly job's guard)")
     args = p.parse_args()
+    if args.count:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            n = len(conn.execute(TODO, {"risk": sorted(ITEM_LABELS), "acc": None, "n": 10_000}).fetchall())
+        print(n)
+        if out := os.environ.get("GITHUB_OUTPUT"):
+            with open(out, "a") as f:
+                f.write(f"todo={n}\n")
+        return
+    from llm_client import LLMQuotaError
 
     url = os.environ["DATABASE_URL"]
     risk = sorted(ITEM_LABELS)

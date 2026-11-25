@@ -36,6 +36,13 @@ Written 2026-11-25. An **agent** = an AI that decides its own steps and tools un
 | S5 | **Data & security reviewer** | When SQL, tables or grants change | Row Level Security, least-privilege users, no public writes, safe queries |
 | S6 | **AI eval runner** | When a prompt or model changes | Runs the eval set (`eval/`, `web/scripts/analyst-eval.mjs`) and compares with the last result, so a change never makes the AI worse unnoticed |
 
+## Built
+
+- **S1 `pre-push-reviewer`** and **S2 `bilingual-copy-checker`** (2026-11-25): `.claude/agents/`. First test on
+  the 8-K reader commit: S1 found 1 rule issue (nightly full install even with nothing to read) and 4 minor
+  ones; S2 found the AI text used a plain hyphen in "8-K". All fixed the same day except the retry
+  of always-failing 8-Ks (in `docs/to-review.md`).
+
 ## Suggested order
 
 1. **S1 Pre-push reviewer** and **S2 Bilingual checker**: cheap, protect every change from now on.

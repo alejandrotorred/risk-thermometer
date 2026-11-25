@@ -109,9 +109,15 @@ jobs:
       # The 8-K reader agent: reads new risk 8-Ks of our companies (from the timeline step) and
       # checks the last 10-K before each: "did they warn about it?". At most 8 per night, ~4-6 AI
       # calls each (AGENT_MODEL). Needs the full install (local embedding model for the 10-K
-      # search). Stops cleanly at the free daily limit; the rest runs the next night.
-      - name: Read new risk 8-Ks (AI agent)
+      # search), so a light step first counts the waiting 8-Ks and the agent runs only if any wait
+      # (saves Actions minutes). Stops cleanly at the free daily limit; the rest runs the next night.
+      - name: Count risk 8-Ks waiting for the agent
+        id: waiting
         if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/event_reader.py --count
+
+      - name: Read new risk 8-Ks (AI agent)
+        if: (success() || failure()) && steps.waiting.outputs.todo != '0' && steps.waiting.outputs.todo != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen python -W ignore pipeline/event_reader.py
