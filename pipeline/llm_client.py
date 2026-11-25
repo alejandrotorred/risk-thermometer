@@ -34,7 +34,11 @@ SUMMARY_MODEL = REPORT_MODEL
 # free tier is only 20 requests a day (one 8-K takes 4-9), and 2.5-flash-lite is closed to new
 # keys. This model shares the report's quota; the reader does at most a few 8-Ks per night.
 AGENT_MODEL = "gemini-3.1-flash-lite"
-MAX_ATTEMPTS = 4           # retry when Google says "too many requests"
+# The AI quality auditor (ai_audit.py): a DIFFERENT and stronger model than the ones it checks
+# (labels: MODEL, summaries and 8-K readings: REPORT_MODEL). Its free tier is only 20 requests a
+# day, enough for the auditor's 3 batched calls a night.
+AUDIT_MODEL = "gemini-3.5-flash"
+MAX_ATTEMPTS = 4          # retry when Google says "too many requests"
 TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 
 _client = None  # created on first use, so importing this file needs no key

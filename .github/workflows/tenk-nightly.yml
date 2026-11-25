@@ -122,6 +122,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen python -W ignore pipeline/event_reader.py
 
+      # AI quality auditor ("AI checks AI", pipeline/ai_audit.py): a stronger, different model
+      # (AUDIT_MODEL, its own 20-a-day free quota) re-checks a random sample of labels, "In short"
+      # lines and 8-K readings: 3 batched calls a night. Light packages only.
+      - name: AI checks AI (quality audit)
+        if: success() || failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run --frozen --only-group report python pipeline/ai_audit.py
+
       # The texts, comparisons and labels, kept 7 days as a download (for debugging).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.check.outputs.tickers != ''

@@ -256,6 +256,29 @@ export async function getPipelineStats(): Promise<PipelineStats> {
   };
 }
 
+/** "AI checks AI" (pipeline/ai_audit.py): verdict counts per kind, the checker model, the last check. */
+export type AuditStats = {
+  counts: Record<"label" | "summary" | "reading", Record<"ok" | "doubtful" | "wrong", number>>;
+  model: string | null;
+  last: string | null; // "2026-11-26"
+};
+
+export async function getAuditStats(): Promise<AuditStats> {
+  "use cache";
+  cacheLife("hours");
+  const rows = await allRows("getAuditStats", (from, to) =>
+    db.from("ai_audits").select("kind, verdict, model, checked_at").order("checked_at", { ascending: false }).range(from, to),
+  );
+  const zero = () => ({ ok: 0, doubtful: 0, wrong: 0 });
+  const counts: AuditStats["counts"] = { label: zero(), summary: zero(), reading: zero() };
+  for (const r of rows) {
+    const k = r.kind as keyof AuditStats["counts"];
+    const v = r.verdict as keyof AuditStats["counts"]["label"];
+    if (counts[k] && v in counts[k]) counts[k][v]++;
+  }
+  return { counts, model: rows[0]?.model ?? null, last: rows[0]?.checked_at?.slice(0, 10) ?? null };
+}
+
 /** One real 10-K paragraph that shows a topic ("In their own words", design.md section 6). */
 export type Example = {
   ticker: string;
