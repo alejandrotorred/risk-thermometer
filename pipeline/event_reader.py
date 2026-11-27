@@ -45,6 +45,17 @@ TOP_K = 5
 READABLE = ("8-K", "EX-99", "EX-10")  # main form, press releases / letters, contracts
 ITEM_LABELS = {item: label for item, label in RISK_ITEMS.values()}
 
+# "yes" must not come with an explanation that says the 10-K did NOT warn. Not used for "partly":
+# "discusses X in general, but does not specifically mention this one" IS what partly means.
+DENIES = re.compile(
+    r"\b(?:does|did|do)\s+not\s+(?:\w+\s+){0,2}(?:warn|mention|discuss|describe|address|cover|refer)"
+    r"|\b(?:no|not\s+any)\s+(?:specific\s+)?(?:warning|mention)", re.I)
+
+
+def denies_warning(text: str) -> bool:
+    """True if an English "warned" explanation says the 10-K did not warn about the event."""
+    return bool(DENIES.search(text or ""))
+
 TODO = """
     select e.accession_no, e.ticker, c.id, c.name, c.cik, e.filed_at, e.items, e.url
     from company_filings e
@@ -95,8 +106,10 @@ Rules for finish:
 - what: what happened, in 1-2 short plain sentences (who, what, how much, when).
 - why: why it matters for the company or for people, in 1-2 plain sentences, no jargon.
 - warned: "yes" if a 10-K paragraph clearly describes this kind of event as a risk; "partly" if it
-  only mentions it in general words; "no" if you searched and nothing close came up; "none" only
-  when no 10-K is available. Never say "no" without searching.
+  names this kind of event (e.g. restructuring, layoffs, a lawsuit) only in general words; "no" if
+  you searched and nothing names this kind of event. A paragraph on a nearby subject (e.g. keeping
+  key staff for a layoff 8-K) is "no", not "partly". "none" only when no 10-K is available. Never
+  say "no" without searching. warned_en must agree with warned.
 - Quotes: copy ONE sentence word for word from the text you read.
 - Spanish fields: neutral Latin American Spanish, same meaning as the English ones.
 - No investment advice, no opinions on the stock."""
@@ -202,6 +215,9 @@ class Reader:
                 return f"{f} must be 20-{hi} characters"
         if warned == "no":
             return None
+        if warned == "yes" and denies_warning(str(a.get("warned_en", ""))):
+            return ("warned is yes, but warned_en says the 10-K did not warn about this event: "
+                    "set warned to partly or no, or say what the 10-K did warn about")
         pid, tq = a.get("tenk_paragraph_id"), str(a.get("tenk_quote", ""))
         if pid not in self.seen:
             return "tenk_paragraph_id must be an id returned by search_10k"

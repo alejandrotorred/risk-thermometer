@@ -45,6 +45,10 @@ Rules:
   the others.
 - Prefer what is NEW this year (paragraphs marked NEW or REWRITTEN) when it matters.
 - No numbers or dates unless they appear in the paragraphs. Never invent facts.
+- Every cause and effect in your sentence must be stated in ONE paragraph. If a topic's
+  paragraphs make separate points, write about ONE of them (the NEW one, or the clearest).
+  Never join two paragraphs into one "X could happen if A or B" (wrong: "could lose money if
+  its investments drop or if it stops buying back shares": stopping buybacks is not a loss).
 - No advice about buying or selling shares. Do not say the risk is likely or unlikely.
 - Spanish: neutral Latin American Spanish, same meaning, not word for word.
 

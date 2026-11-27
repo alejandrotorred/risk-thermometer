@@ -4,7 +4,7 @@
 
 import unittest
 
-from event_reader import match_quote, numbers_ok
+from event_reader import denies_warning, match_quote, numbers_ok
 
 DOC = (
     "Item 4.02. On February 26, 2026, the Audit Committee concluded that the financial statements "
@@ -40,3 +40,18 @@ class NumbersOk(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeniesWarningTest(unittest.TestCase):
+    def test_the_nike_explanation_is_caught(self):
+        self.assertTrue(denies_warning(
+            "The 10‑K discusses the importance of retaining employees, but it does not specifically "
+            "warn about restructuring-related layoffs or severance costs."))
+
+    def test_other_denials_are_caught(self):
+        self.assertTrue(denies_warning("The 10-K did not mention a cyberattack."))
+        self.assertTrue(denies_warning("There is no specific warning about auditor changes."))
+
+    def test_a_real_warning_passes(self):
+        self.assertFalse(denies_warning("The 10-K warned that a cyberattack could disrupt operations."))
+        self.assertFalse(denies_warning("It said restructuring may not achieve the expected savings."))
