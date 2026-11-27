@@ -11,6 +11,9 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 - [ ] GitHub → Actions: the four workflows are green; Settings → Billing: Actions minutes used (~650 of ~2,000 expected).
 - [ ] Supabase: database size (35 MB on 2026-11-24, limit 500 MB).
 
+## Supabase (1 minute)
+- [ ] Supabase → SQL Editor → paste and Run: `grant delete on risk_summaries to tenk_loader;` (lets the nightly job remove "In short" lines for topics a company no longer has; until then the old lines stay, nothing breaks).
+
 ## Waiting for your decision
 - [ ] LinkedIn post #3 (`docs/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
 - [ ] Contact link + LinkedIn launch post: say when the site feels ready.
