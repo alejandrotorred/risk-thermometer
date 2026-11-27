@@ -187,11 +187,18 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
         return "no labelled paragraphs"
     hashes = {t: inputs_hash(t, ps) for t, ps in picked.items()}
     if not dry_run:  # a topic no longer picked keeps no line (topic pages list every saved line)
-        with conn.cursor() as cur:
-            cur.execute("delete from risk_summaries where filing_id = %s and not (topic = any(%s))",
-                        (f["filing_id"], list(picked)))
-            if cur.rowcount:
-                print(f"  removed {cur.rowcount} line(s) for topics no longer picked")
+        import psycopg
+
+        try:
+            with conn.cursor() as cur:
+                cur.execute("delete from risk_summaries where filing_id = %s and not (topic = any(%s))",
+                            (f["filing_id"], list(picked)))
+                if cur.rowcount:
+                    print(f"  removed {cur.rowcount} line(s) for topics no longer picked")
+        except psycopg.errors.InsufficientPrivilege:
+            # The nightly user needs `grant delete` (schema_risk_summary.sql). Until then old lines
+            # stay; never stop the step for it.
+            print("  (old lines kept: this database user may not delete; see schema_risk_summary.sql)")
     if not force:
         with conn.cursor() as cur:
             cur.execute("select topic, inputs_hash from risk_summaries where filing_id = %s", (f["filing_id"],))

@@ -25,8 +25,9 @@ create policy "anyone can read" on risk_summaries for select to anon, authentica
 revoke all on risk_summaries from anon, authenticated;
 grant select on risk_summaries to anon, authenticated;
 
--- The nightly 10-K job writes it with its own least-privilege user (no delete).
-grant select, insert, update on risk_summaries to tenk_loader;
+-- The nightly 10-K job writes it with its own least-privilege user. Delete (2026-11-27): lines for
+-- topics a company no longer has among its top topics are removed (risk_summary.py run_company).
+grant select, insert, update, delete on risk_summaries to tenk_loader;
 drop policy if exists "tenk loader" on risk_summaries;
 create policy "tenk loader" on risk_summaries for all to tenk_loader using (true) with check (true);
 
