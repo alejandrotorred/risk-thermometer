@@ -21,9 +21,11 @@ Run:
 import hashlib
 import json
 import os
+import re
 import sys
 
 from monthly_report import numbers_in  # same "numbers must come from the source" rule
+from topics import QUOTE_HINTS
 
 TOP_TOPICS = 6       # the card shows 4; a few extra so ties on the web still have a line
 PARAS_PER_TOPIC = 5  # the most telling paragraphs per topic
@@ -104,14 +106,37 @@ def score(p: dict) -> int:
     )
 
 
+# The words that NAME each risk (topics.QUOTE_HINTS, Postgres syntax: \y = word boundary).
+HINTS = {t: re.compile(rx.replace(r"\y", r"\b"), re.I) for t, rx in QUOTE_HINTS.items()}
+
+
+def names_early(topic: str, text: str) -> bool:
+    """True if the paragraph names this risk in its first 250 characters (as the site's quote pick)."""
+    rx = HINTS.get(topic)
+    return bool(rx and rx.search(text[:250]))
+
+
 def top_topics(paras: list[dict]) -> dict[str, list[dict]]:
-    """topic -> its most telling paragraphs, for the topics with the most paragraphs."""
+    """topic -> its most telling paragraphs, for the topics with the most paragraphs.
+
+    A topic is skipped when all of its paragraphs already feed a bigger topic AND none names it
+    in its first 250 characters (audit, Dell: one cyberattack paragraph that mentions
+    "geopolitical conflict" at the end gave a second cybersecurity line under geopolitics)."""
     by_topic: dict[str, list[dict]] = {}
     for p in paras:
         for t in p["topics"]:
             by_topic.setdefault(t, []).append(p)
-    ranked = sorted(by_topic, key=lambda t: (-len(by_topic[t]), t))[:TOP_TOPICS]
-    return {t: sorted(by_topic[t], key=lambda p: (-score(p), p["position"]))[:PARAS_PER_TOPIC] for t in ranked}
+    picked: dict[str, list[dict]] = {}
+    used: set[int] = set()
+    for t in sorted(by_topic, key=lambda t: (-len(by_topic[t]), t)):
+        ids = {id(p) for p in by_topic[t]}
+        if ids <= used and not any(names_early(t, p["text"]) for p in by_topic[t]):
+            continue  # a side label only: every paragraph feeds a bigger topic and never names this one
+        picked[t] = sorted(by_topic[t], key=lambda p: (-score(p), p["position"]))[:PARAS_PER_TOPIC]
+        used |= ids
+        if len(picked) == TOP_TOPICS:
+            break
+    return picked
 
 
 def inputs_hash(topic: str, paras: list[dict]) -> str:
@@ -161,6 +186,12 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
     if not picked:
         return "no labelled paragraphs"
     hashes = {t: inputs_hash(t, ps) for t, ps in picked.items()}
+    if not dry_run:  # a topic no longer picked keeps no line (topic pages list every saved line)
+        with conn.cursor() as cur:
+            cur.execute("delete from risk_summaries where filing_id = %s and not (topic = any(%s))",
+                        (f["filing_id"], list(picked)))
+            if cur.rowcount:
+                print(f"  removed {cur.rowcount} line(s) for topics no longer picked")
     if not force:
         with conn.cursor() as cur:
             cur.execute("select topic, inputs_hash from risk_summaries where filing_id = %s", (f["filing_id"],))

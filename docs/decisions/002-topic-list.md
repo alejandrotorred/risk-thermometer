@@ -16,8 +16,8 @@ Step 7 of the pipeline asks the LLM: "which topics does this paragraph talk abou
 |---|---|---|---|
 | `macroeconomy` | The economy | Recession, inflation, interest rates, consumer demand | Currency (→ `financial`) |
 | `tariffs-trade` | Tariffs and trade barriers | Tariffs, export controls, trade restrictions, sanctions on trade | Wars and political tension in general (→ `geopolitics`) |
-| `geopolitics` | Wars and political tension | Conflicts, US–China tensions, political instability, terrorism | |
-| `supply-chain` | Supply chain | Supplier dependence, component shortages, manufacturing outsourced to one region | |
+| `geopolitics` | Wars and political tension | Conflicts, US–China tensions, political instability, terrorism | Cyberattacks, unless mainly about war between states (→ `cybersecurity`) |
+| `supply-chain` | Supply chain | Supplier dependence, component shortages, manufacturing outsourced to one region | How products reach customers: resellers, carriers, distributors, internet access (→ `competition` or `other`) |
 | `competition` | Competition | Competitors, price pressure, new entrants, market share | |
 | `cybersecurity` | Cyberattacks and data breaches | Hacking, ransomware, data leaks, system outages | Privacy *laws* (→ `regulation-legal`) |
 | `artificial-intelligence` | Artificial intelligence | Risks from building, using or regulating AI | |
@@ -69,3 +69,6 @@ My answers to the 3 questions:
 **Not added:** reputation (a consequence, not a cause, as argued above) and government debt (rare in company 10-Ks; revisit if `other` shows it).
 
 The list in code: `pipeline/topics.py`.
+
+
+**Update 2026-11-27 (AI auditor's first list):** three "not" notes added: `supply-chain` excludes sales channels, `geopolitics` excludes cyberattacks, `regulation-legal` excludes tax laws (→ `tax` only). Slugs unchanged. 214 suspect paragraphs labelled again with `pipeline/relabel.py` (144 changed).
