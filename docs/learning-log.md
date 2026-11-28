@@ -1246,3 +1246,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Pages: /risks (was /topics), /companies, /now (was /events), /method (was /methodology), with permanent redirects from the old addresses. Every old homepage section moved to one of them. No number changed.
 - Checked: contrast script on every main page (EN/ES), no sideways scroll at 390/768/1440, 83 tests, build OK.
 - Next: owner adds a byline name in site.config.json ("author") if wanted; run Lighthouse on the live site; push after pre-push review.
+
+## 2026-11-28 (night): design line saved + proposal
+- Owner loved the cream redesign and asked to keep this line: saved as the rule (docs/design.md status, docs/design-cream-brief.md, memory). Corners now 2px site-wide.
+- Studied Our World in Data, The Pudding, Pew, Stripe Press for ideas. Proposal for tomorrow: docs/proposal-2026-11-29.md (main idea: a dated "Findings" stream built from our own numbers, no AI, €0).
+- Not pushed: 05f40e1 and this entry (unattended run rule).
