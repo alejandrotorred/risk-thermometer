@@ -66,7 +66,7 @@ export default async function ShiftChart({ themes }: { themes: ThemeShift[] }) {
               </div>
 
               <div className="col-start-2 row-start-1 text-right md:col-start-3">
-                <div className="font-display text-2xl leading-none font-bold tabular-nums">
+                <div className="font-display text-2xl leading-none font-medium tabular-nums">
                   <span aria-hidden className="mr-1.5 text-base text-ink-soft">
                     {c.arrow}
                   </span>

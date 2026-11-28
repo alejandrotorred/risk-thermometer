@@ -247,7 +247,7 @@ export default function AffectsMe({
               {top.length > 0 && (
                 <div className="mt-2">
                   <p className="font-semibold">{t.headline}</p>
-                  <ol className="mt-1 flex flex-wrap gap-x-5 gap-y-1 font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-bold tracking-tight">
+                  <ol className="mt-1 flex flex-wrap gap-x-5 gap-y-1 font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-medium tracking-tight">
                     {top.slice(0, 3).map((r, i) => (
                       <li key={r.slug}>
                         <span className="text-ink-soft">{i + 1}.</span> {r.name}
@@ -301,7 +301,7 @@ export default function AffectsMe({
                       </blockquote>
                     )}
                     <Link
-                      href={localePath(lang, `/topics#${r.slug}`)}
+                      href={localePath(lang, `/risks#${r.slug}`)}
                       className="mt-3 inline-block text-sm font-medium underline underline-offset-4 hover:text-heat-4"
                     >
                       {t.readMore} →

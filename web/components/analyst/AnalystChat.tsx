@@ -165,7 +165,7 @@ export default function AnalystChat({ lang }: { lang: Locale }) {
           e.preventDefault();
           void ask(q);
         }}
-        className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl border border-line bg-panel/95 p-3 shadow-lg backdrop-blur sm:p-4"
+        className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl border border-line bg-raised p-3 sm:p-4"
       >
         <label htmlFor="analyst-q" className="sr-only">{t.label}</label>
         <div className="flex items-end gap-2">

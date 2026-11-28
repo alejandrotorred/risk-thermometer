@@ -71,7 +71,7 @@ function Card({ card, lang }: { card: GuessCard; lang: Locale }) {
             </div>
             <p className="mt-1 flex justify-between text-xs text-ink-soft">
               <span>{t.yours}: <b className="text-ink tabular-nums">{guess}</b></span>
-              <span>{t.real}: <b className="tabular-nums" style={{ color: `var(--heat-${card.step})` }}>{card.real}</b></span>
+              <span>{t.real}: <b className="tabular-nums" style={{ color: `var(--heat-${card.step}-text)` }}>{card.real}</b></span>
             </p>
             <p className="mt-2 text-sm">{t.result(guess, card.real)}</p>
           </div>

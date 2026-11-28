@@ -24,7 +24,7 @@ export default async function ContactPage() {
         <h1 className="font-condensed max-w-[14ch] text-balance text-[clamp(48px,9vw,112px)] leading-[0.88] tracking-[-0.03em]">
           {t.h1}
         </h1>
-        <p className="font-display max-w-[34ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-bold tracking-tight">
+        <p className="font-display max-w-[34ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-medium tracking-tight">
           {t.lead}
         </p>
       </header>

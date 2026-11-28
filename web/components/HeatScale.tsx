@@ -15,7 +15,7 @@ export default function HeatScale({ lang, className = "" }: { lang: Locale; clas
           <li key={l.step} className="flex flex-col gap-1.5">
             <span aria-hidden className="h-2 rounded-full" style={{ background: `var(--heat-${l.step})` }} />
             <span className="text-sm">
-              <b className="font-semibold" style={{ color: `var(--heat-${l.step})` }}>
+              <b className="font-semibold" style={{ color: `var(--heat-${l.step}-text)` }}>
                 {h.legend[l.step]}
               </b>
               <span className="block text-xs text-ink-soft">{h.range[l.step]}</span>

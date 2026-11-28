@@ -29,6 +29,20 @@ const nextConfig: NextConfig = {
       { source: "/ort/:path*", headers: noHttpCache },
     ];
   },
+  // Old addresses (before the 2026-11-28 redesign) keep working: permanent redirects.
+  async redirects() {
+    const moved = [
+      ["/topics", "/risks"],
+      ["/methodology", "/method"],
+      ["/events", "/now"],
+    ];
+    return moved.flatMap(([from, to]) => [
+      { source: from, destination: to, permanent: true },
+      { source: `${from}/:path*`, destination: `${to}/:path*`, permanent: true },
+      { source: `/es${from}`, destination: `/es${to}`, permanent: true },
+      { source: `/es${from}/:path*`, destination: `/es${to}/:path*`, permanent: true },
+    ]);
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

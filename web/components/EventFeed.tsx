@@ -28,7 +28,7 @@ const HEAT: Record<string, 2 | 3 | 4 | 5> = {
 };
 const chipStyle = (item: string) => {
   const n = HEAT[item] ?? 2;
-  return { color: `var(--heat-${n})`, background: `var(--heat-${n}-bg)`, borderColor: `var(--heat-${n}-border)` };
+  return { color: `var(--heat-${n}-text)`, background: `var(--heat-${n}-bg)`, borderColor: `var(--heat-${n}-border)` };
 };
 
 

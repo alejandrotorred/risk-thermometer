@@ -1,4 +1,4 @@
-// The Supply chain page: /topics/supply-chain (the folder path IS the web address).
+// The Supply chain page: /risks/supply-chain (the folder path IS the web address).
 // The first topic with its own deep page (design.md, section 8; MASTER_PLAN "Supply chain lens").
 // Step 1: takeaway, what it is, and who, with ALL 30 companies visible at once.
 // Step 2: "how the worry changed" (word counts, last year vs this year).
@@ -73,7 +73,7 @@ export default async function SupplyChainPage() {
   return (
     <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-12 px-4 pt-10 pb-20 sm:px-6">
       <header className="flex flex-col gap-5">
-        <Link href={localePath(lang, "/topics")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
+        <Link href={localePath(lang, "/risks")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
           <span aria-hidden>← </span>{t.back}
         </Link>
         <span
@@ -86,11 +86,11 @@ export default async function SupplyChainPage() {
           {t.h1}
         </h1>
         {/* The takeaway (design.md, section 6), built from the numbers, never typed by hand. */}
-        <p className="font-display max-w-[32ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-bold tracking-tight">
+        <p className="font-display max-w-[32ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-medium tracking-tight">
           {t.takeaway(
             mentions.length,
             total,
-            <span className="tabular-nums" style={{ color: `var(--heat-${heat.step})` }}>
+            <span className="tabular-nums" style={{ color: `var(--heat-${heat.step}-text)` }}>
               {added.length}
             </span>,
           )}

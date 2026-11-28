@@ -12,6 +12,19 @@ import { explainerFor } from "@/lib/topic-explainers";
 
 type Props = { card: Card; today: string; lang: Locale; topicName: (slug: string) => string };
 
+/** The card's headline alone, as one plain line (the homepage shows only this). */
+export function riskOfDayLine(card: Props["card"], lang: Locale, topicName: (slug: string) => string): string {
+  const t = DAILY_COPY[lang];
+  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
+  if (card.kind === "topic") return t.topic.headline(topicName(card.slug), card.added, card.total);
+  if (card.kind === "theme") {
+    const c = EMERGING_THEMES.find((x) => x.key === card.key)!.copy[lang];
+    return card.cosBefore !== card.cosAfter ? t.theme.cos(c.name, card.cosBefore, card.cosAfter) : t.theme.same(c.name, fmt(card.before), fmt(card.after));
+  }
+  const day = new Date(`${card.day}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[lang], { day: "numeric", month: "long", year: "numeric" });
+  return t.cyber.headline(card.events.length, day);
+}
+
 export default function RiskOfDay({ card, today, lang, topicName }: Props) {
   const t = DAILY_COPY[lang];
   const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
@@ -27,7 +40,7 @@ export default function RiskOfDay({ card, today, lang, topicName }: Props) {
     const ex = explainerFor(lang, card.slug);
     headline = t.topic.headline(name, card.added, card.total);
     [what, why] = [ex?.what, ex?.why];
-    href = localePath(lang, `/topics#${card.slug}`);
+    href = localePath(lang, `/risks#${card.slug}`);
     more = t.topic.more;
     art = card.slug;
     bars = [
@@ -57,7 +70,7 @@ export default function RiskOfDay({ card, today, lang, topicName }: Props) {
   }
 
   return (
-    <section aria-labelledby="risk-of-day" className="mb-12 rounded-2xl border border-line bg-paper p-5 sm:p-7">
+    <section aria-labelledby="risk-of-day" className="mb-12 border-t border-ink pt-6">
       <p className="text-sm font-semibold text-ink-soft">
         {t.label} · <time dateTime={today}>{date(today)}</time>
       </p>

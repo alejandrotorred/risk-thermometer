@@ -128,11 +128,11 @@ export default function CompanyGrid({
             type="button"
             aria-pressed={x.slug === selected}
             onClick={() => pick(x.slug)}
-            className="rounded-full border border-line px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:border-ink-soft hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+            className="min-h-11 rounded-[2px] border border-line px-4 py-2 text-[15px] font-medium text-ink-soft transition-colors hover:border-ink-soft hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
           >
             {x.name}
             {x.slug === FEATURED && (
-              <span className="ml-1 text-heat-3" aria-label={t.featured}>
+              <span className="ml-1" aria-label={t.featured}>
                 ★
               </span>
             )}
@@ -194,7 +194,7 @@ export default function CompanyGrid({
           <motion.div
             key={scan}
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-linear-to-r from-transparent via-ink/5 to-ink/40"
+            className="pointer-events-none absolute inset-y-0 left-0 w-px bg-ink/40"
             initial={{ x: "-130%", opacity: 1 }}
             animate={{ x: width + 40, opacity: [1, 1, 0] }}
             transition={{ duration: SCAN_SECONDS, ease: [0.45, 0, 0.2, 1], opacity: { times: [0, 0.9, 1], duration: SCAN_SECONDS } }}
@@ -213,7 +213,7 @@ export default function CompanyGrid({
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.25 }}
-              className="font-display text-[clamp(24px,3.4vw,38px)] leading-[1.1] font-bold tracking-tight"
+              className="font-display text-[clamp(24px,3.4vw,38px)] leading-[1.1] font-medium tracking-tight"
             >
               {isAll
                 ? t.average(average, topics.length, notRead.map((c) => c.name))

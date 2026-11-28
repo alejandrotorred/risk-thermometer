@@ -14,7 +14,7 @@ export function DepChip({ dep, lang }: { dep: Dependency; lang: Locale }) {
     dep === "sole"
       ? { background: "var(--heat-5)", color: "white" }
       : dep === "key"
-        ? { background: "var(--heat-3-bg)", color: "var(--heat-3)" }
+        ? { background: "var(--heat-3-bg)", color: "var(--heat-3-text)" }
         : undefined;
   return (
     <span title={t.depHelp[dep]} className="w-fit shrink-0 rounded-full border border-line px-2 py-0.5 text-xs font-semibold whitespace-nowrap" style={style}>
@@ -87,7 +87,7 @@ export default function SupplyMap({
             {picked ? (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-xl leading-tight font-bold">{displayName(picked.entity, picked.kind, lang)}</h3>
+                  <h3 className="font-display text-xl leading-tight font-medium">{displayName(picked.entity, picked.kind, lang)}</h3>
                   <DepChip dep={picked.dependency} lang={lang} />
                 </div>
                 <p className="text-[15px]">{picked.role[lang]}</p>
@@ -98,7 +98,7 @@ export default function SupplyMap({
                 <p className="text-xs text-ink-soft">{t.depHelp[picked.dependency]}</p>
                 <div className="flex flex-wrap gap-3 text-sm">
                   {picked.kind !== "customer" && (others[picked.entity.toLowerCase()] ?? 0) > 0 && (
-                    <Link href={localePath(lang, "/topics/supply-chain#network")} className="underline underline-offset-4 hover:text-ink-soft">
+                    <Link href={localePath(lang, "/risks/supply-chain#network")} className="underline underline-offset-4 hover:text-ink-soft">
                       {t.alsoNamed(others[picked.entity.toLowerCase()])}
                     </Link>
                   )}

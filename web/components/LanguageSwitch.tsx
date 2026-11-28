@@ -1,6 +1,6 @@
 "use client";
-// [CODE] The language switch in the header: "EN | ES". It keeps you on the SAME page
-// (/topics <-> /es/topics), so switching never sends you back to the home page.
+// [CODE] The language switch in the header: "EN / ES" as text. It keeps you on the SAME page
+// (/risks <-> /es/risks), so switching never sends you back to the home page.
 // "use client" because it needs the current address (usePathname), which the browser knows.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,32 +11,42 @@ const OPTIONS: { lang: Locale; short: string; name: string }[] = [
   { lang: "es", short: "ES", name: "Español" },
 ];
 
-export default function LanguageSwitch({ label, current }: { label: string; current: Locale }) {
+export default function LanguageSwitch({
+  label,
+  current,
+}: {
+  label: string;
+  current: Locale;
+}) {
   const page = stripLocale(usePathname() ?? "/");
 
   return (
     <div
       role="group"
       aria-label={label}
-      className="flex rounded-full border border-line p-0.5 text-xs font-semibold tracking-wide"
+      className="flex items-center font-mono text-[13px]"
     >
-      {OPTIONS.map((o) => {
+      {OPTIONS.map((o, i) => {
         const on = o.lang === current;
         return (
-          <Link
-            key={o.lang}
-            href={localePath(o.lang, page)}
-            hrefLang={o.lang === "es" ? "es-419" : "en"}
-            lang={o.lang === "es" ? "es-419" : "en"}
-            aria-current={on ? "true" : undefined}
-            aria-label={o.name}
-            title={o.name}
-            className={`rounded-full px-2.5 py-1 transition-colors ${
-              on ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            {o.short}
-          </Link>
+          <span key={o.lang} className="flex items-center">
+            {i > 0 && (
+              <span aria-hidden className="text-ink-3">
+                /
+              </span>
+            )}
+            <Link
+              href={localePath(o.lang, page)}
+              hrefLang={o.lang === "es" ? "es-419" : "en"}
+              lang={o.lang === "es" ? "es-419" : "en"}
+              aria-current={on ? "true" : undefined}
+              aria-label={o.name}
+              title={o.name}
+              className={`flex min-h-11 items-center px-1.5 ${on ? "font-medium text-ink" : "text-ink-2 hover:text-ink hover:underline"}`}
+            >
+              {o.short}
+            </Link>
+          </span>
         );
       })}
     </div>

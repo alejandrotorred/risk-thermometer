@@ -154,7 +154,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
             return (
               <li key={th.key} className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-4">
                 <span className="text-sm text-ink-soft">{t.themeNames[th.key]}</span>
-                <span className="font-condensed text-4xl leading-none tabular-nums" style={{ color: `var(--heat-${valueStep(s.value)})` }}>
+                <span className="font-condensed text-4xl leading-none tabular-nums" style={{ color: `var(--heat-${valueStep(s.value)}-text)` }}>
                   {fmtPct(s.value)}
                 </span>
                 <span className="text-xs text-ink-soft">{t.ofValue}</span>
@@ -305,7 +305,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
               className="h-full border-r border-paper last:border-0"
               style={{
                 width: `${s.weight * 100}%`,
-                background: s.sector ? `var(--heat-${(i % 5) + 1})` : "repeating-linear-gradient(45deg, var(--off) 0 6px, var(--line) 6px 12px)",
+                background: s.sector ? `var(--heat-${(i % 5) + 1})` : "var(--band)",
                 opacity: s.sector ? 0.85 : 1,
               }}
             />
@@ -457,7 +457,7 @@ export default function PortfolioAnalysis({ lang, p, a, universe, now, fmtPct, s
             </li>
           ))}
         </ul>
-        <Link href={localePath(lang, "/methodology")} className="text-sm text-ink underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
+        <Link href={localePath(lang, "/method")} className="text-sm text-ink underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
       </Section>
     </div>
   );
@@ -469,7 +469,7 @@ function Stat({ label, big, sub, small, warn }: { label: string; big: string; su
   return (
     <div className={`flex flex-col gap-1.5 rounded-lg border bg-panel p-4 ${warn ? "border-heat-4/60" : "border-line"}`}>
       <span className="text-sm text-ink-soft">{label}</span>
-      <span className={`${small ? "text-xl font-semibold leading-tight" : "font-condensed text-4xl leading-none"} tabular-nums`}>{big}</span>
+      <span className={`${small ? "text-xl font-medium leading-tight" : "font-condensed text-4xl leading-none"} tabular-nums`}>{big}</span>
       <span className={`text-xs ${warn ? "text-heat-4" : "text-ink-soft"}`}>{sub}</span>
     </div>
   );

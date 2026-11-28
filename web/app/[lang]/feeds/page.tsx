@@ -31,7 +31,7 @@ export default async function FeedsPage() {
         <h1 className="font-condensed max-w-[16ch] text-balance text-[clamp(44px,8vw,96px)] leading-[0.9] tracking-[-0.03em]">
           {t.h1}
         </h1>
-        <p className="font-display max-w-[36ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-bold tracking-tight">{t.lead}</p>
+        <p className="font-display max-w-[36ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-medium tracking-tight">{t.lead}</p>
       </header>
 
       <PageSection id="how" title={t.how}>

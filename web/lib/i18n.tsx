@@ -1,8 +1,8 @@
 // [CODE] Every piece of website text, in English and in Latin American Spanish.
 //
 // How it works (Next.js guide "Internationalization"):
-//  - English lives at the normal addresses (/topics), Spanish under /es (/es/topics).
-//    proxy.ts sends "/topics" to the app/[lang] folder with lang = "en".
+//  - English lives at the normal addresses (/risks), Spanish under /es (/es/risks).
+//    proxy.ts sends "/risks" to the app/[lang] folder with lang = "en".
 //  - Server Components get the language with getLang() (lib/i18n-server.ts) and pass
 //    it to Client Components as a `lang` prop. Both then call dict(lang).
 //  - `es` must have exactly the same shape as `en` (TypeScript checks it), so a
@@ -34,7 +34,7 @@ export const HTML_LANG: Record<Locale, string> = { en: "en", es: "es-419" };
 /** For numbers: 1,234 in both (es-419 also uses a comma for thousands). */
 export const NUMBER_LOCALE: Record<Locale, string> = { en: "en", es: "es-419" };
 
-/** An internal address in a language: "/topics" -> "/es/topics", "/#how" -> "/es#how". */
+/** An internal address in a language: "/risks" -> "/es/risks", "/#how" -> "/es#how". */
 export function localePath(lang: Locale, path: string): string {
   if (lang === "en") return path;
   if (path === "/") return "/es";
@@ -42,7 +42,7 @@ export function localePath(lang: Locale, path: string): string {
   return `/es${path}`;
 }
 
-/** The same page without any language prefix: "/es/topics" -> "/topics". */
+/** The same page without any language prefix: "/es/risks" -> "/risks". */
 export function stripLocale(pathname: string): string {
   const rest = pathname.replace(/^\/(en|es)(?=\/|$)/, "");
   return rest === "" ? "/" : rest;
@@ -199,13 +199,13 @@ const en = {
       },
     ],
     deeper: [
-      ["/topics", "Risks", "Every risk, from hottest to coldest, with what companies wrote."],
+      ["/risks", "Risks", "Every risk, from hottest to coldest, with what companies wrote."],
       ["/emerging", "Emerging", "New dangers that almost no company mentioned last year."],
       ["/sectors", "Sectors", "Which industries worry about which risks."],
       ["/trends", "Trends", "How each risk changes from one annual report to the next."],
       ["/countries", "Countries", "Which countries companies name in their risks."],
       ["/reports", "Monthly report", "What changed this month, on one page."],
-      ["/methodology", "How it works", "How every number is made, and its limits."],
+      ["/method", "How it works", "How every number is made, and its limits."],
     ] as [string, string, string][],
   },
   topics: {
@@ -1376,13 +1376,13 @@ const es: Dict = {
       },
     ],
     deeper: [
-      ["/topics", "Riesgos", "Todos los riesgos, del más caliente al más frío, con lo que escribieron las empresas."],
+      ["/risks", "Riesgos", "Todos los riesgos, del más caliente al más frío, con lo que escribieron las empresas."],
       ["/emerging", "Emergentes", "Peligros nuevos que casi ninguna empresa mencionaba el año pasado."],
       ["/sectors", "Sectores", "Qué industrias se preocupan por qué riesgos."],
       ["/trends", "Tendencias", "Cómo cambia cada riesgo de un informe anual al siguiente."],
       ["/countries", "Países", "Qué países nombran las empresas en sus riesgos."],
       ["/reports", "Informe mensual", "Qué cambió este mes, en una página."],
-      ["/methodology", "Cómo funciona", "Cómo se hace cada número, y sus límites."],
+      ["/method", "Cómo funciona", "Cómo se hace cada número, y sus límites."],
     ],
   },
   topics: {

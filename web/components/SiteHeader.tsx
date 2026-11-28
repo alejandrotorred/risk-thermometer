@@ -1,107 +1,43 @@
-// [CODE] The bar at the top of every page: the name (from site.config.json), the main
-// links, the alerts bell and the language switch (English / Español).
-import { BotMessageSquare, BriefcaseBusiness, Search } from "lucide-react";
+// [CODE] The bar at the top of every page (redesign brief 2026-11-28, section 5.1): the wordmark
+// in the serif, four links (Risks, Companies, Right now, How it works), a search button and
+// EN / ES. Nothing else: every other page is listed in the footer index (SiteFooter.tsx).
+// On a phone the four links wrap onto a second line, so there is no hidden menu.
+import { Search } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
-import AlertBell from "@/components/alerts/AlertBell";
-import { AFFECTS_COPY } from "@/lib/affects-copy";
-import { getAlerts } from "@/lib/data";
 import site from "@/site.config.json";
-import { Logo } from "@/components/Logo";
 import LanguageSwitch from "@/components/LanguageSwitch";
-import MobileMenu from "@/components/MobileMenu";
+import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
-import type { Locale } from "@/lib/i18n";
-
-/** The bell gets a light copy of the alerts: only what the unread count needs (no quotes). */
-async function HeaderBell({ lang }: { lang: Locale }) {
-  const alerts = (await getAlerts()).map((a) => ({
-    ...a,
-    facts: { companies: a.facts.companies, sectors: a.facts.sectors },
-  }));
-  return <AlertBell lang={lang} alerts={alerts} />;
-}
-
-const SHOW_FROM = ["hidden sm:inline", "hidden sm:inline", "hidden md:inline", "hidden lg:inline", "hidden lg:inline", "hidden 2xl:inline", "hidden xl:inline", "hidden 2xl:inline", "hidden 2xl:inline"];
 
 export default async function SiteHeader() {
   const lang = await getLang();
   const t = dict(lang).nav;
   const links = [
-    { href: "/topics", label: t.risks },
-    { href: "/emerging", label: t.emerging },
-    { href: "/compare", label: t.compare },
-    { href: "/trends", label: t.trends },
-    { href: "/sectors", label: t.sectors },
-    { href: "/countries", label: t.countries },
+    { href: "/risks", label: t.risks },
     { href: "/companies", label: t.companies },
-    { href: "/methodology", label: t.how },
-    { href: "/about", label: t.about },
+    { href: "/now", label: HOME_COPY[lang].now },
+    { href: "/method", label: t.how },
   ];
 
   return (
-    <header className="relative border-b border-line">
-      <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href={localePath(lang, "/")} className="flex shrink-0 items-center gap-2.5 font-semibold whitespace-nowrap">
-          <Logo size={30} />
+    <header className="border-b border-rule">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-10 gap-y-1 px-4 py-3 sm:px-6">
+        <Link href={localePath(lang, "/")} className="font-display order-1 flex min-h-11 items-center text-[22px] font-medium tracking-[-0.01em] whitespace-nowrap">
           {site.name}
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 2xl:gap-5">
-          <nav aria-label={t.main} className="flex gap-4 text-[15px] whitespace-nowrap text-ink-soft lg:gap-5">
-            {links.map((l, i) => (
-              <Link
-                key={l.href}
-                href={localePath(lang, l.href)}
-                // More links appear as the screen grows, so nothing wraps or overflows (also in Spanish):
-                // phone = only the menu; sm = + Risks, Emerging; md = + Compare; lg = + Trends, Sectors; xl = + Companies; 2xl = + Countries, How it works, About.
-                // Checked in English and Spanish at 375, 640, 768, 1024, 1280 and 1536 px (2026-11-20).
-                className={`hover:text-ink ${SHOW_FROM[i] ?? ""}`}
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          {/* Search, AI analyst and My portfolio: icons next to the bell (from sm up; on phones they are in the menu). */}
-          <Link
-            href={localePath(lang, "/search")}
-            aria-label={t.search}
-            title={t.search}
-            className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink sm:grid"
-          >
-            <Search className="size-4" aria-hidden />
+        <nav aria-label={t.main} className="order-3 -mx-1.5 flex w-[calc(100%+12px)] justify-between text-[14px] sm:justify-start sm:gap-x-4 sm:text-[15px] lg:order-2 lg:mx-0 lg:w-auto lg:flex-1">
+          {links.map((l) => (
+            <Link key={l.href} href={localePath(lang, l.href)} className="flex min-h-11 items-center px-1.5 whitespace-nowrap hover:underline hover:underline-offset-4 sm:px-2">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="order-2 ml-auto flex items-center gap-2 lg:order-3 lg:ml-0">
+          <Link href={localePath(lang, "/search")} aria-label={t.search} title={t.search} className="grid size-11 place-items-center hover:bg-band">
+            <Search className="size-5" strokeWidth={1.75} aria-hidden />
           </Link>
-          <Link
-            href={localePath(lang, "/analyst")}
-            aria-label={t.analyst}
-            title={t.analyst}
-            // Only from 2xl: below that the bar has no room left, and the menu lists it.
-            className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink 2xl:grid"
-          >
-            <BotMessageSquare className="size-4" aria-hidden />
-          </Link>
-          <Link
-            href={localePath(lang, "/portfolio")}
-            aria-label={t.portfolio}
-            title={t.portfolio}
-            className="hidden size-9 place-items-center rounded-full border border-line text-ink-soft hover:border-ink/50 hover:text-ink sm:grid"
-          >
-            <BriefcaseBusiness className="size-4" aria-hidden />
-          </Link>
-          <Suspense fallback={<AlertBell lang={lang} alerts={[]} />}>
-            <HeaderBell lang={lang} />
-          </Suspense>
           <LanguageSwitch label={t.language} current={lang} />
-          {/* Below 2xl some links are hidden in the bar: the menu lists every page (also Alerts, My portfolio, Search). */}
-          <MobileMenu
-            label={t.menu}
-            close={t.closeMenu}
-            links={[...links, { href: "/affects-me", label: AFFECTS_COPY[lang].title }, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }, { href: "/reports", label: t.reports }].map((l) => ({
-              href: localePath(lang, l.href),
-              path: l.href.includes("#") ? "" : l.href, // a link with "#" is a part of Home, never "this page"
-              label: l.label,
-            }))}
-          />
         </div>
       </div>
     </header>

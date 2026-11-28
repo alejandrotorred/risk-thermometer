@@ -29,7 +29,7 @@ export default async function CountriesPage() {
         <h1 className="font-condensed max-w-[14ch] text-[clamp(52px,10vw,120px)] leading-[0.86] tracking-[-0.03em]">{t.h1}</h1>
         <p className="max-w-[62ch] text-lg text-ink-soft">{t.intro}</p>
         {first && second && (
-          <p className="font-display max-w-[40ch] text-[clamp(20px,2.4vw,26px)] leading-[1.25] font-bold tracking-tight">
+          <p className="font-display max-w-[40ch] text-[clamp(20px,2.4vw,26px)] leading-[1.25] font-medium tracking-tight">
             {t.takeaway(name(first.key), first.companies.length, data.total, name(second.key), second.companies.length)}
           </p>
         )}
@@ -57,7 +57,7 @@ export default async function CountriesPage() {
               </li>
             ))}
           </ol>
-          <Link href={localePath(lang, "/topics/supply-chain")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.supplyMore}</Link>
+          <Link href={localePath(lang, "/risks/supply-chain")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.supplyMore}</Link>
         </section>
       )}
 
@@ -68,7 +68,7 @@ export default async function CountriesPage() {
             <li key={l} className="flex gap-3"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-soft" /><span>{l}</span></li>
           ))}
         </ul>
-        <Link href={localePath(lang, "/methodology")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
+        <Link href={localePath(lang, "/method")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
       </section>
     </main>
   );

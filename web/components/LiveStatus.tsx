@@ -11,7 +11,7 @@ import { ago, freshness, secOpen, type Freshness, type JobKey, type JobStatus } 
 import { LIVE_COPY } from "@/lib/live-copy";
 import { localePath, type Locale } from "@/lib/i18n";
 
-const DOT: Record<Freshness, string> = { ok: "var(--heat-1)", late: "#b45309", closed: "var(--line)" };
+const DOT: Record<Freshness, string> = { ok: "var(--ink-3)", late: "var(--ink)", closed: "var(--line)" };
 const ORDER: JobKey[] = ["8k-live", "8k-daily", "10k-nightly"];
 
 
@@ -73,7 +73,7 @@ export default function LiveStatus({
                 <time dateTime={j.lastOk} suppressHydrationWarning>
                   {t.checked(t.ago(a.n, a.unit))}
                 </time>
-                {f === "late" && <span className="ml-1 font-medium text-[#b45309]">· {t.state.late}</span>}
+                {f === "late" && <span className="ml-1 font-medium text-ink underline decoration-ink underline-offset-2">· {t.state.late}</span>}
               </span>
             </li>
           );
@@ -82,7 +82,7 @@ export default function LiveStatus({
       {live && freshness(live, now) !== "late" && (
         <p className="mt-1.5 text-xs" suppressHydrationWarning>
           {secOpen(now) ? t.open : t.state.closed}{" "}
-          <Link href={localePath(lang, "/methodology")} className="underline decoration-line underline-offset-4 hover:decoration-ink">
+          <Link href={localePath(lang, "/method")} className="underline decoration-line underline-offset-4 hover:decoration-ink">
             {t.how}
           </Link>
         </p>

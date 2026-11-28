@@ -1,5 +1,5 @@
 // A risk page: /topics/cybersecurity, /topics/tax, ... (one per topic).
-// /topics/supply-chain has its own deeper page (a fixed folder wins over [slug]).
+// /risks/supply-chain has its own deeper page (a fixed folder wins over [slug]).
 // Starts with "Risk in 30 seconds" (components/TopicSnapshot.tsx): the plain summary,
 // then every company's line on this risk, side by side.
 import type { Metadata } from "next";
@@ -18,7 +18,7 @@ export async function generateStaticParams() {
   return grid.topics.filter((t) => t.slug !== "supply-chain").map((t) => ({ slug: t.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/topics/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/risks/[slug]">): Promise<Metadata> {
   const [{ slug }, grid, lang] = await Promise.all([params, getTopicGrid(), getLang()]);
   const topic = grid.topics.find((t) => t.slug === slug);
   if (!topic) notFound();
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/topics/[sl
 }
 
 // The frame shows at once; the part that depends on the address streams in (like company pages).
-export default async function TopicPage({ params }: PageProps<"/[lang]/topics/[slug]">) {
+export default async function TopicPage({ params }: PageProps<"/[lang]/risks/[slug]">) {
   const lang = await getLang();
   return (
     <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-10 px-4 pt-10 pb-20 sm:px-6">
@@ -57,7 +57,7 @@ async function Topic({ slug }: { slug: string }) {
   return (
     <>
       <header className="flex flex-col gap-5">
-        <Link href={localePath(lang, "/topics")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
+        <Link href={localePath(lang, "/risks")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
           <span aria-hidden>← </span>
           {d.meta.risks}
         </Link>

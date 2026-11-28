@@ -1239,3 +1239,10 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Shipped: visitors said the homepage was too long (above all on a phone) and did not say what the site does. Home is now 6 short blocks: a plain question + one sentence, how it works in 3 steps, start here, two headline numbers, the 4 newest events, links. On a phone: ~20,600 px → ~4,600 px tall, ~2,000 → ~435 words.
 - The long parts moved to new pages: /companies (company list + compare) and /events (live 8-K feed, risk of the day, just filed). Old /#companies and /#events links now point there.
 - Next: decide whether to delete or re-use the components Home no longer shows (scroll film, inside-one-report, guess cards, company grid, page previews).
+
+## 2026-11-28 (later): Cream redesign (owner's brief, Direction A v2)
+- Shipped: new look across the whole site: cream paper, ink text, thin rules instead of boxes, one-hue heat colours used only on data, Newsreader + IBM Plex Sans + Plex Mono. No shadows, gradients, purple or yellow. Heat text always uses a shade that passes 4.5:1.
+- Homepage = exactly the brief's parts: hero with Nvidia's paragraph wall, four numbers, top 4 hottest risks, find a company | just filed, footer index. Header: wordmark, 4 links, search, EN/ES (bell, badge, chapter rail and hidden menu removed).
+- Pages: /risks (was /topics), /companies, /now (was /events), /method (was /methodology), with permanent redirects from the old addresses. Every old homepage section moved to one of them. No number changed.
+- Checked: contrast script on every main page (EN/ES), no sideways scroll at 390/768/1440, 83 tests, build OK.
+- Next: owner adds a byline name in site.config.json ("author") if wanted; run Lighthouse on the live site; push after pre-push review.

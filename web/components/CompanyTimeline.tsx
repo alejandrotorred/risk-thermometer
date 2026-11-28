@@ -211,7 +211,7 @@ export default function CompanyTimeline({
                         key={i}
                         className={`rounded-full border px-2 py-0.5 text-sm ${
                           lanesOf({ form: "8-K", items: [i] })[0] === "risk"
-                            ? "border-[var(--heat-5-border)] bg-[var(--heat-5-bg)] text-[var(--heat-5)]"
+                            ? "border-[var(--heat-5-border)] bg-[var(--heat-5-bg)] text-[var(--heat-5-text)]"
                             : "border-line"
                         }`}
                       >

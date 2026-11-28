@@ -34,7 +34,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
             {report.status === "draft" ? t.draft : t.final}
           </span>
         </p>
-        <h2 className="font-display max-w-[24ch] text-[clamp(28px,4.5vw,48px)] leading-[1.05] font-bold tracking-tight">
+        <h2 className="font-display max-w-[24ch] text-[clamp(28px,4.5vw,48px)] leading-[1.05] font-medium tracking-tight">
           {summary.headline}
         </h2>
         <ul className="flex max-w-[66ch] flex-col gap-3 text-lg">
@@ -166,7 +166,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
               <li key={x.topic} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 sm:grid-cols-[16rem_1fr_auto]">
                 <span className="truncate">{tn(x.topic)}</span>
                 <span className="h-3 overflow-hidden rounded-full bg-line" aria-hidden>
-                  <span className="block h-full bg-linear-to-r from-heat-2 to-heat-4" style={{ width: `${(100 * x.added) / maxTopic}%` }} />
+                  <span className="block h-full bg-heat-3" style={{ width: `${(100 * x.added) / maxTopic}%` }} />
                 </span>
                 <span className="font-mono tabular-nums">{x.added}</span>
               </li>

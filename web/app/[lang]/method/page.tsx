@@ -5,8 +5,10 @@
 // eval/results/batch_test.json (decision 004).
 import type { Metadata } from "next";
 import Link from "next/link";
+import HeatScale from "@/components/HeatScale";
 import PageSection from "@/components/PageSection";
-import { getAuditStats, getPipelineStats, getTopicNames } from "@/lib/data";
+import ProgressNote from "@/components/ProgressNote";
+import { getAuditStats, getPipelineStats, getTopicGrid, getTopicNames } from "@/lib/data";
 import { AUDIT_COPY, type AuditKind, type Verdict } from "@/lib/audit-copy";
 import { NUMBER_LOCALE, dict, localePath, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -17,9 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // One colour per kind of step: the same three labels as in the project docs.
 const TAG_STYLE = {
-  ext: "border-[var(--heat-2-border)] bg-[var(--heat-2-bg)] text-heat-2",
-  code: "border-line bg-panel text-ink-soft",
-  ai: "border-[var(--heat-4-border)] bg-[var(--heat-4-bg)] text-heat-4",
+  // Ink shades only: colour on this site means heat (redesign brief 2026-11-28).
+  ext: "border-rule text-ink-2",
+  code: "border-rule text-ink-2",
+  ai: "border-ink text-ink",
 } as const;
 
 // From cold to hot: the more a paragraph changed, the hotter its colour.
@@ -44,10 +47,11 @@ export default async function MethodologyPage() {
   const lang = await getLang();
   const t = dict(lang).method;
   const a = AUDIT_COPY[lang];
-  const [stats, names, audit] = await Promise.all([
+  const [stats, names, audit, grid] = await Promise.all([
     getPipelineStats(),
     getTopicNames(),
     getAuditStats(),
+    getTopicGrid(), // the AI reading progress (ProgressNote)
   ]);
 
   const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
@@ -60,12 +64,12 @@ export default async function MethodologyPage() {
     .toSorted((a, b) => a.localeCompare(b, lang));
 
   return (
-    <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-16 px-4 pt-14 pb-24 sm:px-6 md:pt-20">
+    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-16 px-4 pt-16 pb-24 sm:px-6 md:pt-20">
       <header className="flex flex-col gap-6">
-        <h1 className="font-condensed max-w-[14ch] text-balance text-[clamp(48px,9vw,112px)] leading-[0.88] tracking-[-0.03em]">
+        <h1 className="font-condensed max-w-[14ch] text-balance text-[clamp(44px,7vw,84px)] leading-[1.02]">
           {t.h1}
         </h1>
-        <p className="font-display max-w-[40ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-bold tracking-tight">
+        <p className="font-display max-w-[40ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-medium tracking-tight">
           {t.lead}
         </p>
       </header>
@@ -83,11 +87,11 @@ export default async function MethodologyPage() {
           {t.steps.map((step, i) => (
             <li
               key={step.title}
-              className="flex gap-4 rounded-lg border border-line bg-panel p-5"
+              className="flex gap-4 border-t border-rule pt-5"
             >
               <span
                 aria-hidden
-                className="w-7 shrink-0 font-display text-[28px] leading-none font-extrabold text-line"
+                className="w-7 shrink-0 font-display text-[28px] leading-none font-medium text-line"
               >
                 {i + 1}
               </span>
@@ -114,6 +118,14 @@ export default async function MethodologyPage() {
             </li>
           ))}
         </ol>
+      </PageSection>
+
+      {/* The heat scale and how far the AI has read (they were on the homepage until 2026-11-28). */}
+      <PageSection id="heat" title={dict(lang).heat.scale}>
+        <div className="flex flex-col gap-6">
+          <HeatScale lang={lang} />
+          <ProgressNote labelled={grid.labelled} total={grid.total} />
+        </div>
       </PageSection>
 
       <PageSection id="numbers" title={t.numbersTitle}>
@@ -189,7 +201,7 @@ export default async function MethodologyPage() {
                 key={c.label}
                 className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-5"
               >
-                <span className="font-display text-[44px] leading-none font-extrabold tracking-tight text-ink tabular-nums">
+                <span className="font-display text-[44px] leading-none font-medium tracking-tight text-ink tabular-nums">
                   {c.value}
                 </span>
                 <b className="font-semibold text-ink">{c.label}</b>
@@ -199,7 +211,7 @@ export default async function MethodologyPage() {
           </ul>
           <p className="text-sm text-ink-soft">{t.cardsNote}</p>
           {/* Cross-model check: eval/results/gold_score_claude.json (eval/gold_score.py). */}
-          <h3 className="mt-4 font-display text-xl font-bold text-ink">
+          <h3 className="mt-4 font-display text-xl font-medium text-ink">
             {t.secondTitle}
           </h3>
           <p className="max-w-[62ch] text-ink-soft">{t.secondLead}</p>
@@ -209,7 +221,7 @@ export default async function MethodologyPage() {
                 key={c.label}
                 className="flex flex-col gap-2 rounded-lg border border-line bg-panel p-5"
               >
-                <span className="font-display text-[44px] leading-none font-extrabold tracking-tight text-ink tabular-nums">
+                <span className="font-display text-[44px] leading-none font-medium tracking-tight text-ink tabular-nums">
                   {c.value}
                 </span>
                 <b className="font-semibold text-ink">{c.label}</b>
@@ -309,7 +321,7 @@ export default async function MethodologyPage() {
             <li key={title} className="flex gap-3">
               <span
                 aria-hidden
-                className="mt-0.5 font-display text-lg leading-none font-extrabold text-heat-4"
+                className="mt-0.5 font-display text-lg leading-none font-medium text-heat-4"
               >
                 !
               </span>

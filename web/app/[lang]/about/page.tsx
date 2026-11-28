@@ -29,7 +29,7 @@ function FilingImage({ src, w, h, caption }: { src: string; w: number; h: number
 }
 
 // Where each "What you can do here" card leads, in the same order as `about.do`.
-const DO_LINKS = ["/topics", "/companies", "/events"];
+const DO_LINKS = ["/risks", "/companies", "/now"];
 
 export default async function AboutPage() {
   const lang = await getLang();
@@ -41,7 +41,7 @@ export default async function AboutPage() {
         <h1 className="font-condensed max-w-[14ch] text-balance text-[clamp(48px,9vw,112px)] leading-[0.88] tracking-[-0.03em]">
           {t.h1}
         </h1>
-        <p className="font-display max-w-[34ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-bold tracking-tight">
+        <p className="font-display max-w-[34ch] text-[clamp(20px,2.6vw,28px)] leading-[1.2] font-medium tracking-tight">
           {t.lead(site.name)}
         </p>
       </header>
@@ -93,7 +93,7 @@ export default async function AboutPage() {
           <ul className="flex flex-col gap-4">
             {t.not.map(([title, text]) => (
               <li key={title} className="flex gap-3">
-                <span aria-hidden className="mt-0.5 font-display text-lg leading-none font-extrabold text-ink">
+                <span aria-hidden className="mt-0.5 font-display text-lg leading-none font-medium text-ink">
                   ✕
                 </span>
                 <p className="text-ink-soft">
@@ -109,7 +109,7 @@ export default async function AboutPage() {
         <ol className="flex max-w-[62ch] flex-col gap-4">
           {t.how.map(([title, text], i) => (
             <li key={title} className="flex gap-4 text-ink-soft">
-              <span aria-hidden className="w-6 shrink-0 font-display text-[28px] leading-none font-extrabold text-line">
+              <span aria-hidden className="w-6 shrink-0 font-display text-[28px] leading-none font-medium text-line">
                 {i + 1}
               </span>
               <p>
@@ -120,7 +120,7 @@ export default async function AboutPage() {
         </ol>
         <p className="mt-6 max-w-[62ch] border-l-2 border-line pl-3 text-sm text-ink-soft">
           {t.methodNote}{" "}
-          <Link href={localePath(lang, "/methodology")} className="text-ink underline underline-offset-4">
+          <Link href={localePath(lang, "/method")} className="text-ink underline underline-offset-4">
             {t.methodLink}
           </Link>
         </p>

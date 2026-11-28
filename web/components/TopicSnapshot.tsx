@@ -64,7 +64,7 @@ function CompanyCard({ c, lang }: { c: TopicCompanyLine; lang: Locale }) {
         <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
           {t.paras(c.paragraphs)}
           {c.added > 0 && (
-            <span className="rounded-full bg-[var(--heat-4-bg)] px-1.5 py-0.5 font-semibold text-[var(--heat-4)]">
+            <span className="rounded-full bg-[var(--heat-4-bg)] px-1.5 py-0.5 font-semibold text-[var(--heat-4-text)]">
               {t.newTag(c.added)}
             </span>
           )}
@@ -118,16 +118,16 @@ export default function TopicSnapshot({
 
       <article
         className="flex flex-col gap-6 rounded-2xl border border-line bg-panel p-5 sm:p-7"
-        style={{ boxShadow: `inset 5px 0 0 var(--heat-${step})` }}
+        style={{ borderLeft: `3px solid var(--heat-${step})` }}
       >
         <div className="flex items-center gap-4">
           <RiskArt slug={slug} className="size-16 shrink-0" />
           <Thermometer step={step} />
           <div className="flex flex-col gap-1">
-            <p className="font-display text-2xl leading-tight font-bold">{name}</p>
+            <p className="font-display text-2xl leading-tight font-medium">{name}</p>
             <span
               className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold first-letter:uppercase"
-              style={{ background: `var(--heat-${step}-bg)`, color: `var(--heat-${step})` }}
+              style={{ background: `var(--heat-${step}-bg)`, color: `var(--heat-${step}-text)` }}
             >
               {heatWord}
             </span>
@@ -135,7 +135,7 @@ export default function TopicSnapshot({
         </div>
 
         {data.summary && (
-          <p className="font-display max-w-[52ch] text-[clamp(19px,2.2vw,23px)] leading-snug font-semibold">
+          <p className="font-display max-w-[52ch] text-[clamp(19px,2.2vw,23px)] leading-snug font-medium">
             <span className="mr-2 align-middle text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.short}</span>
             {data.summary[lang]}
           </p>
@@ -160,7 +160,7 @@ export default function TopicSnapshot({
             <span className="text-sm text-ink-soft">{t.mention(mention, total)}</span>
           </p>
           <p className="flex flex-col">
-            <span className="font-condensed text-5xl leading-none tabular-nums" style={{ color: `var(--heat-${step})` }}>
+            <span className="font-condensed text-5xl leading-none tabular-nums" style={{ color: `var(--heat-${step}-text)` }}>
               {added}
             </span>
             <span className="text-sm text-ink-soft">{t.added}</span>
@@ -181,7 +181,7 @@ export default function TopicSnapshot({
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h3 className="font-display text-2xl font-bold">{t.each}</h3>
+          <h3 className="font-display text-2xl font-medium">{t.each}</h3>
           <p className="text-ink-soft">{t.eachText}</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">

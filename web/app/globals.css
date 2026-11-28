@@ -10,50 +10,66 @@
 /* `dark:` classes apply inside an element with class "dark" (set on <html> in layout.tsx). */
 @custom-variant dark (&:is(.dark *));
 
-/* "Redline" look, decided 2026-11-22 (docs/redesign-brief.md, direction A).
-   The site looks like a marked-up annual report: white pages on a near-white desk, new
-   text underlined in blue on a yellow highlighter, removed text struck in red. Heat = a
-   teal-to-magenta ramp, so red only ever means "removed".
+/* "Cream" look, decided 2026-11-28 (owner's redesign brief, Direction A v2).
+   A calm, editorial page: cream paper, ink text, thin rules instead of boxes. Colour means
+   heat and nothing else (about 60% neutrals / 30% ink / 10% heat, on data only).
    1) OUR tokens: the only place where colours are chosen.
-   2) shadcn tokens: the names shadcn components expect, pointing at our tokens.
-   "paper" = page background (the desk), "panel" = a white page, "ink" = main text. */
+   2) shadcn tokens: the names shadcn components expect, pointing at our tokens. */
 :root {
   color-scheme: light;
 
-  /* 1) Our tokens */
-  --paper: #f3f5f8; /* the desk: almost white, a cool tint so white pages still stand out */
-  --panel: #ffffff; /* a page: boxes, the grid frame */
-  --ink: #0d1424; /* deep navy-black, high contrast */
-  --ink-soft: #3b4356; /* muted text, about 9:1 on the desk */
-  --line: #aeb6c3; /* box edges: clearly visible */
-  --off: #eaedf2; /* a company square that does not mention the topic */
-  --insert: #1640d6; /* new text (underlined) */
-  --delete: #b3261e; /* removed text (struck) */
+  /* 1) Our tokens. Neutrals, about 60% */
+  --paper: #f4efe6; /* page background */
+  --raised: #fbf8f2; /* inputs, rare raised surfaces */
+  --band: #ece5d8; /* bar tracks, quiet fills */
+  --rule: #d9d0c0; /* hairlines */
+  /* Ink, about 30%. Contrast on --paper: 15:1, 7.4:1, 5.1:1 */
+  --ink: #1c1a17;
+  --ink-2: #524c44;
+  --ink-3: #6b645a;
+  /* Heat, about 10%, data only. One hue, light to dark (cold, cool, warm, hot, very hot). */
+  --heat-1: #c6a483;
+  --heat-2: #b5815a;
+  --heat-3: #9f6039;
+  --heat-4: #7e3f20;
+  --heat-5: #55220f;
+  /* The only other hue: rewritten paragraphs. And unchanged paragraphs. */
+  --rewritten: #3f5a73;
+  --same: #e3dacb;
 
-  --mark: #fff0a3; /* highlighter behind new text, like a reviewer's yellow marker */
+  /* Old names, kept so every component follows the new palette without a rewrite. */
+  --panel: var(--raised);
+  --ink-soft: var(--ink-2);
+  --line: var(--rule);
+  --off: var(--band);
+  --insert: var(--heat-4); /* new text: the heat family, dark enough to read (7:1) */
+  --delete: var(--ink-2); /* removed text: a strikethrough, never a colour */
+  --mark: var(--band); /* the quiet fill behind new text (no yellow) */
 
-  /* Heat scale: share of companies that added new text about a risk. Cold teal -> blue ->
-     indigo -> violet -> very hot magenta (never red: red only means "removed").
-     Each step has a full colour (text, marks), a 10% tint (tile background) and a 30% border.
-     All five are readable as text on white (4.5:1 or more). */
-  --heat-1: #0f7187; /* cold: teal */
-  --heat-1-bg: rgba(15, 113, 135, 0.1);
-  --heat-1-border: rgba(15, 113, 135, 0.3);
-  --heat-2: #2a5bd7; /* cool: blue */
-  --heat-2-bg: rgba(42, 91, 215, 0.1);
-  --heat-2-border: rgba(42, 91, 215, 0.3);
-  /* 2026-11-25: steps 3-5 spread further apart (the old indigo #4b3fd6 and violet #7535d4 looked
-     the same). Hues ~190 -> 220 -> 260 -> 290 -> 330; all keep text contrast above 4.5:1 on white.
-     No true red: red only ever means "deleted" (Redline). */
-  --heat-3: #7c3aed; /* warm: violet */
-  --heat-3-bg: rgba(124, 58, 237, 0.1);
-  --heat-3-border: rgba(124, 58, 237, 0.3);
-  --heat-4: #a21caf; /* hot: fuchsia */
-  --heat-4-bg: rgba(162, 28, 175, 0.1);
-  --heat-4-border: rgba(162, 28, 175, 0.3);
-  --heat-5: #be185d; /* very hot: deep pink */
-  --heat-5-bg: rgba(190, 24, 93, 0.1);
-  --heat-5-border: rgba(190, 24, 93, 0.3);
+  /* Heat as TEXT: the two light steps fail 4.5:1 on paper, so text uses ink shades there,
+     and warm text uses the next darker step. Fills (bars, squares, chips) use --heat-N. */
+  --heat-1-text: var(--ink-3);
+  --heat-2-text: var(--ink-2);
+  --heat-3-text: var(--heat-4);
+  --heat-4-text: var(--heat-4);
+  --heat-5-text: var(--heat-5);
+  /* Text ON a heat fill: ink on the two light steps, white on the dark ones. */
+  --heat-1-on: var(--ink);
+  --heat-2-on: var(--ink);
+  --heat-3-on: #ffffff;
+  --heat-4-on: #ffffff;
+  --heat-5-on: #ffffff;
+  /* Quiet tile backgrounds and borders, mixed from the heat step (no new colours). */
+  --heat-1-bg: color-mix(in srgb, var(--heat-1) 16%, transparent);
+  --heat-1-border: color-mix(in srgb, var(--heat-1) 45%, transparent);
+  --heat-2-bg: color-mix(in srgb, var(--heat-2) 16%, transparent);
+  --heat-2-border: color-mix(in srgb, var(--heat-2) 45%, transparent);
+  --heat-3-bg: color-mix(in srgb, var(--heat-3) 14%, transparent);
+  --heat-3-border: color-mix(in srgb, var(--heat-3) 45%, transparent);
+  --heat-4-bg: color-mix(in srgb, var(--heat-4) 12%, transparent);
+  --heat-4-border: color-mix(in srgb, var(--heat-4) 45%, transparent);
+  --heat-5-bg: color-mix(in srgb, var(--heat-5) 12%, transparent);
+  --heat-5-border: color-mix(in srgb, var(--heat-5) 45%, transparent);
 
   /* 2) shadcn tokens, mapped to ours */
   --background: var(--paper);
@@ -83,16 +99,24 @@
 }
 
 @theme inline {
-  /* Our colour names as Tailwind classes: bg-paper, text-ink, bg-heat-5 ... */
+  /* Our colour names as Tailwind classes: bg-paper, text-ink, bg-heat-5 ...
+     text-heat-N is replaced by a utility below, so heat text always passes contrast. */
   --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-band: var(--band);
+  --color-rule: var(--rule);
   --color-panel: var(--panel);
   --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-off: var(--off);
   --color-insert: var(--insert);
   --color-mark: var(--mark);
   --color-delete: var(--delete);
+  --color-rewritten: var(--rewritten);
+  --color-same: var(--same);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
@@ -126,12 +150,13 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Fonts (loaded in layout.tsx): the IBM Plex family. Plex Sans for the interface, Plex Sans
-     Condensed for headlines, Plex Serif for real filing text. One family, three voices. */
+  /* Fonts (loaded in layout.tsx): Newsreader for headlines, big numbers and filing text;
+     IBM Plex Sans for body and UI; IBM Plex Mono for small labels, tickers and dates. */
   --font-sans: var(--font-body-face);
-  --font-serif: var(--font-serif-face);
+  --font-serif: var(--font-display-face);
   --font-display: var(--font-display-face);
   --font-heading: var(--font-display-face);
+  --font-mono: var(--font-mono-face);
 
   /* Corner sizes, all derived from --radius */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -151,21 +176,25 @@
     @apply bg-background text-foreground font-sans;
   }
   ::selection {
-    background: var(--insert);
+    background: var(--ink);
     color: #fff;
   }
   html {
     scrollbar-color: var(--line) var(--paper);
-    caret-color: var(--insert);
+    caret-color: var(--ink);
   }
-  /* Headlines use IBM Plex Sans Condensed, bold.
+  /* Headlines use Newsreader, regular weight, slightly tight.
      Inside @layer base, so a Tailwind class on one heading can still override it. */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  /* Numbers line up in columns everywhere. */
+  body {
+    font-variant-numeric: lining-nums tabular-nums;
   }
   /* Keyboard focus: one clear, instant ring on every control (no fade-in). */
   a:focus-visible,
@@ -192,32 +221,41 @@
   }
 }
 
-/* Big condensed headline: IBM Plex Sans Condensed. */
+/* Big headline: Newsreader. (The old name is kept so pages need no rewrite.) */
 @utility font-condensed {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
+/* Small labels, tickers and dates: Plex Mono, uppercase, spaced. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+/* Heat as text: always the contrast-safe shade (see --heat-N-text). Outside any layer on
+   purpose, so it wins over the plain text-heat-N that Tailwind makes from the theme colours. */
+.text-heat-1 { color: var(--heat-1-text); }
+.text-heat-2 { color: var(--heat-2-text); }
+.text-heat-3 { color: var(--heat-3-text); }
+.text-heat-4 { color: var(--heat-4-text); }
+.text-heat-5 { color: var(--heat-5-text); }
 
-/* Boxes look like a sheet on a short stack of paper: a white page with a
-   blue top edge (the colour of new text), and a second sheet peeking out underneath. Any bordered white box gets it. */
-.bg-panel.border {
-  border-top: 3px solid var(--insert);
-  box-shadow:
-    5px 5px 0 -1px var(--panel),
-    5px 5px 0 0 var(--line);
-}
+/* Boxes: a thin rule only. No shadows, no coloured top borders (brief, section 6). */
 
 /* The redline hero (components/RedlineHero.tsx): the one moment of motion on the homepage.
    Removed words get a line drawn through them; new words appear underlined; then the margin
    bar and the count. Each element's delay is set inline, so the changes play one by one. */
 .rl-del {
   text-decoration: none;
-  background: linear-gradient(var(--delete), var(--delete)) 0 58% / 0% 2px no-repeat;
+  background: linear-gradient(var(--delete), var(--delete)) 0 58% / 0% 1.5px no-repeat;
   animation: rl-strike 1.1s ease-in-out forwards;
 }
 .rl-ins {
   background: var(--mark);
-  text-decoration: underline 2px var(--insert);
+  text-decoration: underline 1.5px var(--heat-3);
   text-underline-offset: 4px;
   /* The new words start with no size and grow in place, so the paragraph reflows around them
      (no empty gaps while the film plays). */
@@ -234,17 +272,6 @@
   opacity: 0;
   animation: rl-show 1s ease-out forwards;
 }
-/* Homepage colour bands: a chapter's background runs to both edges of the screen, while its
-   content stays in the page column (box-shadow spreads the colour, clip-path cuts it top and bottom). */
-.band {
-  box-shadow: 0 0 0 100vmax var(--band);
-  clip-path: inset(0 -100vmax);
-  background: var(--band);
-}
-.band-mark { --band: #fdf8dc; } /* a light stroke of highlighter */
-.band-blue { --band: #e9eefb; } /* a light wash of the "new text" blue */
-.band-desk { --band: #e4e8ee; } /* a darker desk */
-
 /* The hero film (components/RedlineFilm.tsx): the progress bar under the slides, and pause. */
 .rl-progress {
   width: 0;
@@ -254,7 +281,7 @@
   animation-play-state: paused;
 }
 @keyframes rl-fill { to { width: 100%; } }
-@keyframes rl-strike { to { background-size: 100% 2px; } }
+@keyframes rl-strike { to { background-size: 100% 1.5px; } }
 @keyframes rl-show { to { opacity: 1; } }
 @keyframes rl-type {
   60% { font-size: 1em; opacity: 0.4; }

@@ -41,6 +41,6 @@ export function tileStyle(step: number): CSSProperties {
   return {
     background: `var(--heat-${step}-bg)`,
     borderColor: `var(--heat-${step}-border)`,
-    color: `var(--heat-${step})`,
+    color: `var(--heat-${step}-text)`,
   };
 }

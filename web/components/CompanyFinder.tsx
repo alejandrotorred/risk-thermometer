@@ -36,14 +36,14 @@ export default function CompanyFinder({ companies, popular, lang, t }: { compani
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>
+      <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.1]">{t.title}</h2>
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           if (hits[0]) router.push(href(hits[0]));
         }}
-        className="flex gap-2"
+        className="mt-2 flex flex-wrap gap-2"
       >
         <label htmlFor="find-co" className="sr-only">{t.label}</label>
         <input
@@ -53,9 +53,9 @@ export default function CompanyFinder({ companies, popular, lang, t }: { compani
           autoComplete="off"
           placeholder={t.placeholder}
           onChange={(e) => setQ(e.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-paper px-3.5 text-ink placeholder:text-ink-soft/70 focus:border-ink-soft"
+          className="min-h-13 min-w-0 flex-[1_1_240px] rounded-[2px] border border-ink bg-raised px-4 text-[17px] text-ink placeholder:text-ink-3"
         />
-        <button type="submit" className="min-h-11 rounded-md bg-ink px-4 text-sm font-semibold text-paper hover:opacity-90">
+        <button type="submit" className="min-h-13 rounded-[2px] bg-ink px-6 font-medium text-paper hover:bg-ink-2">
           {t.go}
         </button>
       </form>
@@ -65,31 +65,30 @@ export default function CompanyFinder({ companies, popular, lang, t }: { compani
           {hits.length === 0 && <li className="text-sm text-ink-soft">{t.none}</li>}
           {hits.map((c) => (
             <li key={c.ticker}>
-              <Link href={href(c)} className="flex items-center justify-between gap-4 rounded-md px-2 py-1.5 hover:bg-off">
+              <Link href={href(c)} className="flex min-h-11 items-center justify-between gap-4 border-b border-rule px-1 hover:bg-band">
                 <span className="flex items-center gap-2.5">
                   <CompanyLogo ticker={c.ticker} className="size-5" />
                   {c.name}
                 </span>
-                <span className="text-xs font-semibold tracking-wide text-ink-soft">{c.ticker}</span>
+                <span className="font-mono text-xs tracking-[0.06em] text-ink-3">{c.ticker}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-ink-soft">{t.popular}:</span>
-        {popular.map((c) => (
-          <Link
-            key={c.ticker}
-            href={href(c)}
-            className="flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium transition-colors hover:border-ink"
-          >
-            <CompanyLogo ticker={c.ticker} className="size-4" />
-            {c.name}
-          </Link>
+      {/* Popular names as plain text links (no pills). */}
+      <p className="flex flex-wrap items-center gap-x-1 text-[15px] text-ink-2">
+        <span>{t.popular}:</span>
+        {popular.map((c, i) => (
+          <span key={c.ticker}>
+            <Link href={href(c)} className="inline-flex min-h-11 items-center text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              {c.name}
+            </Link>
+            {i < popular.length - 1 && ","}
+          </span>
         ))}
-      </div>
+      </p>
     </div>
   );
 }

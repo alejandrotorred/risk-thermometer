@@ -134,7 +134,7 @@ export default function CompanyExplorer({
                     <RiskArt slug={x.slug} className="size-8 text-current" />
                   </span>
                   <span className="flex w-full items-end justify-between gap-2">
-                    <span className="font-display text-3xl leading-none font-bold tabular-nums">{x.here}</span>
+                    <span className="font-display text-3xl leading-none font-medium tabular-nums">{x.here}</span>
                     <span className="text-[11px] opacity-80">{t.newAt(x.share)}</span>
                   </span>
                 </button>

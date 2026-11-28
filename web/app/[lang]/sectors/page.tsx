@@ -34,7 +34,7 @@ export default async function SectorsPage() {
         </h1>
         {/* The takeaway (design.md, section 6), built from the numbers, never typed by hand. */}
         {top[0] && (
-          <p className="font-display max-w-[32ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-bold tracking-tight">
+          <p className="font-display max-w-[32ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-medium tracking-tight">
             {t.takeaway(
               colName(lang, top[0].sector),
               d.inSentence(risk(top[0].slug, top[0].name)),

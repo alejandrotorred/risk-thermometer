@@ -39,7 +39,7 @@ export default async function AnalystPage() {
             <li key={l} className="flex gap-3"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-soft" /><span>{l}</span></li>
           ))}
         </ul>
-        <Link href={localePath(lang, "/methodology")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
+        <Link href={localePath(lang, "/method")} className="w-fit text-sm underline underline-offset-4 hover:text-heat-4">{t.methodLink}</Link>
       </section>
     </main>
   );

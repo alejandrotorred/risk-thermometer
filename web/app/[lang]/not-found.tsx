@@ -18,7 +18,7 @@ export default async function NotFound() {
       <p aria-hidden className="font-condensed text-[clamp(96px,22vw,220px)] leading-[0.8] tracking-[-0.04em] text-line">
         404
       </p>
-      <h1 className="font-display max-w-[20ch] text-balance text-[clamp(32px,5vw,56px)] leading-[0.95] font-extrabold tracking-tight">
+      <h1 className="font-display max-w-[20ch] text-balance text-[clamp(32px,5vw,56px)] leading-[0.95] font-medium tracking-tight">
         {t.h1}
       </h1>
       <p className="max-w-[46ch] text-lg text-ink-soft">{t.lead}</p>

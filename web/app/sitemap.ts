@@ -8,11 +8,11 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { getCompanies, getTopicGrid } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
-const PAGES = ["/", "/affects-me", "/topics", "/topics/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/search", "/analyst", "/reports", "/sectors", "/countries", "/compare", "/companies", "/events", "/feeds", "/methodology", "/about", "/privacy", "/contact"];
+const PAGES = ["/", "/affects-me", "/risks", "/risks/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/search", "/analyst", "/reports", "/sectors", "/countries", "/compare", "/companies", "/now", "/feeds", "/method", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [companies, grid] = await Promise.all([getCompanies(), getTopicGrid()]);
-  const topics = grid.topics.filter((t) => t.slug !== "supply-chain").map((t) => `/topics/${t.slug}`);
+  const topics = grid.topics.filter((t) => t.slug !== "supply-chain").map((t) => `/risks/${t.slug}`);
   const have = new Set(companies.map((c) => c.ticker));
   const pairs = SUGGESTED.filter(([a, b]) => have.has(a) && have.has(b)).map(([a, b]) => `/compare/${pairSlug(a, b)}`);
   const paths = [...PAGES, ...topics, ...companies.map((c) => `/company/${c.ticker}`), ...pairs];

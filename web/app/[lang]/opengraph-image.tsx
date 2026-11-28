@@ -8,14 +8,13 @@ import site from "@/site.config.json";
 import { getTopicGrid } from "@/lib/data";
 import { getHero } from "@/lib/hero";
 import { dict, type Locale } from "@/lib/i18n";
-import { HOME_COPY } from "@/lib/home-copy";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Risk Thermometer: what big US companies add to the risk section of their annual reports";
 
 // Colours copied from globals.css (the image cannot read CSS variables).
-const C = { desk: "#f3f5f8", page: "#ffffff", ink: "#0d1424", soft: "#3b4356", line: "#aeb6c3", insert: "#1640d6", del: "#b3261e", mark: "#fff0a3" };
+const C = { desk: "#f4efe6", page: "#fbf8f2", ink: "#1c1a17", soft: "#524c44", line: "#d9d0c0", insert: "#7e3f20", del: "#524c44", mark: "#ece5d8" };
 
 /** Downloads one IBM Plex font as TTF while the image is built (Google Fonts sends TTF to
  *  simple clients). If it fails, the image still renders with the default font. */
@@ -74,14 +73,14 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         </div>
 
         <div style={{ display: "flex", fontFamily: "Cond", fontWeight: 700, fontSize: 54, lineHeight: 1.02, marginTop: 26, maxWidth: 1000, letterSpacing: -0.5 }}>
-          {HOME_COPY[lang].h1}
+          {t.h1}
         </div>
 
         {hero && (
           <div style={{ display: "flex", position: "relative", marginTop: "auto" }}>
             {/* The second sheet, peeking out under the page. */}
             <div style={{ position: "absolute", left: 8, top: 8, right: -8, bottom: -8, background: C.page, border: `1px solid ${C.line}` }} />
-            <div style={{ display: "flex", flexDirection: "column", width: "100%", background: C.page, border: `1px solid ${C.line}`, borderTop: `4px solid ${C.insert}`, padding: "22px 30px 24px" }}>
+            <div style={{ display: "flex", flexDirection: "column", width: "100%", background: C.page, border: `1px solid ${C.line}`, borderTop: `1px solid ${C.ink}`, padding: "22px 30px 24px" }}>
               <div style={{ display: "flex", fontSize: 18, color: C.soft }}>{t.redline.label(hero.company, hero.y0, hero.y1)}</div>
               <div style={{ display: "flex", flexWrap: "wrap", fontFamily: "Serif", fontSize: 24, lineHeight: 1.45, marginTop: 8 }}>
                 {pieces.map((k, i) => (

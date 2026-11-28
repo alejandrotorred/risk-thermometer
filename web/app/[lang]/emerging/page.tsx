@@ -51,7 +51,7 @@ export default async function EmergingPage() {
         </h1>
         {/* The takeaway (design.md, section 6), built from the numbers, never typed by hand. */}
         {top && (
-          <p className="font-display max-w-[30ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-bold tracking-tight">
+          <p className="font-display max-w-[30ch] text-[clamp(22px,3vw,32px)] leading-[1.15] font-medium tracking-tight">
             {t.takeaway(copyOf(top.key).copy[lang].name, top.cosBefore.length, top.cosAfter.length, total)}
           </p>
         )}
@@ -92,7 +92,7 @@ export default async function EmergingPage() {
                     <div className="text-sm text-ink-soft">{c.plain}</div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="font-display text-2xl leading-none font-bold tabular-nums">
+                    <div className="font-display text-2xl leading-none font-medium tabular-nums">
                       <span aria-hidden className="mr-1.5 text-base text-ink-soft">▼</span>
                       −{Math.abs(pctOf(x))}%
                     </div>
@@ -139,7 +139,7 @@ function RisingTheme({
 
         {/* Companies, last year vs this year, out of all companies. Shape and words, not colour. */}
         <div className="flex flex-col gap-2" title={t.sentence(c.name, x.cosBefore.length, x.cosAfter.length, x.before, x.after)}>
-          <div className="font-display flex items-baseline gap-2 text-4xl leading-none font-bold tabular-nums">
+          <div className="font-display flex items-baseline gap-2 text-4xl leading-none font-medium tabular-nums">
             <span className="text-ink-soft">{x.cosBefore.length}</span>
             <span aria-hidden className="text-xl text-ink-soft">→</span>
             <span>{x.cosAfter.length}</span>

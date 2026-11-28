@@ -111,21 +111,21 @@ export default function RiskSnapshot({
             <li
               key={x.slug}
               style={accent}
-              className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5 shadow-[inset_4px_0_0_var(--accent)]"
+              className="flex flex-col gap-4 rounded-2xl border border-line bg-panel p-5"
             >
               <div className="flex items-start gap-3">
                 <Thermometer step={x.step} />
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="font-display text-xl leading-tight font-bold">{x.name}</h3>
+                  <h3 className="font-display text-xl leading-tight font-medium">{x.name}</h3>
                   <p className="text-xs text-ink-soft">{t.paras(x.here)}</p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {/* The heat word in a solid chip: how hot this risk is across all companies. */}
-                    <span className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ background: `var(--heat-${x.step})` }}>
+                    <span className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: `var(--heat-${x.step})`, color: `var(--heat-${x.step}-on)` }}>
                       {dict(lang).heat.legend[x.step]}
                     </span>
                     <span
                       className="w-fit rounded-full px-2 py-0.5 text-xs font-semibold"
-                      style={{ background: `var(--heat-${x.step}-bg)`, color: `var(--heat-${x.step})` }}
+                      style={{ background: `var(--heat-${x.step}-bg)`, color: `var(--heat-${x.step}-text)` }}
                     >
                       {t.trend(a, c)}
                     </span>
@@ -134,7 +134,7 @@ export default function RiskSnapshot({
               </div>
 
               {summaries[x.slug] && (
-                <p className="font-display text-[17px] leading-snug font-semibold">
+                <p className="font-display text-[17px] leading-snug font-medium">
                   <span className="mr-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.short}</span>
                   {summaries[x.slug][lang]}
                 </p>

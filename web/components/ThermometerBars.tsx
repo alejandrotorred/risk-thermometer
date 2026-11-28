@@ -150,7 +150,7 @@ export default function ThermometerBars({
                     {r.n}
                     <span className="text-ink-soft">/{total}</span>
                   </span>
-                  <span className="w-16 text-right" style={{ color: r.n ? `var(--heat-${r.heat.step})` : undefined }}>
+                  <span className="w-16 text-right" style={{ color: r.n ? `var(--heat-${r.heat.step}-text)` : undefined }}>
                     {d.heat.word[r.heat.step]}
                   </span>
                 </span>
@@ -232,10 +232,10 @@ function TopicPanel({
         </span>
         <div className="flex items-center gap-4">
           <RiskArt slug={row.slug} className="size-16" />
-          <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight">{row.name}</h2>
+          <h2 className="font-display text-[28px] leading-tight font-medium tracking-tight">{row.name}</h2>
         </div>
         {/* Every risk has its own page (supply chain: the deeper one). */}
-        <Link href={localePath(lang, `/topics/${row.slug}`)} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
+        <Link href={localePath(lang, `/risks/${row.slug}`)} className="w-fit text-sm font-semibold text-ink underline underline-offset-4 hover:no-underline">
           {row.slug === "supply-chain" ? t.openSupply : t.openTopic}
         </Link>
       </header>

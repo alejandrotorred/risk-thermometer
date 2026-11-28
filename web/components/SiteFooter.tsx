@@ -1,42 +1,38 @@
-// [CODE] The bar at the bottom of every page: where the data comes from, the
-// "not investment advice" reminder, and links to About, Privacy and Contact.
+// [CODE] The footer index on every page (redesign brief 2026-11-28, section 5.6): four groups
+// (Risks, Companies, Right now, About) that list every page of the site, then the source line
+// and the byline (site.config.json "author"; no byline while it is empty).
 import Link from "next/link";
 import site from "@/site.config.json";
+import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
 export default async function SiteFooter() {
   const lang = await getLang();
-  const t = dict(lang).footer;
-  const links = [
-    // On a phone the header shows only "Risks", so the newest pages are linked here too.
-    { href: "/emerging", label: dict(lang).nav.emerging },
-    { href: "/trends", label: dict(lang).nav.trends },
-    { href: "/alerts", label: dict(lang).nav.alerts },
-    { href: "/reports", label: dict(lang).nav.reports },
-    { href: "/sectors", label: dict(lang).nav.sectors },
-    { href: "/compare", label: dict(lang).nav.compare },
-    { href: "/feeds", label: "RSS" },
-    { href: "/methodology", label: t.method },
-    { href: "/about", label: t.about },
-    { href: "/privacy", label: t.privacy },
-    { href: "/contact", label: t.contact },
-  ];
+  const t = HOME_COPY[lang].footer;
 
   return (
-    <footer className="mt-auto border-t border-line">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          <b className="font-semibold text-ink">{site.name}</b>, {t.note}
-        </p>
-        <nav aria-label={t.label} className="flex flex-wrap gap-x-6 gap-y-2">
-          {links.map((l) => (
-            <Link key={l.href} href={localePath(lang, l.href)} className="hover:text-ink">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+    <footer className="mt-auto border-t border-ink pt-12">
+      <nav aria-label={dict(lang).footer.label} className="mx-auto grid w-full max-w-[1200px] gap-x-10 gap-y-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        {t.groups.map(([head, links]) => (
+          <div key={head}>
+            <h2 className="label-mono mb-3">{head}</h2>
+            <ul className="flex flex-col">
+              {links.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={localePath(lang, href)} className="inline-flex min-h-9 items-center text-[15px] hover:underline hover:underline-offset-4">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <p className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-12 text-[13px] text-ink-3 sm:px-6">
+        {t.source}
+        {site.author ? ` ${t.by(site.author)}` : ""}
+      </p>
     </footer>
   );
 }

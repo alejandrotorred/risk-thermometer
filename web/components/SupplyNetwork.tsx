@@ -106,7 +106,7 @@ export default function SupplyNetwork({
           {picked ? (
             <>
               <div className="flex flex-col gap-1">
-                <h3 className="font-display text-2xl leading-tight font-bold">{displayName(picked.entity, picked.kind, lang)}</h3>
+                <h3 className="font-display text-2xl leading-tight font-medium">{displayName(picked.entity, picked.kind, lang)}</h3>
                 <p className="text-sm text-ink-soft">
                   {t.kind[picked.kind]} · {t.network.companies(picked.companies.length)}
                   {picked.sole > 0 && ` · ${t.network.sole(picked.sole)}`}

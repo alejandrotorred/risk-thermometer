@@ -1,4 +1,4 @@
-// [CODE] "Inside one report" (homepage): one company's REAL risk section, cut into its paragraphs.
+// [CODE] "Inside one report" (/companies; the wall alone is the homepage hero): one company's REAL risk section, cut into its paragraphs.
 // Left: a waterfall, last year's paragraph count -> minus removed -> plus new -> this year's.
 // Right: this year's report as a strip, one square per paragraph in reading order, coloured by
 // what happened to it. The point, said in one sentence: most of a 10-K repeats; we read the rest.
@@ -11,22 +11,28 @@ import { dict, localePath, NUMBER_LOCALE, type Locale } from "@/lib/i18n";
 type Kind = "same" | "rewritten" | "new";
 const kindOf = (s: string | null): Kind => (s === "new" ? "new" : s === "changed" ? "rewritten" : "same");
 
-const FILL: Record<Kind | "removed", string> = {
-  same: "var(--off)",
-  rewritten: "var(--insert)",
-  new: "var(--mark)",
-  removed: "var(--delete)",
+// Redesign brief 2026-11-28: unchanged = --same, rewritten = --rewritten (the only other hue),
+// new = the heat family. Removed is never a colour fill: a dashed outline and struck text.
+const FILL: Record<Kind, string> = {
+  same: "var(--same)",
+  rewritten: "var(--rewritten)",
+  new: "var(--heat-3)",
 };
 
-export default function Anatomy10K({ report, lang }: { report: CompanyReport; lang: Locale }) {
-  const t = dict(lang).home.anatomy;
-  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
+/** Counts for one report: this year's body paragraphs by kind, plus the removed ones. */
+export function reportCounts(report: CompanyReport) {
   const body = report.paragraphs.filter((p) => p.kind === "body");
   const kinds = body.map((p) => kindOf(p.status));
   const n = { same: 0, rewritten: 0, new: 0 };
   for (const k of kinds) n[k]++;
   const removed = report.removed.filter((p) => p.kind === "body").length;
-  const thisYear = body.length;
+  return { kinds, n, removed, thisYear: body.length };
+}
+
+export default function Anatomy10K({ report, lang }: { report: CompanyReport; lang: Locale }) {
+  const t = dict(lang).home.anatomy;
+  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
+  const { kinds, n, removed, thisYear } = reportCounts(report);
   const kept = n.same + n.rewritten;
   const lastYear = kept + removed;
   const y0 = report.oldYear ?? report.newYear - 1;
@@ -58,20 +64,20 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.sr(co.name, lastYear, removed, n.new, thisYear)} className="w-full">
           <line x1={10} x2={W - 10} y1={base} y2={base} stroke="var(--line)" />
           {/* 1. last year */}
-          <rect x={x(0)} y={y(lastYear)} width={bw} height={base - y(lastYear)} fill="var(--line)" />
+          <rect x={x(0)} y={y(lastYear)} width={bw} height={base - y(lastYear)} fill={FILL.same} />
           <text x={x(0) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-ink text-[18px] font-semibold">{fmt(lastYear)}</text>
           {/* 2. removed: hangs from the top of last year's bar */}
-          <rect x={x(1)} y={y(lastYear)} width={bw} height={y(kept) - y(lastYear)} fill={FILL.removed} />
+          <rect x={x(1)} y={y(lastYear)} width={bw} height={y(kept) - y(lastYear)} fill="none" stroke="var(--ink-2)" strokeDasharray="4 3" />
           <line x1={x(0) + bw} x2={x(1)} y1={y(lastYear)} y2={y(lastYear)} stroke="var(--line)" strokeDasharray="3 3" />
-          <text x={x(1) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-delete text-[18px] font-semibold">−{fmt(removed)}</text>
+          <text x={x(1) + bw / 2} y={y(lastYear) - 8} textAnchor="middle" className="fill-ink-2 text-[18px] font-semibold line-through">−{fmt(removed)}</text>
           {/* 3. new: sits on what was kept */}
-          <rect x={x(2)} y={y(kept + n.new)} width={bw} height={y(kept) - y(kept + n.new)} fill={FILL.new} stroke="var(--insert)" strokeWidth={1.5} />
+          <rect x={x(2)} y={y(kept + n.new)} width={bw} height={y(kept) - y(kept + n.new)} fill={FILL.new} />
           <line x1={x(1) + bw} x2={x(2)} y1={y(kept)} y2={y(kept)} stroke="var(--line)" strokeDasharray="3 3" />
-          <text x={x(2) + bw / 2} y={y(kept + n.new) - 8} textAnchor="middle" className="fill-insert text-[18px] font-semibold">+{fmt(n.new)}</text>
+          <text x={x(2) + bw / 2} y={y(kept + n.new) - 8} textAnchor="middle" className="fill-heat-4 text-[18px] font-semibold">+{fmt(n.new)}</text>
           {/* 4. this year: same + rewritten + new, stacked */}
-          <rect x={x(3)} y={y(n.same)} width={bw} height={base - y(n.same)} fill="var(--line)" />
+          <rect x={x(3)} y={y(n.same)} width={bw} height={base - y(n.same)} fill={FILL.same} />
           <rect x={x(3)} y={y(kept)} width={bw} height={y(n.same) - y(kept)} fill={FILL.rewritten} />
-          <rect x={x(3)} y={y(thisYear)} width={bw} height={y(kept) - y(thisYear)} fill={FILL.new} stroke="var(--insert)" strokeWidth={1.5} />
+          <rect x={x(3)} y={y(thisYear)} width={bw} height={y(kept) - y(thisYear)} fill={FILL.new} />
           <text x={x(3) + bw / 2} y={y(thisYear) - 8} textAnchor="middle" className="fill-ink text-[18px] font-semibold">{fmt(thisYear)}</text>
           {label(0, String(y0), t.paragraphs)}
           {label(1, t.removed, "")}
@@ -92,14 +98,14 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
           </svg>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border border-line bg-panel p-4 sm:p-5">
+        <div className="mt-6 flex flex-col gap-3 border-t border-rule pt-4">
           <p className="text-[13px] font-semibold text-ink-soft">{t.strip(report.newYear)}</p>
           <ol aria-hidden className="flex flex-wrap gap-[3px]">
             {kinds.map((k, i) => (
               <li
                 key={i}
                 className="h-5 w-2.5"
-                style={{ background: FILL[k], outline: k === "new" ? "1.5px solid var(--insert)" : undefined, outlineOffset: -1.5 }}
+                style={{ background: FILL[k] }}
               />
             ))}
           </ol>
@@ -109,13 +115,12 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
                 <span
                   aria-hidden
                   className="inline-block h-3.5 w-2.5"
-                  style={{ background: FILL[k], outline: k === "new" ? "1.5px solid var(--insert)" : undefined, outlineOffset: -1.5 }}
+                  style={{ background: FILL[k] }}
                 />
                 <b className="tabular-nums">{fmt(n[k])}</b> {t.legend[k]}
               </li>
             ))}
-            <li className="flex items-center gap-2">
-              <span aria-hidden className="inline-block h-3.5 w-2.5" style={{ background: FILL.removed }} />
+            <li className="line-through decoration-ink-2">
               <b className="tabular-nums">{fmt(removed)}</b> {t.legend.removed}
             </li>
           </ul>
@@ -128,5 +133,48 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
         </Link>
       </div>
     </div>
+  );
+}
+
+/** The homepage hero (brief, section 5.2): this year's report as a wall, one square per
+ *  paragraph in reading order, 16 columns, with its legend and the one-sentence takeaway. */
+export function ParagraphWall({ report, lang, label }: { report: CompanyReport; lang: Locale; label: (co: string, y: number) => [string, string] }) {
+  const t = dict(lang).home.anatomy;
+  const fmt = (x: number) => x.toLocaleString(NUMBER_LOCALE[lang]);
+  const { kinds, n, removed, thisYear } = reportCounts(report);
+  const co = report.company;
+  const [left, right] = label(co.name, report.newYear);
+  return (
+    <figure className="m-0 flex min-w-0 flex-col">
+      <figcaption className="label-mono mb-4 flex flex-wrap justify-between gap-2">
+        <span>{left}</span>
+        <span>{right}</span>
+      </figcaption>
+      <div role="img" aria-label={t.sr(co.name, n.same + n.rewritten + removed, removed, n.new, thisYear)} className="grid grid-cols-16 gap-[3px]">
+        {kinds.map((k, i) => (
+          <span key={i} aria-hidden className="block aspect-square" style={{ background: FILL[k] }} />
+        ))}
+      </div>
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-ink-2">
+        {(["same", "rewritten", "new"] as const).map((k) => (
+          <li key={k} className="flex items-center gap-2">
+            <span aria-hidden className="size-3" style={{ background: FILL[k], boxSizing: "border-box", border: k === "same" ? "1px solid var(--rule)" : undefined }} />
+            {fmt(n[k])} {t.legend[k]}
+          </li>
+        ))}
+        <li className="line-through">
+          {fmt(removed)} {t.legend.removed}
+        </li>
+      </ul>
+      <p className="font-display mt-5 text-[20px] leading-[1.4]">
+        {t.takeaway(fmt(n.same), fmt(thisYear), fmt(n.rewritten + n.new))}{" "}
+        <Link
+          href={localePath(lang, `/company/${co.ticker}`)}
+          className="font-sans text-[15px] font-medium whitespace-nowrap underline decoration-rule underline-offset-4 hover:decoration-ink"
+        >
+          {t.link(co.name)} →
+        </Link>
+      </p>
+    </figure>
   );
 }
