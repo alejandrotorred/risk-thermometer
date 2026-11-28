@@ -35,7 +35,7 @@ export default async function SiteHeader() {
     { href: "/trends", label: t.trends },
     { href: "/sectors", label: t.sectors },
     { href: "/countries", label: t.countries },
-    { href: "/#companies", label: t.companies },
+    { href: "/companies", label: t.companies },
     { href: "/methodology", label: t.how },
     { href: "/about", label: t.about },
   ];
@@ -98,7 +98,7 @@ export default async function SiteHeader() {
             close={t.closeMenu}
             links={[...links, { href: "/affects-me", label: AFFECTS_COPY[lang].title }, { href: "/alerts", label: t.alerts }, { href: "/portfolio", label: t.portfolio }, { href: "/search", label: t.search }, { href: "/analyst", label: t.analyst }, { href: "/reports", label: t.reports }].map((l) => ({
               href: localePath(lang, l.href),
-              path: l.href.includes("#") ? "" : l.href, // "/#companies" is a part of Home, never "this page"
+              path: l.href.includes("#") ? "" : l.href, // a link with "#" is a part of Home, never "this page"
               label: l.label,
             }))}
           />

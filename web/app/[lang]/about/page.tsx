@@ -29,7 +29,7 @@ function FilingImage({ src, w, h, caption }: { src: string; w: number; h: number
 }
 
 // Where each "What you can do here" card leads, in the same order as `about.do`.
-const DO_LINKS = ["/topics", "/#companies", "/#events"];
+const DO_LINKS = ["/topics", "/companies", "/events"];
 
 export default async function AboutPage() {
   const lang = await getLang();

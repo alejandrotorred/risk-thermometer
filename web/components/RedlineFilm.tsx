@@ -57,7 +57,7 @@ export default function RedlineFilm({ slides, t }: { slides: FilmSlide[]; t: Tex
   }, []);
 
   return (
-    <figure ref={box} className={`relative border border-line bg-panel px-6 pt-8 pb-5 sm:px-10 ${paused || !seen ? "rl-paused" : ""}`}>
+    <figure ref={box} className={`relative border border-line bg-panel px-5 pt-6 pb-5 sm:px-10 sm:pt-8 ${paused || !seen ? "rl-paused" : ""}`}>
       {/* The margin bar lawyers draw next to a changed paragraph. */}
       <span key={`bar-${round}`} aria-hidden className="rl-bar absolute top-20 bottom-28 left-0 w-[3px] bg-insert" />
       <div className="relative transition-[height] duration-700 ease-out" style={h === null ? undefined : { height: h }}>
@@ -130,7 +130,7 @@ function Slide({ s, active, source }: { s: FilmSlide; active: boolean; source: s
         <CompanyLogo ticker={para.ticker} className="size-4 text-ink" />
         {s.label}
       </p>
-      <blockquote className="font-serif text-[18px] leading-[1.7] sm:text-[19px]">
+      <blockquote className="font-serif text-[16px] leading-[1.6] sm:text-[19px] sm:leading-[1.7]">
         {para.pieces.map((k, j) => {
           if (k.kind === "same") return <span key={j}>{k.text} </span>;
           const delay = { animationDelay: `${START + step++ * GAP}s` };

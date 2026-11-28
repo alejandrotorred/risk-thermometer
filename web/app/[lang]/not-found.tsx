@@ -26,7 +26,7 @@ export default async function NotFound() {
         <Link href={localePath(lang, "/")} className="font-semibold text-ink underline underline-offset-4 hover:text-heat-4">
           {t.home}
         </Link>
-        <Link href={localePath(lang, "/#companies")} className="text-ink-soft underline underline-offset-4 hover:text-ink">
+        <Link href={localePath(lang, "/companies")} className="text-ink-soft underline underline-offset-4 hover:text-ink">
           {t.companies}
         </Link>
       </div>

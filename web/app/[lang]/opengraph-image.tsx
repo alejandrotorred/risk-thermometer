@@ -8,6 +8,7 @@ import site from "@/site.config.json";
 import { getTopicGrid } from "@/lib/data";
 import { getHero } from "@/lib/hero";
 import { dict, type Locale } from "@/lib/i18n";
+import { HOME_COPY } from "@/lib/home-copy";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -73,7 +74,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         </div>
 
         <div style={{ display: "flex", fontFamily: "Cond", fontWeight: 700, fontSize: 54, lineHeight: 1.02, marginTop: 26, maxWidth: 1000, letterSpacing: -0.5 }}>
-          {t.h1}
+          {HOME_COPY[lang].h1}
         </div>
 
         {hero && (

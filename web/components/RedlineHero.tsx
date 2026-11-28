@@ -98,24 +98,27 @@ export default function RedlineHero({
     note: count ? t.note(count.n, count.total, count.topicName) : null,
   }));
   return (
-    <section className="grid gap-10 pt-12 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,540px)] md:items-center md:gap-14 md:pt-20">
+    <section className="grid gap-8 pt-10 pb-12 md:grid-cols-[minmax(0,1fr)_minmax(0,540px)] md:items-center md:gap-14 md:pt-20">
       <div className="flex flex-col gap-6">
         <h1 className="font-condensed text-[clamp(40px,5.4vw,76px)] leading-[0.95]">{h1}</h1>
         <p className="max-w-[40ch] text-lg text-ink-soft md:text-xl">{intro}</p>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
-          <span>
-            <del className="decoration-delete decoration-2 text-delete">{t.removed}</del>
-          </span>
-          <span>
-            <ins className="bg-mark decoration-insert decoration-2 underline-offset-3 text-insert">{t.added}</ins>
-          </span>
-        </p>
         <div className="flex flex-wrap items-center gap-3">{actions}</div>
         <div className="text-sm text-ink-soft">{reassure}</div>
       </div>
 
       {film.length > 0 && (
-        <RedlineFilm slides={film} t={{ source: t.source, pause: t.pause, play: t.play, slide: t.slide, of: t.of }} />
+        <div className="flex flex-col gap-3">
+          {/* The legend sits on the example it explains. */}
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
+            <span>
+              <del className="decoration-delete decoration-2 text-delete">{t.removed}</del>
+            </span>
+            <span>
+              <ins className="bg-mark decoration-insert decoration-2 underline-offset-3 text-insert">{t.added}</ins>
+            </span>
+          </p>
+          <RedlineFilm slides={film} t={{ source: t.source, pause: t.pause, play: t.play, slide: t.slide, of: t.of }} />
+        </div>
       )}
     </section>
   );

@@ -48,7 +48,7 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/company
   const t = dict(lang).company;
   return (
     <main className="mx-auto flex w-full max-w-[980px] flex-col gap-12 px-4 pt-10 pb-24 sm:px-6">
-      <Link href={localePath(lang, "/#companies")} className="-mt-3 -mb-9 w-fit py-3 text-sm text-ink-soft hover:text-ink">
+      <Link href={localePath(lang, "/companies")} className="-mt-3 -mb-9 w-fit py-3 text-sm text-ink-soft hover:text-ink">
         {t.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">{t.loading}</p>}>

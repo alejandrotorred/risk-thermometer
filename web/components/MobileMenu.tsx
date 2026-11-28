@@ -49,7 +49,7 @@ export default function MobileMenu({ links, label, close }: Props) {
         >
           <ul className="mx-auto grid w-full max-w-[1180px] gap-1 px-4 py-3 sm:grid-cols-2 sm:px-6">
             {links.map((l) => {
-              // path "" = a link to a part of Home (/#companies): never "this page".
+              // path "" = a link to a part of Home (a link with "#"): never "this page".
               const here = !!l.path && (l.path === page || page.startsWith(`${l.path}/`));
               return (
                 <li key={l.href}>
