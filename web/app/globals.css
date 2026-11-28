@@ -95,7 +95,7 @@
   --chart-3: var(--heat-3);
   --chart-4: var(--heat-4);
   --chart-5: var(--heat-5);
-  --radius: 0.25rem; /* paper has nearly square corners */
+  --radius: 0.125rem; /* 2px: square, editorial corners (brief: buttons 2px) */
 }
 
 @theme inline {
