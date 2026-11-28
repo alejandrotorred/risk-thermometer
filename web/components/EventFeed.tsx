@@ -65,7 +65,7 @@ export default function EventFeed({ feed, lang }: { feed: Feed; lang: Locale }) 
   };
 
   return (
-    <div>
+    <div id="events" className="scroll-mt-8">
       <p className="mb-6 max-w-[62ch] text-ink-soft">
         {t.intro(inDays, filings.toLocaleString(NUMBER_LOCALE[lang]), feed.days.length)}
       </p>

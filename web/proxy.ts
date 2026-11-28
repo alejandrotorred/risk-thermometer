@@ -1,8 +1,8 @@
 // [CODE] Runs before every page request (Next.js "Proxy", formerly "Middleware").
 // All pages live in app/[lang]/. English keeps the normal addresses:
-//   /topics     -> shows app/[lang]/topics with lang = "en" (a "rewrite": the address bar does not change)
-//   /es/topics  -> lang = "es" (no change needed)
-//   /en/topics  -> sent to /topics (a "redirect"), so each English page has ONE address
+//   /risks     -> shows app/[lang]/risks with lang = "en" (a "rewrite": the address bar does not change)
+//   /es/risks  -> lang = "es" (no change needed)
+//   /en/risks  -> sent to /risks (a "redirect"), so each English page has ONE address
 import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {

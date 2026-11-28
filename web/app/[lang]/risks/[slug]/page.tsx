@@ -1,4 +1,4 @@
-// A risk page: /topics/cybersecurity, /topics/tax, ... (one per topic).
+// A risk page: /risks/cybersecurity, /risks/tax, ... (one per topic).
 // /risks/supply-chain has its own deeper page (a fixed folder wins over [slug]).
 // Starts with "Risk in 30 seconds" (components/TopicSnapshot.tsx): the plain summary,
 // then every company's line on this risk, side by side.

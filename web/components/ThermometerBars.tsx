@@ -38,7 +38,7 @@ export default function ThermometerBars({
   const t = d.bars;
   const total = companies.length;
   const [open, setOpen] = useState<string | null>(FEATURED);
-  // A link like /topics#cybersecurity (homepage theme tiles) opens that topic and scrolls to it.
+  // A link like /risks#cybersecurity (homepage theme tiles) opens that topic and scrolls to it.
   useEffect(() => {
     const fromHash = () => {
       const slug = decodeURIComponent(window.location.hash.slice(1));

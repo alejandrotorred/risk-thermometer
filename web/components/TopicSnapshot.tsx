@@ -1,4 +1,4 @@
-// [CODE] "Risk in 30 seconds" for ONE risk across all companies (the risk pages, /topics/<slug>).
+// [CODE] "Risk in 30 seconds" for ONE risk across all companies (the risk pages, /risks/<slug>).
 // A summary card (AI "In short" across companies, What / Why, counts, one real quote), then
 // "What each company says": every company's checked AI line on this risk, side by side.
 // The AI lines come from pipeline/risk_summary.py; counts and quotes are code only.

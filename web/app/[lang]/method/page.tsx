@@ -1,4 +1,4 @@
-// The Methodology page: /methodology (English) and /es/methodology (Spanish).
+// The Methodology page: /method (English) and /es/method (Spanish).
 // How a reading is made, step by step, with live counts from the database, what we
 // measured about the AI (and what we have NOT measured yet), and the limits.
 // All text lives in `method` in lib/i18n.tsx. The test numbers come from
