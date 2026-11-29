@@ -14,7 +14,7 @@ name: Weekly database backup
 
 on:
   schedule:
-    - cron: "0 6 * * 0" # Sunday 06:00 UTC
+    - cron: "0 9 * * 0" # backup line; the Cloudflare timer starts it Sunday 06:00 UTC
   workflow_dispatch: # a "Run workflow" button, to run it by hand
 
 permissions:
@@ -25,7 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs only for GitHub's own (late) schedule: skip the job if the on-time run started by
+  # the Cloudflare timer (timer/) already worked or is still running. If this check itself
+  # fails, the job runs anyway: twice is better than never.
+  gate:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '100 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/backup-weekly.yml/runs?created=>=$since&per_page=30" --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == "success" or .status != "completed")] | length')
+          echo "recent good or running runs: $n"
+          if [ "$n" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   backup:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

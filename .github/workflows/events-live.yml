@@ -12,12 +12,10 @@
 name: Hourly 8-K check
 
 on:
-  schedule:
-    # EDGAR accepts filings 06:00-22:00 New York time, Monday to Friday. In UTC that is
-    # 10:00-03:00 (summer) or 11:00-03:00 (winter); these two lines cover both. Minute 20,
-    # not :00, because GitHub delays many jobs at the start of each hour.
-    - cron: "20 10-23 * * 1-5"
-    - cron: "20 0-3 * * 2-6"
+  # Started by the Cloudflare timer (timer/src/schedule.ts): hourly at :20 while EDGAR
+  # accepts filings (06:00-22:00 New York, Mon-Fri). No GitHub schedule here: a late
+  # backup run every hour would double the Actions minutes. If the timer stops,
+  # pipeline/job_watch.py (in the daily job) reports it within 10 hours.
   workflow_dispatch: # a "Run workflow" button, to run it by hand
 
 permissions:

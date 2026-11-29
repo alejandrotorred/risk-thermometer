@@ -14,8 +14,9 @@ name: Nightly 10-K check
 
 on:
   schedule:
-    # 10:30 UTC, after the 8-K job (09:00). Companies file 10-Ks during the US day.
-    - cron: "30 10 * * *"
+    # On time: the Cloudflare timer (timer/) starts this at 10:30 UTC, after the 8-K job.
+    # This 13:30 line is only a backup if the timer fails.
+    - cron: "30 13 * * *"
   workflow_dispatch: # a "Run workflow" button, to run it by hand
 
 permissions:
@@ -26,7 +27,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs only for GitHub's own (late) schedule: skip the job if the on-time run started by
+  # the Cloudflare timer (timer/) already worked or is still running. If this check itself
+  # fails, the job runs anyway: twice is better than never.
+  gate:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/tenk-nightly.yml/runs?created=>=$since&per_page=30" --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == "success" or .status != "completed")] | length')
+          echo "recent good or running runs: $n"
+          if [ "$n" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   tenk:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

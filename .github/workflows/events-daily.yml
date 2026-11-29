@@ -13,9 +13,9 @@ name: Daily 8-K risk events
 
 on:
   schedule:
-    # 09:00 UTC = 04:00 in New York (winter), after the SEC's nightly index update.
-    # GitHub may start scheduled jobs some minutes late; that is fine here.
-    - cron: "0 9 * * *"
+    # On time: the Cloudflare timer (timer/) starts this at 09:00 UTC, after the SEC's
+    # nightly index update. This 12:00 line is only a backup if the timer fails.
+    - cron: "0 12 * * *"
   workflow_dispatch: # a "Run workflow" button, to run it by hand
 
 permissions:
@@ -26,7 +26,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Runs only for GitHub's own (late) schedule: skip the job if the on-time run started by
+  # the Cloudflare timer (timer/) already worked or is still running. If this check itself
+  # fails, the job runs anyway: twice is better than never.
+  gate:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/events-daily.yml/runs?created=>=$since&per_page=30" --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == "success" or .status != "completed")] | length')
+          echo "recent good or running runs: $n"
+          if [ "$n" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   events:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
