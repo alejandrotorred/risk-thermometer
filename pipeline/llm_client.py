@@ -40,6 +40,11 @@ AGENT_MODEL = "gemini-3.1-flash-lite"
 AUDIT_MODEL = "gemini-3.5-flash"
 MAX_ATTEMPTS = 4          # retry when Google says "too many requests"
 TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
+# Total seconds ONE run may spend sleeping between retries (2026-11-29). On 28 Nov Google was
+# busy all evening: 27 retries cost ~10 paid GitHub minutes for little work. After this budget
+# a busy answer stops the step at once (LLMBusyError); the next night tries again.
+MAX_RETRY_WAIT = int(os.environ.get("LLM_MAX_RETRY_WAIT", "180"))
+_waited = 0  # seconds slept so far in this process
 
 _client = None  # created on first use, so importing this file needs no key
 
@@ -178,6 +183,7 @@ def run_agent(
 
 def _generate(model: str, contents, config: types.GenerateContentConfig):
     """One request to Gemini, with the retry rules for busy / rate-limited answers."""
+    global _waited
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             return _get_client().models.generate_content(
@@ -191,14 +197,16 @@ def _generate(model: str, contents, config: types.GenerateContentConfig):
             # (learning log 2026-11-17), so stop at once instead of retrying.
             if e.code == 429 and "PerDay" in str(e):
                 raise LLMQuotaError(f"daily free limit reached: {e}") from e
-            if e.code in (429, 500, 503, 504) and attempt < MAX_ATTEMPTS:
-                wait = 15 * attempt
+            wait = 15 * attempt
+            if e.code in (429, 500, 503, 504) and attempt < MAX_ATTEMPTS and _waited + wait <= MAX_RETRY_WAIT:
                 print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...", flush=True)
+                _waited += wait
                 time.sleep(wait)
             elif e.code == 429:
-                raise LLMQuotaError(f"rate limit still reached after {MAX_ATTEMPTS} tries: {e}") from e
+                raise LLMQuotaError(f"rate limit still reached after {attempt} tries: {e}") from e
             elif e.code in (500, 503, 504):
-                raise LLMBusyError(f"Google still busy after {MAX_ATTEMPTS} tries: {e}") from e
+                raise LLMBusyError(f"Google still busy after {attempt} tries "
+                                   f"({_waited}s of {MAX_RETRY_WAIT}s retry budget used): {e}") from e
             else:
                 raise
     raise AssertionError("unreachable")  # the loop always returns or raises

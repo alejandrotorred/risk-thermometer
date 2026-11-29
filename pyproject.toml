@@ -8,6 +8,8 @@ dependencies = [
     "matplotlib>=3.11.2",
     "psycopg[binary]>=3.3.9",
     "sentence-transformers>=6.3.0",
+    # Listed only so the source below applies (sentence-transformers needs it anyway).
+    "torch>=2.15.0",
 ]
 
 [dependency-groups]
@@ -24,3 +26,14 @@ report = [
     "google-genai>=3.3.0",
     "psycopg[binary]>=3.3.9",
 ]
+
+# On Linux (the GitHub machines) use PyTorch's CPU-only build: ~200 MB instead of ~3 GB of
+# GPU (CUDA) packages a machine without a GPU never uses. Saves Actions minutes every night.
+# Windows (the laptop) keeps the normal PyPI build, which is CPU-only there anyway.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
