@@ -36,8 +36,9 @@ npm test         # schedule tests
 npx cf deploy    # publish the Worker (cf CLI, signed in with `cf auth login`)
 ```
 
-First deploy, or a new token: put one line `GITHUB_TOKEN=<token>` in `timer/.secrets`
-(git-ignored), run `npx cf deploy --secrets-file .secrets`, then delete the file.
+New token (yearly, it expires 2027-11-29): Cloudflare dashboard → Workers → `jobs-timer` →
+Settings → Variables and secrets → edit `GITHUB_TOKEN`. Or run `.\set-token.ps1` in `timer/`
+(hidden prompt; deploys with a temp git-ignored file, then deletes it). Redeploys keep the secret.
 
 To change a time: edit `src/schedule.ts` + its test, and the backup cron line and comment in
 the matching workflow file.
