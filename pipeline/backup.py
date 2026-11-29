@@ -44,6 +44,14 @@ KEEP = 8  # about two months of weekly backups
 # analyst_calls only holds hashed visitor IDs for the hourly limit (no value in a backup).
 # The weekly zips are uploaded to GitHub, so no secret may be inside.
 SKIP_TABLES = {"analyst_config", "analyst_calls"}
+# Safety net (2026-11-29): backup_reader now reads NEW tables automatically
+# (roles_backup.sql), so a future table whose name looks secret is skipped too, with a
+# warning, even if nobody remembered to add it above. Fail safe, not fail open.
+SECRET_NAME = re.compile(r"secret|token|password|credential|api_?key|config|session")
+
+
+def skipped(name: str) -> bool:
+    return name in SKIP_TABLES or bool(SECRET_NAME.search(name))
 
 # "Risk Thermometer" -> "risk-thermometer" (the name lives in one place only).
 SLUG = re.sub(r"[^a-z0-9]+", "-", PROJECT_NAME.lower()).strip("-")
@@ -75,9 +83,12 @@ def add_database(zf: zipfile.ZipFile) -> dict:
     # connect_timeout: with no internet, fail after 30 seconds instead of hanging.
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=30) as conn:
         version = conn.execute("show server_version").fetchone()[0]
-        names = [r[0] for r in conn.execute(
-            "select tablename from pg_tables where schemaname = 'public' order by 1"
-        ) if r[0] not in SKIP_TABLES]
+        all_names = [r[0] for r in conn.execute(
+            "select tablename from pg_tables where schemaname = 'public' order by 1")]
+        names = [n for n in all_names if not skipped(n)]
+        for n in sorted(set(all_names) - set(names) - SKIP_TABLES):
+            print(f"WARNING: skipped table {n!r} (name looks secret). Add it to SKIP_TABLES "
+                  "if that is right, or rename it.")
         for name in names:
             buffer = io.BytesIO()
             # COPY sends the whole table as CSV in one stream (fast, exact).
