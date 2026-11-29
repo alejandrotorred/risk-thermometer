@@ -1263,3 +1263,4 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - GitHub starts scheduled jobs late or skips them (28 Nov: daily jobs ~8 h late, a 9 h gap in the hourly job), which gave a false "late" alarm. `job_watch.py` limits now 36 h (daily jobs) and 10 h (hourly job); new test. 51 pipeline tests pass.
 - Google's AI was often "busy" (503): the AI audit saved nothing on 26 and 28 Nov. Nothing breaks; the step skips that night.
 - Next (owner's decision): an outside free timer that starts the GitHub jobs on time (needs an account).
+- Hand-over: aa6775b passed the pre-push review (OK to push) but is NOT pushed (unattended run rule). Push it next session with the owner's OK. PC shut down automatically at the owner's request.
