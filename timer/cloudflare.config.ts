@@ -13,7 +13,8 @@ export default defineConfig({
     triggers: [triggers.scheduled({ schedule: "*/10 * * * *" })],
     env: {
       GITHUB_REPO: bindings.text("alejandrotorred/risk-thermometer"),
-      GITHUB_TOKEN: bindings.secret(), // added by the owner in the Cloudflare dashboard
+      // GITHUB_TOKEN is a secret the owner sets once on Cloudflare (README.md). Not declared
+      // here, so the Worker can be deployed before the token exists.
     },
   },
 });
