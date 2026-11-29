@@ -1264,3 +1264,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Google's AI was often "busy" (503): the AI audit saved nothing on 26 and 28 Nov. Nothing breaks; the step skips that night.
 - Next (owner's decision): an outside free timer that starts the GitHub jobs on time (needs an account).
 - Hand-over: aa6775b passed the pre-push review (OK to push) but is NOT pushed (unattended run rule). Push it next session with the owner's OK. PC shut down automatically at the owner's request.
+
+## 2026-11-29 (evening): failure emails fixed for the long term
+- Sunday backup failed: "permission denied for table ai_audits" (role script not re-run after a new table). Now `backup_reader` gets read access to future tables automatically (default privileges + BYPASSRLS, applied to Supabase); `backup.py` skips any table whose name looks secret, so this stays safe. Backup re-run on GitHub: success (25 tables).
+- Saturday 8-K "failure" was the job watcher's false alarm; the 36 h / 10 h limits are now pushed. Watcher says all jobs on time.
+- Vercel emails (23, 25 Nov) were older: one build error and deploy throttling; the "skip builds without web changes" rule handles that (today's push was skipped as expected, site 200).
+- Pushed aa6775b, 51a4b73, 4ec6a40 after the pre-push review (OK). Next: free outside timer for on-time GitHub jobs (owner's decision).
