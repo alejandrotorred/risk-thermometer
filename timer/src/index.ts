@@ -10,7 +10,19 @@ interface Env {
   GITHUB_REPO: string; // "owner/name"
 }
 
+// One retry after 20 s: a short GitHub hiccup should not cost an hourly run (it has no
+// GitHub fallback). A 4xx (bad or expired token) is not retried: it will not fix itself.
 async function dispatch(env: Env, workflow: string): Promise<void> {
+  try {
+    await dispatchOnce(env, workflow);
+  } catch (e) {
+    if (e instanceof Error && / 4\d\d /.test(e.message)) throw e;
+    await new Promise((r) => setTimeout(r, 20_000));
+    await dispatchOnce(env, workflow);
+  }
+}
+
+async function dispatchOnce(env: Env, workflow: string): Promise<void> {
   const res = await fetch(
     `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${workflow}/dispatches`,
     {
