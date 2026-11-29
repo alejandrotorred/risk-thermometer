@@ -1276,3 +1276,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Workflows: hourly job has no GitHub schedule now (timer only; job_watch alarm after 10 h). Daily, 10-K and backup jobs keep a GitHub schedule 3 h later with a `gate` job that skips it when the timer's run already worked.
 - Free-tier check: ~830-850 Actions min/month expected (42% of 2,000); Cloudflare 144 of 100k requests/day. Pre-push review OK; pushed.
 - Next: confirm Monday 30 Nov 09:00 UTC run was started by the timer (event `workflow_dispatch`).
+
+## 2026-11-29 (late): fewer paid minutes
+- Measured: the nightly 10-K job spent most of its time waiting, not working: the AI reader step installed full PyTorch with ~3 GB of GPU packages, and Gemini "busy" retries (27 on 28 Nov) cost ~10 min.
+- Fixed: CPU-only PyTorch on Linux (uv source with a linux marker; laptop unchanged); a 3-minute budget for "busy" (5xx) retry waits per step, then stop until the next night (per-minute 429 waits keep their retries, so labelling batches are not cut). 55 tests pass, reviewed, pushed.
+- Checked: database 40 MB of 500 MB; repo history has no secrets.
+- Owner decisions open: make the repo public (unlimited free Actions minutes); calendar connector needs write access for the token reminder.
