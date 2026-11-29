@@ -32,9 +32,12 @@ you get an email. Fix: make a new token with the same settings and replace the s
 **Commands** (in `timer/`):
 
 ```
-npm test      # schedule tests
-cf deploy     # publish the Worker (cf CLI, signed in with `cf auth login`)
+npm test         # schedule tests
+npx cf deploy    # publish the Worker (cf CLI, signed in with `cf auth login`)
 ```
+
+First deploy, or a new token: put one line `GITHUB_TOKEN=<token>` in `timer/.secrets`
+(git-ignored), run `npx cf deploy --secrets-file .secrets`, then delete the file.
 
 To change a time: edit `src/schedule.ts` + its test, and the backup cron line and comment in
 the matching workflow file.
