@@ -1270,3 +1270,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Saturday 8-K "failure" was the job watcher's false alarm; the 36 h / 10 h limits are now pushed. Watcher says all jobs on time.
 - Vercel emails (23, 25 Nov) were older: one build error and deploy throttling; the "skip builds without web changes" rule handles that (today's push was skipped as expected, site 200).
 - Pushed aa6775b, 51a4b73, 4ec6a40 after the pre-push review (OK). Next: free outside timer for on-time GitHub jobs (owner's decision).
+
+## 2026-11-29 (night): on-time timer for the GitHub jobs
+- Shipped `timer/`: a Cloudflare Worker (free, 1 cron trigger every 10 min) that starts the jobs on time with GitHub's `workflow_dispatch`. Schedule in `src/schedule.ts` (3 tests); one retry, not on 4xx. Token: fine-grained, this repo only, Actions read/write, expires 2027-11-29, stored only as a Cloudflare secret (survives redeploys, checked).
+- Workflows: hourly job has no GitHub schedule now (timer only; job_watch alarm after 10 h). Daily, 10-K and backup jobs keep a GitHub schedule 3 h later with a `gate` job that skips it when the timer's run already worked.
+- Free-tier check: ~830-850 Actions min/month expected (42% of 2,000); Cloudflare 144 of 100k requests/day. Pre-push review OK; pushed.
+- Next: confirm Monday 30 Nov 09:00 UTC run was started by the timer (event `workflow_dispatch`).

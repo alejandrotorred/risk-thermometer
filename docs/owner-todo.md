@@ -16,6 +16,7 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 - [x] (done by Claude, 2026-11-27) Supabase → SQL Editor → paste and Run: `grant delete on risk_summaries to tenk_loader;` (lets the nightly job remove "In short" lines for topics a company no longer has; until then the old lines stay, nothing breaks).
 
 ## Waiting for your decision
-- [ ] GitHub starts scheduled jobs hours late or skips some (seen 2026-11-28). A free outside timer (for example cron-job.org) could start them on time; it needs an account. Say if you want it.
+- [x] Outside timer for the GitHub jobs: done 2026-11-29 (Cloudflare Worker `jobs-timer`, timer/README.md).
+- [ ] **Before 2027-11-29:** renew the timer's GitHub token (timer/README.md, "New token").
 - [ ] LinkedIn post #3 (`docs/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
 - [ ] Contact link + LinkedIn launch post: say when the site feels ready.
