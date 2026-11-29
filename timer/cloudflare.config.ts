@@ -11,7 +11,7 @@ export default defineConfig({
     // One cron trigger (the free plan allows 5). Every 10 minutes; schedule.ts decides
     // which job, if any, is due. 144 runs a day, far below the free 100,000 requests.
     triggers: [triggers.scheduled({ schedule: "*/10 * * * *" })],
-    bindings: {
+    env: {
       GITHUB_REPO: bindings.text("alejandrotorred/risk-thermometer"),
       GITHUB_TOKEN: bindings.secret(), // added by the owner in the Cloudflare dashboard
     },
