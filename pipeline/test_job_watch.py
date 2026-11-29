@@ -21,8 +21,13 @@ class LateJobs(unittest.TestCase):
         self.assertEqual(late_jobs(fresh(TUE), TUE), [])
 
     def test_daily_job_late(self):
-        rows = fresh(TUE) | {"8k-daily": TUE - timedelta(hours=30)}
+        rows = fresh(TUE) | {"8k-daily": TUE - timedelta(hours=37)}
         self.assertEqual([p.split(":")[0] for p in late_jobs(rows, TUE)], ["8k-daily"])
+
+    def test_github_delay_is_not_an_alarm(self):
+        # 2026-11-28: two nightly runs 30 h apart because GitHub started one 8 h late.
+        rows = fresh(TUE) | {"10k-nightly": TUE - timedelta(hours=30), "8k-live": TUE - timedelta(hours=9)}
+        self.assertEqual(late_jobs(rows, TUE), [])
 
     def test_live_job_ignored_on_sunday(self):
         rows = fresh(SUN) | {"8k-live": SUN - timedelta(days=2)}

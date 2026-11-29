@@ -29,3 +29,8 @@ create policy "tenk loader" on paragraphs       for all to tenk_loader using (tr
 create policy "tenk loader" on paragraph_diff   for all to tenk_loader using (true) with check (true);
 create policy "tenk loader" on topics           for all to tenk_loader using (true) with check (true);
 create policy "tenk loader" on paragraph_topics for all to tenk_loader using (true) with check (true);
+
+-- 4. The search step (embed_db.py) writes meaning vectors, whose type ("vector") lives in the
+--    "extensions" schema. Without this, the step fails with "permission denied for schema
+--    extensions" (nightly run of 2026-11-25). Run by Claude on 2026-11-29 with the owner's OK.
+grant usage on schema extensions to tenk_loader;

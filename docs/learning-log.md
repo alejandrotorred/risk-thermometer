@@ -1256,3 +1256,10 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Shipped: "Findings" (proposal 2026-11-29 main idea) at the top of /now, EN + ES. A dated list of one-sentence discoveries built from numbers we already have: cyber incidents (8-K 1.05), 8-K kinds reported by 2+ companies in the last 7 checked days, new 10-Ks that changed their risk section, rising and fading word themes. Each row: date + type label, the sentence, a source line, one link. Template text, no AI, €0, no new job.
 - `lib/findings.ts` (5 tests), `lib/findings-copy.ts`, `components/Findings.tsx`. Bilingual checker's fixes applied (singular forms, "cyber incident" not "cyberattack", 3.01 = listing notice, "(en inglés)" on sec.gov links). 88 tests, type check, lint, `next build` pass; checked EN desktop and ES 375 px, no overflow or console errors. Not pushed.
 - Next: decide if the homepage gets a "Latest finding" line; smaller proposal ideas (source line under charts, "Updated" stamps).
+
+## 2026-11-29 (later): live check + independence fixes
+- Live: Findings shows on /now (EN + ES); main pages answer in 0.3–0.8 s (ADI 2.5 s on first visit).
+- Found: the nightly job's database user could not use the `extensions` schema (where the vector type lives), so the search-vector step failed on 25 Nov and 71 newest paragraphs had no vector (missing from search and the wording badges). Fixed with the owner's OK: `grant usage on schema extensions to tenk_loader` (saved in `pipeline/roles_tenk.sql`), vectors made (0 left), badges refreshed.
+- GitHub starts scheduled jobs late or skips them (28 Nov: daily jobs ~8 h late, a 9 h gap in the hourly job), which gave a false "late" alarm. `job_watch.py` limits now 36 h (daily jobs) and 10 h (hourly job); new test. 51 pipeline tests pass.
+- Google's AI was often "busy" (503): the AI audit saved nothing on 26 and 28 Nov. Nothing breaks; the step skips that night.
+- Next (owner's decision): an outside free timer that starts the GitHub jobs on time (needs an account).

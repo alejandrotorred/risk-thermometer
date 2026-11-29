@@ -15,11 +15,13 @@ from datetime import datetime, timedelta, timezone
 
 import psycopg
 
-# How old each job's last good run may be. Generous: GitHub sometimes starts jobs late.
+# How old each job's last good run may be. Generous: GitHub often starts scheduled jobs late
+# or skips them when busy. Measured 2026-11-28: the daily jobs ran ~8 h late (two runs 30 h
+# apart, a false alarm with the old 28 h limit) and the hourly job had a 9 h gap on a weekday.
 MAX_AGE = {
-    "8k-daily": timedelta(hours=28),     # every day at 09:00 UTC
-    "10k-nightly": timedelta(hours=28),  # every day at 10:30 UTC
-    "8k-live": timedelta(hours=4),       # hourly, but only while EDGAR is open (see below)
+    "8k-daily": timedelta(hours=36),     # every day at 09:00 UTC
+    "10k-nightly": timedelta(hours=36),  # every day at 10:30 UTC
+    "8k-live": timedelta(hours=10),      # hourly, but only while EDGAR is open (see below)
 }
 
 
