@@ -1251,3 +1251,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Owner loved the cream redesign and asked to keep this line: saved as the rule (docs/design.md status, docs/design-cream-brief.md, memory). Corners now 2px site-wide.
 - Studied Our World in Data, The Pudding, Pew, Stripe Press for ideas. Proposal for tomorrow: docs/proposal-2026-11-29.md (main idea: a dated "Findings" stream built from our own numbers, no AI, €0).
 - Not pushed: 05f40e1 and this entry (unattended run rule).
+
+## 2026-11-29: Findings list on /now
+- Shipped: "Findings" (proposal 2026-11-29 main idea) at the top of /now, EN + ES. A dated list of one-sentence discoveries built from numbers we already have: cyber incidents (8-K 1.05), 8-K kinds reported by 2+ companies in the last 7 checked days, new 10-Ks that changed their risk section, rising and fading word themes. Each row: date + type label, the sentence, a source line, one link. Template text, no AI, €0, no new job.
+- `lib/findings.ts` (5 tests), `lib/findings-copy.ts`, `components/Findings.tsx`. Bilingual checker's fixes applied (singular forms, "cyber incident" not "cyberattack", 3.01 = listing notice, "(en inglés)" on sec.gov links). 88 tests, type check, lint, `next build` pass; checked EN desktop and ES 375 px, no overflow or console errors. Not pushed.
+- Next: decide if the homepage gets a "Latest finding" line; smaller proposal ideas (source line under charts, "Updated" stamps).

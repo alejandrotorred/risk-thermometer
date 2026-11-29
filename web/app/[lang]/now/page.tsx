@@ -1,5 +1,5 @@
 // The Right now page: /now. The fast signal: when we last checked (and a warning when late), what
-// is new since your last visit, the risk of the day, every annual report just filed, the risk
+// is new since your last visit, the findings (dated one-sentence discoveries), the risk of the day, every annual report just filed, the risk
 // events (8-K filings) from all US public companies, and the monthly report. These used to be
 // chapters of the homepage (moved here 2026-11-28 to keep Home short).
 import type { Metadata } from "next";
@@ -9,7 +9,9 @@ import VisitBanner from "@/components/VisitBanner";
 import LiveStatus from "@/components/LiveStatus";
 import RiskOfDay from "@/components/RiskOfDay";
 import { JustFiled } from "@/components/FreshBlocks";
-import { getEmerging, getEventFeed, getFilingChanges, getPipelineStatus, getToday, getTopicGrid, getTrendData } from "@/lib/data";
+import Findings from "@/components/Findings";
+import { getEmerging, getEventFeed, getFilingChanges, getPipelineStatus, getToday, getTopicGrid, getTrendData, fadingThemes, risingThemes } from "@/lib/data";
+import { buildFindings } from "@/lib/findings";
 import { pickRiskOfDay } from "@/lib/daily";
 import { justFiled } from "@/lib/fresh";
 import { HOME_COPY } from "@/lib/home-copy";
@@ -34,6 +36,13 @@ export default async function EventsPage() {
   ]);
   const t = HOME_COPY[lang].events;
   const filed = justFiled(trend, filingChanges, 12); // every report filed lately (the homepage shows 3)
+  const findings = buildFindings({
+    events: feed.events,
+    lastChecked: feed.days[0]?.day ?? null,
+    filings: filed,
+    rising: risingThemes(emerging.themes),
+    fading: fadingThemes(emerging.themes),
+  });
   const riskOfDay = pickRiskOfDay(
     new Date(`${today}T12:00:00Z`),
     grid.topics.map((x) => ({ slug: x.slug, mentions: grid.mentions[x.slug]?.length ?? 0, added: grid.added[x.slug]?.length ?? 0 })),
@@ -56,6 +65,7 @@ export default async function EventsPage() {
         reports={trend.filings.map((f) => ({ key: `r:${f.ticker}-${f.year}`, ticker: f.ticker }))}
         lang={lang}
       />
+      <Findings findings={findings} companies={emerging.companies} lang={lang} />
       {riskOfDay && (
         <RiskOfDay
           card={riskOfDay}
