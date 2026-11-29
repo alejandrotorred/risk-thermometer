@@ -198,9 +198,12 @@ def _generate(model: str, contents, config: types.GenerateContentConfig):
             if e.code == 429 and "PerDay" in str(e):
                 raise LLMQuotaError(f"daily free limit reached: {e}") from e
             wait = 15 * attempt
-            if e.code in (429, 500, 503, 504) and attempt < MAX_ATTEMPTS and _waited + wait <= MAX_RETRY_WAIT:
+            busy = e.code in (500, 503, 504)  # only "busy" waits use the budget; a per-minute
+            # 429 is normal pacing in long labelling batches and keeps its own retries
+            if (e.code == 429 or busy) and attempt < MAX_ATTEMPTS and (not busy or _waited + wait <= MAX_RETRY_WAIT):
                 print(f"  [llm_client] Google said {e.code}; waiting {wait}s and retrying...", flush=True)
-                _waited += wait
+                if busy:
+                    _waited += wait
                 time.sleep(wait)
             elif e.code == 429:
                 raise LLMQuotaError(f"rate limit still reached after {attempt} tries: {e}") from e

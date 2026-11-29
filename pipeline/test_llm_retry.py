@@ -13,20 +13,24 @@ def busy():
     return errors.APIError(503, {"error": {"message": "overloaded", "status": "UNAVAILABLE"}})
 
 
+def slow_down():
+    return errors.APIError(429, {"error": {"message": "per minute", "status": "RESOURCE_EXHAUSTED"}})
+
+
 class FakeModels:
-    def __init__(self, fails):
-        self.fails, self.calls = fails, 0
+    def __init__(self, fails, error=busy):
+        self.fails, self.calls, self.error = fails, 0, error
 
     def generate_content(self, **_):
         self.calls += 1
         if self.calls <= self.fails:
-            raise busy()
+            raise self.error()
         return "ok"
 
 
 class RetryBudget(unittest.TestCase):
-    def run_with(self, fails, budget, already=0):
-        models = FakeModels(fails)
+    def run_with(self, fails, budget, already=0, error=busy):
+        models = FakeModels(fails, error)
         client = mock.Mock(models=models)
         sleeps = []
         with mock.patch.object(llm_client, "_get_client", return_value=client), \
@@ -47,6 +51,11 @@ class RetryBudget(unittest.TestCase):
     def test_budget_caps_the_waits(self):
         # 15 + 30 = 45 fits a 50 s budget; the third wait (45 s) would not.
         self.assertEqual(self.run_with(fails=3, budget=50), ("busy", [15, 30], 3))
+
+    def test_per_minute_limit_ignores_the_budget(self):
+        # Labelling batches hit 429 often; those waits must not stop the run.
+        self.assertEqual(self.run_with(fails=2, budget=180, already=180, error=slow_down),
+                         ("ok", [15, 30], 3))
 
 
 if __name__ == "__main__":
