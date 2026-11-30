@@ -60,12 +60,14 @@ Hierarchy, about 60 / 30 / 10: cream neutrals for the page, ink for text and rul
   --ink:    #1C1A17;  /* 15:1, headings, body, buttons */
   --ink-2:  #524C44;  /* 7.4:1, secondary text */
   --ink-3:  #6B645A;  /* 5.1:1, labels and meta */
-  /* heat, about 10%, data only. One hue, light to dark */
-  --heat-cold:     #C6A483;
-  --heat-cool:     #B5815A;
-  --heat-warm:     #9F6039;
-  --heat-hot:      #7E3F20;
-  --heat-veryhot:  #55220F;
+  /* heat, about 10%, data only. "Thermometer" scale (owner's choice 2026-11-30, replaces
+     the one-hue browns): blue-grey -> sand -> orange -> terracotta -> true red, always light
+     to dark. Preview and checks: docs/design-preview-risk-colors.html */
+  --heat-cold:     #CED8DE;
+  --heat-cool:     #D9B676;
+  --heat-warm:     #CA6A2B;
+  --heat-hot:      #B7461C;
+  --heat-veryhot:  #86120F;
   /* the only other hue: rewritten paragraphs */
   --rewritten: #3F5A73;
   /* unchanged paragraphs */
@@ -76,7 +78,7 @@ Hierarchy, about 60 / 30 / 10: cream neutrals for the page, ink for text and rul
 Rules:
 - Colour means heat. Nothing decorative is coloured. Buttons are ink with paper text.
 - New text uses the heat family. Rewritten uses --rewritten. Removed is shown with a strikethrough, never a colour fill.
-- Text on --heat-warm, --heat-hot and --heat-veryhot is white. Text on --heat-cold and --heat-cool is --ink.
+- Text on --heat-hot and --heat-veryhot is white. Text on --heat-cold, --heat-cool and --heat-warm is --ink (warm: ink 4.6:1, white only 3.7:1).
 - No purple, no yellow, no gradients, no shadows, no coloured top borders.
 - The heat ramp was checked: one hue (26 degree spread), lightness steps evenly darker, every step at least 2:1 against --paper.
 - Severity for 8-K events (/now) uses ink shades plus a text label, not heat colours, so heat keeps one meaning.

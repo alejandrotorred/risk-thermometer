@@ -1294,3 +1294,17 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Measured on all 461 "new": 30 were old wording, 34 half old (rewritten). Fixed: `compare.py` layer 4 looks for each sentence inside last year's report before saying "new" (>= 90% -> minor, >= 50% -> changed, method "sentences", labelled fresh); `fix_sentence_matches.py` corrected the 64 rows (dry run first). 4 new tests.
 - Effect: 0-4 fewer companies per risk; Taxes and Patents warm -> cool; KO 0 new paragraphs. Compare page now says "X added no new risk paragraphs this year" in that case.
 - Not changed: old alerts (saved once, never rebuilt) may still quote the earlier counts.
+- Review fixes: an old paragraph whose text moved into a "sentences" match is no longer "removed" (4 stale rows deleted); `load_db.py` does not copy labels to last year for sentence matches.
+
+## 2026-11-30: thermometer heat colours
+- Owner chose option D from `docs/design-preview-risk-colors.html` and tuned it: very hot redder (not wine), bigger gaps cool/warm (1.94:1) and hot/very hot (1.85:1, plus a hue shift). Live values in `web/app/globals.css` and `docs/design-cream-brief.md`; text on warm is now ink. Checked on the local site.
+
+## HAND-OVER for the next session (written 2026-11-30, PC shut down at the owner's request)
+NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). Run `pre-push-reviewer` on the last two code commits, then push with the owner's OK.
+1. Until pushed, the nightly job uses the OLD comparison (no layer 4). After the push, run `uv run --env-file .env python pipeline/fix_sentence_matches.py` (dry run) to catch any split paragraph loaded in between; `--apply` if it lists some.
+2. Timer: confirm the 30 Nov runs were started by Cloudflare (`gh run list`: event `workflow_dispatch` for 09:00 daily, 10:20+ hourly, 10:30 nightly). If 401 errors: token problem (timer/README.md).
+3. Savings check: nightly 10-K run time/minutes on 30 Nov vs 28 Nov (CPU-only PyTorch, 3-minute busy budget).
+4. Decide: logo and favicon still use the old brown `#9f6039` (`web/lib/logo.ts`, `web/app/icon.svg`): keep as brand colour or switch to the new warm `#ca6a2b`.
+5. Old alerts are never rebuilt; a few may quote counts from before the "new" correction.
+6. Google Calendar reminder (token renewal 2027-11-22) needs the Calendar connector reconnected with write access.
+7. Still waiting on the owner: LinkedIn post #3, contact link.

@@ -20,3 +20,5 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 - [ ] **Before 2027-11-29:** renew the timer's GitHub token (timer/README.md, "New token").
 - [ ] LinkedIn post #3 (`private/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
 - [ ] Contact link + LinkedIn launch post: say when the site feels ready.
+- [ ] Reconnect Google Calendar in Claude's connector settings with write access, so Claude can add the token-renewal reminder (22 Nov 2027).
+- [ ] Logo/favicon colour: keep the old brown or switch to the new warm orange? (heat colours changed 2026-11-30)
