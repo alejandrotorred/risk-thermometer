@@ -1282,3 +1282,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Fixed: CPU-only PyTorch on Linux (uv source with a linux marker; laptop unchanged); a 3-minute budget for "busy" (5xx) retry waits per step, then stop until the next night (per-minute 429 waits keep their retries, so labelling batches are not cut). 55 tests pass, reviewed, pushed.
 - Checked: database 40 MB of 500 MB; repo history has no secrets.
 - Owner decisions open: make the repo public (unlimited free Actions minutes); calendar connector needs write access for the token reminder.
+
+## 2026-11-30: Vercel "failed deploy" emails fixed
+- Cause: Vercel clones only ~10 commits. After 10+ pushes with no website change, the skip check (`git diff` against the last deployed commit) crashed with "bad object", so every push showed as a failed deploy (the live site was never affected).
+- Fix: `web/scripts/vercel-ignore.sh` fetches the missing commit and builds when unsure; tested on a 10-commit shallow clone. Deploy 69b45dd succeeded.
+- Repo cleanup for going public done (MIT license, README, personal notes in git-ignored `private/`, noreply email). Making it public is waiting for the owner's yes.
