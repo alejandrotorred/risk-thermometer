@@ -67,17 +67,32 @@ def main() -> None:
         for diff_id, status, share, old_id, ticker, text in changes:
             print(f"  {ticker:6} {status:8} {share:.0%} old #{old_id}: {text[:90]!r}")
 
+        if args.apply and changes:
+            conn.execute(WIDEN_CHECK)
+            with conn.cursor() as cur:
+                cur.executemany(
+                    """update paragraph_diff set status = %s, method = 'sentences', similarity = %s,
+                       coverage = null, old_paragraph_id = %s where id = %s and status = 'new'""",
+                    [(status, share, old_id, diff_id) for diff_id, status, share, old_id, _, _ in changes])
+            conn.commit()
+            print(f"\nSaved {len(changes)} corrections.")
+
+        # An old paragraph whose text lives on in a "sentences" match was not removed
+        # (pre-push review 2026-11-30): drop its "removed" row too.
+        stale = conn.execute("select count(*) from paragraph_diff r " + STALE_WHERE).fetchone()[0]
+        print(f"Old paragraphs wrongly marked 'removed' (their text moved): {stale}")
+        if args.apply and stale:
+            conn.execute("delete from paragraph_diff r " + STALE_WHERE)
+            conn.commit()
+            print(f"Deleted {stale} 'removed' rows.")
         if not args.apply:
             print("\nDry run: nothing written. Add --apply to save.")
-            return
-        conn.execute(WIDEN_CHECK)
-        with conn.cursor() as cur:
-            cur.executemany(
-                """update paragraph_diff set status = %s, method = 'sentences', similarity = %s,
-                   coverage = null, old_paragraph_id = %s where id = %s and status = 'new'""",
-                [(status, share, old_id, diff_id) for diff_id, status, share, old_id, _, _ in changes])
-        conn.commit()
-        print(f"\nSaved {len(changes)} corrections.")
+
+
+STALE_WHERE = """
+where r.status = 'removed' and r.new_paragraph_id is null
+  and exists (select 1 from paragraph_diff s
+              where s.method = 'sentences' and s.old_paragraph_id = r.old_paragraph_id)"""
 
 
 if __name__ == "__main__":

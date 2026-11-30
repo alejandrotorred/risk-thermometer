@@ -181,6 +181,8 @@ COPY_TO_OLD = """
     join paragraphs o on o.id = d.old_paragraph_id
     join paragraph_topics t on t.paragraph_id = d.new_paragraph_id
     where o.filing_id = %s and d.status in ('unchanged', 'minor')
+      -- a "sentences" match is only part of the old paragraph (compare.py layer 4)
+      and d.method is distinct from 'sentences'
       and not exists (select 1 from paragraph_topics x where x.paragraph_id = d.old_paragraph_id)
     on conflict do nothing"""
 

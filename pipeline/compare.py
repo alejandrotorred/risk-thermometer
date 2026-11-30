@@ -223,6 +223,7 @@ def compare(old: list[dict], new: list[dict]) -> list[dict]:
 
     # Layer 4: before "new", look for the paragraph's sentences anywhere in last year's report.
     index = sentence_index(old)
+    kept_old: set[int] = set()  # old paragraphs whose text lives on in a "sentences" match
     for a, j in enumerate(new_left):
         if a not in matched_new:
             share, i = old_sentence_share(new[j]["text"], index)
@@ -230,10 +231,11 @@ def compare(old: list[dict], new: list[dict]) -> list[dict]:
                 results.append({"status": "minor" if share >= SENT_SAME else "changed",
                                 "method": "sentences", "similarity": round(share, 3),
                                 "new": new[j], "old": old[i]})
+                kept_old.add(i)
                 continue
             results.append({"status": "new", "method": None, "similarity": None, "new": new[j], "old": None})
     for b, i in enumerate(old_left):
-        if b not in matched_old:
+        if b not in matched_old and i not in kept_old:  # its text moved: not "removed"
             results.append({"status": "removed", "method": None, "similarity": None, "new": None, "old": old[i]})
 
     return results
