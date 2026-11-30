@@ -1,11 +1,12 @@
 // [CODE] The bar at the top of every page (redesign brief 2026-11-28, section 5.1): the wordmark
-// in the serif, four links (Risks, Companies, Right now, How it works), a search button and
+// in the serif with the logo (lib/logo.ts) before it, four links (Risks, Companies, Right now, How it works), a search button and
 // EN / ES. Nothing else: every other page is listed in the footer index (SiteFooter.tsx).
 // On a phone the four links wrap onto a second line, so there is no hidden menu.
 import { Search } from "lucide-react";
 import Link from "next/link";
 import site from "@/site.config.json";
 import LanguageSwitch from "@/components/LanguageSwitch";
+import { Logo } from "@/components/Logo";
 import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
@@ -22,8 +23,9 @@ export default async function SiteHeader() {
 
   return (
     <header className="border-b border-rule">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-10 gap-y-1 px-4 py-3 sm:px-6">
-        <Link href={localePath(lang, "/")} className="font-display order-1 flex min-h-11 items-center text-[22px] font-medium tracking-[-0.01em] whitespace-nowrap">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-4 gap-y-1 px-4 sm:gap-x-10 py-3 sm:px-6">
+        <Link href={localePath(lang, "/")} className="font-display order-1 flex min-h-11 items-center gap-2 sm:gap-2.5 text-[22px] font-medium tracking-[-0.01em] whitespace-nowrap">
+          <Logo size={28} className="max-sm:!size-[22px]" />
           {site.name}
         </Link>
         <nav aria-label={t.main} className="order-3 -mx-1.5 flex w-[calc(100%+12px)] justify-between text-[14px] sm:justify-start sm:gap-x-4 sm:text-[15px] lg:order-2 lg:mx-0 lg:w-auto lg:flex-1">
