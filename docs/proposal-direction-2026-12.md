@@ -254,6 +254,29 @@ Any proposed text goes through `bilingual-copy-checker`, and the questions step 
 
 Not doing: change of audience, paying, stock prices, news feeds, buy/sell signals.
 
+### Step 4 result (2026-11-30): label copying does not pass the bar
+
+`eval/label_copy_test.py` (no AI calls): each of the 58 companies in turn plays a "new" company
+and its 4,653 labelled paragraphs may copy topics only from the other 57. A paragraph copies the
+topics of its closest labelled paragraph (meaning vectors) when similarity is above a threshold.
+
+| Similarity ≥ | Paragraphs that could copy | Exactly the same topics as Gemini | At least one shared |
+|---|---|---|---|
+| 0.85 | 22.7% | 42% | 97% |
+| 0.90 | 5.3% | 44% | 97% |
+| 0.94 | 1.3% | 50% | 100% |
+| 0.98 | 0.4% | 58% | 100% |
+
+The bar is Gemini against itself: **80%** exactly the same. Copying never gets there, and where it
+gets closer it would save almost no calls. A vote of the 3 or 5 closest paragraphs was worse.
+Why: a sentence that reads the same at two companies is often labelled with different topics,
+because the labels depend on details the vector does not weigh (and Gemini itself varies).
+
+**Decision:** keep one AI call per new or rewritten paragraph. Growth to more companies stays
+limited by the free 500 labels a day (about 100 new 10-Ks a month), so it is slow but free.
+**Useful by-product:** a close neighbour shares at least one topic ~97% of the time, so it can be
+a free check: a new label set that shares *nothing* with a near twin (≥ 0.90) is worth an audit.
+
 ## Is it useful? And how to show it
 
 The owner's honest doubt: "I'm not sure how useful this is." Notes for every next session:
