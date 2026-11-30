@@ -18,5 +18,5 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 ## Waiting for your decision
 - [x] Outside timer for the GitHub jobs: done 2026-11-29 (Cloudflare Worker `jobs-timer`, timer/README.md).
 - [ ] **Before 2027-11-29:** renew the timer's GitHub token (timer/README.md, "New token").
-- [ ] LinkedIn post #3 (`docs/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
+- [ ] LinkedIn post #3 (`private/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
 - [ ] Contact link + LinkedIn launch post: say when the site feels ready.

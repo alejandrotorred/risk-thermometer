@@ -27,7 +27,7 @@
 
 ## Still on hold
 
-- **LinkedIn post #3** (`docs/linkedin/week-3-ready/post-text.txt`, video `docs/linkedin/demo-2026-11-24.mp4`): the owner posts when the site has a bit more.
+- **LinkedIn post #3** (`private/linkedin/week-3-ready/post-text.txt`, video `private/linkedin/demo-2026-11-24.mp4`): the owner posts when the site has a bit more.
 - **Contact link:** hidden for now; turn it on before or with the post.
 - **Human gold-set labels** (60–90 min in `eval/gold/label.html`), the `large` group and the monthly report (phase work).
 
