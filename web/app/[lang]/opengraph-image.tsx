@@ -14,7 +14,7 @@ export const contentType = "image/png";
 export const alt = "Risk Thermometer: what big US companies add to the risk section of their annual reports";
 
 // Colours copied from globals.css (the image cannot read CSS variables).
-const C = { desk: "#f4efe6", page: "#fbf8f2", ink: "#1c1a17", soft: "#524c44", line: "#d9d0c0", insert: "#7e3f20", del: "#524c44", mark: "#ece5d8" };
+const C = { desk: "#f4efe6", page: "#fbf8f2", ink: "#1c1a17", soft: "#524c44", line: "#d9d0c0", insert: "#b7461c", del: "#524c44", mark: "#ece5d8" };
 
 /** Downloads one IBM Plex font as TTF while the image is built (Google Fonts sends TTF to
  *  simple clients). If it fails, the image still renders with the default font. */

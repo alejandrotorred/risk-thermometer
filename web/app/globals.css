@@ -27,12 +27,15 @@
   --ink: #1c1a17;
   --ink-2: #524c44;
   --ink-3: #6b645a;
-  /* Heat, about 10%, data only. One hue, light to dark (cold, cool, warm, hot, very hot). */
-  --heat-1: #c6a483;
-  --heat-2: #b5815a;
-  --heat-3: #9f6039;
-  --heat-4: #7e3f20;
-  --heat-5: #55220f;
+  /* Heat, about 10%, data only: the "thermometer" scale chosen by the owner on 2026-11-30
+     (docs/design-preview-risk-colors.html, option D). Cold looks cold (blue-grey), hot looks
+     hot (terracotta to true red). Always light to dark, every step at least 1.3:1 from the
+     next, so it still reads for colour-blind visitors and in grayscale. */
+  --heat-1: #ced8de;
+  --heat-2: #d9b676;
+  --heat-3: #ca6a2b;
+  --heat-4: #b7461c;
+  --heat-5: #86120f;
   /* The only other hue: rewritten paragraphs. And unchanged paragraphs. */
   --rewritten: #3f5a73;
   --same: #e3dacb;
@@ -42,7 +45,7 @@
   --ink-soft: var(--ink-2);
   --line: var(--rule);
   --off: var(--band);
-  --insert: var(--heat-4); /* new text: the heat family, dark enough to read (7:1) */
+  --insert: var(--heat-4); /* new text: the heat family, dark enough to read (4.9:1) */
   --delete: var(--ink-2); /* removed text: a strikethrough, never a colour */
   --mark: var(--band); /* the quiet fill behind new text (no yellow) */
 
@@ -53,10 +56,11 @@
   --heat-3-text: var(--heat-4);
   --heat-4-text: var(--heat-4);
   --heat-5-text: var(--heat-5);
-  /* Text ON a heat fill: ink on the two light steps, white on the dark ones. */
+  /* Text ON a heat fill: ink on the three light steps (warm: ink 4.6:1, white only 3.7:1),
+     white on hot (5.4:1) and very hot (10:1). */
   --heat-1-on: var(--ink);
   --heat-2-on: var(--ink);
-  --heat-3-on: #ffffff;
+  --heat-3-on: var(--ink);
   --heat-4-on: #ffffff;
   --heat-5-on: #ffffff;
   /* Quiet tile backgrounds and borders, mixed from the heat step (no new colours). */
