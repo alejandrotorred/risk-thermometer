@@ -8,7 +8,7 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 
 ## Monthly check (5 minutes)
 - [ ] Vercel dashboard: storage and usage under 80%.
-- [ ] GitHub → Actions: the four workflows are green; Settings → Billing: Actions minutes used (~650 of ~2,000 expected).
+- [ ] GitHub → Actions: the four workflows are green; (the repo is public since 2026-11-30, so Actions minutes are free and unlimited).
 - [ ] Supabase: database size (35 MB on 2026-11-24, limit 500 MB).
 
 ## Supabase (1 minute)

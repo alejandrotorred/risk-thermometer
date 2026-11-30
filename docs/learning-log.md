@@ -1287,3 +1287,4 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Cause: Vercel clones only ~10 commits. After 10+ pushes with no website change, the skip check (`git diff` against the last deployed commit) crashed with "bad object", so every push showed as a failed deploy (the live site was never affected).
 - Fix: `web/scripts/vercel-ignore.sh` fetches the missing commit and builds when unsure; tested on a 10-commit shallow clone. Deploy 69b45dd succeeded.
 - Repo cleanup for going public done (MIT license, README, personal notes in git-ignored `private/`, noreply email). Making it public is waiting for the owner's yes.
+- 2026-11-30: repository made public (owner OK), secret scanning + push protection + Dependabot alerts on; first scan 0 secrets. Actions minutes now unlimited.
