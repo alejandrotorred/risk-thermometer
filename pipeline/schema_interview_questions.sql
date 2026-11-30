@@ -31,3 +31,18 @@ grant select on interview_questions to anon, authenticated;
 grant select, insert, update, delete on interview_questions to tenk_loader;
 drop policy if exists "tenk loader" on interview_questions;
 create policy "tenk loader" on interview_questions for all to tenk_loader using (true) with check (true);
+
+-- 2026-11-30 (pre-push review): failed tries. When the AI's questions fail the code checks, nothing
+-- is saved; this row remembers the try so the same inputs are not asked again for RETRY_DAYS (else
+-- one failing company would use a call of the nightly cap every night).
+create table if not exists interview_question_tries (
+    filing_id   bigint      primary key references filings (id) on delete cascade,
+    inputs_hash text        not null,
+    tried_at    timestamptz not null default now()
+);
+
+alter table interview_question_tries enable row level security;
+revoke all on interview_question_tries from anon, authenticated;
+grant select, insert, update, delete on interview_question_tries to tenk_loader;
+drop policy if exists "tenk loader" on interview_question_tries;
+create policy "tenk loader" on interview_question_tries for all to tenk_loader using (true) with check (true);

@@ -27,6 +27,7 @@ from monthly_report import numbers_in  # same "numbers must come from the source
 
 TOP_LINES = 4  # the company's biggest risks (most paragraphs) that have an "In short" line
 WANT, MIN_KEEP = 3, 2
+RETRY_DAYS = 7  # a failed try with the same inputs is not asked again for a week
 MIN_LEN, MAX_LEN = 30, 240
 
 SYSTEM = """You help someone prepare a job interview at a big company. You get short, already
@@ -167,15 +168,31 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> tuple[str, bool]:
                               (f["filing_id"],)).fetchone()
         if stored and stored[0] == hsh:
             return "up to date", False
+        tried = conn.execute(
+            "select 1 from interview_question_tries where filing_id = %s and inputs_hash = %s"
+            " and tried_at > now() - make_interval(days => %s)",
+            (f["filing_id"], hsh, RETRY_DAYS),
+        ).fetchone()
+        if tried:
+            return f"failed the checks less than {RETRY_DAYS} days ago: not asked again yet", False
     answer = ask_json(build_prompt(f["name"], f["lines"]), system=SYSTEM, model=QUESTIONS_MODEL)
     kept = check_answer(answer, f["lines"])
     for q in kept:
         print(f"  {q['topic']}:\n    EN {q['en']}\n    ES {q['es']}")
     if len(kept) < MIN_KEEP:
+        if not dry_run:  # old questions were written from other lines: remove them, remember the try
+            with conn.transaction():
+                conn.execute("delete from interview_questions where filing_id = %s", (f["filing_id"],))
+                conn.execute(
+                    """insert into interview_question_tries (filing_id, inputs_hash) values (%s, %s)
+                       on conflict (filing_id) do update set inputs_hash = excluded.inputs_hash, tried_at = now()""",
+                    (f["filing_id"], hsh),
+                )
         return f"only {len(kept)} question(s) passed the checks: nothing saved", True
     if not dry_run:
         with conn.transaction():
             conn.execute("delete from interview_questions where filing_id = %s", (f["filing_id"],))
+            conn.execute("delete from interview_question_tries where filing_id = %s", (f["filing_id"],))
             for i, q in enumerate(kept, 1):
                 conn.execute(
                     """insert into interview_questions (filing_id, position, topic, en, es, model, inputs_hash)
@@ -210,6 +227,9 @@ def main() -> None:
             except ValueError as e:  # the answer was not JSON: skip this company
                 calls += 1
                 print(f"{f['ticker']}: skipped ({e})")
+            except Exception as e:  # network or server error: skip this company, keep the run going
+                calls += 1
+                print(f"{f['ticker']}: skipped ({type(e).__name__}: {e})")
 
 
 if __name__ == "__main__":
