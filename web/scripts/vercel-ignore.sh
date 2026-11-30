@@ -11,7 +11,7 @@ prev="$VERCEL_GIT_PREVIOUS_SHA"
 [ -n "$prev" ] || { echo "No previous deploy: build."; exit 1; }
 
 if ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
-  git fetch --quiet --depth=200 origin "$prev" 2>/dev/null || true
+  git fetch --quiet --depth=200 origin "$prev" || echo "(fetch of $prev failed, see above)"
 fi
 if ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
   echo "Last deployed commit $prev not available: build to be safe."
