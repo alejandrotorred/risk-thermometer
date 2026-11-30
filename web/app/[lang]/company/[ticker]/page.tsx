@@ -2,6 +2,7 @@
 // [ticker] in the folder name = this part of the address is a variable.
 import type { Metadata } from "next";
 import Link from "next/link";
+import CompanyBrief from "@/components/CompanyBrief";
 import CompanyLogo from "@/components/CompanyLogo";
 import FollowButton from "@/components/FollowButton";
 import { notFound } from "next/navigation";
@@ -147,6 +148,15 @@ async function Report({ ticker }: { ticker: string }) {
       <p className="-mt-4 max-w-[46ch] text-[clamp(20px,2.4vw,26px)] leading-snug">
         {t.takeaway(company.name, added.length, changed.length, share, same)}
       </p>
+
+      {/* The brief: what the new text is mostly about + the latest event (lib/brief.ts). */}
+      <CompanyBrief
+        body={body}
+        topicNames={new Map(tiles.map((t) => [t.slug, t.name]))}
+        filings={timeline.filings}
+        today={timeline.today}
+        lang={lang}
+      />
 
       <RiskSnapshot company={company.name} topics={tiles} body={body} summaries={report.summaries} lang={lang} />
 
