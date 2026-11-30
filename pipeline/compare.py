@@ -10,6 +10,12 @@ Follows decision 001, in three layers (cheapest first):
        same meaning (>= EMB_MINOR) and every part covered -> "minor"   (reuse labels)
        related      (>= EMB_CHANGED)                      -> "changed" (send to LLM)
        nothing related                                    -> "new"     (send to LLM)
+  4. [CODE] Before calling a paragraph "new", look for its SENTENCES anywhere in last
+     year's report (added 2026-11-30). A report can cut one paragraph in two mid-sentence
+     (Coca-Cola 2025), so half a paragraph has no partner although every word is old:
+       >= SENT_SAME of its sentences already there    -> "minor"   (method "sentences")
+       >= SENT_CHANGED                                 -> "changed" (method "sentences")
+     Both still go to the LLM for labels (an old paragraph may cover more topics).
   Last year's paragraphs left without a match -> "removed"
 
 Embeddings: the small local model all-MiniLM-L6-v2 turns a text into 384
@@ -52,6 +58,11 @@ EMB_CHANGED = 0.70
 # A wrong "minor" hides a new risk; a wrong "changed" costs one free LLM call.
 COVER = 0.88
 CHUNK_CHARS = 800   # safely under the model's ~256-token limit
+# Layer 4 (sentences found word for word in last year's report). Measured 2026-11-30 on all
+# 461 "new" paragraphs: 28 had >= 90% old sentences, 35 had 50-90%, 398 under 50%.
+SENT_SAME = 0.90
+SENT_CHANGED = 0.50
+SENT_MIN_WORDS = 6  # shorter sentences ("We may fail.") are too common to prove anything
 MODEL_NAME = "all-MiniLM-L6-v2"
 # The exact model version (a commit on Hugging Face), so an update there can never
 # silently change our comparisons. This is the version every result so far used.
@@ -114,6 +125,37 @@ def coverage(new_chunks: np.ndarray, old_chunks: np.ndarray) -> float:
     # sentence) is enough to lower it. Only this direction counts: deleted
     # text can't hide a new risk, added text can.
     return float((new_chunks @ old_chunks.T).max(axis=1).min())
+
+
+def sentences(text: str) -> list[str]:
+    """Normalized sentences of at least SENT_MIN_WORDS words (quotes removed, years/numbers
+    replaced like the hash, so "fiscal 2025" and "fiscal 2026" count as the same sentence)."""
+    clean = re.sub(r"[“”‘’\"']", "", normalize(text))
+    parts = re.split(r"(?<=[.?!;])\s+", clean)
+    return [s.strip() for s in parts if len(s.split()) >= SENT_MIN_WORDS]
+
+
+def sentence_index(paragraphs: list[dict]) -> list[str]:
+    """Last year's paragraphs, cleaned the same way as sentences(), one string each."""
+    return [" ".join(sentences(p["text"])) for p in paragraphs]
+
+
+def old_sentence_share(text: str, index: list[str]) -> tuple[float, int | None]:
+    """(share of this paragraph's sentences found INSIDE one of last year's paragraphs, the
+    paragraph holding most of them). "Inside", not "equal": the first piece of a paragraph cut
+    mid-sentence is only the end of an old sentence. (0.0, None) when nothing is found."""
+    own = sentences(text)
+    if not own:
+        return 0.0, None
+    hits = []
+    for s in own:
+        i = next((k for k, old in enumerate(index) if s in old), None)
+        if i is not None:
+            hits.append(i)
+    if not hits:
+        return 0.0, None
+    best = max(set(hits), key=hits.count)
+    return len(hits) / len(own), best
 
 
 def pair_up(scored: list[tuple[float, int, int]], threshold: float):
@@ -179,8 +221,16 @@ def compare(old: list[dict], new: list[dict]) -> list[dict]:
         results.append({"status": status, "method": "embeddings", "similarity": round(score, 3),
                         "coverage": round(cover, 3), "new": new[new_left[a]], "old": old[old_left[b]]})
 
+    # Layer 4: before "new", look for the paragraph's sentences anywhere in last year's report.
+    index = sentence_index(old)
     for a, j in enumerate(new_left):
         if a not in matched_new:
+            share, i = old_sentence_share(new[j]["text"], index)
+            if i is not None and share >= SENT_CHANGED:
+                results.append({"status": "minor" if share >= SENT_SAME else "changed",
+                                "method": "sentences", "similarity": round(share, 3),
+                                "new": new[j], "old": old[i]})
+                continue
             results.append({"status": "new", "method": None, "similarity": None, "new": new[j], "old": None})
     for b, i in enumerate(old_left):
         if b not in matched_old:

@@ -1288,3 +1288,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Fix: `web/scripts/vercel-ignore.sh` fetches the missing commit and builds when unsure; tested on a 10-commit shallow clone. Deploy 69b45dd succeeded.
 - Repo cleanup for going public done (MIT license, README, personal notes in git-ignored `private/`, noreply email). Making it public is waiting for the owner's yes.
 - 2026-11-30: repository made public (owner OK), secret scanning + push protection + Dependabot alerts on; first scan 0 secrets. Actions minutes now unlimited.
+
+## 2026-11-30: "new" paragraphs that were old text (owner spotted it)
+- Owner's catch on Coca-Cola vs Alphabet: KO's "new" cyber paragraph was last year's text. The 2025 report cut one paragraph mid-sentence, so the second half had no partner and was saved as "new".
+- Measured on all 461 "new": 30 were old wording, 34 half old (rewritten). Fixed: `compare.py` layer 4 looks for each sentence inside last year's report before saying "new" (>= 90% -> minor, >= 50% -> changed, method "sentences", labelled fresh); `fix_sentence_matches.py` corrected the 64 rows (dry run first). 4 new tests.
+- Effect: 0-4 fewer companies per risk; Taxes and Patents warm -> cool; KO 0 new paragraphs. Compare page now says "X added no new risk paragraphs this year" in that case.
+- Not changed: old alerts (saved once, never rebuilt) may still quote the earlier counts.

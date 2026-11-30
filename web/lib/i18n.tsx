@@ -638,6 +638,7 @@ const en = {
     otherSays: (other: string, s: "mentions" | "none") =>
       s === "mentions" ? `${other} mentions it, but nothing new.` : `${other} does not mention it in the paragraphs read so far.`,
     noneOnly: (name: string) => `${name} added nothing that the other company did not also add.`,
+    noneAtAll: (name: string) => `${name} added no new risk paragraphs this year.`,
     bothTitle: "Both added new text",
     bothText: "Risks that are new for both companies this year: a sign the worry is wider than one company.",
     tableTitle: "Every risk, side by side",
@@ -1833,6 +1834,7 @@ const es: Dict = {
     otherSays: (other: string, s: "mentions" | "none") =>
       s === "mentions" ? `${other} lo menciona, pero nada nuevo.` : `${other} no lo menciona en los párrafos leídos hasta ahora.`,
     noneOnly: (name: string) => `${name} no agregó nada que la otra empresa no agregara también.`,
+    noneAtAll: (name: string) => `${name} no agregó párrafos de riesgo nuevos este año.`,
     bothTitle: "Las dos escribieron texto nuevo",
     bothText: "Riesgos nuevos para las dos empresas este año: señal de que la preocupación va más allá de una empresa.",
     tableTitle: "Todos los riesgos, lado a lado",

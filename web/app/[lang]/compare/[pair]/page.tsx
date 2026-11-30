@@ -173,7 +173,10 @@ function OnlyOne({ rows, me, other, pick, lang }: {
         <p className="text-ink-soft">{t.onlyText(name, otherName)}</p>
       </div>
       {rows.length === 0 ? (
-        <p className="text-ink-soft">{t.noneOnly(name)}</p>
+        <p className="text-ink-soft">
+          {/* No new paragraph at all reads differently from "nothing the other did not add". */}
+          {me.paragraphs.some((p) => p.kind === "body" && p.status === "new") ? t.noneOnly(name) : t.noneAtAll(name)}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((r) => {

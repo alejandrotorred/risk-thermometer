@@ -53,7 +53,7 @@ create table paragraph_diff (
     new_paragraph_id bigint references paragraphs (id),
     status           text not null
                      check (status in ('unchanged', 'minor', 'changed', 'new', 'removed')),
-    method           text check (method in ('hash', 'words', 'embeddings')),
+    method           text check (method in ('hash', 'words', 'embeddings', 'sentences')),
     similarity       real,                    -- 1.0 = same meaning
     coverage         real,                    -- only for some 'changed' rows
     check (old_paragraph_id is not null or new_paragraph_id is not null)

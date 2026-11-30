@@ -112,7 +112,10 @@ def make_labels(comparison: list[dict], old: dict, use_llm: bool) -> tuple[dict,
             continue  # the same text twice in one 10-K: one label is enough
         record = {"position": p["position"], "status": r["status"], "kind": p["kind"],
                   "category": p["category"], "text": p["text"], "error": None}
-        before = old.get(paragraph_hash(r["old"]["text"])) if r["status"] in REUSE else None
+        # A "sentences" match (compare.py layer 4) may point to an old paragraph that covered
+        # more topics than this half, so it is labelled fresh instead of reusing.
+        reuse = r["status"] in REUSE and r.get("method") != "sentences"
+        before = old.get(paragraph_hash(r["old"]["text"])) if reuse else None
         if before:
             labels[key] = {**record, "topics": sorted({t for t, _ in before}), "reused": True}
             reused += 1
