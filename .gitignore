@@ -50,3 +50,6 @@ docs/linkedin/.video-tmp/
 # Jobs timer (timer/): build output and the local secrets file for `cf deploy --secrets-file`
 timer/.cloudflare/
 timer/.secrets
+
+# Personal notes kept on this computer only (job search, LinkedIn drafts)
+private/

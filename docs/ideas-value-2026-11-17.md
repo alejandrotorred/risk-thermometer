@@ -43,11 +43,7 @@ S = a morning, M = 1–2 free days, L = a week or more.
 - **Number changes:** decision 001 already notes that "$5 million → $500 million" is invisible today. Flag big number changes in "unchanged" paragraphs.
 - **Downloadable data (CSV) and a small public JSON file** per topic, for students and researchers. Gets citations and contacts.
 
-### D. Help my job search directly
-- **Ireland angle:** many companies we cover have large Irish operations (Intel in Leixlip, Analog Devices in Limerick, Apple in Cork, Pfizer, Johnson & Johnson, Accenture, Eaton...). A page or post "What the companies that employ Ireland's tech and pharma workers worry about" speaks to Irish recruiters and to the local press.
-- **A short research note** (2–3 pages, PDF + LinkedIn article): "AI hardware supply chain risks in 10-K filings". Good for a master's application and for contacts at universities.
-- **Visitor numbers:** a free, privacy-friendly analytics tool (Vercel Web Analytics has a free Hobby tier) gives me a real number to show ("X visitors in month 1"). Ask first.
-- **Engineering signals:** tests, the nightly GitHub Action with a public "last updated" badge, Langfuse monitoring (already planned).
+### D. (Personal notes, kept outside the public repository.)
 
 ### E. LIVE data and market prices (added later the same day, after the owner asked)
 

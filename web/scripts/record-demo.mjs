@@ -2,7 +2,7 @@
 // A real browser (Playwright, dev-only) scrolls through the page like a visitor on a phone: a
 // title card, the hero film, the company finder, "Inside one report", the risk grid, the live
 // previews, Apple's page, then an end card with the address.
-// Output: docs/linkedin/demo-<date>.webm, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
+// Output: private/linkedin/demo-<date>.webm, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
 // the phone layout (540 px wide) at double sharpness, so the text is big enough on a phone.
 // For an MP4 copy (H.264, plays everywhere): ffmpeg -i demo.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart -an demo.mp4
 // WebM is accepted by LinkedIn. The video file is not committed (see .gitignore).
@@ -14,7 +14,7 @@ import path from "node:path";
 
 const config = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../site.config.json"), "utf8"));
 const SITE = process.env.DEMO_URL ?? config.url;
-const OUT = path.resolve(import.meta.dirname, "../../docs/linkedin");
+const OUT = path.resolve(import.meta.dirname, "../../private/linkedin");
 const TMP = path.join(OUT, ".video-tmp");
 const viewport = { width: 540, height: 675 };
 const size = { width: 1080, height: 1350 };
@@ -112,4 +112,4 @@ await browser.close();
 const name = `demo-${new Date().toISOString().slice(0, 10)}.webm`;
 renameSync(file, path.join(OUT, name));
 rmSync(TMP, { recursive: true, force: true });
-console.log(`Saved docs/linkedin/${name}`);
+console.log(`Saved private/linkedin/${name}`);

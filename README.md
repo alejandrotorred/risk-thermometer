@@ -98,7 +98,7 @@ Two AIs agreeing is not proof: they can share blind spots. Human labels are the 
 | AI | sentence-transformers `all-MiniLM-L6-v2` (local embeddings), Gemini Flash-Lite (topic labels), behind one `llm_client` module so the provider can change in one file |
 | Database | Supabase (Postgres) with Row Level Security: the website can only read |
 | Website | Next.js 16, React 19, TypeScript, Tailwind CSS 4, hosted on Vercel |
-| Automation | GitHub Actions: [`events-daily.yml`](.github/workflows/events-daily.yml), [`tenk-nightly.yml`](.github/workflows/tenk-nightly.yml) |
+| Automation | GitHub Actions ([workflows](.github/workflows/): daily 8-Ks, hourly 8-Ks, nightly 10-Ks, weekly backup), started on time by a Cloudflare Worker ([`timer/`](timer/README.md)); a watchdog emails when a job is late |
 
 ## Repository structure
 
@@ -110,6 +110,7 @@ pipeline/           Python: download, paragraphs, compare, classify, load, daily
   schema*.sql       database tables; roles_*.sql the limited job users
 web/                Next.js website (EN + ES)
 eval/               test set and scoring scripts
+timer/              Cloudflare Worker that starts the GitHub jobs on time
 docs/               learning log, decisions (docs/decisions/), lessons, design
 .github/workflows/  daily automation
 ```
@@ -130,8 +131,12 @@ I'm an economist learning to code, and I built this project with **[Claude Code]
 
 ## Status
 
-🚧 **Sprint 1, Week 3.** Next: scaling from 30 to 100, then ~500 companies ([decision 004](docs/decisions/004-scale-to-sp500.md)), and human labels for the test set. Progress: [`docs/learning-log.md`](docs/learning-log.md). Decisions and their reasons: [`docs/decisions/`](docs/decisions/).
+**Live since 2026-11-17** and updating itself every day. Now growing: more companies ([decision 004](docs/decisions/004-scale-to-sp500.md)), human labels for the test set, and a monthly report. Progress: [`docs/learning-log.md`](docs/learning-log.md). Decisions and their reasons: [`docs/decisions/`](docs/decisions/).
 
 ## Data source
 
 All data comes from [SEC EDGAR](https://www.sec.gov/edgar), the official public database of US company filings, following the [SEC fair access rules](https://www.sec.gov/os/accessing-edgar-data).
+
+## License
+
+Code: [MIT](LICENSE). The filings themselves are public US government data from SEC EDGAR.

@@ -28,7 +28,7 @@ from matplotlib.patches import Rectangle
 from config import PROJECT_NAME
 from topics import DISPLAY_NAMES
 
-OUT = Path("docs/linkedin/images")
+OUT = Path("private/linkedin/images")
 
 # Readers know "Apple", not "AAPL". Unknown tickers fall back to the ticker.
 COMPANY_NAMES = {"AAPL": "Apple"}

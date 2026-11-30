@@ -24,7 +24,7 @@ from companies import COMPANIES
 from config import PROJECT_NAME
 
 RAW = Path("data/raw")
-OUT = Path("docs/linkedin/images")
+OUT = Path("private/linkedin/images")
 
 # Theme: (search pattern, plain-language explanation). Order = order on the image.
 THEMES = {
