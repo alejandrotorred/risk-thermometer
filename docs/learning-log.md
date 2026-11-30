@@ -1318,4 +1318,4 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Small, not fixed: MPWR/TEL bullet lists are split into one-line "paragraphs"; sector "Consumer" could be "Consumer discretionary" for experts.
 
 ## 2026-11-30 (evening): home page v3
-- Home rebuilt as v3 (owner pick): headline + top 3 hottest risks on the first screen, one button ("See the hottest risks") + "or find a company" link; Risk of the day moved up; Nvidia wall moved down with "8 removed (not shown)"; numbers strip and heat legend removed from home (numbers + "free, no cookies" line now in the footer); "Just filed" counts reworded ("7 new, 25 rewritten"). Next: push after owner OK.
+- Home rebuilt as v3 (owner pick): headline + top 3 hottest risks on the first screen, one button ("See the hottest risks") + "or find a company" link; Risk of the day moved up; Nvidia wall moved down with "8 removed (not shown)"; numbers strip and heat legend removed from home (numbers + "free, no cookies" line now in the footer); "Just filed" counts reworded ("7 new, 25 rewritten"). Pushed after owner OK (20bf1d8); live site checked on desktop and 375 px, EN and ES, no console errors.
