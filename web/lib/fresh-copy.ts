@@ -7,7 +7,13 @@ const en = {
     text: "The newest annual reports in our data. Open one to read what it changed.",
     report: (form: string, year: number, date: string) => `${form} for fiscal ${year}, filed ${date}`,
     changes: (n: number, c: number, fmt: (x: number) => string) =>
-      `${fmt(n)} new and ${fmt(c)} rewritten risk ${n + c === 1 ? "paragraph" : "paragraphs"}`,
+      n && c
+        ? `${fmt(n)} new, ${fmt(c)} rewritten`
+        : c
+          ? `${fmt(c)} ${c === 1 ? "paragraph" : "paragraphs"} rewritten, none new`
+          : n
+            ? `${fmt(n)} new ${n === 1 ? "paragraph" : "paragraphs"}, none rewritten`
+            : "No risk paragraph changed",
     first: "First report we have for this company",
   },
   cooling: {
@@ -29,7 +35,13 @@ const es: Copy = {
     text: "Los informes anuales más nuevos de nuestros datos. Abre uno para leer qué cambió.",
     report: (form, year, date) => `${form} del año fiscal ${year}, presentado el ${date}`,
     changes: (n, c, fmt) =>
-      `${fmt(n)} ${n === 1 ? "párrafo de riesgo nuevo" : "párrafos de riesgo nuevos"} y ${fmt(c)} ${c === 1 ? "reescrito" : "reescritos"}`,
+      n && c
+        ? `${fmt(n)} ${n === 1 ? "nuevo" : "nuevos"}, ${fmt(c)} ${c === 1 ? "reescrito" : "reescritos"}`
+        : c
+          ? `${fmt(c)} ${c === 1 ? "párrafo reescrito" : "párrafos reescritos"}, ninguno nuevo`
+          : n
+            ? `${fmt(n)} ${n === 1 ? "párrafo nuevo" : "párrafos nuevos"}, ninguno reescrito`
+            : "Ningún párrafo de riesgo cambió",
     first: "Primer informe que tenemos de esta empresa",
   },
   cooling: {

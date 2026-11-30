@@ -162,8 +162,11 @@ export function ParagraphWall({ report, lang, label }: { report: CompanyReport; 
             {fmt(n[k])} {t.legend[k]}
           </li>
         ))}
-        <li className="line-through">
-          {fmt(removed)} {t.legend.removed}
+        <li>
+          <span className="line-through">
+            {fmt(removed)} {t.legend.removed}
+          </span>{" "}
+          {t.legend.notShown}
         </li>
       </ul>
       <p className="font-display mt-5 text-[20px] leading-[1.4]">

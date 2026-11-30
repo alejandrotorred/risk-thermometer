@@ -1,11 +1,11 @@
-// The Home page: /. The cream redesign (owner's brief, 2026-11-28, section 5): a calm, editorial
-// page with one reading per idea and a link to go deeper. Exactly these parts, top to bottom
-// (the header and the footer index come from the layout):
-//   1. Hero: the date of the reading, the headline, two buttons, one quiet line; on the right,
-//      Nvidia's report as a paragraph wall (one square per paragraph, in reading order).
-//   2. The four numbers, in one row, separated by thin rules.
-//   3. The hottest risks this year: the top 4 as rows, then the heat scale in one line.
-//   4. Two columns: find a company | just filed (+ risk of the day).
+// The Home page: /. Version "v3" (owner's pick, 2026-11-30): the first screen is calm, one idea
+// and one main button. Exactly these parts, top to bottom (header and footer come from the
+// layout; the site's numbers and the "free, no cookies" line live in the footer):
+//   1. Hero: the date of the reading, the headline, the lead, one button + a small text link;
+//      on the right, the top 3 hottest risks (on phones they come right after the button).
+//   2. Risk of the day, one line.
+//   3. Nvidia's report as a paragraph wall (one square per paragraph, in reading order).
+//   4. Two columns: find a company | just filed.
 // Everything else lives one click away: /risks, /companies, /now and /method.
 import Link from "next/link";
 import { ParagraphWall } from "@/components/Anatomy10K";
@@ -16,13 +16,14 @@ import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getToday
 import { pickRiskOfDay } from "@/lib/daily";
 import { FRESH_COPY } from "@/lib/fresh-copy";
 import { justFiled } from "@/lib/fresh";
-import { heatOf, LEGEND } from "@/lib/heat";
+import { heatOf } from "@/lib/heat";
 import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath, NUMBER_LOCALE, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { POPULAR } from "@/lib/prebuild";
 
 const WALL = "NVDA"; // the site's focus: AI hardware
+const LINK = "underline decoration-rule underline-offset-4 hover:decoration-ink";
 
 export default async function Home() {
   const [grid, feed, emerging, lang, wall, trend, filingChanges, today] = await Promise.all([
@@ -47,7 +48,7 @@ export default async function Home() {
   // The hottest risks: most companies ADDED new text (the same count as /risks).
   const addedN = (slug: string) => grid.added[slug]?.length ?? 0;
   const risks = grid.topics.filter((x) => x.slug !== "other");
-  const top = risks.toSorted((a, b) => addedN(b.slug) - addedN(a.slug)).slice(0, 4);
+  const top = risks.toSorted((a, b) => addedN(b.slug) - addedN(a.slug)).slice(0, 3);
 
   const filed = justFiled(trend, filingChanges, 3);
   const riskOfDay = pickRiskOfDay(
@@ -62,104 +63,82 @@ export default async function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pb-8 sm:px-6">
-      {/* 1. Hero */}
-      <section className="grid gap-14 pt-14 pb-16 md:pt-22 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-18">
+      {/* 1. Hero: one idea, one main button. Right: the top 3, centred against the left column. */}
+      <section className="grid gap-12 pt-14 pb-16 md:pt-22 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-18">
         <div className="flex min-w-0 flex-col">
           <p className="label-mono mb-6">
             {h.reading} · {day(today, { day: "numeric", month: "short", year: "numeric" })}
           </p>
           <h1 className="text-[clamp(40px,5.4vw,72px)] leading-[1.04] tracking-[-0.02em]">{t.h1}</h1>
           <p className="mt-7 max-w-[31em] text-lg leading-relaxed text-ink-2">{t.intro(total)}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href={localePath(lang, "/risks")} className="inline-flex min-h-12 items-center rounded-[2px] bg-ink px-6 font-medium text-paper hover:bg-ink-2">
               {t.start}
             </Link>
-            <a href="#companies" className="inline-flex min-h-12 items-center rounded-[2px] border border-ink px-6 font-medium hover:bg-band">
+            <a href="#companies" className={`inline-flex min-h-11 items-center text-ink-2 ${LINK}`}>
               {t.find}
             </a>
           </div>
-          <p className="mt-5 text-sm text-ink-3">
-            {t.reassure[0]}. {t.reassure[1]}.{" "}
-            <Link href={localePath(lang, "/privacy")} className="underline decoration-rule underline-offset-4 hover:decoration-ink">
-              {t.reassure[2]}
-            </Link>
-            .{" "}
-            <Link href={localePath(lang, "/about")} className="text-ink-2 underline decoration-rule underline-offset-4 hover:decoration-ink">
-              {t.aboutLink}
-            </Link>
+        </div>
+
+        <div id="risks" className="min-w-0 scroll-mt-8">
+          <h2 className="text-[clamp(26px,2.8vw,34px)] leading-[1.15]">{h.hot.title}</h2>
+          <p className="mt-2 text-ink-2">{h.hot.text(total)}</p>
+          <ol className="mt-6 border-t border-rule">
+            {top.map((x) => {
+              const n = addedN(x.slug);
+              const step = heatOf((n / total) * 100).step;
+              return (
+                <li key={x.slug} className="border-b border-rule">
+                  <Link
+                    href={localePath(lang, `/risks#${x.slug}`)}
+                    className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-4"
+                  >
+                    <span className="text-lg font-medium group-hover:underline">{name(x.slug)}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="font-mono text-[15px]">
+                        {n}/{total}
+                      </span>
+                      <span
+                        className="min-w-16 px-2 py-0.5 text-center text-xs font-semibold"
+                        style={{ background: `var(--heat-${step})`, color: `var(--heat-${step}-on)` }}
+                      >
+                        {d.heat.legend[step]}
+                      </span>
+                    </span>
+                    <span aria-hidden className="col-span-2 block h-2.5 bg-band">
+                      <span className="block h-full" style={{ width: `${((n / total) * 100).toFixed(1)}%`, background: `var(--heat-${step})` }} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3">
+            <MoreLink href="/risks" lang={lang}>{h.hot.more(risks.length)}</MoreLink>
           </p>
         </div>
-        {wall && <ParagraphWall report={wall} lang={lang} label={h.wall} />}
       </section>
 
-      {/* 2. The four numbers: no boxes, thin rules between them. */}
-      <dl className="grid grid-cols-2 border-t border-ink border-b border-b-rule md:grid-cols-4">
-        {(
-          [
-            [fmt(total), t.stats.companies],
-            [fmt(grid.total), t.stats.paragraphs],
-            [fmt(risks.length), t.stats.risks],
-            [t.stats.dailyValue, t.stats.daily],
-          ] as const
-        ).map(([value, label], i) => (
-          <div
-            key={label}
-            className={`flex flex-col-reverse justify-end gap-1 py-5 pr-4 ${i % 2 ? "border-l border-rule pl-4" : ""} ${i >= 2 ? "border-t border-rule md:border-t-0" : ""} md:pl-6 md:first:pl-0 ${i === 2 ? "md:border-l" : ""}`}
-          >
-            <dt className="text-sm text-ink-3">{label}</dt>
-            <dd className="font-display text-[40px] leading-[1.1]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {/* 3. The hottest risks this year: the top 4 as rows. */}
-      <section id="risks" aria-labelledby="hot-title" className="scroll-mt-8 pt-24">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h2 id="hot-title" className="text-[clamp(30px,3.6vw,44px)] leading-[1.1]">{h.hot.title}</h2>
-          <MoreLink href="/risks" lang={lang}>{h.hot.more(risks.length)}</MoreLink>
-        </div>
-        <p className="mt-2 text-ink-2">{h.hot.text(total)}</p>
-        <ol className="mt-8 border-t border-rule">
-          {top.map((x) => {
-            const n = addedN(x.slug);
-            const step = heatOf((n / total) * 100).step;
-            return (
-              <li key={x.slug} className="border-b border-rule">
-                <Link
-                  href={localePath(lang, `/risks#${x.slug}`)}
-                  className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(160px,1.2fr)_minmax(120px,2fr)_auto] md:gap-x-7"
-                >
-                  <span className="text-lg font-medium group-hover:underline">{name(x.slug)}</span>
-                  <span aria-hidden className="col-span-2 row-start-2 block h-2.5 bg-band md:col-span-1 md:row-start-auto">
-                    <span className="block h-full" style={{ width: `${((n / total) * 100).toFixed(1)}%`, background: `var(--heat-${step})` }} />
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span className="font-mono text-[15px]">
-                      {n}/{total}
-                    </span>
-                    <span
-                      className="min-w-16 px-2 py-0.5 text-center text-xs font-semibold"
-                      style={{ background: `var(--heat-${step})`, color: `var(--heat-${step}-on)` }}
-                    >
-                      {d.heat.legend[step]}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-        {/* The heat scale, in one line. */}
-        <p aria-label={d.heat.scale} className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-2">
-          <span className="label-mono">{d.heat.scale}</span>
-          {LEGEND.map((l) => (
-            <span key={l.step} className="flex items-center gap-1.5">
-              <span aria-hidden className="inline-block size-3.5" style={{ background: `var(--heat-${l.step})` }} />
-              {d.heat.legend[l.step]}, {d.heat.range[l.step]}
-            </span>
-          ))}
+      {/* 2. Risk of the day: one small block. */}
+      {riskOfDay && (
+        <p className="border-t border-ink py-6 text-[17px] text-ink-2">
+          <span className="label-mono mr-3">{h.riskOfDay}</span>
+          {riskOfDayLine(riskOfDay, lang, name)}{" "}
+          <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
+            {h.riskOfDayMore}&nbsp;→
+          </Link>
         </p>
-      </section>
+      )}
+
+      {/* 3. Inside one report: Nvidia's paragraph wall. */}
+      {wall && (
+        <section className="border-t border-rule pt-16">
+          <div className="max-w-[720px]">
+            <ParagraphWall report={wall} lang={lang} label={h.wall} />
+          </div>
+        </section>
+      )}
 
       {/* 4. Two columns: find a company | just filed. */}
       <section className="grid gap-16 pt-24 lg:grid-cols-2 lg:gap-18">
@@ -198,12 +177,6 @@ export default async function Home() {
               </li>
             ))}
           </ul>
-          {riskOfDay && (
-            <p className="mt-5 text-[15px] text-ink-2">
-              <span className="label-mono mr-2">{h.riskOfDay}</span>
-              {riskOfDayLine(riskOfDay, lang, name)}
-            </p>
-          )}
         </div>
       </section>
     </main>

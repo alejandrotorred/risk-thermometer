@@ -8,15 +8,16 @@ export const HOME_COPY = {
     reading: "Reading",
     wall: (co: string, year: number): [string, string] => [`${co} · Risk factors · ${year} report`, "One square = one paragraph"],
     hot: {
-      title: "The hottest risks this year",
+      title: "Hottest risks this year",
       text: (total: number) => `How many of our ${total} companies wrote something new about each risk.`,
-      more: (n: number) => `All ${n} risks, hottest to coldest`,
+      more: (n: number) => `See all ${n} risks`,
     },
     compare: "Compare two companies",
     all: (n: number) => `All ${n}`,
     filed: "Just filed",
     now: "Right now",
     riskOfDay: "Risk of the day",
+    riskOfDayMore: "Read it",
     risksPage: { more: "More ways to read the risks" },
     footer: {
       groups: [
@@ -25,6 +26,8 @@ export const HOME_COPY = {
         ["Right now", [["/now", "8‑K risk events"], ["/now#just-filed", "Just filed"], ["/now#risk-of-day", "Risk of the day"], ["/reports", "Monthly report"], ["/alerts", "Alerts"], ["/feeds", "RSS feeds"]]],
         ["About", [["/method", "How it works"], ["/about", "What this is, and is not"], ["/privacy", "Privacy"], ["/contact", "Contact"]]],
       ] as [string, [string, string][]][],
+      stats: (companies: string, paragraphs: string, risks: string) =>
+        `${companies} big US companies · ${paragraphs} risk paragraphs read · ${risks} risks tracked · new 8‑K filings checked hourly while the SEC is open`,
       source: "Source: SEC EDGAR 10‑K and 8‑K filings. Not investment advice.",
       by: (name: string) => `Read and built by ${name}.`,
     },
@@ -47,13 +50,14 @@ export const HOME_COPY = {
     hot: {
       title: "Los riesgos más calientes este año",
       text: (total: number) => `Cuántas de nuestras ${total} empresas escribieron algo nuevo sobre cada riesgo.`,
-      more: (n: number) => `Los ${n} riesgos, del más caliente al más frío`,
+      more: (n: number) => `Ver los ${n} riesgos`,
     },
     compare: "Comparar dos empresas",
     all: (n: number) => `Las ${n}`,
     filed: "Documentos recién presentados",
     now: "Ahora mismo",
     riskOfDay: "Riesgo del día",
+    riskOfDayMore: "Leerlo",
     risksPage: { more: "Más formas de leer los riesgos" },
     footer: {
       groups: [
@@ -62,6 +66,8 @@ export const HOME_COPY = {
         ["Ahora mismo", [["/now", "Eventos de riesgo 8‑K"], ["/now#just-filed", "Documentos recién presentados"], ["/now#risk-of-day", "Riesgo del día"], ["/reports", "Informe mensual"], ["/alerts", "Alertas"], ["/feeds", "Fuentes RSS"]]],
         ["Acerca de", [["/method", "Cómo funciona"], ["/about", "Qué es este sitio, y qué no es"], ["/privacy", "Privacidad"], ["/contact", "Contacto"]]],
       ] as [string, [string, string][]][],
+      stats: (companies: string, paragraphs: string, risks: string) =>
+        `${companies} grandes empresas de EE. UU. · ${paragraphs} párrafos de riesgo leídos · ${risks} riesgos monitoreados · 8‑K nuevos revisados cada hora mientras la SEC está abierta`,
       source: "Fuente: documentos 10‑K y 8‑K de SEC EDGAR. No es una recomendación de inversión.",
       by: (name: string) => `Leído y construido por ${name}.`,
     },

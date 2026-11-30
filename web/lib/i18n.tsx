@@ -80,8 +80,8 @@ const en = {
     h1: "Every year, companies rewrite their list of dangers. We read the changes.",
     intro: (n: number) => (
       <>
-        {n} big US companies, their annual reports to the SEC, last year against this year. When many of them add
-        the same new risk, that risk is heating up.
+        {n} big US companies, this year&apos;s risk report against last year&apos;s. When many add the same new risk,
+        that risk is heating up.
       </>
     ),
     // The redline hero (components/RedlineHero.tsx): a real rewritten paragraph.
@@ -96,17 +96,9 @@ const en = {
       slide: "Paragraph",
       of: "of",
     },
-    find: "Find a company",
+    find: "or find a company",
     // The line under the hero buttons. No cookie banner: the site has no cookies (see /privacy).
     reassure: ["Free", "Official SEC filings", "No cookies, no tracking"] as [string, string, string],
-    // The numbers strip under the hero.
-    stats: {
-      companies: "big US companies",
-      paragraphs: "risk paragraphs read",
-      risks: "risks tracked",
-      dailyValue: "Hourly",
-      daily: "new 8-K filings checked while the SEC is open",
-    },
     // The "start here" block: find a company, or start from a risk.
     finder: {
       title: "Which company are you curious about?",
@@ -127,7 +119,7 @@ const en = {
       takeaway: (same: string, total: string, changed: string) =>
         `${same} of ${total} paragraphs say the same as last year. We read the ${changed} that changed.`,
       strip: (y: number) => `The ${y} report, one square per paragraph, in reading order`,
-      legend: { same: "same, or tiny edits", rewritten: "rewritten", new: "new this year", removed: "removed" },
+      legend: { same: "same, or tiny edits", rewritten: "rewritten", new: "new this year", removed: "removed", notShown: "(not shown)" },
       link: (co: string) => `Read what ${co} changed`,
     },
     // "What you can read here" (components/PagePreviews.tsx).
@@ -157,7 +149,7 @@ const en = {
     aboutLink: "New here? What this site is, and what it is not",
     // The homepage is one story in 5 chapters; each title is the question a visitor has next.
     onPage: "On this page",
-    start: "Start reading",
+    start: "See the hottest risks",
     // The scroll film in chapter 01 (components/ScrollFilm.tsx).
     film: { page: "10-K · Item 1A, Risk Factors", lastYear: "Last year", isNew: "New", note: "The bars are real: the 4 risks with the most companies writing something new today." },
     chapters: [
@@ -1266,7 +1258,7 @@ const es: Dict = {
     h1: "Cada año, las empresas reescriben su lista de peligros. Nosotros leemos los cambios.",
     intro: (n: number) => (
       <>
-        {n} grandes empresas de EE.&nbsp;UU., sus informes anuales a la SEC, el año pasado contra este año. Cuando
+        {n} grandes empresas de EE.&nbsp;UU., su informe de riesgos de este año frente al del año pasado. Cuando
         muchas agregan el mismo riesgo nuevo, ese riesgo se está calentando.
       </>
     ),
@@ -1281,15 +1273,8 @@ const es: Dict = {
       slide: "Párrafo",
       of: "de",
     },
-    find: "Buscar una empresa",
+    find: "o busca una empresa",
     reassure: ["Gratis", "Documentos oficiales de la SEC", "Sin cookies, sin rastreo"],
-    stats: {
-      companies: "grandes empresas de EE. UU.",
-      paragraphs: "párrafos de riesgo leídos",
-      risks: "riesgos seguidos",
-      dailyValue: "Cada hora",
-      daily: "se revisan 8-K nuevos mientras la SEC está abierta",
-    },
     finder: {
       title: "¿Qué empresa te da curiosidad?",
       label: "Nombre o ticker de la empresa",
@@ -1308,7 +1293,7 @@ const es: Dict = {
       takeaway: (same: string, total: string, changed: string) =>
         `${same} de ${total} párrafos dicen lo mismo que el año pasado. Leemos los ${changed} que cambiaron.`,
       strip: (y: number) => `El informe ${y}, un cuadrado por párrafo, en orden de lectura`,
-      legend: { same: "iguales, o con cambios mínimos", rewritten: "reescritos", new: "nuevos este año", removed: "eliminados" },
+      legend: { same: "iguales, o con cambios mínimos", rewritten: "reescritos", new: "nuevos este año", removed: "eliminados", notShown: "(no se muestran)" },
       link: (co: string) => `Leer lo que cambió ${co}`,
     },
     previews: {
@@ -1336,7 +1321,7 @@ const es: Dict = {
     readText: "Mira qué agregó, eliminó o reescribió cada empresa en la sección de riesgos de su último informe anual.",
     aboutLink: "¿Primera visita? Qué es este sitio, y qué no es",
     onPage: "En esta página",
-    start: "Empezar a leer",
+    start: "Ver los riesgos más calientes",
     film: { page: "10-K · Item 1A, Factores de riesgo", lastYear: "Año pasado", isNew: "Nuevo", note: "Las barras son reales: los 4 riesgos con más empresas que escribieron algo nuevo hoy." },
     chapters: [
       {

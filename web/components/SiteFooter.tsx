@@ -1,15 +1,20 @@
 // [CODE] The footer index on every page (redesign brief 2026-11-28, section 5.6): four groups
-// (Risks, Companies, Right now, About) that list every page of the site, then the source line
-// and the byline (site.config.json "author"; no byline while it is empty).
+// (Risks, Companies, Right now, About) that list every page of the site, then the site's numbers
+// in one line, the "free, no cookies" line (moved here from the home hero, v3 2026-11-30), the
+// source line and the byline (site.config.json "author"; no byline while it is empty).
 import Link from "next/link";
 import site from "@/site.config.json";
+import { getTopicGrid } from "@/lib/data";
 import { HOME_COPY } from "@/lib/home-copy";
-import { dict, localePath } from "@/lib/i18n";
+import { dict, localePath, NUMBER_LOCALE } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 
 export default async function SiteFooter() {
-  const lang = await getLang();
+  const [lang, grid] = await Promise.all([getLang(), getTopicGrid()]);
   const t = HOME_COPY[lang].footer;
+  const h = dict(lang).home;
+  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
+  const link = "underline decoration-rule underline-offset-4 hover:decoration-ink";
 
   return (
     <footer className="mt-auto border-t border-ink pt-12">
@@ -29,10 +34,23 @@ export default async function SiteFooter() {
           </div>
         ))}
       </nav>
-      <p className="mx-auto w-full max-w-[1200px] px-4 pt-10 pb-12 text-[13px] text-ink-3 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-2 px-4 pt-10 pb-12 text-[13px] text-ink-3 sm:px-6">
+        <p>{t.stats(fmt(grid.companies.length), fmt(grid.total), fmt(grid.topics.filter((x) => x.slug !== "other").length))}</p>
+        <p>
+          {h.reassure[0]}. {h.reassure[1]}.{" "}
+          <Link href={localePath(lang, "/privacy")} className={link}>
+            {h.reassure[2]}
+          </Link>
+          .{" "}
+          <Link href={localePath(lang, "/about")} className={`text-ink-2 ${link}`}>
+            {h.aboutLink}
+          </Link>
+        </p>
+        <p>
         {t.source}
         {site.author ? ` ${t.by(site.author)}` : ""}
-      </p>
+        </p>
+      </div>
     </footer>
   );
 }
