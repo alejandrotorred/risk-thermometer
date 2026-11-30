@@ -4,12 +4,12 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 
 ## Vercel (5 minutes, from `docs/hosting-and-independence.md`)
 - [ ] Project → Settings → Build and Deployment → **Deployment Retention Policy**: Canceled, Errored, Pre-Production = shortest option; Production = 7 days.
-- [ ] Project → Settings → Environment Variables: check **"Automatically expose System Environment Variables"** is on (needed to skip builds when `web/` did not change).
+- [x] Project → Settings → Environment Variables: check **"Automatically expose System Environment Variables"** is on (needed to skip builds when `web/` did not change). (confirmed 2026-11-30: the skip check read VERCEL_GIT_PREVIOUS_SHA and skipped abe8eb5)
 
 ## Monthly check (5 minutes)
 - [ ] Vercel dashboard: storage and usage under 80%.
 - [ ] GitHub → Actions: the four workflows are green; (the repo is public since 2026-11-30, so Actions minutes are free and unlimited).
-- [ ] Supabase: database size (35 MB on 2026-11-24, limit 500 MB).
+- [ ] Supabase: database size (40 MB on 2026-11-29, limit 500 MB).
 
 ## Supabase (1 minute)
 - [x] (done by Claude, 2026-11-29, owner's OK) `grant usage on schema extensions to tenk_loader;` (lets the nightly job save search vectors).
