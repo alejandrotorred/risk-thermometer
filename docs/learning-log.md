@@ -1308,3 +1308,11 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 5. Old alerts are never rebuilt; a few may quote counts from before the "new" correction.
 6. Google Calendar reminder (token renewal 2027-11-22) needs the Calendar connector reconnected with write access.
 7. Still waiting on the owner: LinkedIn post #3, contact link.
+
+## 2026-11-30 (later): pre-launch check
+- Pushed the 5 hand-over commits (review OK); live site has the thermometer colours. `fix_sentence_matches.py` dry run: 0 to correct.
+- Timer confirmed: 30 Nov jobs started by Cloudflare (`workflow_dispatch`). Nightly 10-K run 14 min (was 27 min on 28 Nov).
+- Checked: 462 pages crawled (EN + ES), 0 broken. Database checks: no year gaps, no wrong matches, no "new" or "removed" with identical text, all vectors present.
+- Fixed: 14 latest-year paragraphs had no topic (long paragraphs, AI listed 4+ topics, batch mode had no retry). `relabel.py` now retries such a paragraph alone; all 14 labelled.
+- Logo preview with the heat colours: `docs/logo-heat-preview.html` (owner to choose).
+- Small, not fixed: MPWR/TEL bullet lists are split into one-line "paragraphs"; sector "Consumer" could be "Consumer discretionary" for experts.

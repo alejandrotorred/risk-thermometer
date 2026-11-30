@@ -27,7 +27,7 @@ import time
 
 import psycopg
 
-from classify import PAUSE_SECONDS, classify_many
+from classify import PAUSE_SECONDS, classify, classify_many
 from llm_client import MODEL, LLMQuotaError
 from topics import QUOTE_HINTS
 
@@ -90,6 +90,18 @@ def main() -> None:
                 print(f"  batch at {chunk[0][0]} skipped: {str(e)[:120]}", flush=True)
                 kept += len(chunk)
                 continue
+            # A paragraph with no valid batch answer (often: a long one that touches more
+            # than MAX_TOPICS subjects) gets one request of its own, whose 2nd attempt asks
+            # for only the main topics (classify's TOO_MANY_HINT).
+            for i, (_, text) in enumerate(chunk):
+                if answers[i] is None:
+                    try:
+                        answers[i] = classify(text)
+                    except ValueError:
+                        pass  # stays None: kept, the next run tries again
+                    except LLMQuotaError:
+                        break
+                    time.sleep(PAUSE_SECONDS)
             with conn.transaction():
                 for (pid, _), topics in zip(chunk, answers):
                     old = sorted(r[0] for r in conn.execute(

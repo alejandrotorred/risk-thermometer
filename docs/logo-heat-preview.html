@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Logo with the new heat colours</title>
+<style>
+  body{margin:0;background:#f4efe6;color:#1c1a17;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:32px}
+  h1{font:600 26px "IBM Plex Serif",Georgia,serif;margin:0 0 4px}
+  p.sub{color:#524c44;margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .card{background:#fbf8f2;border:1px solid #d8cfbf;border-radius:2px;padding:18px}
+  .card h2{font:600 16px "IBM Plex Sans",sans-serif;margin:0 0 2px}
+  .card .note{color:#6b645a;font-size:13px;margin:0 0 14px;min-height:38px}
+  .sizes{display:flex;align-items:flex-end;gap:14px;margin-bottom:14px}
+  .sizes svg{display:block}
+  .tab{display:flex;align-items:center;gap:6px;background:#dfe3e8;border-radius:6px 6px 0 0;padding:6px 10px;width:max-content;font-size:12px;margin-bottom:10px}
+  .tab.dark{background:#2b2a33;color:#eee}
+  .header{display:flex;align-items:center;gap:10px;border-top:2px solid #1c1a17;padding-top:10px}
+  .header b{font:600 18px "IBM Plex Serif",Georgia,serif}
+  .header.dark{background:#1c1a17;color:#f4efe6;border:0;padding:10px}
+  .scale{display:flex;gap:0;margin:8px 0 24px}
+  .scale span{flex:1;height:18px}
+  .pick{display:inline-block;background:#1c1a17;color:#f4efe6;font-size:12px;padding:1px 6px;border-radius:2px;margin-left:6px}
+</style></head><body>
+<h1>Logo with the new heat colours</h1>
+<p class="sub">Same "Pill tile" shape. Only the fill changes. Shown at tab size (16 px), 32, 48 and 96 px, in a browser tab (light and dark) and in the site header.</p>
+<div class="scale" title="The site heat scale: cool, mild, warm, hot, very hot">
+  <span style="background:#ced8de"></span><span style="background:#d9b676"></span><span style="background:#ca6a2b"></span><span style="background:#b7461c"></span><span style="background:#86120f"></span>
+</div>
+<div class="grid" id="g"></div>
+<script>
+const opts = [
+  {name:"Today: old brown", note:"#9f6039. Not on the new heat scale any more.", fill:'<rect x="18.5" y="20" width="11" height="19" rx="5.5" fill="#9f6039"/>'},
+  {name:"A. Warm orange", note:"#ca6a2b, the 'warm' step. Brightest; reads well at 16 px.", fill:'<rect x="18.5" y="20" width="11" height="19" rx="5.5" fill="#ca6a2b"/>'},
+  {name:"B. Hot red-orange", note:"#b7461c, the 'hot' step. Stronger, still warm; same colour as new-text marks.", fill:'<rect x="18.5" y="20" width="11" height="19" rx="5.5" fill="#b7461c"/>', pick:true},
+  {name:"C. Thermometer gradient", note:"Warm at the top to very hot at the bottom. Most 'thermometer', but turns to one blur at 16 px.", fill:'<defs><linearGradient id="gID" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b676"/><stop offset=".45" stop-color="#ca6a2b"/><stop offset="1" stop-color="#86120f"/></linearGradient></defs><rect x="18.5" y="20" width="11" height="19" rx="5.5" fill="url(#gID)"/>'},
+  {name:"D. Three heat steps", note:"Warm, hot, very hot stacked: the scale itself inside the pill.", fill:'<clipPath id="cID"><rect x="18.5" y="9" width="11" height="30" rx="5.5"/></clipPath><g clip-path="url(#cID)"><rect x="18.5" y="20" width="11" height="7" fill="#ca6a2b"/><rect x="18.5" y="27" width="11" height="6" fill="#b7461c"/><rect x="18.5" y="33" width="11" height="6" fill="#86120f"/></g>'},
+];
+let n=0;
+const svg=(o,s)=>{n++;const f=o.fill.replaceAll("gID","g"+n).replaceAll("cID","c"+n);return `<svg width="${s}" height="${s}" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="6" fill="#1c1a17"/><rect x="18.5" y="9" width="11" height="30" rx="5.5" fill="#ece5d8"/>${f}</svg>`};
+document.getElementById("g").innerHTML = opts.map(o=>`<div class="card"><h2>${o.name}${o.pick?'<span class="pick">my pick</span>':''}</h2><p class="note">${o.note}</p>
+<div class="sizes">${[16,32,48,96].map(s=>svg(o,s)).join("")}</div>
+<div class="tab">${svg(o,16)} Risk Thermometer</div><div class="tab dark">${svg(o,16)} Risk Thermometer</div>
+<div class="header">${svg(o,30)}<b>Risk Thermometer</b></div>
+<div class="header dark" style="margin-top:8px">${svg(o,30)}<b>Risk Thermometer</b></div></div>`).join("");
+</script>
+</body></html>
