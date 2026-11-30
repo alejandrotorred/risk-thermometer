@@ -16,6 +16,8 @@ Run:
     ... --topics    only the topic-level lines (one per risk, across companies)
     ... --dry-run   print, do not save
     ... --force     ask again even if the inputs did not change
+    ... --sources   only fill source_position (which paragraph a saved line is based on; the card
+                    quotes it) for lines written before 2026-11-30, without rewriting them
 """
 
 import hashlib
@@ -53,8 +55,16 @@ Rules:
   its investments drop or if it stops buying back shares": stopping buybacks is not a loss).
 - No advice about buying or selling shares. Do not say the risk is likely or unlikely.
 - Spanish: neutral Latin American Spanish, same meaning, not word for word.
+- "source": the number of the ONE paragraph your sentence is based on (P1, P2... under that
+  topic; give the number only). The website quotes that paragraph next to your sentence.
 
-Answer JSON only: {"topics": {"<topic slug>": {"en": "...", "es": "..."}}}"""
+Answer JSON only: {"topics": {"<topic slug>": {"en": "...", "es": "...", "source": 1}}}"""
+
+# Backfill (--sources): which paragraph an EXISTING line is based on, without rewriting it.
+SOURCE_SYSTEM = """You get, for several risk topics of one company, numbered paragraphs from its
+annual report (10-K) and one plain-language sentence already written from them. For each topic,
+say which ONE paragraph the sentence is mainly based on.
+Answer JSON only: {"topics": {"<topic slug>": 1}}"""
 
 STATUS_WORD = {"new": "NEW", "changed": "REWRITTEN"}
 
@@ -144,20 +154,39 @@ def inputs_hash(topic: str, paras: list[dict]) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def build_prompt(company: str, picked: dict[str, list[dict]], names: dict[str, str]) -> str:
+def build_prompt(company: str, picked: dict[str, list[dict]], names: dict[str, str],
+                 lines: dict[str, str] | None = None) -> str:
+    """Numbered paragraphs per topic (P1, P2...). With `lines`: the sentence already written too."""
     parts = [f"Company: {company}\n"]
     for topic, paras in picked.items():
         parts.append(f'## Topic slug "{topic}" ({names.get(topic, topic)})')
-        for p in paras:
+        for i, p in enumerate(paras, 1):
             tag = STATUS_WORD.get(p["status"] or "", "")
             text = p["text"] if len(p["text"]) <= PARA_CHARS else p["text"][:PARA_CHARS] + "..."
-            parts.append(f"- {'[' + tag + '] ' if tag else ''}{text}")
+            parts.append(f"- P{i} {'[' + tag + '] ' if tag else ''}{text}")
+        if lines:
+            parts.append(f"Sentence: {lines[topic]}")
         parts.append("")
     return "\n".join(parts)
 
 
+def source_of(value: object, paras: list[dict]) -> int | None:
+    """The AI's paragraph number (1, "2", "P3") -> that paragraph's position; None if not valid."""
+    m = re.fullmatch(r"\s*P?(\d+)\s*", str(value), re.I) if isinstance(value, (int, str)) else None
+    i = int(m.group(1)) if m else 0
+    return paras[i - 1]["position"] if 1 <= i <= len(paras) else None
+
+
+def has_source_column(conn) -> bool:
+    """risk_summaries.source_position exists (schema_risk_summary.sql, 2026-11-30)."""
+    return conn.execute(
+        "select 1 from information_schema.columns where table_name = 'risk_summaries' and column_name = 'source_position'"
+    ).fetchone() is not None
+
+
 def check_answer(answer: object, picked: dict[str, list[dict]]) -> dict[str, dict]:
-    """Keep only well-formed lines for topics we asked about, with no invented numbers."""
+    """Keep only well-formed lines for topics we asked about, with no invented numbers.
+    "source" (which paragraph) is kept when valid; a missing one does not drop the line."""
     if not isinstance(answer, dict) or not isinstance(answer.get("topics"), dict):
         return {}
     kept = {}
@@ -175,6 +204,7 @@ def check_answer(answer: object, picked: dict[str, list[dict]]) -> dict[str, dic
                 break
             ok[lang] = text
         if len(ok) == 2:
+            ok["source"] = source_of(line.get("source"), picked[topic])
             kept[topic] = ok
     return kept
 
@@ -210,21 +240,55 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
     answer = ask_json(build_prompt(f["name"], picked, f["topic_names"]), system=SYSTEM, model=SUMMARY_MODEL)
     kept = check_answer(answer, picked)
     for topic, line in kept.items():
-        print(f"  {topic}:\n    EN {line['en']}\n    ES {line['es']}")
+        print(f"  {topic} (from paragraph {line['source']}):\n    EN {line['en']}\n    ES {line['es']}")
     if not dry_run and kept:
+        # Until schema_risk_summary.sql adds source_position, lines are saved without it.
+        col = has_source_column(conn)
         with conn.cursor() as cur:
             for topic, line in kept.items():
                 cur.execute(
-                    """
-                    insert into risk_summaries (filing_id, topic, en, es, model, inputs_hash)
-                    values (%s, %s, %s, %s, %s, %s)
+                    f"""
+                    insert into risk_summaries (filing_id, topic, en, es, model, inputs_hash
+                        {", source_position" if col else ""})
+                    values (%s, %s, %s, %s, %s, %s {", %s" if col else ""})
                     on conflict (filing_id, topic) do update
                     set en = excluded.en, es = excluded.es, model = excluded.model,
                         inputs_hash = excluded.inputs_hash, generated_at = now()
+                        {", source_position = excluded.source_position" if col else ""}
                     """,
-                    (f["filing_id"], topic, line["en"], line["es"], SUMMARY_MODEL, hashes[topic]),
+                    (f["filing_id"], topic, line["en"], line["es"], SUMMARY_MODEL, hashes[topic])
+                    + ((line["source"],) if col else ()),
                 )
     return f"{len(kept)}/{len(picked)} lines passed the checks"
+
+
+def run_sources(conn, f: dict, dry_run: bool) -> str:
+    """--sources: fill source_position for lines saved before it existed (one call per company,
+    the text is not rewritten). Only lines whose paragraphs did not change since they were written."""
+    from llm_client import SUMMARY_MODEL, ask_json
+
+    picked = top_topics(f["paras"])
+    col = has_source_column(conn)
+    rows = conn.execute(
+        f"select topic, en, inputs_hash from risk_summaries where filing_id = %s"
+        f"{' and source_position is null' if col else ''}",
+        (f["filing_id"],),
+    ).fetchall()
+    todo = {t: en for t, en, hsh in rows if t in picked and hsh == inputs_hash(t, picked[t])}
+    if not todo:
+        return "nothing to fill"
+    want = {t: picked[t] for t in todo}
+    answer = ask_json(build_prompt(f["name"], want, f["topic_names"], todo), system=SOURCE_SYSTEM,
+                      model=SUMMARY_MODEL)
+    got = answer.get("topics") if isinstance(answer, dict) else None
+    found = {t: source_of(got.get(t), want[t]) for t in want} if isinstance(got, dict) else {}
+    found = {t: pos for t, pos in found.items() if pos is not None}
+    for t, pos in found.items():
+        print(f"  {t}: paragraph {pos}")
+        if not dry_run and col:
+            conn.execute("update risk_summaries set source_position = %s where filing_id = %s and topic = %s",
+                         (pos, f["filing_id"], t))
+    return f"{len(found)}/{len(want)} sources found" + ("" if col or dry_run else " (not saved: run the SQL first)")
 
 
 # ---------- topic level: one line per risk, across companies ----------
@@ -340,6 +404,16 @@ def main() -> None:
     dry_run, force = "--dry-run" in args, "--force" in args
     only_topics = "--topics" in args
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+        if "--sources" in args:
+            for f in gather(conn, ticker):
+                try:
+                    print(f"{f['ticker']}: {run_sources(conn, f, dry_run)}", flush=True)
+                except LLMQuotaError as e:
+                    print(f"Stopped: {e}. Run --sources again later; it goes on where it stopped.")
+                    break
+                except ValueError as e:
+                    print(f"{f['ticker']}: skipped ({e})")
+            return
         for f in [] if only_topics else gather(conn, ticker):
             try:
                 print(f"{f['ticker']}: {run_company(conn, f, dry_run, force)}", flush=True)

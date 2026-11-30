@@ -26,6 +26,13 @@ create table if not exists ai_audits (
 );
 create index if not exists ai_audits_checked on ai_audits (checked_at desc);
 
+-- 2026-11-30: two more kinds. quote = [AI] is the card's quote about the same risk as its
+-- "In short" line? duplicate = [CODE] two "In short" lines of one 10-K say almost the same
+-- (model = 'code'). The site's methodology totals only count label / summary / reading.
+alter table ai_audits drop constraint if exists ai_audits_kind_check;
+alter table ai_audits add constraint ai_audits_kind_check
+    check (kind in ('label', 'summary', 'reading', 'quote', 'duplicate'));
+
 alter table ai_audits enable row level security;
 drop policy if exists "anyone can read" on ai_audits;
 create policy "anyone can read" on ai_audits for select to anon, authenticated using (true);

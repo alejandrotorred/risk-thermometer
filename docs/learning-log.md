@@ -1319,3 +1319,8 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 
 ## 2026-11-30 (evening): home page v3
 - Home rebuilt as v3 (owner pick): headline + top 3 hottest risks on the first screen, one button ("See the hottest risks") + "or find a company" link; Risk of the day moved up; Nvidia wall moved down with "8 removed (not shown)"; numbers strip and heat legend removed from home (numbers + "free, no cookies" line now in the footer); "Just filed" counts reworded ("7 new, 25 rewritten"). Pushed after owner OK (20bf1d8); live site checked on desktop and 375 px, EN and ES, no console errors.
+
+## 2026-11-30 (night): auditor checks what visitors see
+- `ai_audit.py`: new free code check `duplicate` (two "In short" lines of one 10-K almost the same; found NVDA AI vs supply chain), new AI check `quote` (does the card's quote match its line? 4th call a night of 20 free), label and summary samples start with the home page's popular companies.
+- First `quote` test: 4 of 6 cards (TSLA, KO) quoted a paragraph about something else. Cause: the card picked its quote on its own. Fix: `risk_summary.py` now asks the AI which paragraph each line is based on (`source_position`), `--sources` fills it for old lines without rewriting them, and `RiskSnapshot.tsx` quotes that paragraph.
+- Owner to do: run `schema_ai_audits.sql` and `schema_risk_summary.sql` in Supabase, then `risk_summary.py --sources` (58 calls on the shared 500-a-day model). Until then the new parts skip themselves and the site works as before.

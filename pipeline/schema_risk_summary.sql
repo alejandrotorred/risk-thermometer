@@ -31,6 +31,11 @@ grant select, insert, update, delete on risk_summaries to tenk_loader;
 drop policy if exists "tenk loader" on risk_summaries;
 create policy "tenk loader" on risk_summaries for all to tenk_loader using (true) with check (true);
 
+-- 2026-11-30: which paragraph (its position in the 10-K) each line is based on, named by the AI.
+-- The card quotes that paragraph, so quote and line match (the AI audit found 4 of 6 cards quoting
+-- another one). Older lines: `python pipeline/risk_summary.py --sources` fills it.
+alter table risk_summaries add column if not exists source_position int;
+
 -- One row per topic: what is happening across companies, written by the AI ONLY from the
 -- checked company lines above plus counts made by code (pipeline/risk_summary.py --topics).
 create table if not exists topic_summaries (

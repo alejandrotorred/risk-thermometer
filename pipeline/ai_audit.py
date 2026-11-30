@@ -5,34 +5,58 @@ Usage (from the project folder; the nightly job runs the first line):
     uv run --env-file .env python pipeline/ai_audit.py
     uv run --env-file .env python pipeline/ai_audit.py --kind label --dry-run
 
-Each night, one batched call per kind (3 calls, AUDIT_MODEL has 20 free a day):
+Each night, one batched call per kind (4 calls, AUDIT_MODEL has 20 free a day and nothing else uses it):
   label    LABELS_PER_RUN paragraphs of the latest 10-Ks: do the topic labels fit the paragraph?
   summary  SUMMARIES_PER_RUN "In short" lines: is every claim in the paragraphs it was written from?
   reading  READINGS_PER_RUN 8-K readings with warned = yes / partly: does the quoted 10-K paragraph
            really support "they warned about this"?
+  quote    QUOTES_PER_RUN company cards: is the quote the card shows (same pick as
+           web/components/RiskSnapshot.tsx) about the same risk as its "In short" line?
 [AI]   The auditor answers ok / doubtful / wrong with a short reason, as JSON.
 [CODE] The answer is checked (only the ids we sent, only the three verdicts, reason length) and saved
        in ai_audits (schema_ai_audits.sql). The same output is never checked twice.
+Label and summary samples start with the home page's popular companies (web/lib/prebuild.ts POPULAR),
+the pages most visitors see, then go on at random.
+
+One more check is plain code (no AI call, no quota), on every company each night:
+  duplicate  two "In short" lines of one 10-K say almost the same (word overlap >= DUP_OVERLAP).
 Nothing is changed or hidden automatically: doubtful and wrong rows are a review list for the owner.
 """
 
 import argparse
 import hashlib
+import itertools
 import json
 import os
+import random
+import re
 import sys
+from pathlib import Path
 
 import psycopg
 
 from llm_client import AUDIT_MODEL, LLMQuotaError, ask_json
-from risk_summary import gather, top_topics
+from risk_summary import gather, has_source_column, score, top_topics
 from topics import TOPICS
 
 LABELS_PER_RUN = 8
 SUMMARIES_PER_RUN = 5
 READINGS_PER_RUN = 4
+QUOTES_PER_RUN = 6
 PARA_CHARS = 1500
 VERDICTS = ("ok", "doubtful", "wrong")
+# Share of shared words (4+ letters) above which two lines count as the same. Measured 2026-11-30 on
+# 870 pairs: the two real repeats scored 0.61 (NVDA) and 0.79 (VRT); the next pair 0.42.
+DUP_OVERLAP = 0.5
+CARDS = 4  # risk cards on a company page (RiskSnapshot.tsx: .slice(0, 4))
+CODE_MODEL = "code"  # ai_audits.model for the plain-code checks
+
+
+def popular() -> list[str]:
+    """The home page's popular tickers, read from the web code so the list lives in one place."""
+    src = Path(__file__).resolve().parent.parent / "web" / "lib" / "prebuild.ts"
+    m = re.search(r"POPULAR\s*=\s*\[([^\]]*)\]", src.read_text(encoding="utf-8")) if src.exists() else None
+    return re.findall(r'"([A-Z.]+)"', m.group(1)) if m else []
 
 SYSTEM = """You are a strict reviewer of AI-written content on a public website about company
 risks in SEC filings. You get items: the source text and what another AI wrote about it.
@@ -63,6 +87,14 @@ too strong.
 """
 
 
+QUOTE_TASK = """Task: quote and summary on one card. Each item is a risk card on a company page: the
+short quote from the company's 10-K that the card shows, and the plain-language "In short" sentence
+another AI wrote for the same card. A visitor reads them together. "ok" = the quote is about the same
+risk the sentence describes. "doubtful" = related but about a different side of the risk. "wrong" =
+the quote is about something else, so the card looks inconsistent.
+"""
+
+
 def h(*parts: object) -> str:
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False, default=str).encode()).hexdigest()[:32]
 
@@ -81,13 +113,14 @@ def label_items(conn, n: int) -> list[dict]:
         select p.id, p.text, array_agg(pt.topic order by pt.topic)
         from paragraphs p
         join filing_rank r on r.filing_id = p.filing_id and r.rank = 1
+        join filings f on f.id = p.filing_id join companies c on c.id = f.company_id
         join paragraph_topics pt on pt.paragraph_id = p.id
         where p.kind = 'body'
-        group by p.id, p.text
-        order by random()
+        group by p.id, p.text, c.ticker
+        order by c.ticker = any(%s) desc, random()
         limit %s
         """,
-        (n * 4,),
+        (popular(), n * 4),
     ).fetchall()
     done = done_hashes(conn, "label")
     out = []
@@ -103,9 +136,9 @@ def summary_items(conn, n: int) -> list[dict]:
         """
         select s.filing_id, s.topic, s.en, c.ticker
         from risk_summaries s join filings f on f.id = s.filing_id join companies c on c.id = f.company_id
-        order by random() limit %s
+        order by c.ticker = any(%s) desc, random() limit %s
         """,
-        (n * 3,),
+        (popular(), n * 3),
     ).fetchall()
     done = done_hashes(conn, "summary")
     out = []
@@ -172,11 +205,120 @@ def check(answer: object, n: int) -> dict[int, tuple[str, str]]:
     return out
 
 
+WORD = re.compile(r"[a-z]{4,}")
+
+
+def overlap(a: str, b: str) -> float:
+    """Shared words / all words (4+ letters), 0..1."""
+    x, y = set(WORD.findall(a.lower())), set(WORD.findall(b.lower()))
+    return len(x & y) / len(x | y) if x | y else 0.0
+
+
+def shown_summaries(conn) -> dict[int, dict[str, str]]:
+    """filing_id -> {topic: "In short" line} for the latest 10-Ks, without "other" (never shown)."""
+    out: dict[int, dict[str, str]] = {}
+    for fid, topic, en in conn.execute(
+        """
+        select s.filing_id, s.topic, s.en from risk_summaries s
+        join filing_rank r on r.filing_id = s.filing_id and r.rank = 1
+        where s.topic <> 'other'
+        """
+    ):
+        out.setdefault(fid, {})[topic] = en
+    return out
+
+
+def duplicate_checks(conn) -> list[dict]:
+    """[CODE] Two "In short" lines of one 10-K that say almost the same thing."""
+    out = []
+    for fid, lines in shown_summaries(conn).items():
+        for (a, x), (b, y) in itertools.combinations(sorted(lines.items()), 2):
+            share = overlap(x, y)
+            if share >= DUP_OVERLAP:
+                out.append({"ref": f"{fid}:{a}+{b}", "hash": h(x, y), "verdict": "doubtful",
+                            "reason": f'The "{a}" and "{b}" lines say almost the same ({share:.0%} same words).'})
+    return out
+
+
+def summary_sources(conn) -> dict[int, dict[str, int]]:
+    """filing_id -> {topic: source_position} (empty until schema_risk_summary.sql adds the column)."""
+    if not has_source_column(conn):
+        return {}
+    out: dict[int, dict[str, int]] = {}
+    for fid, topic, pos in conn.execute(
+        "select filing_id, topic, source_position from risk_summaries where source_position is not null"
+    ):
+        out.setdefault(fid, {})[topic] = pos
+    return out
+
+
+def card_quotes(paras: list[dict], share: dict[str, int], sources: dict[str, int] | None = None) -> dict[str, dict]:
+    """topic -> the paragraph each company card quotes, the same pick as RiskSnapshot.tsx:
+    cards by paragraph count, then by how many companies added text (ties: by slug); per card the
+    paragraph its "In short" line is based on (sources) if still unused, else the best unused
+    paragraph (score, then position)."""
+    sources = sources or {}
+    here: dict[str, list[dict]] = {}
+    for p in paras:
+        for t in p["topics"]:
+            if t != "other":
+                here.setdefault(t, []).append(p)
+    cards = sorted(here, key=lambda t: (-len(here[t]), -share.get(t, 0), t))[:CARDS]
+    used: set[int] = set()
+    out = {}
+    for t in cards:
+        free = [p for p in here[t] if p["position"] not in used]
+        if free:
+            best = next((p for p in free if p["position"] == sources.get(t)), None) or \
+                sorted(free, key=lambda p: (-score(p), p["position"]))[0]
+            used.add(best["position"])
+            out[t] = best
+    return out
+
+
+def shown_quote(text: str) -> str:
+    """The quote text exactly as the card shows it (RiskSnapshot.tsx pickQuote)."""
+    first = re.split(r"(?<=[.;])\s+(?=[A-Z])", text)[0]
+    return first if len(first) <= 240 else re.sub(r"\s+\S*$", "", first[:240]) + "…"
+
+
+def quote_items(conn, n: int) -> list[dict]:
+    """A company card's quote beside its "In short" line: popular companies first, then random.
+    Word overlap could not judge this (2026-11-30: plain-language lines share almost no words with
+    good quotes too), so the AI auditor does it."""
+    share = dict(conn.execute(
+        "select topic, count(distinct ticker) from filing_topics where rank = 1 and added > 0 group by topic"
+    ).fetchall())
+    lines = shown_summaries(conn)
+    srcs = summary_sources(conn)
+    done = done_hashes(conn, "quote")
+    top = popular()
+    files = sorted(gather(conn, None), key=lambda f: (f["ticker"] not in top, random.random()))
+    out = []
+    for f in files:
+        mine = lines.get(f["filing_id"], {})
+        for t, q in card_quotes(f["paras"], share, srcs.get(f["filing_id"])).items():
+            if t not in mine:
+                continue  # the card shows no "In short" line: nothing to match
+            quote = shown_quote(q["text"])
+            item = {"ref": f"{f['filing_id']}:{t}", "hash": h(quote, mine[t]),
+                    "source": f"Topic: {t}\nQuote shown: {quote}", "output": mine[t]}
+            if (item["ref"], item["hash"]) not in done:
+                out.append(item)
+            if len(out) == n:
+                return out
+    return out
+
+
+CODE_KINDS = {"duplicate": duplicate_checks}
+
+
 KINDS = {
     "label": (lambda c: label_items(c, LABELS_PER_RUN), lambda: LABEL_TASK.format(
         topics="\n".join(f"- {k}: {v}" for k, v in TOPICS.items()))),
     "summary": (lambda c: summary_items(c, SUMMARIES_PER_RUN), lambda: SUMMARY_TASK),
     "reading": (lambda c: reading_items(c, READINGS_PER_RUN), lambda: READING_TASK),
+    "quote": (lambda c: quote_items(c, QUOTES_PER_RUN), lambda: QUOTE_TASK),
 }
 
 SAVE = """
@@ -187,14 +329,32 @@ SAVE = """
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--kind", choices=list(KINDS))
+    p.add_argument("--kind", choices=list(CODE_KINDS) + list(KINDS))
     p.add_argument("--dry-run", action="store_true", help="print the verdicts, save nothing")
     p.add_argument("--model", default=AUDIT_MODEL, help="only for tests when the auditor's quota is used up")
     args = p.parse_args()
 
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
         saved = 0
-        for kind in [args.kind] if args.kind else list(KINDS):
+        # Kinds the table accepts: a new kind waits until schema_ai_audits.sql is run again, so the
+        # nightly job never fails on it and never spends an AI call it cannot save.
+        rule = conn.execute(
+            "select pg_get_constraintdef(oid) from pg_constraint where conname = 'ai_audits_kind_check'"
+        ).fetchone()
+        ready = {k for k in list(CODE_KINDS) + list(KINDS) if rule and f"'{k}'" in rule[0]}
+        for kind in [k for k in list(CODE_KINDS) + list(KINDS) if args.kind in (None, k) and k not in ready]:
+            print(f"{kind}: skipped, run pipeline/schema_ai_audits.sql in Supabase first", flush=True)
+        # The plain-code checks first: free, and they still run when the AI quota is used up.
+        for kind in [k for k in CODE_KINDS if args.kind in (None, k) and k in ready]:
+            done = done_hashes(conn, kind)
+            found = [x for x in CODE_KINDS[kind](conn) if (x["ref"], x["hash"]) not in done]
+            for x in found:
+                print(f"  [{kind} {x['ref']}] {x['verdict']}: {x['reason']}", flush=True)
+                if not args.dry_run:
+                    conn.execute(SAVE, (kind, x["ref"], x["hash"], x["verdict"], x["reason"], CODE_MODEL))
+                    saved += 1
+            print(f"{kind}: {len(found)} new to review", flush=True)
+        for kind in [k for k in KINDS if args.kind in (None, k) and k in ready]:
             pick, task = KINDS[kind]
             items = pick(conn)
             if not items:

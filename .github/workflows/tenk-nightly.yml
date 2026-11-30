@@ -158,7 +158,8 @@ jobs:
 
       # AI quality auditor ("AI checks AI", pipeline/ai_audit.py): a stronger, different model
       # (AUDIT_MODEL, its own 20-a-day free quota) re-checks a random sample of labels, "In short"
-      # lines and 8-K readings: 3 batched calls a night. Light packages only.
+      # lines, 8-K readings and card quotes: 4 batched calls a night (popular companies first), plus a
+      # free code check for repeated "In short" lines. Light packages only.
       - name: AI checks AI (quality audit)
         if: success() || failure()
         env:
