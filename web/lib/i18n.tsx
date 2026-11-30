@@ -86,7 +86,7 @@ const en = {
     ),
     // The redline hero (components/RedlineHero.tsx): a real rewritten paragraph.
     redline: {
-      label: (co: string, y0: number, y1: number) => `${co}, Risk Factors, ${y0} report against ${y1}`,
+      label: (co: string, y0: number, y1: number) => `${co}, Risk Factors, ${y1} report compared with ${y0}`,
       removed: "removed",
       added: "new this year",
       note: (n: number, total: number, topic: string) => `of ${total} companies added new text about ${topic.toLowerCase()} this year.`,
@@ -118,7 +118,7 @@ const en = {
     },
     // "Inside one report" (components/Anatomy10K.tsx).
     anatomy: {
-      caption: (co: string, y0: number, y1: number) => `${co}, risk paragraphs, ${y0} report against ${y1}`,
+      caption: (co: string, y0: number, y1: number) => `${co}, risk paragraphs, ${y1} report compared with ${y0}`,
       sr: (co: string, a: number, r: number, n: number, b: number) =>
         `${co}: ${a} risk paragraphs last year, ${r} removed, ${n} new, ${b} this year.`,
       paragraphs: "paragraphs",
@@ -1271,7 +1271,7 @@ const es: Dict = {
       </>
     ),
     redline: {
-      label: (co: string, y0: number, y1: number) => `${co}, factores de riesgo, informe ${y0} contra ${y1}`,
+      label: (co: string, y0: number, y1: number) => `${co}, factores de riesgo, informe ${y1} comparado con ${y0}`,
       removed: "eliminado",
       added: "nuevo este año",
       note: (n: number, total: number, topic: string) => `de ${total} empresas agregaron texto nuevo sobre ${topic.toLowerCase()} este año.`,
@@ -1299,7 +1299,7 @@ const es: Dict = {
       none: "Todavía no hay una empresa con ese nombre en nuestra lista.",
     },
     anatomy: {
-      caption: (co: string, y0: number, y1: number) => `${co}, párrafos de riesgo, informe ${y0} contra ${y1}`,
+      caption: (co: string, y0: number, y1: number) => `${co}, párrafos de riesgo, informe ${y1} comparado con ${y0}`,
       sr: (co: string, a: number, r: number, n: number, b: number) =>
         `${co}: ${a} párrafos de riesgo el año pasado, ${r} eliminados, ${n} nuevos, ${b} este año.`,
       paragraphs: "párrafos",

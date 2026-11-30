@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Logo round 3: hot at the top</title>
+<style>
+  body{margin:0;background:#f4efe6;color:#1c1a17;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:32px}
+  h1{font:600 26px "IBM Plex Serif",Georgia,serif;margin:0 0 4px}
+  p.sub{color:#524c44;margin:0 0 28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .card{background:#fbf8f2;border:1px solid #d8cfbf;border-radius:2px;padding:18px}
+  .card.old{opacity:.8;border-style:dashed}
+  .card h2{font:600 16px "IBM Plex Sans",sans-serif;margin:0 0 2px}
+  .card .note{color:#6b645a;font-size:13px;margin:0 0 14px;min-height:38px}
+  .sizes{display:flex;align-items:flex-end;gap:14px;margin-bottom:14px}
+  .sizes svg{display:block}
+  .tab{display:flex;align-items:center;gap:6px;background:#dfe3e8;border-radius:6px 6px 0 0;padding:6px 10px;width:max-content;font-size:12px;margin-bottom:10px}
+  .tab.dark{background:#2b2a33;color:#eee}
+  .header{display:flex;align-items:center;gap:10px;border-top:2px solid #1c1a17;padding-top:10px}
+  .header b{font:600 18px "IBM Plex Serif",Georgia,serif}
+  .header.dark{background:#1c1a17;color:#f4efe6;border:0;padding:10px}
+</style></head><body>
+<h1>Logo round 3: hot at the top</h1>
+<p class="sub">Every option flipped: cold blue at the bottom, very hot red at the top, like a thermometer rising. The first card is F as it was (hot at the bottom), for comparison.</p>
+<div class="grid" id="g"></div>
+<script>
+const C = ["#ced8de","#d9b676","#ca6a2b","#b7461c","#86120f"]; // cold -> very hot
+const OFF = [0,.3,.55,.78,1];
+// up=true: hot at the top (gradient goes from very hot at y=0 to cold at y=1)
+const grad = (id, x2, y2, up) => {
+  const cols = up ? [...C].reverse() : C;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${cols.map((c,i)=>`<stop offset="${OFF[i]}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+};
+const INK = '<rect x="3" y="3" width="42" height="42" rx="6" fill="#1c1a17"/>';
+const bands = (id, up) => { const c = up ? [...C].reverse() : C;
+  return `${INK}<clipPath id="c${id}"><rect x="18.5" y="9" width="11" height="30" rx="5.5"/></clipPath><g clip-path="url(#c${id})">${c.map((col,i)=>`<rect x="18.5" y="${9+i*6}" width="11" height="6" fill="${col}"/>`).join("")}</g>`; };
+const opts = [
+  {old:true, name:"F as it was (hot at the bottom)", note:"Round 2, for comparison.", svg:id=>bands(id,false)},
+  {name:"F2. Five steps, hot at the top", note:"Your pick, flipped: blue at the bottom, red at the top.", svg:id=>bands(id,true)},
+  {name:"F3. Five steps with thin gaps", note:"Same as F2 with a hairline of ink between colours, like the marks on a thermometer.",
+   svg:id=>{const c=[...C].reverse();return `${INK}<clipPath id="c${id}"><rect x="18.5" y="9" width="11" height="30" rx="5.5"/></clipPath><g clip-path="url(#c${id})">${c.map((col,i)=>`<rect x="18.5" y="${9+i*6}" width="11" height="${i<4?5.2:6}" fill="${col}"/>`).join("")}</g>`}},
+  {name:"E2. Full heat pill, hot at the top", note:"One smooth gradient, red at the top fading to blue at the bottom.",
+   svg:id=>`<defs>${grad("g"+id,0,1,true)}</defs>${INK}<rect x="18.5" y="9" width="11" height="30" rx="5.5" fill="url(#g${id})"/>`},
+  {name:"G2. Thermometer with bulb", note:"The bulb at the bottom is cold blue; the tube heats up to red at the top.",
+   svg:id=>`<defs>${grad("g"+id,0,1,true)}</defs>${INK}<rect x="20.5" y="8" width="7" height="26" rx="3.5" fill="url(#g${id})"/><circle cx="24" cy="34" r="6.5" fill="#ced8de"/><rect x="20.5" y="27" width="7" height="6" fill="#ced8de"/>`},
+  {name:"H2. Diagonal glow", note:"Red in the top-right corner, blue in the bottom-left.",
+   svg:id=>`<defs><linearGradient id="g${id}" x1="1" y1="0" x2="0" y2="1">${[...C].reverse().map((c,i)=>`<stop offset="${OFF[i]}" stop-color="${c}"/>`).join("")}</linearGradient></defs>${INK}<rect x="17" y="8" width="14" height="32" rx="7" fill="url(#g${id})"/>`},
+  {name:"I2. Heat tile", note:"The square is the gradient, red at the top, blue at the bottom, with a dark pill on top.",
+   svg:id=>`<defs>${grad("g"+id,0,1,true)}</defs><rect x="3" y="3" width="42" height="42" rx="6" fill="url(#g${id})"/><rect x="18.5" y="9" width="11" height="30" rx="5.5" fill="#1c1a17"/><rect x="21" y="11.5" width="6" height="25" rx="3" fill="#f4efe6"/>`},
+];
+let n=0;
+const svg=(o,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48">${o.svg(++n)}</svg>`;
+document.getElementById("g").innerHTML = opts.map(o=>`<div class="card${o.old?' old':''}"><h2>${o.name}</h2><p class="note">${o.note}</p>
+<div class="sizes">${[16,32,48,96].map(s=>svg(o,s)).join("")}</div>
+<div class="tab">${svg(o,16)} Risk Thermometer</div><div class="tab dark">${svg(o,16)} Risk Thermometer</div>
+<div class="header">${svg(o,30)}<b>Risk Thermometer</b></div>
+<div class="header dark" style="margin-top:8px">${svg(o,30)}<b>Risk Thermometer</b></div></div>`).join("");
+</script>
+</body></html>
