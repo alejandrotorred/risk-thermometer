@@ -154,6 +154,7 @@ async function Report({ ticker }: { ticker: string }) {
         body={body}
         topicNames={new Map(tiles.map((t) => [t.slug, t.name]))}
         filings={timeline.filings}
+        questions={report.questions}
         today={timeline.today}
         lang={lang}
       />

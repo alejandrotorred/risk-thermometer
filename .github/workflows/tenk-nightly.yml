@@ -146,6 +146,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run --frozen python -W ignore pipeline/event_reader.py
 
+      # Questions to ask in an interview (company brief): one AI call per company, only when its
+      # "In short" lines changed (inputs_hash). QUESTIONS_MODEL shares the report's quota, so it runs
+      # after the summaries and the 8-K reader, at most 20 calls a night (free-tier-guardian,
+      # 2026-11-30: the first full run of 58 takes 3 nights). Stops cleanly at the free daily limit.
+      - name: Interview questions
+        if: success() || failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run --frozen --only-group report python pipeline/interview_questions.py --max 20
+
       # The supply-chain mapper agent (pipeline/supply_mapper.py): maps each NEW latest 10-K's
       # named suppliers, factories, customers, materials and places, with exact quotes checked by
       # code. Already-mapped 10-Ks are skipped, so most nights it makes 0 calls; at most 10 10-Ks,

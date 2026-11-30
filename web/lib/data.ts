@@ -44,6 +44,8 @@ export type CompanyReport = {
   // "In short" lines for the risk cards (pipeline/risk_summary.py): topic -> en/es sentence, and
   // source = the position of the paragraph it is based on (the card quotes it; null = not known).
   summaries: Record<string, { en: string; es: string; source: number | null }>;
+  // Questions to ask in an interview (pipeline/interview_questions.py), in order; [] = none yet.
+  questions: { topic: string; en: string; es: string }[];
 };
 
 /**
@@ -392,12 +394,17 @@ export async function getCompanyReport(ticker: string): Promise<CompanyReport | 
   // and naming a missing column would break the page.
   const { data: sums, error: e4 } = await db.from("risk_summaries").select("*").eq("filing_id", latest.id);
   if (e4) throw new Error(`getCompanyReport(${ticker}) summaries: ${e4.message}`);
+  // 5. Interview questions for the brief (written from those lines; none yet = no block).
+  const { data: qs, error: e5 } = await db
+    .from("interview_questions").select("topic, en, es").eq("filing_id", latest.id).order("position");
+  if (e5) throw new Error(`getCompanyReport(${ticker}) questions: ${e5.message}`);
 
   return {
     company: { ticker: company.ticker, name: company.name, sector: company.sector },
     summaries: Object.fromEntries(
       sums.map((s) => [s.topic, { en: s.en, es: s.es, source: s.source_position ?? null }]),
     ),
+    questions: qs.map((q) => ({ topic: q.topic, en: q.en, es: q.es })),
     newYear: latest.fiscal_year,
     oldYear: previous?.fiscal_year ?? null,
     url: latest.url,
