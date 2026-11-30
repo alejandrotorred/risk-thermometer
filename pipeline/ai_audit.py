@@ -276,10 +276,25 @@ def card_quotes(paras: list[dict], share: dict[str, int], sources: dict[str, int
     return out
 
 
-def shown_quote(text: str) -> str:
-    """The quote text exactly as the card shows it (RiskSnapshot.tsx pickQuote)."""
-    first = re.split(r"(?<=[.;])\s+(?=[A-Z])", text)[0]
-    return first if len(first) <= 240 else re.sub(r"\s+\S*$", "", first[:240]) + "…"
+# Same list as RiskSnapshot.tsx QUOTE_STOP: words too common in risk text to tell sentences apart.
+QUOTE_STOP = set("could would company companies their which these that this with from have been into such other "
+                 "they them than also more risk risks business results operations products financial adversely "
+                 "affect affected".split())
+
+
+def key_words(text: str) -> set[str]:
+    """Lower-case words of 4+ letters without a final "s", minus QUOTE_STOP (as keyWords in the web)."""
+    return {re.sub(r"s+$", "", w) for w in re.findall(r"[a-z]{4,}", text.lower())} - QUOTE_STOP
+
+
+def shown_quote(text: str, line: str = "") -> str:
+    """The quote text exactly as the card shows it (RiskSnapshot.tsx pickQuote): the sentence that
+    shares most words with the "In short" line (first one on a tie), cut at 240 characters."""
+    sentences = re.split(r"(?<=[.;])\s+(?=[A-Z])", text)
+    want = key_words(line)
+    hits = [len(key_words(s) & want) for s in sentences]
+    pick = sentences[hits.index(max(hits))]
+    return pick if len(pick) <= 240 else re.sub(r"\s+\S*$", "", pick[:240]) + "…"
 
 
 def quote_items(conn, n: int) -> list[dict]:
@@ -300,7 +315,7 @@ def quote_items(conn, n: int) -> list[dict]:
         for t, q in card_quotes(f["paras"], share, srcs.get(f["filing_id"])).items():
             if t not in mine:
                 continue  # the card shows no "In short" line: nothing to match
-            quote = shown_quote(q["text"])
+            quote = shown_quote(q["text"], mine[t])
             item = {"ref": f"{f['filing_id']}:{t}", "hash": h(quote, mine[t]),
                     "source": f"Topic: {t}\nQuote shown: {quote}", "output": mine[t]}
             if (item["ref"], item["hash"]) not in done:

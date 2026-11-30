@@ -46,16 +46,31 @@ const COPY = {
 /** The card's quote: the paragraph its "In short" line is based on (source), so quote and line
  *  match (audit 2026-11-30: 4 of 6 cards quoted another paragraph). Without one: new text first,
  *  then rewritten, then company-specific wording. */
-function pickQuote(paras: Paragraph[], used: Set<number>, source: number | null): string | null {
+function pickQuote(paras: Paragraph[], used: Set<number>, source: number | null, line: string | null): string | null {
   const score = (p: Paragraph) =>
     (p.status === "new" ? 4 : p.status === "changed" ? 2 : 0) + (p.wording?.label === "specific" ? 1 : 0);
   const free = paras.filter((p) => !used.has(p.position));
   const best = free.find((p) => p.position === source) ?? free.toSorted((a, b) => score(b) - score(a))[0];
   if (!best) return null;
   used.add(best.position); // one quote per card: never repeat a paragraph
-  // The first sentence is usually the risk itself; cut long ones at a word boundary.
-  const first = best.text.split(/(?<=[.;])\s+(?=[A-Z])/)[0];
-  return first.length <= 240 ? first : first.slice(0, 240).replace(/\s+\S*$/, "") + "…";
+  // The sentence that shares most words with the "In short" line (the first one on a tie or with
+  // no line), so the quote shows the point the line makes; cut long ones at a word boundary.
+  const sentences = best.text.split(/(?<=[.;])\s+(?=[A-Z])/);
+  const want = keyWords(line ?? "");
+  const hits = sentences.map((s) => [...keyWords(s)].filter((w) => want.has(w)).length);
+  const pick = sentences[hits.indexOf(Math.max(...hits))];
+  return pick.length <= 240 ? pick : pick.slice(0, 240).replace(/\s+\S*$/, "") + "…";
+}
+
+// Words too common in risk text to tell sentences apart (same list as pipeline/ai_audit.py QUOTE_STOP).
+const QUOTE_STOP = new Set(
+  "could would company companies their which these that this with from have been into such other they them than also more risk risks business results operations products financial adversely affect affected".split(" "),
+);
+
+/** Lower-case words of 4+ letters without a final "s", minus the common ones above. */
+function keyWords(text: string): Set<string> {
+  const words = text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  return new Set(words.map((w) => w.replace(/s+$/, "")).filter((w) => !QUOTE_STOP.has(w)));
 }
 
 /** A small thermometer: the fill height and colour follow the topic's heat step. Five tick marks,
@@ -108,7 +123,7 @@ export default function RiskSnapshot({
           const paras = body.filter((p) => p.topics.includes(x.slug));
           const a = paras.filter((p) => p.status === "new").length;
           const c = paras.filter((p) => p.status === "changed").length;
-          const quote = pickQuote(paras, used, summaries[x.slug]?.source ?? null);
+          const quote = pickQuote(paras, used, summaries[x.slug]?.source ?? null, summaries[x.slug]?.en ?? null);
           const accent = { "--accent": `var(--heat-${x.step})` } as CSSProperties;
           return (
             <li
