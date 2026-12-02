@@ -102,7 +102,6 @@ const en = {
     // The "start here" block: find a company, or start from a risk.
     finder: {
       title: "Which company are you curious about?",
-      hint: "Interview coming up? Read what the company itself says could go wrong.",
       label: "Company name or ticker",
       placeholder: "Try Nvidia, Apple or KO",
       go: "Open",
@@ -1278,7 +1277,6 @@ const es: Dict = {
     reassure: ["Gratis", "Documentos oficiales de la SEC", "Sin cookies, sin rastreo"],
     finder: {
       title: "¿Qué empresa te da curiosidad?",
-      hint: "¿Tienes una entrevista? Lee lo que la propia empresa dice que podría salir mal.",
       label: "Nombre o ticker de la empresa",
       placeholder: "Prueba Nvidia, Apple o KO",
       go: "Abrir",

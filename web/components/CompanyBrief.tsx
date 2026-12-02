@@ -19,8 +19,6 @@ const COPY = {
     eventLabel: (day: string) => `Latest event · ${day}`,
     timeline: "See it on the timeline",
     aiNote: "Read by AI from the filing; quotes checked by code. Not investment advice.",
-    askLabel: "Questions to ask in a job interview",
-    askNote: "Written by AI from the risk lines below and checked by code. Not career or investment advice.",
   },
   es: {
     newLabel: "Nuevo este año",
@@ -33,8 +31,6 @@ const COPY = {
     eventLabel: (day: string) => `Último hecho · ${day}`,
     timeline: "Verlo en la línea de tiempo",
     aiNote: "Leído por IA a partir del documento; el código revisa las citas. No es una recomendación de inversión.",
-    askLabel: "Preguntas para hacer en una entrevista de trabajo",
-    askNote: "Escritas por IA a partir de las líneas de riesgo de abajo y revisadas por el código. No es una recomendación laboral ni de inversión.",
   },
 };
 
@@ -42,14 +38,12 @@ export default function CompanyBrief({
   body,
   topicNames,
   filings,
-  questions,
   today,
   lang,
 }: {
   body: BriefParagraph[];
   topicNames: Map<string, string>; // slug -> name in this language, in the page's topic order
   filings: TimelineFiling[];
-  questions: { topic: string; en: string; es: string }[];
   today: string;
   lang: Locale;
 }) {
@@ -57,7 +51,7 @@ export default function CompanyBrief({
   const tl = TIMELINE_COPY[lang];
   const topics = newTextTopics(body, [...topicNames.keys()]).map((s) => topicNames.get(s) ?? s);
   const event = latestEvent(filings, today);
-  if (!topics.length && !event && !questions.length) return null;
+  if (!topics.length && !event) return null;
 
   const r = event?.reading;
   // Plain-language line: the AI's "what happened" when read, else the item names.
@@ -87,17 +81,6 @@ export default function CompanyBrief({
             </a>
             {r && <span> · {c.aiNote}</span>}
           </p>
-        </div>
-      )}
-      {questions.length > 0 && (
-        <div className="flex flex-col gap-2 py-3">
-          <p className={label}>{c.askLabel}</p>
-          <ol className="flex list-decimal flex-col gap-2 pl-5">
-            {questions.map((q) => (
-              <li key={q.topic}>{q[lang]}</li>
-            ))}
-          </ol>
-          <p className="text-sm text-ink-soft">{c.askNote}</p>
         </div>
       )}
     </section>

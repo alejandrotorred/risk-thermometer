@@ -1333,3 +1333,8 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - **Home line** (step 3): under "Which company are you curious about?": "Interview coming up? Read what the company itself says could go wrong." (EN + ES, copy checker OK; text proposed by /criterio).
 - **Label-copy test** (step 4, `eval/label_copy_test.py` + 3 tests, no AI calls): leave one company out, copy the topics of the closest labelled paragraph at another company. Fails the bar: at similarity ≥ 0.90 only 5% of paragraphs could copy and 44% get exactly Gemini's topics (bar: Gemini vs itself 80%); ≥ 0.98: 0.4% and 58%. A 3/5-neighbour vote was worse. Decision: keep one AI call per new paragraph; growth stays slow but free. By-product idea: flag new labels that share nothing with a near twin, for the auditor.
 - Next: step 5, grow beyond 58 companies for free (within the 500 labels a day).
+
+## 2026-12-02: interview section removed
+- Owner decision: the job-interview idea is dropped (too thin, questions too open). Removed the questions block on company pages, the "Interview coming up?" home line and the nightly AI step. Kept for now: `pipeline/interview_questions.py`, its tests and its two tables (nothing reads them).
+- Company pages: RSS button removed (it opened raw code); feeds stay on `/feeds`.
+- Next: push after owner OK; LinkedIn post #3.

@@ -8,7 +8,7 @@ import CompanyLogo from "@/components/CompanyLogo";
 import { localePath, type Locale } from "@/lib/i18n";
 
 type Co = { ticker: string; name: string };
-type Texts = { title: string; hint?: string; label: string; placeholder: string; go: string; popular: string; none: string };
+type Texts = { title: string; label: string; placeholder: string; go: string; popular: string; none: string };
 
 /** Ticker that starts with the text first, then names that start with it, then names that contain it. */
 export function matchCompanies(companies: Co[], q: string, max = 6): Co[] {
@@ -37,8 +37,6 @@ export default function CompanyFinder({ companies, popular, lang, t }: { compani
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.1]">{t.title}</h2>
-      {/* One use case for the company brief (docs/proposal-direction-2026-12.md, step 3). */}
-      {t.hint && <p className="mt-2 text-ink-2">{t.hint}</p>}
       <form
         role="search"
         onSubmit={(e) => {
