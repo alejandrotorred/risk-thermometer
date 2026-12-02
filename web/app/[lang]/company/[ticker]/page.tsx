@@ -113,13 +113,6 @@ async function Report({ ticker }: { ticker: string }) {
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <FollowButton ticker={company.ticker} lang={lang} />
-          <a
-            href={`/feeds/company/${company.ticker}.xml`}
-            title={lang === "es" ? "Feed RSS de esta empresa (cópialo en tu lector de feeds)" : "This company's RSS feed (paste it into your feed reader)"}
-            className="w-fit rounded-full border border-line px-3 py-1.5 text-sm hover:border-ink/50"
-          >
-            RSS
-          </a>
           {peer && (
             <Link
               href={localePath(lang, `/compare/${pairSlug(company.ticker, peer.ticker)}`)}
