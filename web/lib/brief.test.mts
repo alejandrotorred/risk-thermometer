@@ -1,7 +1,7 @@
 // Tests for lib/brief.ts (run: npm test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daysBefore, eventItems, latestEvent, newTextTopics } from "./brief.ts";
+import { daysBefore, EVENT_LABEL, eventItems, latestEvent, newTextTopics } from "./brief.ts";
 
 const TODAY = "2026-11-30";
 
@@ -54,4 +54,15 @@ test("newTextTopics: top 2 topics of new and rewritten text, at least 2 paragrap
     { topics: ["a", "b"], status: "changed" },
   ];
   assert.deepEqual(newTextTopics(tie, ["b", "a"]), ["b", "a"]);
+});
+
+test("the label says 'big event': a newer routine filing is not the event", () => {
+  const filings = [
+    { form: "8-K", filed: "2026-11-23", items: ["2.02", "9.01"] }, // results: on the timeline, not the event
+    { form: "8-K", filed: "2026-08-17", items: ["1.01"] },
+  ];
+  const event = latestEvent(filings, TODAY);
+  assert.equal(event?.filed, "2026-08-17");
+  assert.equal(EVENT_LABEL.en("Aug 17, 2026"), "Latest big event · Aug 17, 2026");
+  assert.equal(EVENT_LABEL.es("17 ago 2026"), "Último hecho importante · 17 ago 2026");
 });

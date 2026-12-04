@@ -1,7 +1,7 @@
 // [CODE] The company brief (lib/brief.ts): two short lines under the takeaway, before the risk
-// cards. What most of this year's new text is about, and the latest event worth knowing (an 8-K),
+// cards. What most of this year's new text is about, and the latest big event (a risk or deal 8-K),
 // with the AI agent's "did they warn about it before?" when the 8-K was read. No new AI.
-import { eventItems, latestEvent, newTextTopics, type BriefParagraph } from "@/lib/brief";
+import { EVENT_LABEL, eventItems, latestEvent, newTextTopics, type BriefParagraph } from "@/lib/brief";
 import { formatDay } from "@/lib/alert-names";
 import type { Locale } from "@/lib/i18n";
 import type { TimelineFiling } from "@/lib/timeline";
@@ -16,9 +16,7 @@ const COPY = {
         {b && <> and <strong>{b}</strong></>}.
       </>
     ),
-    eventLabel: (day: string) => `Latest event · ${day}`,
     timeline: "See it on the timeline",
-    aiNote: "Read by AI from the filing; quotes checked by code. Not investment advice.",
   },
   es: {
     newLabel: "Nuevo este año",
@@ -28,9 +26,7 @@ const COPY = {
         {b && <> y <strong>{b}</strong></>}.
       </>
     ),
-    eventLabel: (day: string) => `Último hecho · ${day}`,
     timeline: "Verlo en la línea de tiempo",
-    aiNote: "Leído por IA a partir del documento; el código revisa las citas. No es una recomendación de inversión.",
   },
 };
 
@@ -68,7 +64,7 @@ export default function CompanyBrief({
       )}
       {event && (
         <div className="flex flex-col gap-1 py-3">
-          <p className={label}>{c.eventLabel(formatDay(lang, event.filed))}</p>
+          <p className={label}>{EVENT_LABEL[lang](formatDay(lang, event.filed))}</p>
           <p>{what}</p>
           {r?.warned && (
             <p>
@@ -79,7 +75,6 @@ export default function CompanyBrief({
             <a href="#timeline-title" className="text-ink underline underline-offset-4 hover:text-ink-soft">
               {c.timeline}
             </a>
-            {r && <span> · {c.aiNote}</span>}
           </p>
         </div>
       )}

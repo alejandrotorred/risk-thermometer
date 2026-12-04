@@ -16,6 +16,13 @@ const NOTABLE = new Set(["1.01", "2.01"]);
 export const READ_DAYS = 365; // an AI-read risk 8-K counts for a year
 export const NOTABLE_DAYS = 120; // any other notable 8-K only while recent
 
+/** The event line's label. "Big", not "latest": latestEvent skips routine filings (results,
+ *  10-Qs, people changes), so a newer filing can sit on the timeline (NVDA, 2026-12-04). */
+export const EVENT_LABEL = {
+  en: (day: string) => `Latest big event · ${day}`,
+  es: (day: string) => `Último hecho importante · ${day}`,
+};
+
 /** The day `n` days before `iso` ("2026-11-30"), as "YYYY-MM-DD" (UTC). */
 export function daysBefore(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
