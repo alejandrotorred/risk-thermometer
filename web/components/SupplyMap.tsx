@@ -118,7 +118,6 @@ export default function SupplyMap({
           </div>
         </div>
       )}
-      {links.length > 0 && <p className="text-xs text-ink-soft">{t.aiNote}</p>}
     </section>
   );
 }

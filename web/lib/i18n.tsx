@@ -282,6 +282,8 @@ const en = {
   },
   company: {
     back: "← All companies",
+    aiNotice: (name: string) =>
+      `Short summaries are written by AI from ${name}’s own report and checked by code. The quotes are the source. Not investment advice.`,
     metaDescription: (name: string) =>
       `What ${name} officially admits about its risks in its annual report, and what changed since last year.`,
     loading: "Loading…",
@@ -299,9 +301,9 @@ const en = {
   },
   explorer: {
     tabs: { new: "New", changed: "Rewritten", removed: "Removed", same: "Same as last year" },
-    profileTitle: "Risk profile",
+    profileTitle: (name: string) => `Other risks ${name} writes about`,
     profileText:
-      "Each tile is a risk this company writes about, with the number of its paragraphs on it. The colour is the risk's heat across all the companies we follow: how many added new text about it this year. Click one to follow it below.",
+      "Each tile is one more risk in the report, with the number of paragraphs on it. The colour shows how many companies added new text about it this year. Click one to follow it below.",
     newAt: (share: number) => `new at ${share}% of companies`,
     notMentioned: "Not mentioned in the paragraphs read so far:",
     stripTitle: "What changed, from start to end",
@@ -1454,6 +1456,8 @@ const es: Dict = {
   },
   company: {
     back: "← Todas las empresas",
+    aiNotice: (name: string) =>
+      `Los resúmenes cortos los escribe una IA a partir del propio informe de ${name} y los revisa el código. Las citas son la fuente. No es una recomendación de inversión.`,
     metaDescription: (name: string) =>
       `Lo que ${name} admite oficialmente sobre sus riesgos en su informe anual, y qué cambió desde el año pasado.`,
     loading: "Cargando…",
@@ -1472,9 +1476,9 @@ const es: Dict = {
   },
   explorer: {
     tabs: { new: "Nuevos", changed: "Reescritos", removed: "Eliminados", same: "Igual que el año pasado" },
-    profileTitle: "Perfil de riesgo",
+    profileTitle: (name: string) => `Otros riesgos sobre los que escribe ${name}`,
     profileText:
-      "Cada recuadro es un riesgo sobre el que escribe esta empresa, con el número de párrafos que le dedica. El color es el calor del riesgo en todas las empresas que seguimos: cuántas agregaron texto nuevo sobre él este año. Haz clic en uno para seguirlo abajo.",
+      "Cada recuadro es otro riesgo del informe, con el número de párrafos que le dedica. El color muestra cuántas empresas agregaron texto nuevo sobre él este año. Haz clic en uno para seguirlo abajo.",
     newAt: (share: number) => `nuevo en ${share}% de las empresas`,
     notMentioned: "No aparece en los párrafos leídos hasta ahora:",
     stripTitle: "Qué cambió, de principio a fin",

@@ -151,6 +151,9 @@ async function Report({ ticker }: { ticker: string }) {
         lang={lang}
       />
 
+      {/* The page's one AI notice (cards, supply map and event reading all use AI lines). */}
+      <p className="-mt-9 max-w-[62ch] text-xs text-ink-soft">{t.aiNotice(company.name)}</p>
+
       <RiskSnapshot company={company.name} topics={tiles} body={body} summaries={report.summaries} lang={lang} />
 
       {supply.mapped[company.ticker] && (
@@ -164,7 +167,7 @@ async function Report({ ticker }: { ticker: string }) {
         />
       )}
 
-      <CompanyExplorer newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
+      <CompanyExplorer company={company.name} newYear={newYear} oldYear={oldYear} body={body} removed={gone} tiles={tiles} lang={lang} />
 
       <CompanyTimeline filings={timeline.filings} today={timeline.today} lang={lang} />
     </>

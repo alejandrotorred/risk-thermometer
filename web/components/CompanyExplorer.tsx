@@ -1,7 +1,7 @@
 "use client";
 // [CODE] The interactive part of a company page:
-//  1. Risk profile: one tile per topic, coloured by the topic's heat: how many of the 30
-//     companies added new text about it this year (lib/heat.ts, topicHeat).
+//  1. Other risks: one tile per topic the company writes about, minus the top 4 that already
+//     have cards (RiskSnapshot), coloured by the topic's heat (lib/heat.ts).
 //     Click a tile to follow that topic through the strip and the paragraphs.
 //  2. Change strip: every risk paragraph in reading order. Hover to preview, click to open it.
 //  3. Paragraph list with tabs (New / Rewritten / Removed / Same). Rewritten paragraphs show
@@ -14,7 +14,7 @@ import { useReduceMotion } from "@/lib/use-reduce-motion";
 import { ChevronRight, X } from "lucide-react";
 import type { Paragraph } from "@/lib/data";
 import { wordDiff, type Piece } from "@/lib/diff";
-import { LEGEND, tileStyle } from "@/lib/heat";
+import { tileStyle } from "@/lib/heat";
 import { dict, type Dict, type Locale } from "@/lib/i18n";
 import { WORDING_COPY } from "@/lib/wording-copy";
 import { sentenceDiff, summarize, type SentenceKind } from "@/lib/sentences";
@@ -58,6 +58,7 @@ const STRIP: Record<Tab, string> = {
 };
 
 export default function CompanyExplorer({
+  company,
   newYear,
   oldYear,
   body,
@@ -66,6 +67,7 @@ export default function CompanyExplorer({
   lang,
 }: {
   lang: Locale;
+  company: string;
   newYear: number;
   oldYear: number | null;
   body: Paragraph[]; // this year's risk paragraphs, in order
@@ -104,17 +106,20 @@ export default function CompanyExplorer({
   };
 
   const hovered = hover === null ? null : body[hover];
-  const mentioned = tiles.filter((t) => t.here > 0);
+  // The top 4 already have cards above (RiskSnapshot takes the same first 4), so skip them here.
+  const mentioned = tiles.filter((t) => t.here > 0).slice(4);
   const missing = tiles.filter((t) => t.here === 0);
 
   return (
     <div className="flex flex-col gap-14">
-      {/* 1. Risk profile */}
+      {/* 1. Other risks */}
+      {(mentioned.length > 0 || missing.length > 0) && (
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-[26px] tracking-tight">{t.profileTitle}</h2>
-          <p className="max-w-[62ch] text-sm text-ink-soft">{t.profileText}</p>
+          <h2 className="text-[26px] tracking-tight">{t.profileTitle(company)}</h2>
+          {mentioned.length > 0 && <p className="max-w-[62ch] text-sm text-ink-soft">{t.profileText}</p>}
         </div>
+        {mentioned.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {mentioned.map((x) => {
             const on = topic === x.slug;
@@ -142,21 +147,15 @@ export default function CompanyExplorer({
             );
           })}
         </ul>
+        )}
         {missing.length > 0 && (
           <p className="text-sm text-ink-soft">
             <span className="text-ink">{t.notMentioned}</span>{" "}
             {missing.map((x) => x.name).join(", ")}.
           </p>
         )}
-        <ol aria-label={d.heat.scale} className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
-          {LEGEND.map((l) => (
-            <li key={l.step} className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px]" style={{ background: `var(--heat-${l.step})` }} />
-              {d.heat.legend[l.step]} <span className="opacity-70">{d.heat.range[l.step]}</span>
-            </li>
-          ))}
-        </ol>
       </section>
+      )}
 
       {/* 2. Change strip */}
       <section className="flex flex-col gap-3">

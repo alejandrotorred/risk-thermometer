@@ -1,6 +1,6 @@
 // [CODE] "Risk in 30 seconds": the company's top risks as plain-language cards, before the
-// detailed explorer. Each card answers What / Why / How (a real quote) / Now (new vs last
-// year) / Everyone (heat across all companies). No AI: explainers + this 10-K's own data.
+// detailed explorer. Each card shows In short (AI line) / In their own words (a real quote) /
+// This year (new vs last year) / Across all companies; What / Why sit behind "What does this mean?".
 import type { CSSProperties } from "react";
 import type { Paragraph } from "@/lib/data";
 import { explainerFor } from "@/lib/topic-explainers";
@@ -12,10 +12,10 @@ const COPY = {
   en: {
     h2: "Risk in 30 seconds",
     short: "In short",
-    aiNote: "“In short” lines are written by AI from the company’s own 10-K text and checked by code. Read the quote and the full text below to be sure.",
     intro: (name: string, n: number) => `The ${n} risks ${name} writes about most, in plain words. The full detail is below.`,
     what: "What it is",
     why: "Why it hurts",
+    more: "What does this mean?",
     how: "In their own words",
     now: "This year",
     all: "Across all companies",
@@ -28,10 +28,10 @@ const COPY = {
   es: {
     h2: "El riesgo en 30 segundos",
     short: "En resumen",
-    aiNote: "Las líneas “En resumen” las escribe una IA a partir del propio 10-K de la empresa y las revisa el código. Lee la cita y el texto completo abajo para confirmarlo.",
     intro: (name: string, n: number) => `Los ${n} riesgos de los que ${name} más escribe, en palabras simples. El detalle completo está abajo.`,
     what: "Qué es",
     why: "Por qué duele",
+    more: "¿Qué significa esto?",
     how: "Con sus propias palabras",
     now: "Este año",
     all: "En todas las empresas",
@@ -159,18 +159,6 @@ export default function RiskSnapshot({
               )}
 
               <dl className="flex flex-col gap-3 text-[15px] leading-snug">
-                {ex && (
-                  <>
-                    <div>
-                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.what}</dt>
-                      <dd>{ex.what}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</dt>
-                      <dd>{ex.why}</dd>
-                    </div>
-                  </>
-                )}
                 {quote && (
                   <div>
                     <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.how}</dt>
@@ -188,11 +176,29 @@ export default function RiskSnapshot({
                   </div>
                 </div>
               </dl>
+
+              {/* The general explainer, closed by default: <details> opens with click, Enter or Space. */}
+              {ex && (
+                <details className="text-[15px] leading-snug">
+                  <summary className="w-fit cursor-pointer text-sm text-ink underline underline-offset-4 hover:text-ink-soft">
+                    {t.more}
+                  </summary>
+                  <dl className="mt-3 flex flex-col gap-3">
+                    <div>
+                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.what}</dt>
+                      <dd>{ex.what}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs font-semibold tracking-wide text-ink-soft uppercase">{t.why}</dt>
+                      <dd>{ex.why}</dd>
+                    </div>
+                  </dl>
+                </details>
+              )}
             </li>
           );
         })}
       </ol>
-      {top.some((x) => summaries[x.slug]) && <p className="text-xs text-ink-soft">{t.aiNote}</p>}
     </section>
   );
 }
