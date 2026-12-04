@@ -48,3 +48,16 @@ test("an older cyber incident does not", () => {
 test("no data, no card", () => {
   assert.equal(pickRiskOfDay(day("2026-11-24"), [], [], [], 58, 58), null);
 });
+
+test("mentionsYoY: only companies with both years labelled count", async () => {
+  const { mentionsYoY } = await import("./daily.ts");
+  const f = (id: number, ticker: string, year: number, labelled = 10) => ({ id, ticker, form: "10-K", year, labelled });
+  const filings = [f(1, "A", 2026), f(2, "A", 2025), f(3, "B", 2026), f(4, "B", 2025), f(5, "C", 2026), f(6, "C", 2025, 0)];
+  const rows = [
+    { filing: 1, topic: "ai", paragraphs: 2 },
+    { filing: 3, topic: "ai", paragraphs: 1 },
+    { filing: 4, topic: "ai", paragraphs: 1 },
+    { filing: 5, topic: "ai", paragraphs: 3 }, // C's old report is unlabelled: C is left out
+  ];
+  assert.deepEqual(mentionsYoY(filings, rows, "ai"), { n: 2, prev: 1, total: 2 });
+});

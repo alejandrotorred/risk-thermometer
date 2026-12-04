@@ -3,7 +3,7 @@
 import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
 import RiskArt from "@/components/RiskArt";
-import type { RiskOfDay as Card } from "@/lib/daily";
+import type { RiskOfDay as Card, MentionYoY } from "@/lib/daily";
 import { DAILY_COPY } from "@/lib/daily-copy";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
@@ -12,14 +12,18 @@ import { explainerFor } from "@/lib/topic-explainers";
 
 type Props = { card: Card; today: string; lang: Locale; topicName: (slug: string) => string };
 
-/** The card's headline alone, as one plain line (the homepage shows only this). */
-export function riskOfDayLine(card: Props["card"], lang: Locale, topicName: (slug: string) => string): string {
+/** The homepage line: "{risk}: {n} of {total} companies mention it, up from {prev} last year."
+ *  Topics need `yoy` (lib/daily.ts mentionsYoY); themes carry their own company counts. */
+export function riskOfDayLine(card: Props["card"], lang: Locale, topicName: (slug: string) => string, yoy?: MentionYoY): string {
   const t = DAILY_COPY[lang];
-  const fmt = (n: number) => n.toLocaleString(NUMBER_LOCALE[lang]);
-  if (card.kind === "topic") return t.topic.headline(topicName(card.slug), card.added, card.total);
+  if (card.kind === "topic") {
+    return yoy && yoy.total > 0
+      ? t.line(topicName(card.slug), yoy.n, yoy.total, yoy.prev)
+      : t.topic.headline(topicName(card.slug), card.added, card.total);
+  }
   if (card.kind === "theme") {
     const c = EMERGING_THEMES.find((x) => x.key === card.key)!.copy[lang];
-    return card.cosBefore !== card.cosAfter ? t.theme.cos(c.name, card.cosBefore, card.cosAfter) : t.theme.same(c.name, fmt(card.before), fmt(card.after));
+    return t.line(c.name, card.cosAfter, card.companies, card.cosBefore);
   }
   const day = new Date(`${card.day}T12:00:00Z`).toLocaleDateString(NUMBER_LOCALE[lang], { day: "numeric", month: "long", year: "numeric" });
   return t.cyber.headline(card.events.length, day);

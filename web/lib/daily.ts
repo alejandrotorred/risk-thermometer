@@ -49,3 +49,26 @@ export function pickRiskOfDay(
   if (pool.length === 0) return null;
   return pool[dayNumber(today) % pool.length];
 }
+
+/** "n of total companies mention it, up from prev last year" for one topic. Only companies whose
+ *  latest AND previous 10-K both have AI topic labels count, so the two years compare like with
+ *  like (an unlabelled older report would look like "no mention" and fake a rise). */
+export type MentionYoY = { n: number; prev: number; total: number };
+export function mentionsYoY(
+  filings: { id: number; ticker: string; form: string; year: number; labelled: number }[],
+  rows: { filing: number; topic: string; paragraphs: number }[],
+  slug: string,
+): MentionYoY {
+  const has = new Set(rows.filter((r) => r.topic === slug && r.paragraphs > 0).map((r) => r.filing));
+  const byCo = new Map<string, { id: number; year: number; labelled: number }[]>();
+  for (const f of filings) if (f.form === "10-K") byCo.set(f.ticker, [...(byCo.get(f.ticker) ?? []), f]);
+  let n = 0, prev = 0, total = 0;
+  for (const fs of byCo.values()) {
+    const [now, before] = fs.toSorted((a, b) => b.year - a.year);
+    if (!now?.labelled || !before?.labelled) continue;
+    total++;
+    if (has.has(now.id)) n++;
+    if (has.has(before.id)) prev++;
+  }
+  return { n, prev, total };
+}

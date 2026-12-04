@@ -13,7 +13,7 @@ import CompanyFinder from "@/components/CompanyFinder";
 import { riskOfDayLine } from "@/components/RiskOfDay";
 import { MoreLink } from "@/components/Section";
 import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getToday, getTopicGrid, getTrendData } from "@/lib/data";
-import { pickRiskOfDay } from "@/lib/daily";
+import { mentionsYoY, pickRiskOfDay } from "@/lib/daily";
 import { FRESH_COPY } from "@/lib/fresh-copy";
 import { justFiled } from "@/lib/fresh";
 import { heatOf } from "@/lib/heat";
@@ -59,6 +59,7 @@ export default async function Home() {
     total,
     emerging.companies,
   );
+  const yoy = riskOfDay?.kind === "topic" ? mentionsYoY(trend.filings, trend.rows, riskOfDay.slug) : undefined;
   const fc = FRESH_COPY[lang].filed;
 
   return (
@@ -124,7 +125,7 @@ export default async function Home() {
       {riskOfDay && (
         <p className="border-t border-ink py-6 text-[17px] text-ink-2">
           <span className="label-mono mr-3">{h.riskOfDay}</span>
-          {riskOfDayLine(riskOfDay, lang, name)}{" "}
+          {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
           <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
             {h.riskOfDayMore}&nbsp;→
           </Link>
