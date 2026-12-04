@@ -1338,3 +1338,8 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Owner decision: the job-interview idea is dropped (too thin, questions too open). Removed the questions block on company pages, the "Interview coming up?" home line and the nightly AI step. Kept for now: `pipeline/interview_questions.py`, its tests and its two tables (nothing reads them).
 - Company pages: RSS button removed (it opened raw code); feeds stay on `/feeds`.
 - Next: push after owner OK; LinkedIn post #3.
+
+## 2026-12-04: less clutter (Criterio's 5 changes)
+- Company pages: one AI notice under the brief (card and supply-map notes gone); risk cards show 4 parts, "What it is / Why it hurts" behind a closed "What does this mean?" (`<details>`); "Latest event" → "Latest big event" (it only picks risk/deal 8-Ks, label + test in `lib/brief.ts`); profile → "Other risks {company} writes about", without the top 4 and the heat scale.
+- Home "Risk of the day" line: "{risk}: n of total companies mention it, up/down from prev / same as last year", counted only over companies with both 10-Ks labelled (`mentionsYoY` in `lib/daily.ts` + test). Copy checker: 2 fixes applied. 95 web tests pass; checked `/` and `/company/NVDA`, EN + ES, desktop + 375 px.
+- Next: owner OK + `pre-push-reviewer`, then push (6 commits waiting).
