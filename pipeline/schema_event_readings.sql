@@ -43,3 +43,18 @@ grant select on event_readings to anon, authenticated;
 grant select, insert, update on event_readings to tenk_loader;
 drop policy if exists "tenk loader" on event_readings;
 create policy "tenk loader" on event_readings for all to tenk_loader using (true) with check (true);
+
+-- Failed tries per 8-K: after MAX_TRIES rejected answers (event_reader.MAX_TRIES) the reader
+-- stops asking the AI about that 8-K, so one hard filing does not fail the job every night.
+-- To try one again: delete its row here.
+create table if not exists event_read_failures (
+    accession_no text        primary key,               -- company_filings.accession_no
+    tries        int         not null default 1,
+    last_error   text        not null,
+    last_try     timestamptz not null default now()
+);
+alter table event_read_failures enable row level security;
+revoke all on event_read_failures from anon, authenticated;
+grant select, insert, update on event_read_failures to tenk_loader;
+drop policy if exists "tenk loader" on event_read_failures;
+create policy "tenk loader" on event_read_failures for all to tenk_loader using (true) with check (true);

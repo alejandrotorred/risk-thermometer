@@ -40,6 +40,7 @@ from text_check import NUMBER, clean, digits, match_quote, numbers_ok, sentences
 
 MAX_PER_RUN = 8   # 8-Ks per night: ~4-8 model calls each, well under the free daily limit
 MAX_STEPS = 10
+MAX_TRIES = 3     # an 8-K whose answer was rejected this many times is skipped (event_read_failures)
 PART_CHARS = 8_000  # one read_document part: enough for an Item section, small for the prompt
 TOP_K = 5
 READABLE = ("8-K", "EX-99", "EX-10")  # main form, press releases / letters, contracts
@@ -61,7 +62,9 @@ TODO = """
     from company_filings e
     join companies c on c.ticker = e.ticker
     left join event_readings r on r.accession_no = e.accession_no
+    left join event_read_failures x on x.accession_no = e.accession_no
     where e.form = '8-K' and e.items && %(risk)s and r.accession_no is null
+      and (%(acc)s::text is not null or coalesce(x.tries, 0) < %(max_tries)s)
       and (%(acc)s::text is null or e.accession_no = %(acc)s)
     order by e.filed_at desc
     limit %(n)s
@@ -72,6 +75,13 @@ LAST_10K = """
     where f.company_id = %s and f.form = '10-K' and f.filed_at < %s
       and exists (select 1 from paragraphs p where p.filing_id = f.id and p.kind = 'body')
     order by f.filed_at desc limit 1
+"""
+
+FAILED = """
+    insert into event_read_failures (accession_no, last_error) values (%s, %s)
+    on conflict (accession_no) do update
+    set tries = event_read_failures.tries + 1, last_error = excluded.last_error, last_try = now()
+    returning tries
 """
 
 PARAGRAPHS = "select id, text from paragraphs where filing_id = %s and kind = 'body' order by position"
@@ -283,7 +293,7 @@ def main() -> None:
     args = p.parse_args()
     if args.count:
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-            n = len(conn.execute(TODO, {"risk": sorted(ITEM_LABELS), "acc": None, "n": 10_000}).fetchall())
+            n = len(conn.execute(TODO, {"risk": sorted(ITEM_LABELS), "acc": None, "n": 10_000, "max_tries": MAX_TRIES}).fetchall())
         print(n)
         if out := os.environ.get("GITHUB_OUTPUT"):
             with open(out, "a") as f:
@@ -294,7 +304,7 @@ def main() -> None:
     url = os.environ["DATABASE_URL"]
     risk = sorted(ITEM_LABELS)
     with psycopg.connect(url, autocommit=True) as conn:
-        cur = conn.execute(TODO, {"risk": risk, "acc": args.accession, "n": args.max})
+        cur = conn.execute(TODO, {"risk": risk, "acc": args.accession, "n": args.max, "max_tries": MAX_TRIES})
         cols = ["accession_no", "ticker", "company_id", "name", "cik", "filed_at", "items", "url"]
         todo = [dict(zip(cols, r)) for r in cur.fetchall()]
         print(f"8-Ks to read: {len(todo)}", flush=True)
@@ -309,6 +319,10 @@ def main() -> None:
             except Exception as e:  # one bad filing must not stop the others; tried again next run
                 failed += 1
                 print(f"  failed: {str(e)[:300]}", flush=True)
+                if not args.dry_run:
+                    (tries,) = conn.execute(FAILED, (ev["accession_no"], str(e)[:1000])).fetchone()
+                    if tries >= MAX_TRIES:
+                        print(f"  skipped from now on ({tries} failed tries)", flush=True)
                 continue
             steps = json.loads(row[17])
             for s in steps:
