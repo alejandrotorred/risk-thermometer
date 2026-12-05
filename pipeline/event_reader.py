@@ -319,10 +319,15 @@ def main() -> None:
             except Exception as e:  # one bad filing must not stop the others; tried again next run
                 failed += 1
                 print(f"  failed: {str(e)[:300]}", flush=True)
-                if not args.dry_run:
-                    (tries,) = conn.execute(FAILED, (ev["accession_no"], str(e)[:1000])).fetchone()
-                    if tries >= MAX_TRIES:
-                        print(f"  skipped from now on ({tries} failed tries)", flush=True)
+                # Only a bad AI answer counts as a try (llm_client raises ValueError for those).
+                # SEC, network or database errors are not the filing's fault: just try next run.
+                if isinstance(e, ValueError) and not args.dry_run:
+                    try:
+                        (tries,) = conn.execute(FAILED, (ev["accession_no"], str(e)[:1000])).fetchone()
+                        if tries >= MAX_TRIES:
+                            print(f"  skipped from now on ({tries} failed tries)", flush=True)
+                    except psycopg.Error as db_err:
+                        print(f"  could not count this try: {db_err}", flush=True)
                 continue
             steps = json.loads(row[17])
             for s in steps:
