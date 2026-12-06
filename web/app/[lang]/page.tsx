@@ -1,7 +1,7 @@
 // The Home page: /. Version "v3" (owner's pick, 2026-11-30): the first screen is calm, one idea
 // and one main button. Exactly these parts, top to bottom (header and footer come from the
 // layout; the site's numbers and the "free, no cookies" line live in the footer):
-//   1. Hero: the date of the reading, the headline, the lead, one button + a small text link;
+//   1. Hero: the "Updated" date, the headline, the lead, one button + a small text link;
 //      on the right, the top 3 hottest risks (on phones they come right after the button).
 //   2. Risk of the day, one line.
 //   3. Nvidia's report as a paragraph wall (one square per paragraph, in reading order).
@@ -34,7 +34,7 @@ export default async function Home() {
     getCompanyReport(WALL),
     getTrendData(), // "Just filed" (lib/fresh.ts)
     getFilingChanges(),
-    getToday(), // the date of the reading, and "Risk of the day" (lib/daily.ts)
+    getToday(), // the "Updated" date, and "Risk of the day" (lib/daily.ts)
   ]);
   const d = dict(lang);
   const t = d.home;
@@ -68,7 +68,7 @@ export default async function Home() {
       <section className="grid gap-12 pt-14 pb-16 md:pt-22 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-18">
         <div className="flex min-w-0 flex-col">
           <p className="label-mono mb-6">
-            {h.reading} · {day(today, { day: "numeric", month: "short", year: "numeric" })}
+            {h.updated(day(today, { day: "numeric", month: "short", year: "numeric" }))}
           </p>
           <h1 className="text-[clamp(40px,5.4vw,72px)] leading-[1.04] tracking-[-0.02em]">{t.h1}</h1>
           <p className="mt-7 max-w-[31em] text-lg leading-relaxed text-ink-2">{t.intro(total)}</p>

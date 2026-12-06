@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
 
 export const HOME_COPY = {
   en: {
-    reading: "Reading",
+    updated: (date: string) => `Updated ${date}`,
     wall: (co: string, year: number): [string, string] => [`${co} · Risk factors · ${year} report`, "One square = one paragraph"],
     hot: {
       title: "Hottest risks this year",
@@ -45,7 +45,7 @@ export const HOME_COPY = {
     },
   },
   es: {
-    reading: "Lectura",
+    updated: (date: string) => `Actualizado el ${date}`,
     wall: (co: string, year: number): [string, string] => [`${co} · Factores de riesgo · informe ${year}`, "Un cuadrado = un párrafo"],
     hot: {
       title: "Los riesgos más calientes este año",
