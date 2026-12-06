@@ -10,6 +10,9 @@ Two steps, because most nights nothing is new:
   1. --check  [EXTERNAL] SEC EDGAR: for every company in the database, is its latest original
               10-K one we already have (same accession number)? Only light packages needed
               (edgartools + psycopg), so GitHub does not install PyTorch for nothing.
+              Growth (plan step 5): it also picks up to GROW_PER_NIGHT companies of
+              companies.csv that are not loaded yet, only in slots the new 10-Ks leave free.
+              Step 2 adds them exactly like a company with a new 10-K.
   2. tickers  for each company with a new 10-K:
               [EXTERNAL] download its 2 latest Risk Factors + [AI - embeddings] compare them
                          (batch.py, in a fresh process because of memory)
@@ -33,6 +36,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import psycopg
@@ -43,6 +47,7 @@ PIPELINE = Path(__file__).resolve().parent
 PROCESSED = Path("data/processed")
 
 REUSE = ("unchanged", "minor")  # decision 001
+label_calls = 0  # labelling calls made by this run so far (for the growth cap)
 
 
 # --- Step 1: who has a new 10-K? -----------------------------------------------------------
@@ -76,6 +81,43 @@ def check(conn: psycopg.Connection) -> list[str]:
     return new
 
 
+# --- Growth (plan step 5): a few companies of companies.csv not yet on the website ----------
+
+# Companies added per night, at most. Each costs one labelling call per unique paragraph
+# of its newest 10-K (the older 10-K copies them), on the shared free daily limit, so
+# companies with a real new 10-K go first and use up the slots before growth does.
+GROW_PER_NIGHT = 2
+# A not-yet-loaded company only starts while this run has used fewer label calls than this.
+# One company costs about 100 calls (largest seen: 224); the supply mapper later takes up
+# to about 50 of the same 500 a day. Worst case 199 + 224 + 50 = 473. (free-tier-guardian)
+GROW_LABEL_CAP = 200
+
+
+def pick_growth(missing: list[str], new_count: int, today: date) -> list[str]:
+    """Which not-yet-loaded companies to add tonight.
+
+    Starts at a different place in the list each day, so a company that keeps failing
+    (strange 10-K, health check) is only tried now and then and never blocks the rest.
+    """
+    slots = max(0, GROW_PER_NIGHT - new_count)
+    if not missing or not slots:
+        return []
+    start = today.toordinal() % len(missing)
+    turn = missing[start:] + missing[:start]
+    return turn[:slots]
+
+
+def growth(conn: psycopg.Connection, new_count: int) -> list[str]:
+    from companies import ALL_COMPANIES
+    loaded = {t for (t,) in conn.execute(
+        "select c.ticker from companies c join filings f on f.company_id = c.id group by 1")}
+    missing = [t for t in ALL_COMPANIES if t not in loaded]  # companies.csv order
+    picked = pick_growth(missing, new_count, date.today())
+    print(f"Growth: {len(missing)} companies of companies.csv not loaded yet; "
+          f"tonight: {' '.join(picked) or 'none'}.", flush=True)
+    return picked
+
+
 # --- Step 2: add one company -----------------------------------------------------------------
 
 def known_labels(cur: psycopg.Cursor, ticker: str) -> dict[str, list[tuple[str, str]]]:
@@ -102,6 +144,7 @@ def make_labels(comparison: list[dict], old: dict, use_llm: bool) -> tuple[dict,
     from llm_client import LLMQuotaError
     from normalize import paragraph_hash
 
+    global label_calls
     labels, reused, asked = {}, 0, 0
     for r in comparison:
         p = r["new"]
@@ -129,6 +172,7 @@ def make_labels(comparison: list[dict], old: dict, use_llm: bool) -> tuple[dict,
         except LLMQuotaError as e:
             return labels, reused, asked, str(e)
         asked += 1
+        label_calls += 1
         time.sleep(PAUSE_SECONDS)
     return labels, reused, asked, None
 
@@ -142,7 +186,10 @@ def add_company(conn: psycopg.Connection, ticker: str, dry_run: bool) -> str | N
 
     # Download the 2 latest 10-Ks ALWAYS (batch.py skips it when 2 years are already on
     # disk, which on a laptop would be last year's pair), then compare. Fresh processes,
-    # exactly like the big runs (memory).
+    # exactly like the big runs (memory). The old summary goes first: if the comparison
+    # fails (seen: out of memory on the laptop), reading below fails too, instead of
+    # loading an earlier run's results.
+    (PROCESSED / "summary" / f"{ticker}.json").unlink(missing_ok=True)
     for script, args in (("download.py", [ticker]), ("batch.py", ["--one", ticker])):
         subprocess.run([sys.executable, "-W", "ignore::SyntaxWarning",
                         str(PIPELINE / script), *args], check=False)
@@ -198,6 +245,11 @@ def add_company(conn: psycopg.Connection, ticker: str, dry_run: bool) -> str | N
     return None
 
 
+def is_loaded(conn: psycopg.Connection, ticker: str) -> bool:
+    return conn.execute("""select 1 from companies c join filings f on f.company_id = c.id
+                           where c.ticker = %s limit 1""", (ticker,)).fetchone() is not None
+
+
 class _Stop(Exception):
     pass
 
@@ -208,9 +260,10 @@ def main() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
         if "--check" in words:
             new = check(conn)
+            todo = new + growth(conn, len(new))  # real new 10-Ks first (they matter more)
             if out := os.environ.get("GITHUB_OUTPUT"):  # tells the next workflow step
                 with open(out, "a", encoding="utf-8") as f:
-                    f.write(f"tickers={' '.join(new)}\n")
+                    f.write(f"tickers={' '.join(todo)}\n")
             mark_ok(conn, "10k-nightly", new=len(new))  # the website's freshness badge
             return
 
@@ -225,6 +278,10 @@ def main() -> None:
         problems = {}
         for i, ticker in enumerate(tickers, 1):
             print(f"[{i}/{len(tickers)}] {ticker}", flush=True)
+            if label_calls >= GROW_LABEL_CAP and not is_loaded(conn, ticker):
+                print(f"  growth skipped: {label_calls} label calls used tonight "
+                      f"(cap {GROW_LABEL_CAP}); another night", flush=True)
+                continue
             try:
                 problem = add_company(conn, ticker, dry_run)
             except _Stop as e:
