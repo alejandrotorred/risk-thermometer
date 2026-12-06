@@ -699,6 +699,12 @@ const en = {
         <em>new</em>.
       </>,
     ],
+    diffTitle: "What makes it different",
+    diff: [
+      ["What changed, not the whole report", "The SEC website gives you the full document. Here you see only what is new, rewritten or gone since last year."],
+      ["Plain words, in English and Spanish", "Each risk is explained for people who don't read financial reports, with the original text one click away for experts."],
+      ["Free, and updated every day", "Most professional tools that track this are paid and made for analysts. This one is free and checks the SEC every day for new 10‑K reports."],
+    ] as [string, string][],
     doTitle: "What you can do here",
     // Same order as the links in app/[lang]/about/page.tsx.
     do: [
@@ -1891,6 +1897,12 @@ const es: Dict = {
         pasado. Casi nadie las lee todas. Por eso nosotros las leemos, las comparamos con el año pasado y
         señalamos lo <em>nuevo</em>.
       </>,
+    ],
+    diffTitle: "Qué lo hace distinto",
+    diff: [
+      ["Lo que cambió, no el informe entero", "El sitio de la SEC te da el documento completo. Aquí ves solo lo nuevo, lo reescrito y lo que desapareció desde el año pasado."],
+      ["En palabras simples, en inglés y en español", "Cada riesgo se explica para quien no lee informes financieros, con el texto original a un clic para los expertos."],
+      ["Gratis, y se actualiza cada día", "La mayoría de las herramientas profesionales que siguen esto son de pago y pensadas para analistas. Esta es gratis y revisa cada día si la SEC tiene nuevos informes 10‑K."],
     ],
     doTitle: "Qué puedes hacer aquí",
     do: [

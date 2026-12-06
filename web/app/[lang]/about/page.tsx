@@ -1,5 +1,5 @@
 // The About page: /about (English) and /es/about (Spanish).
-// What the site is, what you can do here, what it is NOT (no investment advice), how it
+// What the site is, what makes it different, what you can do here, what it is NOT (no investment advice), how it
 // works in three lines, and who made it. All text lives in `about` in lib/i18n.tsx.
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -65,6 +65,17 @@ export default async function AboutPage() {
             {t.filings.source}
           </a>
         </div>
+      </PageSection>
+
+      <PageSection id="different" title={t.diffTitle}>
+        <ul className="grid gap-6 md:grid-cols-3">
+          {t.diff.map(([title, text]) => (
+            <li key={title} className="flex flex-col gap-2 border-t-2 border-ink/80 pt-4">
+              <b className="font-semibold text-ink">{title}</b>
+              <p className="text-[15px] text-ink-soft">{text}</p>
+            </li>
+          ))}
+        </ul>
       </PageSection>
 
       <PageSection id="do" title={t.doTitle}>
