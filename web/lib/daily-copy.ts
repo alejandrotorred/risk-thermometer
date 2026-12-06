@@ -7,7 +7,7 @@ const en = {
   label: "Risk of the day",
   // The homepage line: how many companies mention the risk now vs last year (real counts).
   line: (name: string, n: number, total: number, prev: number) =>
-    `${name}: ${n} of ${total} companies mention it, ${
+    `${name}: ${n} of ${total} ${total === 1 ? "company" : "companies"} ${n === 1 ? "mentions" : "mention"} it, ${
       n > prev ? `up from ${prev} last year` : n < prev ? `down from ${prev} last year` : "same as last year"
     }.`,
   note: "A new risk every day, picked automatically from our data. The numbers are live; no AI wrote this text.",
@@ -43,14 +43,14 @@ type Copy = typeof en;
 const es: Copy = {
   label: "Riesgo del día",
   line: (name, n, total, prev) =>
-    `${name}: ${n} de ${total} ${n === 1 ? "empresa lo menciona" : "empresas lo mencionan"}, ${
-      n > prev ? `subió desde ${prev} el año pasado` : n < prev ? `bajó desde ${prev} el año pasado` : "igual que el año pasado"
+    `${name}: ${n} de ${total} ${total === 1 ? "empresa" : "empresas"} ${n === 1 ? "lo menciona" : "lo mencionan"}, ${
+      n > prev ? `subió (el año pasado: ${prev})` : n < prev ? `bajó (el año pasado: ${prev})` : "igual que el año pasado"
     }.`,
   note: "Un riesgo nuevo cada día, elegido automáticamente de nuestros datos. Los números están en vivo; ninguna IA escribió este texto.",
   topic: {
-    headline: (name, added, total) => `${name}: ${added} de ${total} empresas añadieron texto nuevo sobre esto este año`,
+    headline: (name, added, total) => `${name}: ${added} de ${total} empresas agregaron texto nuevo sobre esto este año`,
     barMention: "Lo mencionan en su sección de riesgos",
-    barAdded: "Añadieron un párrafo nuevo sobre esto",
+    barAdded: "Agregaron un párrafo nuevo sobre esto",
     more: "Lee lo que escribieron",
   },
   theme: {
