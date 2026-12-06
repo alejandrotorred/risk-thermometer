@@ -1343,3 +1343,10 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Company pages: one AI notice under the brief (card and supply-map notes gone); risk cards show 4 parts, "What it is / Why it hurts" behind a closed "What does this mean?" (`<details>`); "Latest event" → "Latest big event" (it only picks risk/deal 8-Ks, label + test in `lib/brief.ts`); profile → "Other risks {company} writes about", without the top 4 and the heat scale.
 - Home "Risk of the day" line: "{risk}: n of total companies mention it, up/down from prev / same as last year", counted only over companies with both 10-Ks labelled (`mentionsYoY` in `lib/daily.ts` + test). Copy checker: 2 fixes applied. 95 web tests pass; checked `/` and `/company/NVDA`, EN + ES, desktop + 375 px.
 - Next: owner OK + `pre-push-reviewer`, then push (6 commits waiting).
+
+## 2026-12-05/06: "no December news?" + nightly job fixed
+- Owner saw Nov 24 as the newest item: that list is 10-Ks (once a year; most of our 58 file Feb–Mar). The daily 8-K feed was fine (17 + 28 risk events on Dec 3–4 on `/now`). The live site was 7 commits behind: pushed.
+- Nightly 10-K job was red every night: the 8-K reader kept retrying 2 hard 2024 8-Ks (SMCI, HPE). New `event_read_failures` table: after 3 rejected AI answers (`ValueError` only; SEC/network errors don't count) an 8-K is skipped; `--accession` still retries one by hand.
+- Removed the unused interview script, tests and `QUESTIONS_MODEL`; its database tables still exist (dropping them needs the owner's OK).
+- Copy checker fixes on "Risk of the day": singular/plural, clearer Spanish, "agregaron". All pushed after `pre-push-reviewer`.
+- Next: check the next nightly 10-K run is green; growth step 5.
