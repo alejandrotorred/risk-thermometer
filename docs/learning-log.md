@@ -1350,3 +1350,10 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Removed the unused interview script, tests and `QUESTIONS_MODEL`; its database tables still exist (dropping them needs the owner's OK).
 - Copy checker fixes on "Risk of the day": singular/plural, clearer Spanish, "agregaron". All pushed after `pre-push-reviewer`.
 - Next: check the next nightly 10-K run is green; growth step 5.
+
+## 2026-12-06: growth step 5 starts (nightly job adds companies)
+- Checked: Dec 5 nightly 10-K run green (with the 8-K reader try limit); the Cloudflare timer is fine (no hourly runs on weekends is expected).
+- `tenk_nightly.py --check` now also picks up to 2 companies of `companies.csv` not yet in the database (42 left: 6 ai-hardware, 36 large), only in slots the real new 10-Ks leave free, starting at a different place each day so a failing company never blocks the rest. A growth company only starts while the night has used < 200 label calls. `free-tier-guardian`: Watch on the labelling model (typical ~210 of 500 a night, worst ~473); Supabase 41 MB → ~70 MB after all 42; no new pre-built pages on Vercel. About 21 nights to load all 42.
+- Fixed: a failed comparison (out of memory on the laptop) could load an earlier run's files; the old summary is now deleted first.
+- Idea for faster growth: `classify_many` (10 paragraphs a call) would cut ~104 calls to ~11 per company, but its accuracy vs single calls is not checked yet.
+- Next: owner OK to push (pre-push review), then watch the first growth nights.
