@@ -53,6 +53,7 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 - Small commits with clear messages.
 - Before calling something done: run it and check that it works.
 - Specialist agents (`.claude/agents/`): run `pre-push-reviewer` before every `git push`, and `bilingual-copy-checker` after any change to visible text or EN/ES prompts. Run `free-tier-guardian` weekly and before adding a scheduled job, AI step, model or more pre-built pages. Fix real findings before pushing. More ideas: `docs/agents-roadmap.md`.
+- Product reviewer: use the global `/criterio` agent **before** changing visible text, sections or page structure, and when planning new sections. It checks the page is clear in 5 seconds, says what to cut and what is missing, and only proposes (it never edits). Its proposed text still goes through `bilingual-copy-checker`.
 
 ## Folder structure (target)
 ```
