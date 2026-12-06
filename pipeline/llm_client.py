@@ -34,10 +34,6 @@ SUMMARY_MODEL = REPORT_MODEL
 # free tier is only 20 requests a day (one 8-K takes 4-9), and 2.5-flash-lite is closed to new
 # keys. This model shares the report's quota; the reader does at most a few 8-Ks per night.
 AGENT_MODEL = "gemini-3.1-flash-lite"
-# Interview questions in the company brief (interview_questions.py): one call per company, only when
-# its "In short" lines change. free-tier-guardian (2026-11-30): shares the report's quota; the
-# first full run is capped at 20 calls a night (--max 20).
-QUESTIONS_MODEL = REPORT_MODEL
 # The AI quality auditor (ai_audit.py): a DIFFERENT and stronger model than the ones it checks
 # (labels: MODEL, summaries and 8-K readings: REPORT_MODEL). Its free tier is only 20 requests a
 # day, enough for the auditor's 3 batched calls a night.

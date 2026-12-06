@@ -1,3 +1,6 @@
+-- REMOVED FEATURE (owner decision, 2026-12-02): the site no longer shows interview questions and
+-- nothing writes this table. Kept only to document the table still in the database.
+
 -- Risk Thermometer: "Questions to ask in an interview" in the company brief
 -- (web/components/CompanyBrief.tsx, docs/proposal-direction-2026-12.md step 2).
 --
