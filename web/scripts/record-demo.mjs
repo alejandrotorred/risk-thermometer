@@ -2,14 +2,14 @@
 // A real browser (Playwright, dev-only) scrolls through the page like a visitor on a phone: a
 // title card, the paragraph wall, the hottest risks, the risk of the day, the company finder
 // (opens Nvidia), "Just filed" and "Cooling down" on /now, then an end card with the address.
-// Output: private/linkedin/demo-<date>.webm, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
+// Output: private/linkedin/demo-<date>.mp4, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
 // the phone layout (540 px wide) at double sharpness, so the text is big enough on a phone.
-// For an MP4 copy (H.264, plays everywhere): ffmpeg -i demo.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart -an demo.mp4
-// WebM is accepted by LinkedIn. The video file is not committed (see .gitignore).
-// No cutting afterwards (Playwright's video tool cannot read its own VP8 files), so the video
-// starts on a title card instead of a blank loading page, with the site already in the cache.
+// Frames come from Chrome's screencast (real device pixels). Playwright's own recordVideo writes the
+// page at CSS size (540x675) and pads the rest of a 1080x1350 frame with grey, so it is not used.
+// Needs ffmpeg on PATH. The video file is not committed (see .gitignore).
 import { chromium } from "playwright";
-import { mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const config = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../site.config.json"), "utf8"));
@@ -21,15 +21,26 @@ const size = { width: 1080, height: 1350 };
 
 mkdirSync(TMP, { recursive: true });
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport, deviceScaleFactor: 2, recordVideo: { dir: TMP, size } });
+const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
 
-// Warm the cache, so the real visit paints at once (this page's own video is thrown away).
+// Warm the cache, so the real visit paints at once (this page is not recorded).
 const warm = await context.newPage();
 await warm.goto(SITE, { waitUntil: "load" });
 await warm.waitForTimeout(3000);
 await warm.close();
 
 const page = await context.newPage();
+
+// Screencast: Chrome sends a JPEG each time the screen changes, with its time. Saved as numbered files.
+const frames = [];
+const cdp = await context.newCDPSession(page);
+cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+  const file = `f${String(frames.length).padStart(5, "0")}.jpg`;
+  writeFileSync(path.join(TMP, file), Buffer.from(data, "base64"));
+  frames.push({ file, t: metadata.timestamp });
+  cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+});
+await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: size.width, maxHeight: size.height, everyNthFrame: 1 });
 const wait = (ms) => page.waitForTimeout(ms);
 
 /** A full-screen card in the site's cream colours (title and end cards). */
@@ -102,12 +113,18 @@ if (await page.locator("#cooling").count()) {
 await page.setContent(card("What do big companies admit about their risks?", SITE.replace(/^https?:\/\//, "")));
 await wait(3000);
 
-const video = page.video();
-await context.close(); // videos are written when the context closes
-const file = await video.path();
+await cdp.send("Page.stopScreencast");
 await browser.close();
 
-const name = `demo-${new Date().toISOString().slice(0, 10)}.webm`;
-renameSync(file, path.join(OUT, name));
+// Each frame stays on screen until the next one: ffmpeg's concat list with durations, then 30 fps H.264.
+const end = Date.now() / 1000;
+const list = frames
+  .map((f, i) => `file '${f.file}'\nduration ${((frames[i + 1]?.t ?? end) - f.t).toFixed(3)}`)
+  .join("\n");
+writeFileSync(path.join(TMP, "list.txt"), `${list}\nfile '${frames.at(-1).file}'\n`);
+const name = `demo-${new Date().toISOString().slice(0, 10)}.mp4`;
+execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", path.join(TMP, "list.txt"),
+  "-vf", `scale=${size.width}:${size.height}:flags=lanczos,fps=30`, "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
+  "-movflags", "+faststart", "-an", path.join(OUT, name)]);
 rmSync(TMP, { recursive: true, force: true });
-console.log(`Saved private/linkedin/${name}`);
+console.log(`Saved private/linkedin/${name} (${frames.length} frames)`);
