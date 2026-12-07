@@ -231,12 +231,13 @@
   font-weight: 400;
   letter-spacing: -0.02em;
 }
-/* Small labels, tickers and dates: Plex Mono, uppercase, spaced. */
+/* Small labels, tickers and dates: Plex Mono, sentence case (unslop pass 2026-12-07:
+   uppercase + wide tracking read as template), tabular figures so dates line up. */
 @utility label-mono {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-3);
 }
 /* Heat as text: always the contrast-safe shade (see --heat-N-text). Outside any layer on

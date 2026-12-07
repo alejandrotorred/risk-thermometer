@@ -97,17 +97,15 @@ export default async function Home() {
                   >
                     <span className="text-lg font-medium group-hover:underline">{name(x.slug)}</span>
                     <span className="flex items-center gap-3">
-                      <span className="font-mono text-[15px]">
+                      <span className="font-mono text-[15px] tabular-nums">
                         {n}/{total}
                       </span>
-                      <span
-                        className="min-w-16 px-2 py-0.5 text-center text-xs font-semibold"
-                        style={{ background: `var(--heat-${step})`, color: `var(--heat-${step}-on)` }}
-                      >
+                      <span className={`flex min-w-20 items-center gap-2 text-sm text-heat-${step}`}>
+                        <span aria-hidden className="size-2.5 shrink-0" style={{ background: `var(--heat-${step})` }} />
                         {d.heat.legend[step]}
                       </span>
                     </span>
-                    <span aria-hidden className="col-span-2 block h-2.5 bg-band">
+                    <span aria-hidden className="col-span-2 block h-2 bg-band">
                       <span className="block h-full" style={{ width: `${((n / total) * 100).toFixed(1)}%`, background: `var(--heat-${step})` }} />
                     </span>
                   </Link>
@@ -167,13 +165,13 @@ export default async function Home() {
               <li key={`${f.ticker}-${f.year}`} className="border-b border-rule">
                 <Link
                   href={localePath(lang, `/company/${f.ticker}`)}
-                  className="group flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5"
+                  className="group flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4"
                 >
                   <span>
                     <span className="font-medium group-hover:underline">{f.name}</span>{" "}
-                    <span className="text-sm text-ink-3">· {day(f.filed, { day: "numeric", month: "short" })}</span>
+                    <span className="font-mono text-[13px] text-ink-3 tabular-nums">· {day(f.filed, { day: "numeric", month: "short" })}</span>
                   </span>
-                  <span className="text-sm text-ink-2">{f.hasPrevious ? fc.changes(f.newParas, f.changedParas, fmt) : fc.first}</span>
+                  <span className="text-sm text-ink-2 tabular-nums">{f.hasPrevious ? fc.changes(f.newParas, f.changedParas, fmt) : fc.first}</span>
                 </Link>
               </li>
             ))}

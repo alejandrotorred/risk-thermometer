@@ -1361,3 +1361,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 ## 2026-12-07: About page "What makes it different"
 - Wrote a plain Spanish pitch of the project for non-experts (in chat). Its one new idea went on the site: a 3-point "What makes it different" block on `/about` (only what changed vs last year; plain words EN/ES; free, checks the SEC daily). `/criterio` cut an unprovable price figure; `bilingual-copy-checker` made it "most professional tools" and named the SEC. Pushed after `pre-push-reviewer`.
 - Next: watch the first growth nights (step 5).
+
+## 2026-12-07: unslop polish pass on the homepage
+- Installed the `unslop` design skill (github.com/heydamir/unslop, CC BY 4.0) in `~/.claude/skills/unslop`. Its audit said the homepage was "light slop" (already designed), so it ran in polish mode: same palette, type and layout.
+- Changes: mono labels in sentence case (no uppercase + wide tracking, site-wide `label-mono`); the filled "Hot" badges became quiet heat-coloured text with a small square (the paragraph wall's square); thinner risk bars (8px); equal row heights; tabular figures; wall gaps on the 4px grid. No copy changed.
+- Step-by-step video: `private/unslop-homepage.mp4` (not committed). Local dev needed a retry: the laptop had ~100 MB free RAM and the Tailwind loader crashed once.
+- Next: owner looks at the video and decides about the bigger ideas (Nvidia wall in the hero); push after `pre-push-reviewer`.

@@ -150,7 +150,7 @@ export function ParagraphWall({ report, lang, label }: { report: CompanyReport; 
         <span>{left}</span>
         <span>{right}</span>
       </figcaption>
-      <div role="img" aria-label={t.sr(co.name, n.same + n.rewritten + removed, removed, n.new, thisYear)} className="grid grid-cols-16 gap-[3px]">
+      <div role="img" aria-label={t.sr(co.name, n.same + n.rewritten + removed, removed, n.new, thisYear)} className="grid grid-cols-16 gap-1">
         {kinds.map((k, i) => (
           <span key={i} aria-hidden className="block aspect-square" style={{ background: FILL[k] }} />
         ))}
