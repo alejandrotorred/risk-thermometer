@@ -1357,3 +1357,7 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Fixed: a failed comparison (out of memory on the laptop) could load an earlier run's files; the old summary is now deleted first.
 - Idea for faster growth: `classify_many` (10 paragraphs a call) would cut ~104 calls to ~11 per company, but its accuracy vs single calls is not checked yet.
 - Next: owner OK to push (pre-push review), then watch the first growth nights.
+
+## 2026-12-07: About page "What makes it different"
+- Wrote a plain Spanish pitch of the project for non-experts (in chat). Its one new idea went on the site: a 3-point "What makes it different" block on `/about` (only what changed vs last year; plain words EN/ES; free, checks the SEC daily). `/criterio` cut an unprovable price figure; `bilingual-copy-checker` made it "most professional tools" and named the SEC. Pushed after `pre-push-reviewer`.
+- Next: watch the first growth nights (step 5).
