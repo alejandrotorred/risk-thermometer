@@ -9,6 +9,7 @@ import site from "@/site.config.json";
 import PageSection from "@/components/PageSection";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { ArrowUpRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).contact.title };
@@ -51,7 +52,7 @@ export default async function ContactPage() {
               rel="noopener noreferrer"
               className="rounded-lg bg-ink px-5 py-3 font-semibold text-paper hover:bg-heat-4"
             >
-              {t.cta} ↗
+              {t.cta} <ArrowUpRight aria-hidden className="icon-inline" />
             </a>
             <p className="border-l-2 border-line pl-3 text-sm text-ink-soft">
               {t.publicNote}{" "}

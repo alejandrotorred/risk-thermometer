@@ -281,7 +281,7 @@ const en = {
     source: "Source (SEC)",
   },
   company: {
-    back: "← All companies",
+    back: "All companies",
     aiNotice: (name: string) =>
       `Short summaries are written by AI from ${name}’s own report and checked by code. The quotes are the source. Not investment advice.`,
     metaDescription: (name: string) =>
@@ -617,7 +617,7 @@ const en = {
     meta: (a: string, b: string) => `${a} vs ${b}: risks compared`,
     metaDescription: (a: string, b: string) =>
       `Which risks ${a} and ${b} added to their latest annual reports, side by side, with the companies' own words.`,
-    back: "← Compare other companies",
+    back: "Compare other companies",
     takeaway: (a: string, b: string, na: number, nb: number, both: number, k: number) => (
       <>
         {a} added new text about {num(`${na} of ${k}`)} risks this year, {b} about {num(na === nb ? "the same number" : `${nb}`)}.
@@ -1461,7 +1461,7 @@ const es: Dict = {
     source: "Fuente (SEC)",
   },
   company: {
-    back: "← Todas las empresas",
+    back: "Todas las empresas",
     aiNotice: (name: string) =>
       `Los resúmenes cortos los escribe una IA a partir del propio informe de ${name} y los revisa el código. Las citas son la fuente. No es una recomendación de inversión.`,
     metaDescription: (name: string) =>
@@ -1814,7 +1814,7 @@ const es: Dict = {
     meta: (a: string, b: string) => `${a} vs ${b}: riesgos comparados`,
     metaDescription: (a: string, b: string) =>
       `Qué riesgos agregaron ${a} y ${b} a sus últimos informes anuales, lado a lado, con las palabras de cada empresa.`,
-    back: "← Comparar otras empresas",
+    back: "Comparar otras empresas",
     takeaway: (a: string, b: string, na: number, nb: number, both: number, k: number) => (
       <>
         {a} escribió texto nuevo sobre {num(`${na} de ${k}`)} riesgos este año, {b} sobre {num(na === nb ? "la misma cantidad" : `${nb}`)}.

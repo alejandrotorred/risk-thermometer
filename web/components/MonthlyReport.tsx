@@ -6,6 +6,7 @@ import { getCompanies, getEventTypeNames, getTopicNames } from "@/lib/data";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { citedFacts, monthName, type Report, type ReportListItem } from "@/lib/reports";
 import { reportsCopy } from "@/lib/reports-copy";
+import { ArrowUpRight } from "lucide-react";
 
 export default async function MonthlyReport({ report, months, lang }: { report: Report; months: ReportListItem[]; lang: Locale }) {
   const [companies, topics, eventNames] = await Promise.all([getCompanies(), getTopicNames(), getEventTypeNames()]);
@@ -88,7 +89,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
                       <span className="ml-2 text-xs text-ink-soft">{sectorName(lang, x.sector ?? "")}</span>
                     </td>
                     <td className="py-3 pr-4 whitespace-nowrap">
-                      <a href={x.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{formatDay(lang, x.filed)} ↗</a>
+                      <a href={x.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{formatDay(lang, x.filed)} <ArrowUpRight aria-hidden className="icon-inline" /></a>
                     </td>
                     <td className="py-3">
                       <span className="flex items-center gap-3">
@@ -146,7 +147,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
                       <span className="text-ink-soft">{e.items.map(en).join(", ")}</span>
                     </span>
                     <a href={e.url} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-ink-soft tabular-nums hover:text-ink">
-                      {formatDay(lang, e.filed)}, {t.source} ↗
+                      {formatDay(lang, e.filed)}, {t.source} <ArrowUpRight aria-hidden className="icon-inline" />
                     </a>
                   </li>
                 ))}

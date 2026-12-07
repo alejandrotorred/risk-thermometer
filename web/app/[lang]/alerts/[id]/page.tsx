@@ -10,6 +10,7 @@ import { getAlert, getAlerts, getCompanies, getTopicNames } from "@/lib/data";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { PREBUILT_ALERTS } from "@/lib/prebuild";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 // The newest alerts are built ahead of time; older ones are built on their first visit.
 export async function generateStaticParams() {
@@ -33,7 +34,7 @@ export default async function AlertPage({ params }: PageProps<"/[lang]/alerts/[i
   return (
     <main className="mx-auto flex w-full max-w-[820px] flex-col gap-10 px-4 pt-10 pb-24 sm:px-6">
       <Link href={localePath(lang, "/alerts")} className="-mt-3 -mb-7 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-        ← {t.detail.back}
+        <ArrowLeft aria-hidden className="icon-inline" /> {t.detail.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">…</p>}>
         {params.then(({ id }) => <Detail id={id} />)}
@@ -93,7 +94,7 @@ async function Detail({ id }: { id: string }) {
         {alert.url && (
           <a href={alert.url} target="_blank" rel="noopener noreferrer"
             className="w-fit rounded-full bg-ink px-4 py-2 font-semibold text-paper hover:opacity-90">
-            {t.source} ↗
+            {t.source} <ArrowUpRight aria-hidden className="icon-inline" />
           </a>
         )}
         {alert.ticker && companies.some((c) => c.ticker === alert.ticker) && alert.form === "10-K" && (

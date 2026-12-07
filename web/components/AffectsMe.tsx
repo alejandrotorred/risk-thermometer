@@ -5,7 +5,7 @@
 // sent to the server, put in the URL or counted by analytics.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import CompanyLogo from "@/components/CompanyLogo";
 import RiskArt from "@/components/RiskArt";
 import { matchCompanies } from "@/components/CompanyFinder";
@@ -304,7 +304,7 @@ export default function AffectsMe({
                       href={localePath(lang, `/risks#${r.slug}`)}
                       className="mt-3 inline-block text-sm font-medium underline underline-offset-4 hover:text-heat-4"
                     >
-                      {t.readMore} →
+                      {t.readMore} <ArrowRight aria-hidden className="icon-inline" />
                     </Link>
                   </li>
                 );
@@ -352,7 +352,7 @@ export default function AffectsMe({
               <p className="mt-1">{t.countryNone(c.name)}</p>
             )}
             <Link href={localePath(lang, "/countries")} className="mt-2 inline-block underline underline-offset-4 hover:text-heat-4">
-              {t.countryMore} →
+              {t.countryMore} <ArrowRight aria-hidden className="icon-inline" />
             </Link>
           </div>
         )}

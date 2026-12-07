@@ -8,6 +8,7 @@ import { ago } from "@/lib/live";
 import { LIVE_COPY } from "@/lib/live-copy";
 import { nextVisit, parseVisit, whatsNew, type Item, type Visit } from "@/lib/visit";
 import type { Locale } from "@/lib/i18n";
+import { ChevronDown } from "lucide-react";
 
 const KEY = "rt-visit-v1";
 
@@ -58,7 +59,7 @@ export default function VisitBanner({ events, reports, lang }: { events: Item[];
           {parts.join(" · ")}
           {news.followed > 0 && <span className="text-heat-4"> · {t.visit.followed(news.followed)}</span>}{" "}
           <a href="#events" className="ml-1 whitespace-nowrap underline underline-offset-4">
-            {t.visit.see} ↓
+            {t.visit.see} <ChevronDown aria-hidden className="icon-inline" />
           </a>
         </p>
       )}

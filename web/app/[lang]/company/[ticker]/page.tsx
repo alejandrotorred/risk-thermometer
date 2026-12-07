@@ -17,6 +17,7 @@ import { heatOf } from "@/lib/heat";
 import { POPULAR, PREBUILT_PAIRS } from "@/lib/prebuild";
 import { dict, localePath, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { ArrowLeft } from "lucide-react";
 
 // Build the most visited company pages ahead of time (lib/prebuild.ts): the homepage's popular
 // companies and both sides of the first suggested comparisons. Any other company is built on
@@ -50,7 +51,7 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/company
   return (
     <main className="mx-auto flex w-full max-w-[980px] flex-col gap-12 px-4 pt-10 pb-24 sm:px-6">
       <Link href={localePath(lang, "/companies")} className="-mt-3 -mb-9 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-        {t.back}
+        <ArrowLeft aria-hidden className="icon-inline" /> {t.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">{t.loading}</p>}>
         {params.then(({ ticker }) => (

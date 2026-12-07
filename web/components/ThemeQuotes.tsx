@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Example, ThemeQuotes as Theme } from "@/lib/data";
 import { SUPPLY_THEMES } from "@/lib/supply-themes";
 import { dict, localePath, type Dict, type Locale } from "@/lib/i18n";
+import { ArrowUpRight } from "lucide-react";
 
 export default function ThemeQuotes({
   themes,
@@ -79,7 +80,7 @@ export function Quote({
         {q.url && (
           <a href={q.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
             {d.bars.source}
-            <span aria-hidden> ↗</span>
+             <ArrowUpRight aria-hidden className="icon-inline" />
           </a>
         )}
       </figcaption>

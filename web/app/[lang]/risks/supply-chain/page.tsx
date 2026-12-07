@@ -16,6 +16,7 @@ import { tileStyle, topicHeat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
 import { dict, localePath, sectorName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { ArrowLeft } from "lucide-react";
 
 const SLUG = "supply-chain";
 
@@ -74,7 +75,7 @@ export default async function SupplyChainPage() {
     <main className="mx-auto flex w-full max-w-[1180px] flex-col gap-12 px-4 pt-10 pb-20 sm:px-6">
       <header className="flex flex-col gap-5">
         <Link href={localePath(lang, "/risks")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-          <span aria-hidden>← </span>{t.back}
+          <ArrowLeft aria-hidden className="icon-inline" /> {t.back}
         </Link>
         <span
           className="w-fit rounded-full border px-2.5 py-0.5 text-sm font-semibold"

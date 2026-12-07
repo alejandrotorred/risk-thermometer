@@ -231,6 +231,15 @@
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+/* Lucide icons that sit inside a line of text (link arrows, stars, ticks): the size of the
+   text around them and its colour (stroke is currentColor), on the text baseline. */
+@utility icon-inline {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
 /* Small labels, tickers and dates: Plex Mono, sentence case (unslop pass 2026-12-07:
    uppercase + wide tracking read as template), tabular figures so dates line up. */
 @utility label-mono {

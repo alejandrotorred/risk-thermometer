@@ -9,6 +9,7 @@ import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
 import { localePath, NUMBER_LOCALE, type Locale } from "@/lib/i18n";
 import { explainerFor } from "@/lib/topic-explainers";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 type Props = { card: Card; today: string; lang: Locale; topicName: (slug: string) => string };
 
@@ -122,7 +123,7 @@ export default function RiskOfDay({ card, today, lang, topicName }: Props) {
                 <span className="truncate font-semibold">{e.company}</span>
               </span>
               <a href={e.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sm underline">
-                {t.cyber.filing} ↗
+                {t.cyber.filing} <ArrowUpRight aria-hidden className="icon-inline" />
               </a>
             </li>
           ))}
@@ -131,7 +132,7 @@ export default function RiskOfDay({ card, today, lang, topicName }: Props) {
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <Link href={href} className="inline-flex min-h-10 items-center rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">
-          {more}&nbsp;→
+          {more}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
         </Link>
         <p className="max-w-[48ch] text-xs text-ink-soft">{t.note}</p>
       </div>

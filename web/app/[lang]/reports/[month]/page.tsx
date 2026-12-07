@@ -9,6 +9,7 @@ import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { isMonth, monthName } from "@/lib/reports";
 import { reportsCopy } from "@/lib/reports-copy";
+import { ArrowLeft } from "lucide-react";
 
 export async function generateStaticParams() {
   const months = await getReportMonths();
@@ -27,7 +28,7 @@ export default async function ReportMonthPage({ params }: PageProps<"/[lang]/rep
   return (
     <main className="mx-auto flex w-full max-w-[1000px] flex-col gap-10 px-4 pt-10 pb-20 sm:px-6">
       <Link href={localePath(lang, "/reports")} className="-mt-3 -mb-7 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-        ← {t.back}
+        <ArrowLeft aria-hidden className="icon-inline" /> {t.back}
       </Link>
       <h1 className="font-condensed text-[clamp(44px,8vw,96px)] leading-[0.9] tracking-[-0.03em]">{t.h1}</h1>
       <Suspense fallback={<p className="text-ink-soft">…</p>}>

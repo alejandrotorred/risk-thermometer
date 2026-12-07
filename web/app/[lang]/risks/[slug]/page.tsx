@@ -12,6 +12,7 @@ import { tileStyle, topicHeat } from "@/lib/heat";
 import { dict, localePath, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { explainerFor } from "@/lib/topic-explainers";
+import { ArrowLeft } from "lucide-react";
 
 export async function generateStaticParams() {
   const grid = await getTopicGrid();
@@ -58,7 +59,7 @@ async function Topic({ slug }: { slug: string }) {
     <>
       <header className="flex flex-col gap-5">
         <Link href={localePath(lang, "/risks")} className="-my-3 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-          <span aria-hidden>← </span>
+          <ArrowLeft aria-hidden className="icon-inline" />{" "}
           {d.meta.risks}
         </Link>
         <span className="w-fit rounded-full border px-2.5 py-0.5 text-sm font-semibold" style={tileStyle(heat.step)}>

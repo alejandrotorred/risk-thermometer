@@ -7,6 +7,7 @@ import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
 import type { CompanyReport } from "@/lib/data";
 import { dict, localePath, NUMBER_LOCALE, type Locale } from "@/lib/i18n";
+import { ArrowRight } from "lucide-react";
 
 type Kind = "same" | "rewritten" | "new";
 const kindOf = (s: string | null): Kind => (s === "new" ? "new" : s === "changed" ? "rewritten" : "same");
@@ -129,7 +130,7 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
           href={localePath(lang, `/company/${co.ticker}`)}
           className="-my-1 w-fit py-1 text-sm font-semibold underline decoration-line underline-offset-4 hover:decoration-ink"
         >
-          {t.link(co.name)} →
+          {t.link(co.name)} <ArrowRight aria-hidden className="icon-inline" />
         </Link>
       </div>
     </div>
@@ -178,7 +179,7 @@ export function ParagraphWall({ report, lang, label }: {
           href={localePath(lang, `/company/${co.ticker}`)}
           className="text-[15px] font-medium whitespace-nowrap underline decoration-rule underline-offset-4 hover:decoration-ink"
         >
-          {t.link(co.name)} →
+          {t.link(co.name)} <ArrowRight aria-hidden className="icon-inline" />
         </Link>
       </p>
     </figure>

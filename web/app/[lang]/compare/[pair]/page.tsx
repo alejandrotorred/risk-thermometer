@@ -12,6 +12,7 @@ import { tileStyle } from "@/lib/heat";
 import { dict, localePath, type Locale, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { PREBUILT_PAIRS } from "@/lib/prebuild";
+import { ArrowLeft } from "lucide-react";
 
 export async function generateStaticParams() {
   const have = new Set((await getCompanies()).map((c) => c.ticker));
@@ -41,7 +42,7 @@ export default async function PairPage({ params }: PageProps<"/[lang]/compare/[p
   return (
     <main className="mx-auto flex w-full max-w-[1080px] flex-col gap-12 px-4 pt-10 pb-24 sm:px-6">
       <Link href={localePath(lang, "/compare")} className="-mt-3 -mb-9 w-fit py-3 text-sm text-ink-soft hover:text-ink">
-        {t.back}
+        <ArrowLeft aria-hidden className="icon-inline" /> {t.back}
       </Link>
       <Suspense fallback={<p className="text-ink-soft">{dict(lang).company.loading}</p>}>
         {params.then(({ pair }) => (

@@ -23,6 +23,7 @@ import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath, NUMBER_LOCALE, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { POPULAR } from "@/lib/prebuild";
+import { ArrowRight } from "lucide-react";
 
 const WALL = "NVDA"; // the site's focus: AI hardware
 const LINK = "underline decoration-rule underline-offset-4 hover:decoration-ink";
@@ -136,7 +137,7 @@ export default async function Home() {
           <span className="label-mono mr-3">{h.riskOfDay}</span>
           {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
           <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
-            {h.riskOfDayMore}&nbsp;→
+            {h.riskOfDayMore}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
           </Link>
         </p>
       )}

@@ -1,6 +1,6 @@
 "use client";
 // [CODE] Watchlist and alert preferences (/alerts/settings). Saved in this browser only.
-import { X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useAlertState } from "@/lib/alert-store";
 import { DEFAULT_STATE, KINDS, LEVELS, toggle, type Frequency, type Level, type Watchlist } from "@/lib/alerts";
@@ -129,7 +129,7 @@ function ToggleGroup({ title, items, on, onToggle }: { title: string; items: [st
         {items.map(([v, l]) => (
           <button key={v} type="button" aria-pressed={on.includes(v)} onClick={() => onToggle(v)}
             className="min-h-10 rounded-full border border-line px-3 text-sm text-ink-soft hover:border-ink/50 aria-pressed:border-heat-2 aria-pressed:text-heat-2">
-            {on.includes(v) ? "✓ " : "+ "}{l}
+            {on.includes(v) ? <Check aria-hidden className="icon-inline mr-1" /> : <Plus aria-hidden className="icon-inline mr-1" />}{l}
           </button>
         ))}
       </div>

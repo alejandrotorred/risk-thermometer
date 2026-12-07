@@ -10,6 +10,7 @@ import {
   companyTimeline, defaultFilters, emergingHighlights, filterFilings, MIN_COVERAGE, pairsOf, sectorBreakdown,
   topicChanges, yearRange, yearSeries, type Filters, type Status, type TopicChange, type TrendData, type YearPoint,
 } from "@/lib/trends";
+import { ArrowUpRight } from "lucide-react";
 
 type Props = { lang: Locale; data: TrendData };
 type Sort = "change" | "share" | "name";
@@ -284,7 +285,7 @@ export default function TrendsExplorer({ lang, data }: Props) {
                       <td className="py-2 pr-3 tabular-nums">{x.filed ?? "—"}</td>
                       <td className="py-2 pr-3 tabular-nums">{Math.round((x.labelled / Math.max(1, x.body)) * 100)}%</td>
                       <td className="py-2">
-                        {x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{x.form} ↗</a> : "—"}
+                        {x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{x.form} <ArrowUpRight aria-hidden className="icon-inline" /></a> : "—"}
                       </td>
                     </tr>
                   ))}
@@ -552,7 +553,7 @@ function CompanyTable({ data, ticker, name, lang, nameOf, focus }: {
                   <div className="font-semibold">{t.fiscal(x.year)}</div>
                   <div className="text-xs text-ink-soft">{x.filed ? t.filed(x.filed) : "—"}</div>
                   <div className="text-xs text-ink-soft">{t.labelledPct(Math.round((x.labelled / Math.max(1, x.body)) * 100))}</div>
-                  {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-2">{t.openSec} ↗</a>}
+                  {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-2">{t.openSec} <ArrowUpRight aria-hidden className="icon-inline" /></a>}
                 </th>
               ))}
             </tr>

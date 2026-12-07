@@ -16,6 +16,7 @@ import { useReduceMotion } from "@/lib/use-reduce-motion";
 import type { TopicGrid } from "@/lib/data";
 import { heatOf, LEGEND, tileStyle, topicHeat } from "@/lib/heat";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
+import { Star } from "lucide-react";
 
 const ALL = "all"; // the overview: not a topic slug
 const FEATURED = "supply-chain"; // design.md, section 8: selected first, with a star
@@ -133,7 +134,7 @@ export default function CompanyGrid({
             {x.name}
             {x.slug === FEATURED && (
               <span className="ml-1" aria-label={t.featured}>
-                ★
+                <Star aria-hidden className="icon-inline fill-current" />
               </span>
             )}
           </button>

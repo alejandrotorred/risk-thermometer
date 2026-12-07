@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { localePath, type Locale } from "@/lib/i18n";
+import { ArrowRight } from "lucide-react";
 
 export default function Section({
   id,
@@ -47,7 +48,7 @@ export function MoreLink({ href, lang, children }: { href: string; lang: Locale;
       href={localePath(lang, href)}
       className="inline-flex min-h-11 items-center font-medium underline decoration-rule underline-offset-4 hover:decoration-ink"
     >
-      {children}&nbsp;→
+      {children}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
     </Link>
   );
 }

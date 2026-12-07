@@ -19,6 +19,7 @@ import type { Company, Example, TopicGrid } from "@/lib/data";
 import { heatOf, tileStyle, type Heat } from "@/lib/heat";
 import { explainerFor } from "@/lib/topic-explainers";
 import { dict, localePath, topicName, type Dict, type Locale } from "@/lib/i18n";
+import { ArrowUpRight, Star } from "lucide-react";
 
 const FEATURED = "supply-chain"; // design.md, section 8: marked with a star, open first
 
@@ -114,7 +115,7 @@ export default function ThermometerBars({
                   {r.name}
                   {r.slug === FEATURED && (
                     <span className="ml-1 text-heat-3" aria-label={d.grid.featured}>
-                      ★
+                      <Star aria-hidden className="icon-inline fill-current" />
                     </span>
                   )}
                   <span aria-hidden className="block text-xs font-normal text-ink-soft">
@@ -330,7 +331,7 @@ function Quote({ example: e, name, lang, t }: { example: Example; name: string; 
         )}
         {e.url && (
           <a href={e.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
-            {t.source}<span aria-hidden> ↗</span>
+            {t.source} <ArrowUpRight aria-hidden className="icon-inline" />
           </a>
         )}
       </figcaption>

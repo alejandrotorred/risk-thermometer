@@ -8,6 +8,7 @@ import site from "@/site.config.json";
 import PageSection from "@/components/PageSection";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { X } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).meta.about };
@@ -105,7 +106,7 @@ export default async function AboutPage() {
             {t.not.map(([title, text]) => (
               <li key={title} className="flex gap-3">
                 <span aria-hidden className="mt-0.5 font-display text-lg leading-none font-medium text-ink">
-                  ✕
+                  <X aria-hidden className="icon-inline" />
                 </span>
                 <p className="text-ink-soft">
                   <b className="font-semibold text-ink">{title}</b> {text}

@@ -9,6 +9,7 @@ import PageSection from "@/components/PageSection";
 import site from "@/site.config.json";
 import { dict, localePath } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { ArrowUpRight } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).privacy.title };
@@ -59,7 +60,7 @@ export default async function PrivacyPage() {
                 rel="noopener noreferrer"
                 className="text-ink underline underline-offset-4 hover:text-heat-4"
               >
-                {s.link.label} ↗
+                {s.link.label} <ArrowUpRight aria-hidden className="icon-inline" />
               </a>
             )}
           </div>
