@@ -72,3 +72,12 @@ export function mentionsYoY(
   }
   return { n, prev, total };
 }
+
+/** The year-over-year line may speak for the whole site only when it covers nearly all of it.
+ *  Today 44 of 58 companies have an unlabelled older 10-K, so the like-for-like count covers 14
+ *  and read as "14 of 14 companies" next to "our 58" (Criterio, 2026-12-07). Below 90% the
+ *  homepage falls back to this year's count over every company. */
+export const YOY_MIN_SHARE = 0.9;
+export function yoyCoversSite(yoy: MentionYoY | undefined, companies: number): yoy is MentionYoY {
+  return !!yoy && companies > 0 && yoy.total >= YOY_MIN_SHARE * companies;
+}

@@ -61,3 +61,12 @@ test("mentionsYoY: only companies with both years labelled count", async () => {
   ];
   assert.deepEqual(mentionsYoY(filings, rows, "ai"), { n: 2, prev: 1, total: 2 });
 });
+
+test("yoyCoversSite: the year-over-year line needs 90% of the companies", async () => {
+  const { yoyCoversSite } = await import("./daily.ts");
+  assert.equal(yoyCoversSite({ n: 14, prev: 12, total: 14 }, 58), false); // the 2026-12-07 bug
+  assert.equal(yoyCoversSite({ n: 40, prev: 35, total: 53 }, 58), true); // 53/58 = 91%
+  assert.equal(yoyCoversSite({ n: 40, prev: 35, total: 52 }, 58), false); // 52/58 = 90% minus
+  assert.equal(yoyCoversSite(undefined, 58), false);
+  assert.equal(yoyCoversSite({ n: 0, prev: 0, total: 0 }, 0), false);
+});

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
 import RiskArt from "@/components/RiskArt";
-import type { RiskOfDay as Card, MentionYoY } from "@/lib/daily";
+import { yoyCoversSite, type RiskOfDay as Card, type MentionYoY } from "@/lib/daily";
 import { DAILY_COPY } from "@/lib/daily-copy";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { heatOf } from "@/lib/heat";
@@ -17,7 +17,7 @@ type Props = { card: Card; today: string; lang: Locale; topicName: (slug: string
 export function riskOfDayLine(card: Props["card"], lang: Locale, topicName: (slug: string) => string, yoy?: MentionYoY): string {
   const t = DAILY_COPY[lang];
   if (card.kind === "topic") {
-    return yoy && yoy.total > 0
+    return yoyCoversSite(yoy, card.total)
       ? t.line(topicName(card.slug), yoy.n, yoy.total, yoy.prev)
       : t.topic.headline(topicName(card.slug), card.added, card.total);
   }
