@@ -13,11 +13,20 @@ Thresholds measured on 2026-11-24 (4,644 paragraphs, 58 companies): 13% common, 
 The whole table is rewritten in one transaction, so the website never sees half a result.
 Takes a few seconds for ~5,000 paragraphs (a 5,000 x 5,000 matrix).
 
-Run:  uv run --env-file .env python pipeline/commonness.py
+Rows are written with a normal multi-row INSERT, not COPY: Postgres refuses COPY FROM for a
+user that Row Level Security applies to (the nightly tenk_loader), "COPY FROM not supported
+with row-level security" (first seen 2026-12-07).
+
+--if-needed (the nightly job, every night): do nothing unless some paragraph with a vector has
+no result yet (a new 10-K, or a night when this step failed). So a failed night heals itself
+the next night, without a new 10-K and without anyone touching it.
+
+Run:  uv run --env-file .env python pipeline/commonness.py [--if-needed]
 """
 
 import json
 import os
+import sys
 
 import numpy as np
 import psycopg
@@ -34,6 +43,12 @@ ROWS = """
     join filings f    on f.id = p.filing_id
     join companies c  on c.id = f.company_id
     order by v.paragraph_id
+"""
+
+# Paragraphs with a vector but no result: new 10-K paragraphs, or a night this step failed.
+MISSING = """
+    select count(*) from paragraph_vectors v
+    where not exists (select 1 from paragraph_commonness pc where pc.paragraph_id = v.paragraph_id)
 """
 
 
@@ -55,6 +70,12 @@ def score(tickers: np.ndarray, vectors: np.ndarray, lengths: np.ndarray) -> list
 
 def main() -> None:
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        if "--if-needed" in sys.argv:
+            (missing,) = conn.execute(MISSING).fetchone()
+            if not missing:
+                print("Common wording vs specific: up to date, nothing to do.")
+                return
+            print(f"{missing} paragraphs have no result yet: recomputing all.")
         rows = conn.execute(ROWS).fetchall()
         if not rows:
             print("No vectors yet: nothing to do.")
@@ -67,9 +88,10 @@ def main() -> None:
 
         with conn.transaction(), conn.cursor() as cur:
             cur.execute("delete from paragraph_commonness")
-            with cur.copy("copy paragraph_commonness (paragraph_id, n_similar, max_sim, label) from stdin") as copy:
-                for pid, (n, best, label) in zip(ids, scores):
-                    copy.write_row((pid, n, best, label))
+            cur.executemany(
+                "insert into paragraph_commonness (paragraph_id, n_similar, max_sim, label) values (%s, %s, %s, %s)",
+                [(pid, n, best, label) for pid, (n, best, label) in zip(ids, scores)],
+            )
 
     labels = [s[2] for s in scores]
     print(f"Common wording vs specific: {len(ids)} paragraphs, {len(set(tickers.tolist()))} companies, "

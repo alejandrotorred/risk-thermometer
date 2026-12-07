@@ -87,10 +87,11 @@ jobs:
 
       # Common wording vs specific (research idea 8): compare every paragraph's vector with
       # every other company's and rewrite paragraph_commonness. A few seconds, no AI quota.
-      # Same condition as the vectors: only nights with a new 10-K change the answer.
+      # Every night, light packages only (numpy comes with edgartools): --if-needed does nothing
+      # unless a paragraph has no result yet, so a night where this step failed heals itself.
       - name: Common wording vs specific
-        if: (success() || failure()) && steps.check.outputs.tickers != ''
-        run: uv run --frozen python pipeline/commonness.py
+        if: success() || failure()
+        run: uv run --frozen --only-group events python pipeline/commonness.py --if-needed
 
       # Word-pattern counts (Emerging, Supply chain, countries): recount the database cache
       # after new 10-Ks (pipeline/schema_theme_cache.sql), so website builds never run the
