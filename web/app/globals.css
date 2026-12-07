@@ -248,6 +248,13 @@
 .text-heat-4 { color: var(--heat-4-text); }
 .text-heat-5 { color: var(--heat-5-text); }
 
+/* Paragraph wall (homepage hero): the one entrance on load. Squares appear in reading order,
+   like the report being read top to bottom. Off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .wall-sq { animation: wall-in 360ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i) * 6ms + 120ms); }
+}
+@keyframes wall-in { from { opacity: 0; transform: translateY(4px); } }
+
 /* Boxes: a thin rule only. No shadows, no coloured top borders (brief, section 6). */
 
 /* The redline hero (components/RedlineHero.tsx): the one moment of motion on the homepage.

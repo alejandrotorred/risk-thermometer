@@ -1,10 +1,12 @@
-// The Home page: /. Version "v3" (owner's pick, 2026-11-30): the first screen is calm, one idea
-// and one main button. Exactly these parts, top to bottom (header and footer come from the
-// layout; the site's numbers and the "free, no cookies" line live in the footer):
+// The Home page: /. Version "v4" (unslop pass, 2026-12-07; v3 was the owner's pick on
+// 2026-11-30): the first screen is calm, one idea and one main button. Top to bottom (header
+// and footer come from the layout; the site's numbers and the "free, no cookies" line live in
+// the footer):
 //   1. Hero: the "Updated" date, the headline, the lead, one button + a small text link;
-//      on the right, the top 3 hottest risks (on phones they come right after the button).
+//      on the right, the one visual: Nvidia's report as a paragraph wall (one square per
+//      paragraph, in reading order) on a raised sheet. On phones it comes after the button.
 //   2. Risk of the day, one line.
-//   3. Nvidia's report as a paragraph wall (one square per paragraph, in reading order).
+//   3. The top 3 hottest risks: title on the left, rows on the right.
 //   4. Two columns: find a company | just filed.
 // Everything else lives one click away: /risks, /companies, /now and /method.
 import Link from "next/link";
@@ -64,16 +66,16 @@ export default async function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pb-8 sm:px-6">
-      {/* 1. Hero: one idea, one main button. Right: the top 3, centred against the left column. */}
-      <section className="grid gap-12 pt-14 pb-16 md:pt-22 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-18">
+      {/* 1. Hero: one idea, one main button. Right: the paragraph wall, the page's one visual. */}
+      <section className="grid gap-12 pt-14 pb-20 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
         <div className="flex min-w-0 flex-col">
           <p className="label-mono mb-6">
             {h.updated(day(today, { day: "numeric", month: "short", year: "numeric" }))}
           </p>
-          <h1 className="text-[clamp(40px,5.4vw,72px)] leading-[1.04] tracking-[-0.02em]">{t.h1}</h1>
-          <p className="mt-7 max-w-[31em] text-lg leading-relaxed text-ink-2">{t.intro(total)}</p>
+          <h1 className="text-[clamp(40px,4.8vw,64px)] leading-[1.04] tracking-[-0.02em]">{t.h1}</h1>
+          <p className="mt-6 max-w-[31em] text-lg leading-relaxed text-ink-2">{t.intro(total)}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href={localePath(lang, "/risks")} className="inline-flex min-h-12 items-center rounded-[2px] bg-ink px-6 font-medium text-paper hover:bg-ink-2">
+            <Link href={localePath(lang, "/risks")} className="inline-flex min-h-12 items-center rounded-[2px] bg-ink px-6 font-medium text-paper transition-colors hover:bg-ink-2">
               {t.start}
             </Link>
             <a href="#companies" className={`inline-flex min-h-11 items-center text-ink-2 ${LINK}`}>
@@ -82,41 +84,11 @@ export default async function Home() {
           </div>
         </div>
 
-        <div id="risks" className="min-w-0 scroll-mt-8">
-          <h2 className="text-[clamp(26px,2.8vw,34px)] leading-[1.15]">{h.hot.title}</h2>
-          <p className="mt-2 text-ink-2">{h.hot.text(total)}</p>
-          <ol className="mt-6 border-t border-rule">
-            {top.map((x) => {
-              const n = addedN(x.slug);
-              const step = heatOf((n / total) * 100).step;
-              return (
-                <li key={x.slug} className="border-b border-rule">
-                  <Link
-                    href={localePath(lang, `/risks#${x.slug}`)}
-                    className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-4"
-                  >
-                    <span className="text-lg font-medium group-hover:underline">{name(x.slug)}</span>
-                    <span className="flex items-center gap-3">
-                      <span className="font-mono text-[15px] tabular-nums">
-                        {n}/{total}
-                      </span>
-                      <span className={`flex min-w-20 items-center gap-2 text-sm text-heat-${step}`}>
-                        <span aria-hidden className="size-2.5 shrink-0" style={{ background: `var(--heat-${step})` }} />
-                        {d.heat.legend[step]}
-                      </span>
-                    </span>
-                    <span aria-hidden className="col-span-2 block h-2 bg-band">
-                      <span className="block h-full" style={{ width: `${((n / total) * 100).toFixed(1)}%`, background: `var(--heat-${step})` }} />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="mt-3">
-            <MoreLink href="/risks" lang={lang}>{h.hot.more(risks.length)}</MoreLink>
-          </p>
-        </div>
+        {wall && (
+          <div className="min-w-0 border border-rule bg-raised p-6 sm:p-8">
+            <ParagraphWall report={wall} lang={lang} label={h.wall} />
+          </div>
+        )}
       </section>
 
       {/* 2. Risk of the day: one small block. */}
@@ -130,14 +102,44 @@ export default async function Home() {
         </p>
       )}
 
-      {/* 3. Inside one report: Nvidia's paragraph wall. */}
-      {wall && (
-        <section className="border-t border-rule pt-16">
-          <div className="max-w-[720px]">
-            <ParagraphWall report={wall} lang={lang} label={h.wall} />
-          </div>
-        </section>
-      )}
+      {/* 3. The hottest risks: title left, the top 3 as rows right. */}
+      <section id="risks" className="grid scroll-mt-8 gap-8 border-t border-rule pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+        <div className="min-w-0">
+          <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.1]">{h.hot.title}</h2>
+          <p className="mt-4 max-w-[28em] text-ink-2">{h.hot.text(total)}</p>
+          <p className="mt-6">
+            <MoreLink href="/risks" lang={lang}>{h.hot.more(risks.length)}</MoreLink>
+          </p>
+        </div>
+        <ol className="min-w-0 border-t border-rule">
+          {top.map((x) => {
+            const n = addedN(x.slug);
+            const step = heatOf((n / total) * 100).step;
+            return (
+              <li key={x.slug} className="border-b border-rule">
+                <Link
+                  href={localePath(lang, `/risks#${x.slug}`)}
+                  className="group grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-4"
+                >
+                  <span className="text-lg font-medium group-hover:underline">{name(x.slug)}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="font-mono text-[15px] tabular-nums">
+                      {n}/{total}
+                    </span>
+                    <span className={`flex min-w-20 items-center gap-2 text-sm text-heat-${step}`}>
+                      <span aria-hidden className="size-2.5 shrink-0" style={{ background: `var(--heat-${step})` }} />
+                      {d.heat.legend[step]}
+                    </span>
+                  </span>
+                  <span aria-hidden className="col-span-2 block h-2 bg-band">
+                    <span className="block h-full" style={{ width: `${((n / total) * 100).toFixed(1)}%`, background: `var(--heat-${step})` }} />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       {/* 4. Two columns: find a company | just filed. */}
       <section className="grid gap-16 pt-24 lg:grid-cols-2 lg:gap-18">
