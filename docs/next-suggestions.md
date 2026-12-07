@@ -22,7 +22,7 @@
 - **Build safety:** store theme counts in a table in the nightly pipeline, so builds stop running the heavy `theme_counts` scan (it timed out once; a retry is in place). Emerging and now "Cooling down" both depend on it.
 - **AI labels for last year's reports:** most previous-year 10-Ks are under 70% labelled, so label-based comparisons (Trends) use few companies. Labelling them makes Trends and any future "cooling" by topic much stronger. Watch the free Gemini quota.
 - **Phone homepage length:** ~17,400 px; the scroll film leaves empty space on phones. A shorter phone version.
-- **Demo video:** add stops for "Just filed" and "Cooling down" in `web/scripts/record-demo.mjs`, then `npm run demo` + ffmpeg to MP4.
+- **Demo video:** done 2026-12-07 (`private/linkedin/demo-2026-12-07.mp4`); polish it in Clipchamp (captions, music).
 - **4 missing logos:** Corning, Rockwell, Berkshire Hathaway, ConocoPhillips.
 
 ## Still on hold

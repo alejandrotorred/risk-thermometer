@@ -1,7 +1,7 @@
 // [CODE] Records a short, muted demo video of the LIVE homepage for LinkedIn (`npm run demo`).
 // A real browser (Playwright, dev-only) scrolls through the page like a visitor on a phone: a
-// title card, the hero film, the company finder, "Inside one report", the risk grid, the live
-// previews, Apple's page, then an end card with the address.
+// title card, the paragraph wall, the hottest risks, the risk of the day, the company finder
+// (opens Nvidia), "Just filed" and "Cooling down" on /now, then an end card with the address.
 // Output: private/linkedin/demo-<date>.webm, 1080x1350 (4:5, the shape LinkedIn's feed shows best):
 // the phone layout (540 px wide) at double sharpness, so the text is big enough on a phone.
 // For an MP4 copy (H.264, plays everywhere): ffmpeg -i demo.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart -an demo.mp4
@@ -32,13 +32,13 @@ await warm.close();
 const page = await context.newPage();
 const wait = (ms) => page.waitForTimeout(ms);
 
-/** A full-screen card in the site's colours (title and end cards). */
+/** A full-screen card in the site's cream colours (title and end cards). */
 const card = (big, small) => `<!doctype html><html><body style="margin:0;height:100vh;display:flex;flex-direction:column;
-  justify-content:center;gap:18px;padding:0 40px;background:#f3f5f8;color:#0d1424;font-family:'IBM Plex Sans Condensed',
-  'Arial Narrow',sans-serif"><div style="font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-  color:#1640d6">${config.name}</div><div style="font-size:44px;font-weight:700;line-height:1.02">${big}</div>
-  <div style="font-size:19px;color:#3b4356;font-family:sans-serif">${small}</div>
-  <div style="height:4px;width:120px;background:#1640d6"></div></body></html>`;
+  justify-content:center;gap:20px;padding:0 40px;background:#f4efe6;color:#1c1a17;font-family:'IBM Plex Sans',sans-serif">
+  <div style="font-size:14px;font-family:monospace;color:#6b645a">${config.name}</div>
+  <div style="font-size:44px;line-height:1.06;font-family:Newsreader,Georgia,serif;letter-spacing:-.01em">${big}</div>
+  <div style="font-size:19px;color:#524c44">${small}</div>
+  <div style="height:1px;width:100%;background:#d9d0c0"></div></body></html>`;
 
 /** Smooth scroll so the top of `selector` lands `offset` px below the top, over `ms`. */
 async function glide(selector, ms = 1800, offset = 40) {
@@ -66,40 +66,38 @@ await page.setContent(card("Every year, companies rewrite their list of dangers.
 await wait(2600);
 
 await page.goto(SITE, { waitUntil: "load" });
-// 1. The headline, then the hero film: one real paragraph being rewritten.
-await wait(2200);
-await glide("figure.relative", 1400, 12);
-await wait(10000);
-// 2. Numbers strip + "start here": type a company name.
-await glide("#start", 1600, 12);
+// 1. The headline, then the paragraph wall: one real report, paragraph by paragraph.
+await wait(2600);
+await glide("main section .bg-raised", 1600, 12);
+await wait(7000);
+// 2. The hottest risks, then the risk of the day.
+await glide("#risks", 1800, 12);
+await wait(3500);
+await glide("#risks + p", 1400, 120);
+await wait(3000);
+// 3. Find a company: type a name, open it.
+await glide("#companies", 1600, 12);
 await page.locator("#find-co").click();
 await page.keyboard.type("nvid", { delay: 180 });
-await wait(1800);
-await page.locator("#find-co").fill("");
-await page.locator("#find-co").blur();
-// 3. Inside one report: the pen drawing, the waterfall, the big sentence, the strip.
-await glide("#inside", 2000, 12);
-await wait(3000);
-await glide("#inside figure", 1600, 12);
-await wait(2800);
-await glide("#inside .font-condensed", 1600, 40);
-await wait(3000);
-// 4. Which risks are hot: the grid, then pick the AI risk.
-await glide("#hot", 2000, 12);
-await wait(2400);
-await glide("#hot .grid", 1400, 12);
-await wait(1500);
-const ai = page.getByRole("button", { name: /^Artificial intelligence/ }).first();
-if (await ai.isVisible().catch(() => false)) {
-  await ai.click();
-  await wait(2500);
-}
-// 5. The live previews, then open one company.
-await glide("#deeper", 2400, 12);
-await wait(2800);
-await page.getByRole("link", { name: /One company/ }).first().click();
+await wait(1600);
+await page.keyboard.press("ArrowDown");
+await page.keyboard.press("Enter");
 await page.waitForLoadState("load");
+await wait(1500);
+if (!page.url().includes("/company/")) await page.goto(`${SITE}/company/NVDA`, { waitUntil: "load" });
 await wait(3500);
+await page.mouse.wheel(0, 700);
+await wait(3000);
+// 4. What changed lately: just filed, then cooling down.
+await page.goto(`${SITE}/now`, { waitUntil: "load" });
+await wait(1200);
+await glide("#just-filed", 1600, 12);
+await wait(3500);
+// "Cooling down" only shows in months when a risk is fading.
+if (await page.locator("#cooling").count()) {
+  await glide("#cooling", 1800, 12);
+  await wait(3500);
+}
 // 6. End card with the address.
 await page.setContent(card("What do big companies admit about their risks?", SITE.replace(/^https?:\/\//, "")));
 await wait(3000);
