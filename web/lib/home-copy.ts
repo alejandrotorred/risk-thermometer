@@ -6,7 +6,10 @@ import type { Locale } from "@/lib/i18n";
 export const HOME_COPY = {
   en: {
     updated: (date: string) => `Updated ${date}`,
-    wall: (co: string, year: number): [string, string] => [`${co} · Risk factors · ${year} report`, "One square = one paragraph"],
+    wall: {
+      title: (co: string, changed: string, total: string) => `${co} rewrote or added ${changed} of the ${total} risk paragraphs this year`,
+      note: "One square = one paragraph, in reading order",
+    },
     hot: {
       title: "Hottest risks this year",
       text: (total: number) => `How many of our ${total} companies wrote something new about each risk.`,
@@ -46,7 +49,10 @@ export const HOME_COPY = {
   },
   es: {
     updated: (date: string) => `Actualizado el ${date}`,
-    wall: (co: string, year: number): [string, string] => [`${co} · Factores de riesgo · informe ${year}`, "Un cuadrado = un párrafo"],
+    wall: {
+      title: (co: string, changed: string, total: string) => `${co} reescribió o agregó ${changed} de los ${total} párrafos de riesgo este año`,
+      note: "Un cuadrado = un párrafo, en orden de lectura",
+    },
     hot: {
       title: "Los riesgos más calientes este año",
       text: (total: number) => `Cuántas de nuestras ${total} empresas escribieron algo nuevo sobre cada riesgo.`,

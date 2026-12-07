@@ -136,19 +136,22 @@ export default function Anatomy10K({ report, lang }: { report: CompanyReport; la
   );
 }
 
-/** The homepage hero (brief, section 5.2): this year's report as a wall, one square per
- *  paragraph in reading order, 16 columns, with its legend and the one-sentence takeaway. */
-export function ParagraphWall({ report, lang, label }: { report: CompanyReport; lang: Locale; label: (co: string, y: number) => [string, string] }) {
+/** The homepage hero visual: this year's report as a wall, one square per paragraph in reading
+ *  order, 16 columns. The conclusion comes first as the title (Criterio, 2026-12-07), then the
+ *  wall, its legend, one note on how to read it, and the link to the company. */
+export function ParagraphWall({ report, lang, label }: {
+  report: CompanyReport;
+  lang: Locale;
+  label: { title: (co: string, changed: string, total: string) => string; note: string };
+}) {
   const t = dict(lang).home.anatomy;
   const fmt = (x: number) => x.toLocaleString(NUMBER_LOCALE[lang]);
   const { kinds, n, removed, thisYear } = reportCounts(report);
   const co = report.company;
-  const [left, right] = label(co.name, report.newYear);
   return (
     <figure className="m-0 flex min-w-0 flex-col">
-      <figcaption className="label-mono mb-4 flex flex-wrap justify-between gap-2">
-        <span>{left}</span>
-        <span>{right}</span>
+      <figcaption className="font-display mb-6 text-[clamp(22px,2vw,26px)] leading-[1.25]">
+        {label.title(co.name, fmt(n.rewritten + n.new), fmt(thisYear))}
       </figcaption>
       <div role="img" aria-label={t.sr(co.name, n.same + n.rewritten + removed, removed, n.new, thisYear)} className="grid grid-cols-16 gap-1">
         {kinds.map((k, i) => (
@@ -169,11 +172,11 @@ export function ParagraphWall({ report, lang, label }: { report: CompanyReport; 
           {t.legend.notShown}
         </li>
       </ul>
-      <p className="font-display mt-5 text-[20px] leading-[1.4]">
-        {t.takeaway(fmt(n.same), fmt(thisYear), fmt(n.rewritten + n.new))}{" "}
+      <p className="label-mono mt-4">{label.note}</p>
+      <p className="mt-6">
         <Link
           href={localePath(lang, `/company/${co.ticker}`)}
-          className="font-sans text-[15px] font-medium whitespace-nowrap underline decoration-rule underline-offset-4 hover:decoration-ink"
+          className="text-[15px] font-medium whitespace-nowrap underline decoration-rule underline-offset-4 hover:decoration-ink"
         >
           {t.link(co.name)} →
         </Link>

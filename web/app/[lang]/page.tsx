@@ -5,8 +5,8 @@
 //   1. Hero: the "Updated" date, the headline, the lead, one button + a small text link;
 //      on the right, the one visual: Nvidia's report as a paragraph wall (one square per
 //      paragraph, in reading order) on a raised sheet. On phones it comes after the button.
-//   2. Risk of the day, one line.
-//   3. The top 3 hottest risks: title on the left, rows on the right.
+//   2. The top 3 hottest risks: title on the left, rows on the right.
+//   3. Risk of the day, one line (a closer look at one risk, so it comes after the list).
 //   4. Two columns: find a company | just filed.
 // Everything else lives one click away: /risks, /companies, /now and /method.
 import Link from "next/link";
@@ -91,19 +91,8 @@ export default async function Home() {
         )}
       </section>
 
-      {/* 2. Risk of the day: one small block. */}
-      {riskOfDay && (
-        <p className="border-t border-ink py-6 text-[17px] text-ink-2">
-          <span className="label-mono mr-3">{h.riskOfDay}</span>
-          {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
-          <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
-            {h.riskOfDayMore}&nbsp;→
-          </Link>
-        </p>
-      )}
-
-      {/* 3. The hottest risks: title left, the top 3 as rows right. */}
-      <section id="risks" className="grid scroll-mt-8 gap-8 border-t border-rule pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+      {/* 2. The hottest risks: title left, the top 3 as rows right. */}
+      <section id="risks" className="grid scroll-mt-8 gap-8 border-t border-ink pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
         <div className="min-w-0">
           <h2 className="text-[clamp(30px,3.6vw,44px)] leading-[1.1]">{h.hot.title}</h2>
           <p className="mt-4 max-w-[28em] text-ink-2">{h.hot.text(total)}</p>
@@ -141,8 +130,19 @@ export default async function Home() {
         </ol>
       </section>
 
+      {/* 3. Risk of the day: one line, a closer look at one risk (after the list, Criterio 2026-12-07). */}
+      {riskOfDay && (
+        <p className="mt-16 border-y border-rule py-6 text-[17px] text-ink-2">
+          <span className="label-mono mr-3">{h.riskOfDay}</span>
+          {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
+          <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
+            {h.riskOfDayMore}&nbsp;→
+          </Link>
+        </p>
+      )}
+
       {/* 4. Two columns: find a company | just filed. */}
-      <section className="grid gap-16 pt-24 lg:grid-cols-2 lg:gap-18">
+      <section className="grid gap-16 pt-20 lg:grid-cols-2 lg:gap-18">
         <div id="companies" className="flex min-w-0 scroll-mt-8 flex-col">
           <CompanyFinder
             companies={grid.companies.map((c) => ({ ticker: c.ticker, name: c.name }))}
