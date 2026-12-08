@@ -18,6 +18,8 @@ export type ReportFiling = {
   body: number;
 };
 export type ReportEvent = { company: string; items: string[]; filed: string; url: string };
+/** One 8-K kind's rate per checked day, this month vs last month. */
+export type EventMove = { item: string; now: number; prev: number; now_rate: number; prev_rate: number; dir: "up" | "down" };
 export type ReportTopicChange = {
   company: string;
   ticker: string;
@@ -41,6 +43,11 @@ export type ReportFacts = {
     ours: ReportEvent[];
     prev_total: number;
     prev_days: number;
+    // Added 2026-12-08 (older reports may lack them):
+    serious?: number; // reports with at least one non-routine item
+    routine?: number;
+    routine_items?: string[]; // "3.01", "1.02", "4.01": mostly paperwork
+    moves?: EventMove[]; // serious kinds that grew or fell clearly since last month
   };
   topics: { topic: string; added: number; mention: number }[];
   companies: number;

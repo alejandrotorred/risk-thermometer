@@ -5,6 +5,7 @@ Usage (from the project folder; the nightly 10-K job runs it after the alerts):
     uv run --env-file .env python pipeline/monthly_report.py --month 2026-11
     uv run --env-file .env python pipeline/monthly_report.py --dry-run     # print, save nothing
     uv run --env-file .env python pipeline/monthly_report.py --no-ai       # code-written text
+    uv run --env-file .env python pipeline/monthly_report.py --month 2026-11 --force  # remake a final one
 
   1. [CODE] count the month's facts from the database: new 10-Ks (from the 10-K alerts),
             big rewrites and new risks, 8-K risk events, and the risks most often given
@@ -35,6 +36,13 @@ TOP_FILINGS = 3  # 10-Ks named one by one (the most rewritten)
 TOP_TYPES = 3  # 8-K types named
 TOP_TOPICS = 3  # risks named in the market snapshot
 SEVERE_8K = ("1.05", "4.02", "1.03")  # cyberattack, untrustworthy accounts, bankruptcy
+# Mostly paperwork: stock exchange notices, ended contracts (often an old loan replaced by a
+# new one), auditor changes. Counted apart so the report never calls them "serious".
+ROUTINE_8K = ("3.01", "1.02", "4.01")
+MOVE_MIN = 3  # a serious kind needs 3+ reports in one of the two months to be "grew"/"fell"
+MOVE_RATIO = 1.5  # ...and a rate per checked day at least 1.5 times higher (or lower)
+MOVE_MIN_DAYS = 5  # ...and 5+ checked days in each month, so 2 quiet days don't make a story
+TOP_MOVES = 2  # risers and fallers named, each
 
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August",
              "September", "October", "November", "December"]
@@ -93,12 +101,68 @@ def and_list(items: list[str], lang: str) -> str:
     return f"{', '.join(items[:-1])} {'and' if lang == 'en' else 'y'} {items[-1]}"
 
 
+SUFFIX = re.compile(r"[,\s]+(inc|corp|corporation|co|ltd|plc|llc|n\.?v|s\.?a)\.?$", re.I)
+
+
+def tidy_name(name: str) -> str:
+    """'VISIUM TECHNOLOGIES, INC.' -> 'Visium Technologies' (SEC names are often in capitals)."""
+    out = name.strip()
+    while SUFFIX.search(out):
+        out = SUFFIX.sub("", out).strip()
+    return out.title() if out.isupper() else out
+
+
+def reports(n: int, lang: str) -> str:
+    return f"{n} {'report' if n == 1 else 'reports'}" if lang == "en" else f"{n} {'informe' if n == 1 else 'informes'}"
+
+
+def rate(x: float, lang: str) -> str:
+    """1.2 -> '1.2' (EN) / '1,2' (ES): Spanish writes decimals with a comma."""
+    return str(x) if lang == "en" else str(x).replace(".", ",")
+
+
+def count_types(item_lists) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for items in item_lists:
+        for it in items:
+            out[it] = out.get(it, 0) + 1
+    return out
+
+
+def is_serious(items: list[str]) -> bool:
+    return any(it not in ROUTINE_8K for it in items)
+
+
+def find_moves(now: dict[str, int], days: int, prev: dict[str, int], prev_days: int) -> list[dict]:
+    """Serious 8-K kinds whose rate per checked day grew or fell clearly since last month.
+
+    Up to TOP_MOVES risers and TOP_MOVES fallers, the biggest change first, risers first.
+    """
+    if days < MOVE_MIN_DAYS or prev_days < MOVE_MIN_DAYS:
+        return []
+    ups, downs = [], []
+    for item in sorted(set(now) | set(prev)):
+        if item in ROUTINE_8K:
+            continue
+        a, b = now.get(item, 0), prev.get(item, 0)
+        if max(a, b) < MOVE_MIN:
+            continue
+        ra, rb = a / days, b / prev_days
+        row = {"item": item, "now": a, "prev": b, "now_rate": round(ra, 1), "prev_rate": round(rb, 1)}
+        if a >= MOVE_MIN and ra >= MOVE_RATIO * rb and row["now_rate"] > row["prev_rate"]:
+            ups.append((ra / rb if rb else math.inf, {**row, "dir": "up"}))
+        elif b >= MOVE_MIN and rb >= MOVE_RATIO * ra and row["now_rate"] < row["prev_rate"]:
+            downs.append((rb / ra if ra else math.inf, {**row, "dir": "down"}))
+    pick = lambda xs: [r for _, r in sorted(xs, key=lambda x: (-x[0], x[1]["item"]))[:TOP_MOVES]]  # noqa: E731
+    return pick(ups) + pick(downs)
+
+
 def build_facts(raw: dict) -> dict:
     """Turn the counted data of one month into fact sentences (EN + ES) and page tables.
 
     raw keys (see gather()): month (date), companies, compared, filings, rewrites, new_topics,
-    events, event_days, prev_events, prev_days, ours (cik -> name), event_names, topics,
-    topic_names, read.
+    events, event_days, prev_events, prev_days, prev_items (one list of 8-K items per event of
+    the month before), ours (cik -> name), event_names, topics, topic_names, read.
     """
     m = raw["month"]
     me, ms = month_label(m, "en"), month_label(m, "es")
@@ -138,43 +202,64 @@ def build_facts(raw: dict) -> dict:
             f"{r['company']} added a risk it did not cover the year before: «{tn.get(r['topic'], r['topic'])}».",
             f"{r['company']} agregó un riesgo que no cubría el año anterior: «{TOPICS_ES.get(r['topic'], r['topic'])}».")
 
-    # 8-K risk events (all US companies, not only ours).
+    # 8-K risk events (all US companies, not only ours). Serious = at least one item that is
+    # not routine paperwork.
     events, days = raw["events"], raw["event_days"]
-    by_type: dict[str, int] = {}
-    for e in events:
-        for it in e["items"]:
-            by_type[it] = by_type.get(it, 0) + 1
+    by_type = count_types(e["items"] for e in events)
+    prev_types = count_types(raw.get("prev_items", []))
     types = sorted(by_type.items(), key=lambda kv: (-kv[1], kv[0]))
+    serious_ev = [e for e in events if is_serious(e["items"])]
+    serious_types = [(k, v) for k, v in types if k not in ROUTINE_8K]
+    routine_n = len(events) - len(serious_ev)
     severe = [e for e in events if any(it in SEVERE_8K for it in e["items"])]
     ours = [e for e in events if e["cik"] in raw["ours"]]
+    moves = find_moves(by_type, days, prev_types, raw["prev_days"])
+    prev_serious = sum(1 for items in raw.get("prev_items", []) if is_serious(items))
+    pm = prev_month(m)
+    pe, ps = month_label(pm, "en"), month_label(pm, "es")
     if days == 0:
         add("eightk-none", f"No 8-K risk events were collected in {me}.",
             f"No se recogieron eventos de riesgo 8-K en {ms}.")
     else:
         add("eightk-total",
-            f"On the {days} days checked in {me}, US companies filed {len(events)} reports (form 8-K) about serious events (cyberattacks, bankruptcies, auditor changes and similar).",
-            f"En los {days} días revisados de {ms}, empresas de EE. UU. presentaron {len(events)} informes (formulario 8-K) sobre hechos graves (ciberataques, quiebras, cambios de auditor y similares).")
-        if types:
-            names_en = [f"{raw['event_names'].get(k, k)} ({v})" for k, v in types[:TOP_TYPES]]
-            names_es = [f"{EVENTS_ES.get(k, k)} ({v})" for k, v in types[:TOP_TYPES]]
-            add("eightk-types", f"The most common were: {and_list(names_en, 'en')}.",
-                f"Los más comunes fueron: {and_list(names_es, 'es')}.")
+            f"On the {days} days checked in {me}, US companies filed {len(events)} reports (form 8-K) about events they must announce: {len(serious_ev)} about serious problems and {routine_n} mostly routine (stock exchange notices, ended contracts, auditor changes).",
+            f"En los {days} días revisados de {ms}, empresas de EE. UU. presentaron {len(events)} informes (formulario 8-K) sobre hechos que deben anunciar: {len(serious_ev)} sobre problemas graves y {routine_n} casi siempre de rutina (avisos de bolsa, contratos terminados, cambios de auditor).")
+        for mv in moves:
+            ne, ns = raw["event_names"].get(mv["item"], mv["item"]), EVENTS_ES.get(mv["item"], mv["item"])
+            if mv["dir"] == "up" and mv["prev"] == 0:
+                add("eightk-up",
+                    f"New this month: {reports(mv['now'], 'en')} of «{ne}» in {me}, none in {pe}.",
+                    f"Nuevo este mes: {reports(mv['now'], 'es')} de «{ns}» en {ms}, ninguno en {ps}.")
+            else:
+                verb_en, verb_es = ("grew", "subieron") if mv["dir"] == "up" else ("fell", "bajaron")
+                add(f"eightk-{mv['dir']}",
+                    f"Reports of «{ne}» {verb_en}: {rate(mv['now_rate'], 'en')} per checked day in {me} ({reports(mv['now'], 'en')}), against {rate(mv['prev_rate'], 'en')} in {pe} ({reports(mv['prev'], 'en')}).",
+                    f"Los informes de «{ns}» {verb_es}: {rate(mv['now_rate'], 'es')} por día revisado en {ms} ({reports(mv['now'], 'es')}), frente a {rate(mv['prev_rate'], 'es')} en {ps} ({reports(mv['prev'], 'es')}).")
+        if serious_types:
+            names_en = [f"{raw['event_names'].get(k, k)} ({v})" for k, v in serious_types[:TOP_TYPES]]
+            names_es = [f"{EVENTS_ES.get(k, k)} ({v})" for k, v in serious_types[:TOP_TYPES]]
+            add("eightk-types", f"The most common serious ones were: {and_list(names_en, 'en')}.",
+                f"Los graves más comunes fueron: {and_list(names_es, 'es')}.")
         if severe:
-            cos = sorted({e["company"] for e in severe})
+            cos = sorted({tidy_name(e["company"]) for e in severe})
+            shown = and_list(cos, "en") if len(cos) <= 3 else ", ".join(cos[:3])
+            shown_es = and_list(cos, "es") if len(cos) <= 3 else ", ".join(cos[:3])
+            more_en = f" and {len(cos) - 3} more" if len(cos) > 3 else ""
+            more_es = f" y {len(cos) - 3} más" if len(cos) > 3 else ""
             add("eightk-severe",
-                f"{len(severe)} of them were among the most serious kinds (material cyberattack, accounts that can't be trusted, bankruptcy), from {len(cos)} {'company' if len(cos) == 1 else 'companies'}.",
-                f"{len(severe)} fueron de los tipos más graves (ciberataque importante, cuentas no confiables, quiebra), de {len(cos)} {'empresa' if len(cos) == 1 else 'empresas'}.")
+                f"{len(severe)} of them were among the most serious kinds (material cyberattack, accounts that can't be trusted, bankruptcy), from {shown}{more_en}.",
+                f"{len(severe)} fueron de los tipos más graves (ciberataque importante, cuentas no confiables, quiebra), de {shown_es}{more_es}.")
         if ours:
             names = sorted({raw["ours"][e["cik"]] for e in ours})
             add("eightk-ours",
                 f"{len(ours)} came from companies on this site: {and_list(names, 'en')}.",
                 f"{len(ours)} {'vino' if len(ours) == 1 else 'vinieron'} de empresas de este sitio: {and_list(names, 'es')}.")
         if raw["prev_days"] > 0:
-            now_avg = round(len(events) / days, 1)
-            before = round(raw["prev_events"] / raw["prev_days"], 1)
+            now_avg = round(len(serious_ev) / days, 1)
+            before = round(prev_serious / raw["prev_days"], 1)
             add("eightk-vs",
-                f"That is {now_avg} per checked day, against {before} in {month_label(prev_month(m), 'en')}.",
-                f"Son {now_avg} por día revisado, frente a {before} en {month_label(prev_month(m), 'es')}.")
+                f"That is {now_avg} serious reports per checked day, against {before} in {pe}.",
+                f"Son {rate(now_avg, 'es')} informes graves por día revisado, frente a {rate(before, 'es')} en {ps}.")
 
     # Market snapshot: the risks most often given NEW text in the latest 10-Ks.
     top = sorted(raw["topics"], key=lambda t: (-t["added"], t["topic"]))[:TOP_TOPICS]
@@ -196,6 +281,9 @@ def build_facts(raw: dict) -> dict:
         "rewrites": raw["rewrites"],
         "new_topics": raw["new_topics"],
         "eightk": {"days": days, "total": len(events), "types": types,
+                   "serious": len(serious_ev), "routine": routine_n,
+                   "routine_items": list(ROUTINE_8K), "moves": moves,
+                   "prev_types": sorted(prev_types.items(), key=lambda kv: (-kv[1], kv[0])),
                    "severe": [{"company": e["company"], "items": e["items"], "filed": e["filed"],
                                "url": e["url"]} for e in severe],
                    "ours": [{"company": raw["ours"][e["cik"]], "items": e["items"],
@@ -257,8 +345,8 @@ def check_summary(answer: object, facts: dict, lang: str) -> dict | None:
 
 def code_summary(facts: dict, lang: str) -> dict:
     """No AI: the headline and sentences are the fact sentences themselves."""
-    pick = ("tenk-count", "tenk-filing", "rewrite", "new-topic", "eightk-total", "eightk-severe",
-            "eightk-ours", "market-top")
+    pick = ("tenk-count", "tenk-filing", "rewrite", "new-topic", "eightk-up", "eightk-down",
+            "eightk-total", "eightk-severe", "eightk-ours", "market-top")
     chosen, seen = [], set()
     for f in facts["items"]:
         if f["key"] in pick and not (f["key"] == "tenk-filing" and "tenk-filing" in seen):
@@ -273,7 +361,10 @@ SYSTEM = """You write a short monthly report for a public website about the risk
 US companies disclose in their SEC filings. Readers include non-experts: use plain, simple
 words, no jargon, no idioms. Use ONLY the numbered facts given. Do not add causes, opinions,
 predictions or investment advice. Every number you write must appear in the facts you cite.
-Answer in JSON only."""
+Many 8-K reports are routine paperwork (stock exchange notices, ended contracts, auditor
+changes): never call the total number of 8-K reports "serious"; only the serious count is.
+Lead with what changed since last month (risks that grew or fell, new 10-Ks, big rewrites),
+then the serious events. In Spanish, write decimals with a comma (2,4). Answer in JSON only."""
 
 
 def ai_prompt(facts: dict) -> str:
@@ -340,7 +431,9 @@ def gather(conn, month: date) -> dict:
         select cik, company, items, filed_at, url from risk_events
         where filed_at >= %s and filed_at < %s order by filed_at, accession_no""", start, end)]
     days = q("select count(*) from event_days where day >= %s and day < %s", start, end)[0][0]
-    prev_events = q("select count(*) from risk_events where filed_at >= %s and filed_at < %s", prev, start)[0][0]
+    prev_items = [items for (items,) in q(
+        "select items from risk_events where filed_at >= %s and filed_at < %s", prev, start)]
+    prev_events = len(prev_items)
     prev_days = q("select count(*) from event_days where day >= %s and day < %s", prev, start)[0][0]
     ours = dict(q("select cik, name from companies where cik is not null"))
     event_names = dict(q("select item, label from event_types"))
@@ -351,7 +444,7 @@ def gather(conn, month: date) -> dict:
     body, labelled = q("select coalesce(sum(body), 0), coalesce(sum(labelled), 0) from filing_stats where rank = 1")[0]
     return {"month": month, "companies": companies, "compared": compared, "filings": filings,
             "rewrites": rewrites, "new_topics": new_topics, "events": events, "event_days": days,
-            "prev_events": prev_events, "prev_days": prev_days, "ours": ours,
+            "prev_events": prev_events, "prev_days": prev_days, "prev_items": prev_items, "ours": ours,
             "event_names": event_names, "topics": topics, "topic_names": topic_names,
             "read": (labelled / body) if body else 0.0}
 
@@ -360,11 +453,11 @@ def has_activity(raw: dict) -> bool:
     return bool(raw["filings"] or raw["events"] or raw["event_days"])
 
 
-def make_report(conn, month: date, status: str, use_ai: bool, dry_run: bool) -> None:
+def make_report(conn, month: date, status: str, use_ai: bool, dry_run: bool, force: bool = False) -> None:
     label = month_label(month, "en")
     old = conn.execute("select status, writer, facts_hash from monthly_reports where month = %s",
                        (month,)).fetchone()
-    if old and old[0] == "final" and old[1] == "ai":
+    if old and old[0] == "final" and old[1] == "ai" and not force:
         print(f"{label}: final report already saved, nothing to do.")
         return
     raw = gather(conn, month)
@@ -373,7 +466,7 @@ def make_report(conn, month: date, status: str, use_ai: bool, dry_run: bool) -> 
         return
     facts = build_facts(raw)
     h = facts_hash(facts)
-    if old and old[2] == h and old[0] == status and (old[1] == "ai" or not use_ai):
+    if old and not force and old[2] == h and old[0] == status and (old[1] == "ai" or not use_ai):
         print(f"{label}: facts unchanged since the last run, nothing to do.")
         return
     summary, writer, model = write_summary(facts, use_ai)
@@ -409,7 +502,7 @@ def main() -> None:
             if month < FIRST_MONTH:
                 print(f"{month_label(month, 'en')}: before the first report month, skipped.")
                 continue
-            make_report(conn, month, status, use_ai, dry_run)
+            make_report(conn, month, status, use_ai, dry_run, "--force" in args)
 
 
 if __name__ == "__main__":

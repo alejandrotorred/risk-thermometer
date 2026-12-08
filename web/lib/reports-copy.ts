@@ -4,7 +4,7 @@ import type { Locale } from "./i18n";
 const en = {
   h1: "Monthly report",
   intro:
-    "Once a month, what moved in the risks that big US companies admit to: new annual reports (10-K), big rewrites, serious events reported in 8-K filings, and the risks most companies are writing new text about.",
+    "Once a month, what moved in the risks that big US companies admit to: new annual reports (10-K), big rewrites, which kinds of serious events grew or fell in 8-K filings, and the risks most companies are writing new text about.",
   draft: "In progress: updated every night until the month ends",
   final: "Final",
   byAi: (model: string) =>
@@ -23,10 +23,20 @@ const en = {
   changesTitle: "Big changes inside the reports",
   rewrote: (topic: string, moved: number, of: number) => `rewrote most of its “${topic}” risk (${moved} of ${of} paragraphs)`,
   added: (topic: string) => `added a risk it did not cover before: “${topic}”`,
-  eventsTitle: "Serious events (8-K)",
+  eventsTitle: "Events companies must announce (8-K)",
   eventsText: (days: number, total: number) =>
-    `On ${days} checked ${days === 1 ? "day" : "days"}, US companies filed ${total} reports (form 8-K) about serious events. This counts all US companies, not only the ones on this site.`,
+    `On ${days} checked ${days === 1 ? "day" : "days"}, US companies filed ${total} reports (form 8-K) about events they must announce. This counts all US companies, not only the ones on this site.`,
   noEvents: "No 8-K events were collected this month.",
+  split: (serious: number, routine: number) =>
+    `${serious} were about serious problems. The other ${routine} were mostly routine paperwork.`,
+  movesTitle: "What grew or fell since last month",
+  movesText: "Serious kinds of report, per checked day, so months with more or fewer checked days compare fairly.",
+  perDay: (rate: number, n: number) => `${rate} a day (${n})`,
+  vs: "vs",
+  grew: "grew",
+  fell: "fell",
+  seriousTitle: "Serious problems",
+  routineTitle: "Mostly routine",
   severeTitle: "The most serious ones",
   oursTitle: "From companies on this site",
   source: "SEC filing",
@@ -43,7 +53,7 @@ const en = {
 const es: typeof en = {
   h1: "Informe mensual",
   intro:
-    "Una vez al mes, qué se movió en los riesgos que admiten las grandes empresas de EE. UU.: nuevos informes anuales (10-K), grandes reescrituras, hechos graves informados en formularios 8-K y los riesgos sobre los que más empresas escriben texto nuevo.",
+    "Una vez al mes, qué se movió en los riesgos que admiten las grandes empresas de EE. UU.: nuevos informes anuales (10-K), grandes reescrituras, qué tipos de hechos graves subieron o bajaron en los formularios 8-K y los riesgos sobre los que más empresas escriben texto nuevo.",
   draft: "En curso: se actualiza cada noche hasta que termine el mes",
   final: "Final",
   byAi: (model: string) =>
@@ -62,10 +72,20 @@ const es: typeof en = {
   changesTitle: "Grandes cambios dentro de los informes",
   rewrote: (topic: string, moved: number, of: number) => `reescribió casi todo su riesgo «${topic}» (${moved} de ${of} párrafos)`,
   added: (topic: string) => `agregó un riesgo que antes no cubría: «${topic}»`,
-  eventsTitle: "Hechos graves (8-K)",
+  eventsTitle: "Hechos que las empresas deben anunciar (8-K)",
   eventsText: (days: number, total: number) =>
-    `En ${days} ${days === 1 ? "día revisado" : "días revisados"}, empresas de EE. UU. presentaron ${total} informes (formulario 8-K) sobre hechos graves. Cuenta todas las empresas de EE. UU., no solo las de este sitio.`,
+    `En ${days} ${days === 1 ? "día revisado" : "días revisados"}, empresas de EE. UU. presentaron ${total} informes (formulario 8-K) sobre hechos que deben anunciar. Cuenta todas las empresas de EE. UU., no solo las de este sitio.`,
   noEvents: "No se recogieron eventos 8-K este mes.",
+  split: (serious: number, routine: number) =>
+    `${serious} fueron sobre problemas graves. Los otros ${routine} fueron casi siempre trámites de rutina.`,
+  movesTitle: "Qué subió o bajó respecto al mes pasado",
+  movesText: "Tipos de informe graves, por día revisado, para comparar bien meses con más o menos días revisados.",
+  perDay: (rate: number, n: number) => `${String(rate).replace(".", ",")} por día (${n})`,
+  vs: "frente a",
+  grew: "subió",
+  fell: "bajó",
+  seriousTitle: "Problemas graves",
+  routineTitle: "Casi siempre de rutina",
   severeTitle: "Los más graves",
   oursTitle: "De empresas de este sitio",
   source: "Documento en la SEC",

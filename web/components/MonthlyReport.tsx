@@ -6,7 +6,7 @@ import { getCompanies, getEventTypeNames, getTopicNames } from "@/lib/data";
 import { dict, localePath, sectorName, topicName, type Locale } from "@/lib/i18n";
 import { citedFacts, monthName, type Report, type ReportListItem } from "@/lib/reports";
 import { reportsCopy } from "@/lib/reports-copy";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
 
 export default async function MonthlyReport({ report, months, lang }: { report: Report; months: ReportListItem[]; lang: Locale }) {
   const [companies, topics, eventNames] = await Promise.all([getCompanies(), getTopicNames(), getEventTypeNames()]);
@@ -18,6 +18,12 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
   const listed = new Set(companies.map((c) => c.ticker));
   const tn = (slug: string) => topicName(lang, slug, topics[slug] ?? slug);
   const en = (item: string) => (lang === "en" ? (eventNames[item] ?? item) : (d.events.itemNames[item] ?? eventNames[item] ?? item));
+  const routine = new Set(f.eightk.routine_items ?? []);
+  const moves = f.eightk.moves ?? [];
+  const typeGroups = [
+    { title: t.seriousTitle, rows: f.eightk.types.filter(([item]) => !routine.has(item)), muted: false },
+    { title: t.routineTitle, rows: f.eightk.types.filter(([item]) => routine.has(item)), muted: true },
+  ].filter((g) => g.rows.length > 0);
   const maxTopic = Math.max(1, ...f.topics.map((x) => x.added));
   const changes = [
     ...f.rewrites.map((r) => ({ ...r, text: t.rewrote(tn(r.topic), r.new + r.changed, r.paragraphs) })),
@@ -122,18 +128,48 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
       <section aria-labelledby="events" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h3 id="events" className="text-2xl font-semibold">{t.eventsTitle}</h3>
-          <p className="max-w-[66ch] text-ink-soft">{f.eightk.days > 0 ? t.eventsText(f.eightk.days, f.eightk.total) : t.noEvents}</p>
+          <p className="max-w-[66ch] text-ink-soft">
+            {f.eightk.days > 0 ? t.eventsText(f.eightk.days, f.eightk.total) : t.noEvents}
+            {f.eightk.days > 0 && f.eightk.serious !== undefined && <> {t.split(f.eightk.serious, f.eightk.routine ?? 0)}</>}
+          </p>
         </div>
-        {f.eightk.types.length > 0 && (
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-10 sm:grid-cols-2">
-            {f.eightk.types.map(([item, n]) => (
-              <li key={item} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
-                <span>{en(item)}</span>
-                <span className="font-mono tabular-nums">{n}</span>
-              </li>
-            ))}
-          </ul>
+        {moves.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h4 className="font-semibold">{t.movesTitle}</h4>
+            <p className="max-w-[66ch] text-sm text-ink-soft">{t.movesText}</p>
+            <ul className="flex flex-col">
+              {moves.map((m) => {
+                const Icon = m.dir === "up" ? TrendingUp : TrendingDown;
+                return (
+                  <li key={m.item} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line py-2.5">
+                    <span className="flex items-baseline gap-2">
+                      <Icon aria-hidden className={`icon-inline ${m.dir === "up" ? "text-heat-4" : "text-ink-soft"}`} />
+                      <span>
+                        <b className="font-semibold">{en(m.item)}</b> <span className="text-ink-soft">{m.dir === "up" ? t.grew : t.fell}</span>
+                      </span>
+                    </span>
+                    <span className="text-sm tabular-nums">
+                      {t.perDay(m.now_rate, m.now)} <span className="text-ink-soft">{t.vs} {t.perDay(m.prev_rate, m.prev)}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         )}
+        {typeGroups.map((g) => (
+          <div key={g.title} className="flex flex-col gap-1">
+            {routine.size > 0 && <h4 className={`font-semibold ${g.muted ? "text-ink-soft" : ""}`}>{g.title}</h4>}
+            <ul className={`grid grid-cols-[minmax(0,1fr)] gap-x-10 sm:grid-cols-2 ${g.muted ? "text-ink-soft" : ""}`}>
+              {g.rows.map(([item, n]) => (
+                <li key={item} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
+                  <span>{en(item)}</span>
+                  <span className="font-mono tabular-nums">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         {[{ title: t.severeTitle, rows: f.eightk.severe }, { title: t.oursTitle, rows: f.eightk.ours }]
           .filter((g) => g.rows.length > 0)
           .map((g) => (

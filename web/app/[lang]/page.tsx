@@ -6,7 +6,8 @@
 //      on the right, the one visual: Nvidia's report as a paragraph wall (one square per
 //      paragraph, in reading order) on a raised sheet. On phones it comes after the button.
 //   2. The top 3 hottest risks: title on the left, rows on the right.
-//   3. Risk of the day, one line (a closer look at one risk, so it comes after the list).
+//   3. Risk of the day, one line (a closer look at one risk, so it comes after the list),
+//      and "This month": the monthly report's headline, one line, links to /reports.
 //   4. Two columns: find a company | just filed.
 // Everything else lives one click away: /risks, /companies, /now and /method.
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { ParagraphWall } from "@/components/Anatomy10K";
 import CompanyFinder from "@/components/CompanyFinder";
 import { riskOfDayLine } from "@/components/RiskOfDay";
 import { MoreLink } from "@/components/Section";
-import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getToday, getTopicGrid, getTrendData } from "@/lib/data";
+import { getCompanyReport, getEmerging, getEventFeed, getFilingChanges, getReportMonths, getToday, getTopicGrid, getTrendData } from "@/lib/data";
 import { mentionsYoY, pickRiskOfDay } from "@/lib/daily";
 import { FRESH_COPY } from "@/lib/fresh-copy";
 import { justFiled } from "@/lib/fresh";
@@ -29,7 +30,7 @@ const WALL = "NVDA"; // the site's focus: AI hardware
 const LINK = "underline decoration-rule underline-offset-4 hover:decoration-ink";
 
 export default async function Home() {
-  const [grid, feed, emerging, lang, wall, trend, filingChanges, today] = await Promise.all([
+  const [grid, feed, emerging, lang, wall, trend, filingChanges, today, reports] = await Promise.all([
     getTopicGrid(),
     getEventFeed(),
     getEmerging(),
@@ -38,7 +39,9 @@ export default async function Home() {
     getTrendData(), // "Just filed" (lib/fresh.ts)
     getFilingChanges(),
     getToday(), // the "Updated" date, and "Risk of the day" (lib/daily.ts)
+    getReportMonths(), // "This month": the newest monthly report's headline
   ]);
+  const report = reports[0];
   const d = dict(lang);
   const t = d.home;
   const h = HOME_COPY[lang];
@@ -131,15 +134,28 @@ export default async function Home() {
         </ol>
       </section>
 
-      {/* 3. Risk of the day: one line, a closer look at one risk (after the list, Criterio 2026-12-07). */}
-      {riskOfDay && (
-        <p className="mt-16 border-y border-rule py-6 text-[17px] text-ink-2">
-          <span className="label-mono mr-3">{h.riskOfDay}</span>
-          {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
-          <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
-            {h.riskOfDayMore}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
-          </Link>
-        </p>
+      {/* 3. Risk of the day and "This month" (the monthly report's headline): one line each. */}
+      {(riskOfDay || report) && (
+        <div className="mt-16 divide-y divide-rule border-y border-rule">
+          {riskOfDay && (
+            <p className="py-6 text-[17px] text-ink-2">
+              <span className="label-mono mr-3">{h.riskOfDay}</span>
+              {riskOfDayLine(riskOfDay, lang, name, yoy)}{" "}
+              <Link href={localePath(lang, "/now#risk-of-day")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
+                {h.riskOfDayMore}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
+              </Link>
+            </p>
+          )}
+          {report && (
+            <p className="py-6 text-[17px] text-ink-2">
+              <span className="label-mono mr-3">{h.thisMonth}</span>
+              {report.headline[lang]}{" "}
+              <Link href={localePath(lang, "/reports")} className={`font-medium whitespace-nowrap text-ink ${LINK}`}>
+                {h.thisMonthMore}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
+              </Link>
+            </p>
+          )}
+        </div>
       )}
 
       {/* 4. Two columns: find a company | just filed. */}

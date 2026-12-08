@@ -21,6 +21,8 @@ export const HOME_COPY = {
     now: "Right now",
     riskOfDay: "Risk of the day",
     riskOfDayMore: "Read it",
+    thisMonth: "This month",
+    thisMonthMore: "Monthly report",
     risksPage: { more: "More ways to read the risks" },
     footer: {
       groups: [
@@ -64,6 +66,8 @@ export const HOME_COPY = {
     now: "Ahora mismo",
     riskOfDay: "Riesgo del día",
     riskOfDayMore: "Leerlo",
+    thisMonth: "Este mes",
+    thisMonthMore: "Informe mensual",
     risksPage: { more: "Más formas de leer los riesgos" },
     footer: {
       groups: [
