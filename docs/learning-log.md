@@ -1388,3 +1388,10 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Company pages: "Risk fingerprint" block before "Risk in 30 seconds", with the longest petals named. Compare pages: a flower in each company card, both on one shared scale, plus a one-line key. "Not a buy or sell signal" note on both.
 - Checked NVDA (EN), KO (ES, 375 px), nvda-vs-amd (ES): no overflow, no console errors; type check, lint, 99 web tests pass.
 - Next: owner OK + `pre-push-reviewer`, then push; maybe the flower in the companies grid tooltip.
+
+## 2026-12-09: pre-launch review for LinkedIn post #3
+- Full check before the first public post: 226 sitemap pages and 289 in-page links load, 14 main pages with no console errors, mobile 375 px, EN/ES, finder, search, analyst, link preview image.
+- Security: every table has row level security, the site key can only read, privileged functions check a token or limit results, no secrets in repo or browser code, AI text rendered as plain text, npm audit clean. Low priority: `/api/search` has no rate limit (worst case slows the free database).
+- Fixed: monthly report fact listed all serious 8-K kinds as examples and the AI claimed a cyberattack that never happened; "about 100 companies" (site has 64) on search/portfolio/countries; analyst fact said "no company in the database" when it meant the selected company; README up to date (64 companies, current pages). December report remade.
+- Post text updated to current numbers: `private/linkedin/week-3-ready/post-text-2026-12-09.txt`.
+- Next: owner posts; optional rate limit on `/api/search`.
