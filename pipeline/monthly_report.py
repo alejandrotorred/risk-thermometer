@@ -36,6 +36,8 @@ TOP_FILINGS = 3  # 10-Ks named one by one (the most rewritten)
 TOP_TYPES = 3  # 8-K types named
 TOP_TOPICS = 3  # risks named in the market snapshot
 SEVERE_8K = ("1.05", "4.02", "1.03")  # cyberattack, untrustworthy accounts, bankruptcy
+SEVERE_EN = {"1.05": "material cyberattack", "4.02": "accounts that can't be trusted", "1.03": "bankruptcy"}
+SEVERE_ES = {"1.05": "ciberataque importante", "4.02": "cuentas no confiables", "1.03": "quiebra"}
 # Mostly paperwork: stock exchange notices, ended contracts (often an old loan replaced by a
 # new one), auditor changes. Counted apart so the report never calls them "serious".
 ROUTINE_8K = ("3.01", "1.02", "4.01")
@@ -246,9 +248,15 @@ def build_facts(raw: dict) -> dict:
             shown_es = and_list(cos, "es") if len(cos) <= 3 else ", ".join(cos[:3])
             more_en = f" and {len(cos) - 3} more" if len(cos) > 3 else ""
             more_es = f" y {len(cos) - 3} más" if len(cos) > 3 else ""
+            # Name only the serious kinds that really happened, with how many of each, so the AI
+            # summary cannot pick a kind from a list of examples (it once wrote "a cyberattack").
+            got = [(k, sum(k in e["items"] for e in severe)) for k in SEVERE_8K]
+            got = [(k, n) for k, n in got if n]
+            kinds_en = [f"{SEVERE_EN[k]} ({n})" for k, n in got]
+            kinds_es = [f"{SEVERE_ES[k]} ({n})" for k, n in got]
             add("eightk-severe",
-                f"{len(severe)} of them were among the most serious kinds (material cyberattack, accounts that can't be trusted, bankruptcy), from {shown}{more_en}.",
-                f"{len(severe)} fueron de los tipos más graves (ciberataque importante, cuentas no confiables, quiebra), de {shown_es}{more_es}.")
+                f"{len(severe)} of them were among the most serious kinds: {and_list(kinds_en, 'en')}. They came from {shown}{more_en}.",
+                f"{len(severe)} fueron de los tipos más graves: {and_list(kinds_es, 'es')}. Vinieron de {shown_es}{more_es}.")
         if ours:
             names = sorted({raw["ours"][e["cik"]] for e in ours})
             add("eightk-ours",
@@ -270,9 +278,10 @@ def build_facts(raw: dict) -> dict:
         add("market-top",
             f"Across the latest 10-Ks, the risks that the most companies gave new text were {and_list(en, 'en')} companies.",
             f"En los últimos 10-K, los riesgos a los que más empresas dieron texto nuevo fueron {and_list(es, 'es')} empresas.")
-    add("read",
-        f"Our AI has read {pct(raw['read'])}% of the risk paragraphs in the latest 10-Ks so far, so these counts can still grow.",
-        f"Nuestra IA ya leyó el {pct(raw['read'])}% de los párrafos de riesgo de los últimos 10-K, así que estas cifras aún pueden crecer.")
+    if raw["read"] < 0.995:  # only worth saying while some paragraphs are still unread
+        add("read",
+            f"Our AI has read {pct(raw['read'])}% of the risk paragraphs in the latest 10-Ks so far, so these counts can still grow.",
+            f"Nuestra IA ya leyó el {pct(raw['read'])}% de los párrafos de riesgo de los últimos 10-K, así que estas cifras aún pueden crecer.")
 
     return {
         "month": m.isoformat(),

@@ -62,24 +62,25 @@ flowchart LR
 
 | Page | For whom | What |
 |---|---|---|
-| **Home** | everyone | Today's reading (hottest risk, fastest rising theme, a sector that stands out) and the live feed of 8-K risk events |
-| **Risks** | everyone | Which risks the 30 companies admit, and which ones they added this year |
-| **Supply chain** | analysts | How supply-chain language shifted (chips, critical minerals, export controls…), with real quotes |
-| **Sectors** | analysts | Heatmap of 17 risk topics × sectors |
-| **Emerging** | everyone | Themes rising or fading between each company's last two 10-Ks ("agentic AI": 2 → 7 companies) |
-| **Alerts** | everyone | Notification center: new risks, big rewrites, new 10-Ks, serious 8-Ks, risks spreading in a sector; watchlist and preferences saved in your browser, every priority point explained |
-| **Company pages** | everyone | One company's two latest 10-Ks compared paragraph by paragraph: new, changed, removed |
-| **Methodology** | technical readers | How every number is made, and what is **not** measured yet |
+| **Home** | everyone | One company's report as a grid (one square = one paragraph: same, rewritten, new), the hottest risks, risk of the day, newest filings |
+| **Risks** | everyone | All 17 risk topics, hottest to coldest: how many companies added new text about each, with real quotes. One page per risk, plus a supply-chain deep dive |
+| **Companies** | everyone | One company's two latest 10-Ks compared paragraph by paragraph (new, rewritten, removed), a plain-language summary, and a link to the original SEC filing |
+| **Compare** | everyone | Two companies side by side |
+| **Right now** | everyone | Serious events companies must announce (8-K filings), checked every hour |
+| **Search** | everyone | Ask in your own words; finds the closest real paragraphs by meaning. The question becomes numbers in your browser, so the text never reaches the server |
+| **Monthly report** | everyone | What moved this month; an AI summary where code checks every sentence against counted facts |
+| **Analyst, sectors, trends, emerging, countries, portfolio, alerts** | analysts | Deeper views: ask the filings a question with cited answers, sector heatmap, themes rising or fading, country mentions, your own holdings, alerts |
+| **How it works** | technical readers | How every number is made, and what is **not** measured yet |
 
-## Today's data
+## Today's data (2026-12-09)
 
 | | |
 |---|---|
-| Companies | 30 large US companies (S&P 500), across 11 sectors |
-| Annual reports | 61 10-Ks, two latest years per company |
-| Paragraphs | ~5,600, each compared with last year |
-| AI labels | ~2,500, on a fixed list of 17 risk topics (+ "other") |
-| 8-K risk events | 104 since 2026-11-09, updated daily |
+| Companies | 64 large US companies, across 11 sectors |
+| Annual reports | 130 10-Ks, the two latest per company |
+| Paragraphs | ~13,500, each compared with last year |
+| AI labels | ~6,800 paragraphs labelled on a fixed list of 17 risk topics (+ "other") |
+| 8-K risk events | 328 since 2026-11-09, updated every hour |
 
 ## Measuring quality, honestly
 

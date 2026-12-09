@@ -54,7 +54,7 @@ const en = {
   } as Record<string, string>,
   limitsTitle: "How to read the results",
   limits: [
-    "It searches each company's latest 10-K risk section only (about 100 large US companies).",
+    "It searches each company's latest 10-K risk section only (the large US companies on this site).",
     "Results are ranked by closeness in meaning, measured by a small AI model. A close paragraph may still not answer your exact question: read it.",
     "The model was trained on English text. Questions in other languages work less well.",
     "The text is what companies wrote about possible risks. It is not a prediction and not investment advice.",
@@ -117,7 +117,7 @@ const es: Copy = {
   },
   limitsTitle: "Cómo leer los resultados",
   limits: [
-    "Busca solo en la sección de riesgos del último 10-K de cada empresa (unas 100 grandes empresas de EE. UU.).",
+    "Busca solo en la sección de riesgos del último 10-K de cada empresa (las grandes empresas de EE. UU. de este sitio).",
     "Los resultados se ordenan por cercanía de significado, medida por un pequeño modelo de IA. Un párrafo cercano puede no responder exactamente a tu pregunta: léelo.",
     "El modelo se entrenó con texto en inglés. Las preguntas en otros idiomas funcionan peor.",
     "El texto es lo que las empresas escribieron sobre posibles riesgos. No es una predicción ni asesoramiento de inversión.",

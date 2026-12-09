@@ -209,7 +209,7 @@ export default async function MonthlyReport({ report, months, lang }: { report: 
               </li>
             ))}
           </ul>
-          <p className="text-sm text-ink-soft">{t.read(Math.round(100 * f.read))}</p>
+          {f.read < 0.995 && <p className="text-sm text-ink-soft">{t.read(Math.round(100 * f.read))}</p>}
         </section>
       )}
 
