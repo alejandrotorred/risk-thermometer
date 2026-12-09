@@ -341,8 +341,9 @@ export function buildEvidence(input: BuildInput): Evidence {
           .filter((x) => x.r && x.r.added > 0)
           .toSorted((a, b) => b.r!.added - a.r!.added);
         add(adders.length
-          ? `${adders.length} of ${pool.length} companies ADDED new paragraphs about ${topicName(topic)} in their latest 10-K vs the previous one: ${adders.map((x) => `${x.t} (${x.r!.added} new, FY${x.prev.year}→FY${x.f.year}${x.was ? "" : "; no labelled paragraph about it in the previous 10-K"})`).join(", ")}.`
-          : `No company with two 10-Ks in the database added a new paragraph about ${topicName(topic)} in its latest 10-K.`,
+          ? `${adders.length} of ${pool.length} companies ADDED new paragraphs about ${topicName(topic)} in their latest 10-K vs the previous one: ${adders.map((x) => `${x.t} (${x.r!.added} new, FY${x.prev.year}→FY${x.f.year}${x.was ? "" : "; no labelled paragraph about it in the previous 10-K"})`).join(", ")}. Brand-new paragraphs only; rewritten paragraphs are not counted here.`
+          // Name the selection: "no company in the database" was false when only one company was asked about.
+          : `${scopeTickers.length ? `None of the selected companies (${pool.slice(0, 8).join(", ")}${pool.length > 8 ? "…" : ""})` : "No company with two 10-Ks in the database"} added a brand-new paragraph about ${topicName(topic)} in its latest 10-K. Rewritten paragraphs are not counted here.`,
         adders.flatMap((x) => [src(x.f), src(x.prev)]));
         const mentioning = pool.map((t) => filingsOf(t)[0]).filter((f): f is TrendFiling => !!f && (rowsOf.get(f.id)?.get(topic)?.paragraphs ?? 0) > 0);
         add(`${mentioning.length} of ${pool.length} companies have at least one labelled paragraph about ${topicName(topic)} in their latest 10-K.`, mentioning.map(src));
