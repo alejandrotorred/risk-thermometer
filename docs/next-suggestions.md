@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | **Weekly data insights** [11]: a /insights page, one chart + 3 sentences per week, written from our numbers | S each | Fresh content every week; each one is a ready LinkedIn post |
 | 2 | **Download buttons** [9]: PNG + CSV under each chart, with "Source: Risk Thermometer, SEC filings" | S–M | Looks professional to analysts; every reuse links back |
-| 3 | **Risk fingerprint** [7]: one small shape per company (a petal per risk, heat colours), on company and compare pages | M | The most memorable visual for non-experts |
+| 3 | **Risk fingerprint** [7] (done 2026-12-09): one small shape per company (a petal per risk, heat colours), on company and compare pages | M | The most memorable visual for non-experts |
 | 4 | **"In short" box** [8]: 3 plain sentences at the top of each company page (new, gone, unusual), AI-drafted and validated | M | Beginners get the point in 10 seconds |
 | 5 | **Peer comparison** [4]: "Nvidia added AI text; so did 8 of its 12 tech peers" | M | Experts value context; data is ready |
 | 6 | **Glossary tooltips** [14]: hover 10-K, 8-K, Item 1A for one plain line | S–M | Already in the master plan (2b); helps everyone |

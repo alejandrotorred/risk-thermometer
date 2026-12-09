@@ -1382,3 +1382,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - `/reports`: "What grew or fell since last month" block; 8-K kinds in two lists (serious, mostly routine). Homepage: a "This month" line with the newest report headline under "Risk of the day".
 - Tests: 3 new Python (67 total). Web type check, lint, 96 tests pass; checked EN, ES and 375 px in the browser pane.
 - Next: push with the owner's OK (pre-push review); first `eightk-up/down` in a final report on Jan 1.
+
+## 2026-12-09: risk fingerprint
+- New visual (idea 7 / next-suggestions rank 3): one small flower per company, a petal per risk topic, always at the same angle. Petal length = new + rewritten paragraphs on that risk this year (square root, so one big topic doesn't flatten the rest); colour = the site's heat (share of companies that added text on it); dot = mentioned, nothing new. `lib/fingerprint.ts` + 3 tests, `components/Fingerprint.tsx` (SVG, hover title per petal, no new data or AI).
+- Company pages: "Risk fingerprint" block before "Risk in 30 seconds", with the longest petals named. Compare pages: a flower in each company card, both on one shared scale, plus a one-line key. "Not a buy or sell signal" note on both.
+- Checked NVDA (EN), KO (ES, 375 px), nvda-vs-amd (ES): no overflow, no console errors; type check, lint, 99 web tests pass.
+- Next: owner OK + `pre-push-reviewer`, then push; maybe the flower in the companies grid tooltip.

@@ -5,6 +5,8 @@ import Link from "next/link";
 import CompanyBrief from "@/components/CompanyBrief";
 import CompanyLogo from "@/components/CompanyLogo";
 import FollowButton from "@/components/FollowButton";
+import Fingerprint from "@/components/Fingerprint";
+import { petalsOf } from "@/lib/fingerprint";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CompanyExplorer, { type TopicTile } from "@/components/CompanyExplorer";
@@ -154,6 +156,9 @@ async function Report({ ticker }: { ticker: string }) {
 
       {/* The page's one AI notice (cards, supply map and event reading all use AI lines). */}
       <p className="-mt-9 max-w-[62ch] text-xs text-ink-soft">{t.aiNotice(company.name)}</p>
+
+      {/* One petal per risk, same place for every company (lib/fingerprint.ts). */}
+      <Fingerprint petals={petalsOf(body, tiles)} name={company.name} lang={lang} />
 
       <RiskSnapshot company={company.name} topics={tiles} body={body} summaries={report.summaries} lang={lang} />
 

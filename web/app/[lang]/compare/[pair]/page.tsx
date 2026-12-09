@@ -8,7 +8,9 @@ import { Suspense } from "react";
 import ComparePicker from "@/components/ComparePicker";
 import { clip, comparePair, pairSlug, parsePair, type RiskRow, type Side, SUGGESTED } from "@/lib/compare";
 import { type CompanyReport, getCompanies, getCompanyReport, getTopicGrid } from "@/lib/data";
-import { tileStyle } from "@/lib/heat";
+import { FingerprintFlower, fingerprintCopy } from "@/components/Fingerprint";
+import { maxFresh, type Petal, petalsOf } from "@/lib/fingerprint";
+import { heatOf, tileStyle } from "@/lib/heat";
 import { dict, localePath, type Locale, sectorName, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { PREBUILT_PAIRS } from "@/lib/prebuild";
@@ -66,6 +68,11 @@ async function Comparison({ pair, lang }: { pair: string; lang: Locale }) {
   const na = cmp.rows.filter((r) => r.a.state === "added").length;
   const nb = cmp.rows.filter((r) => r.b.state === "added").length;
   const [A, B] = [a.company.name, b.company.name];
+  // Risk fingerprints on one shared scale, so petal lengths compare across the two.
+  const heated = topics.map((x) => ({ ...x, step: heatOf(((grid.added[x.slug]?.length ?? 0) / Math.max(1, grid.companies.length)) * 100).step }));
+  const [pa, pb] = [a, b].map((r) => petalsOf(r.paragraphs.filter((p) => p.kind === "body"), heated));
+  const scale = Math.max(maxFresh(pa), maxFresh(pb));
+  const fp = fingerprintCopy(lang);
 
   return (
     <>
@@ -77,9 +84,12 @@ async function Comparison({ pair, lang }: { pair: string; lang: Locale }) {
           {t.takeaway(A, B, na, nb, cmp.both.length, k)}
         </p>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-          <CompanyCard report={a} lang={lang} />
-          <CompanyCard report={b} lang={lang} />
+          <CompanyCard report={a} petals={pa} scale={scale} lang={lang} />
+          <CompanyCard report={b} petals={pb} scale={scale} lang={lang} />
         </div>
+        <p className="max-w-[70ch] text-sm text-ink-soft">
+          <span className="font-medium text-ink">{fp.h2}.</span> {fp.howLong} {fp.howColour} {fp.dot} {fp.compareNote} {fp.note}
+        </p>
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:gap-6">
@@ -139,7 +149,7 @@ async function Comparison({ pair, lang }: { pair: string; lang: Locale }) {
   );
 }
 
-function CompanyCard({ report, lang }: { report: CompanyReport; lang: Locale }) {
+function CompanyCard({ report, petals, scale, lang }: { report: CompanyReport; petals: Petal[]; scale: number; lang: Locale }) {
   const t = dict(lang).compare;
   const body = report.paragraphs.filter((p) => p.kind === "body");
   const added = body.filter((p) => p.status === "new").length;
@@ -147,8 +157,10 @@ function CompanyCard({ report, lang }: { report: CompanyReport; lang: Locale }) 
   return (
     <Link
       href={localePath(lang, `/company/${report.company.ticker}`)}
-      className="flex flex-col gap-1 rounded-2xl border border-line bg-panel p-4 transition hover:border-ink/50"
+      className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 transition hover:border-ink/50"
     >
+      <FingerprintFlower petals={petals} max={scale} name={report.company.name} lang={lang} className="size-24 shrink-0 sm:size-28" />
+      <span className="flex min-w-0 flex-col gap-1">
       <span className="text-sm text-ink-soft">
         {sectorName(lang, report.company.sector)}, <span className="font-semibold tracking-wide">{report.company.ticker}</span>
       </span>
@@ -157,6 +169,7 @@ function CompanyCard({ report, lang }: { report: CompanyReport; lang: Locale }) 
         {report.company.name}
       </span>
       <span className="text-sm text-ink-soft tabular-nums">{t.stat(report.newYear, added, changed)}</span>
+      </span>
     </Link>
   );
 }
