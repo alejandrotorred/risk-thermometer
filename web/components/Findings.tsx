@@ -6,7 +6,8 @@ import { FINDINGS_COPY } from "@/lib/findings-copy";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { displayName } from "@/lib/sec-name";
 import { MoreLink } from "@/components/Section";
-import { NUMBER_LOCALE, type Locale } from "@/lib/i18n";
+import { ArrowRight } from "lucide-react";
+import { localePath, NUMBER_LOCALE, type Locale } from "@/lib/i18n";
 
 export default function Findings({ findings, companies, lang }: { findings: Finding[]; companies: number; lang: Locale }) {
   const t = FINDINGS_COPY[lang];
@@ -16,7 +17,7 @@ export default function Findings({ findings, companies, lang }: { findings: Find
   const theme = (key: string) => EMERGING_THEMES.find((e) => e.key === key)?.copy[lang].name ?? key;
 
   // One finding -> [sentence, source line, link]. A link that leaves the site is a plain <a>.
-  const row = (f: Finding): [string, string, { href: string; text: string; external?: boolean }] => {
+  const row = (f: Finding): [string, string, { href: string; text: string; external?: boolean; plain?: boolean }] => {
     switch (f.kind) {
       case "cyber":
         return [
@@ -25,7 +26,7 @@ export default function Findings({ findings, companies, lang }: { findings: Find
           f.ticker ? { href: `/company/${f.ticker}`, text: t.more.company } : { href: f.url, text: t.more.sec, external: true },
         ];
       case "events":
-        return [t.events(f.companies, t.item[f.item] ?? t.itemFallback(f.item), fmt), t.source.events, { href: "/now#events", text: t.more.events }];
+        return [t.events(f.companies, t.item[f.item] ?? t.itemFallback(f.item), fmt), t.source.events, { href: `/now#events/${f.item}/${f.from}`, text: t.more.events, plain: true }];
       case "filing": {
         const form = f.form.replace("-", "‑"); // "10‑K" never breaks across lines
         return [
@@ -75,6 +76,15 @@ export default function Findings({ findings, companies, lang }: { findings: Find
                         className="inline-flex min-h-11 items-center font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
                       >
                         {link.text}
+                      </a>
+                    ) : link.plain ? (
+                      // A plain link on purpose: the browser then fires "hashchange", which the
+                      // event list (EventFeed.tsx) listens to so it can filter to this type.
+                      <a
+                        href={localePath(lang, link.href)}
+                        className="inline-flex min-h-11 items-center font-medium underline decoration-rule underline-offset-4 hover:decoration-ink"
+                      >
+                        {link.text}&nbsp;<ArrowRight aria-hidden className="icon-inline" />
                       </a>
                     ) : (
                       <MoreLink href={link.href} lang={lang}>{link.text}</MoreLink>

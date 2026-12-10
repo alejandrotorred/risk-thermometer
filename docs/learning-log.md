@@ -1395,3 +1395,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Fixed: monthly report fact listed all serious 8-K kinds as examples and the AI claimed a cyberattack that never happened; "about 100 companies" (site has 64) on search/portfolio/countries; analyst fact said "no company in the database" when it meant the selected company; README up to date (64 companies, current pages). December report remade.
 - Post text updated to current numbers: `private/linkedin/week-3-ready/post-text-2026-12-09.txt`.
 - Next: owner posts; optional rate limit on `/api/search`.
+
+## 2026-12-10: Right now, event links and event detail
+- Bug: "See these events" under each 8-K Finding pointed to `/now#events`, the same page, so it did nothing or showed the full unfiltered list. Now it links to `#events/<type>/<from day>`; the list filters to that type and those 7 days, scrolls there, and has a "Show all days" button.
+- Each 8-K event opens in place into a short fact card: company, date filed, how serious, and per type what happened / why it matters / what to look for, then the full filing on sec.gov and our company page when we have it. Before, the only link was the raw SEC page.
+- Checked EN and ES in the dev server, no console errors; type check and lint pass.
+- Next: owner OK, `pre-push-reviewer`, push.
