@@ -4,6 +4,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 import { MAX_RESULTS, parseRequest, toPgVector, type SearchHit } from "@/lib/search";
+import { clientIp, createLimiter } from "@/lib/rate-limit";
+
+// At most 20 searches per minute per visitor (a person rarely does more than a few). The IP is only
+// held in memory for that minute; it is not stored or logged.
+const allow = createLimiter(20, 60_000);
 
 type Row = {
   paragraph_id: number; ticker: string; name: string; sector: string; fiscal_year: number; url: string | null;
@@ -11,6 +16,9 @@ type Row = {
 };
 
 export async function POST(request: Request) {
+  if (!allow(clientIp(request))) {
+    return NextResponse.json({ error: "rate" }, { status: 429, headers: { "Retry-After": "60" } });
+  }
   const raw = await request.text();
   if (raw.length > 20_000) return NextResponse.json({ error: "too-large" }, { status: 413 });
   let body: unknown;

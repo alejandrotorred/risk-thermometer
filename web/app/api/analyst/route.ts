@@ -18,6 +18,7 @@ import { parseAnalystRequest } from "@/lib/analyst/request";
 import type { AnalystError, AnalystResponse } from "@/lib/analyst/types";
 import { getCompanies, getCountryData, getFilingChanges, getTrendData } from "@/lib/data";
 import { askJson, LLMConfigError, LLMQuotaError } from "@/lib/llm-client";
+import { clientIp } from "@/lib/rate-limit";
 import { toPgVector } from "@/lib/search";
 import { db } from "@/lib/supabase";
 
@@ -39,13 +40,7 @@ function isEval(request: Request, token: string): boolean {
 
 /** A daily, keyed hash of the visitor's IP: the database never sees the IP itself. */
 function visitorOf(request: Request, secret: string): string {
-  // Vercel sets x-vercel-forwarded-for and x-real-ip itself (a visitor cannot choose them). The
-  // left-most x-forwarded-for value CAN be typed by the visitor, so it is only the last resort
-  // (local runs), and then its right-most entry, the one added by the nearest proxy.
-  const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip")?.trim()
-    || request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim()
-    || "local";
+  const ip = clientIp(request);
   const day = new Date().toISOString().slice(0, 10);
   return createHmac("sha256", secret).update(`${day}|${ip}`).digest("hex").slice(0, 32);
 }
