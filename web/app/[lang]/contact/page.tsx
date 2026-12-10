@@ -1,7 +1,6 @@
 // The Contact page: /contact (English) and /es/contact (Spanish).
-// The link lives in site.config.json ("contact"). Empty for now (the owner's choice,
-// 2026-11-18): the page then says "coming soon". Planned: a public link (e.g. GitHub
-// issues or LinkedIn) once the site has more to show.
+// The link lives in site.config.json ("contact"): the owner's LinkedIn profile since 2026-12-10.
+// If it is ever emptied, the page says "coming soon" instead.
 // All text lives in `contact` in lib/i18n.tsx.
 import type { Metadata } from "next";
 import Link from "next/link";
