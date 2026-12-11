@@ -1,6 +1,6 @@
 # CLAUDE.md: Risk Thermometer
 
-The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
+The full plan is in `docs/master-plan.md`. Read it at the start of every new session.
 
 ## Language
 - **English is the default for everything:** your replies, explanations, code, comments, commit messages, docs and the learning log.
@@ -19,7 +19,7 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 ## Who the website is for
 - **Technical people** (analysts, developers, recruiters) who want depth, data and methodology.
 - **Non-technical people** who want to understand. Investing is not that complicated; **risks are**. The site should help anyone understand what dangers companies face, in plain language.
-- So the site must be **educational, interactive and easy to understand**, without losing rigor for experts. When we build any page, think about both audiences (see section 2b of `MASTER_PLAN.md`).
+- So the site must be **educational, interactive and easy to understand**, without losing rigor for experts. When we build any page, think about both audiences (see section 2b of `docs/master-plan.md`).
 
 ## Project name
 - "Risk Thermometer" / `risk-thermometer` is a **working name** and may change.
@@ -44,7 +44,7 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 8. **Ask before** installing anything new, creating accounts, running `git push`, or using any service that could cost money.
 
 ## Technical rules
-- Budget: €0. Free tiers only (see the table in `MASTER_PLAN.md`).
+- Budget: €0. Free tiers only (see the table in `docs/master-plan.md`).
 - Python with `uv`. Web app with Next.js + TypeScript.
 - All LLM calls go through a single `llm_client` module (so we can switch providers easily).
 - Secrets (API keys, passwords) live only in `.env`, which is **never** committed. Keep a `.env.example` with no real values.
@@ -52,19 +52,18 @@ The full plan is in `MASTER_PLAN.md`. Read it at the start of every new session.
 - The LLM only processes new or changed paragraphs. Always validate its output (valid JSON, allowed topics only).
 - Small commits with clear messages.
 - Before calling something done: run it and check that it works.
-- Specialist agents (`.claude/agents/`): run `pre-push-reviewer` before every `git push`, and `bilingual-copy-checker` after any change to visible text or EN/ES prompts. Run `free-tier-guardian` weekly and before adding a scheduled job, AI step, model or more pre-built pages. Fix real findings before pushing. More ideas: `docs/agents-roadmap.md`.
+- Specialist agents (`.claude/agents/`): run `pre-push-reviewer` before every `git push`, and `bilingual-copy-checker` after any change to visible text or EN/ES prompts. Run `free-tier-guardian` weekly and before adding a scheduled job, AI step, model or more pre-built pages. Fix real findings before pushing. More ideas: `docs/operations/agents-roadmap.md`.
 - Product reviewer: use the global `/criterio` agent **before** changing visible text, sections or page structure, and when planning new sections. It checks the page is clear in 5 seconds, says what to cut and what is missing, and only proposes (it never edits). Its proposed text still goes through `bilingual-copy-checker`.
 
-## Folder structure (target)
+## Folder structure
 ```
 risk-thermometer/
-├── CLAUDE.md
-├── MASTER_PLAN.md
-├── README.md
-├── docs/               # learning-log.md, architecture, decisions
-├── pipeline/           # Python: download, extraction, embeddings, classification
-├── web/                # Next.js
+├── CLAUDE.md, README.md, LICENSE, SECURITY.md
+├── docs/               # master-plan, learning log, decisions, design, research, operations (index: docs/README.md)
+├── pipeline/           # Python jobs; sql/ = database files, tests/ = unit tests
+├── web/                # Next.js website
 ├── eval/               # gold set and evaluation scripts
+├── timer/              # Cloudflare Worker that starts the GitHub jobs on time
 └── .github/workflows/  # daily automation
 ```
 

@@ -60,7 +60,7 @@ one, it is not a finding.
 
 - Type check: `cd web && npx tsc --noEmit -p .`
 - Web tests: `cd web && npm test`
-- Pipeline tests: `uv run python -W ignore -m unittest discover -s pipeline -p "test_*.py"`
+- Pipeline tests: `uv run python -W ignore -m unittest discover -s pipeline/tests -t pipeline`
 - Lint changed web files: `cd web && npx eslint <files>`
 
 Run the ones that match the changed files. Do not run builds, servers, or anything that calls Gemini,

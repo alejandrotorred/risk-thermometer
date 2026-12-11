@@ -1,8 +1,8 @@
 // [CODE] The site logo, "Pill tile" with five heat steps (chosen 2026-11-30, option F3 in
-// docs/logo-heat-preview-3.html): a pill on a dark ink tile, split into the five heat colours
+// docs/design/previews/logo-heat-preview-3.html): a pill on a dark ink tile, split into the five heat colours
 // of the site (--heat-1..5 in app/globals.css), very hot red at the top and cold blue at the
 // bottom, with thin ink gaps like the marks on a thermometer. Replaced the brown fill
-// (#9f6039, chosen 2026-11-23, docs/logo-more.html).
+// (#9f6039, chosen 2026-11-23, docs/design/previews/logo-more.html).
 // One SVG string, used by the header (Logo.tsx), the tab icon (app/icon.svg is a copy),
 // the apple icon and the share image, so every place shows the same mark.
 // Plain rects and paths only (no clipPath): next/og (Satori) draws those reliably.

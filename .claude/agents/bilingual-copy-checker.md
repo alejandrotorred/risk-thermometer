@@ -26,7 +26,7 @@ Where the text lives:
 
 Read the full English and Spanish entry for every changed key, side by side.
 
-## The two audiences (from MASTER_PLAN.md section 2b)
+## The two audiences (from docs/master-plan.md section 2b)
 
 - **Everyone**: people with no finance background must understand. Short sentences, common words.
   A technical term (10-K, 8-K, impairment, restatement, auditor) is fine only if the page explains it

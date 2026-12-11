@@ -9,7 +9,7 @@ Usage (from the project folder; both nightly GitHub jobs run it after loading):
   10-K: the latest and previous 10-K of every company (paragraph_diff = new / changed /
         removed, paragraph_topics = the AI's topic labels, made earlier by classify.py)
   8-K:  risk_events (the item number tells the type, no AI)
-and writes rows to `alerts` (pipeline/schema_alerts.sql). Only psycopg is needed, so it runs
+and writes rows to `alerts` (pipeline/sql/schema_alerts.sql). Only psycopg is needed, so it runs
 in the light "events" dependency group.
 
 Alert kinds (the numbers of the feature request):

@@ -5,7 +5,7 @@
 //  1. [AI - embeddings] The visitor's browser turns the question into 384 numbers with the same
 //     small model the pipeline uses (all-MiniLM-L6-v2). The question text never leaves the browser.
 //  2. [CODE] /api/search gets ONLY those numbers, checks them here, and asks the database for the
-//     closest risk paragraphs (search_paragraphs in pipeline/schema_search.sql).
+//     closest risk paragraphs (search_paragraphs in pipeline/sql/schema_search.sql).
 //  3. Similarity = cosine similarity (1 = same meaning). It ranks; it does not prove relevance.
 
 export const DIMS = 384;

@@ -1,4 +1,4 @@
-/* Hallmark · shape: kept · genre: atmospheric · theme: brand ("Redline", docs/redesign-brief.md) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
+/* Hallmark · shape: kept · genre: atmospheric · theme: brand ("Redline", docs/design/redesign-brief.md) · hero: kept · nav: kept · footer: kept · signature: the company heat grid, kept
  * axes: desk+page/IBM Plex Sans+Condensed+Serif/blue heat ramp · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · audit 2026-11-22, polish depth: fixes only what a gate named */
 /* Hallmark · waive 72 · methodology step cards, the overflow is the text of a closed details element · Chrome keeps closed details text in layout, nothing shows outside the card */
@@ -28,7 +28,7 @@
   --ink-2: #524c44;
   --ink-3: #6b645a;
   /* Heat, about 10%, data only: the "thermometer" scale chosen by the owner on 2026-11-30
-     (docs/design-preview-risk-colors.html, option D). Cold looks cold (blue-grey), hot looks
+     (docs/design/previews/design-preview-risk-colors.html, option D). Cold looks cold (blue-grey), hot looks
      hot (terracotta to true red). Always light to dark, every step at least 1.3:1 from the
      next, so it still reads for colour-blind visitors and in grayscale. */
   --heat-1: #ced8de;

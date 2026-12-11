@@ -1,5 +1,5 @@
 "use client";
-// [CODE] "Guess first" (docs/research-live-and-for-everyone.md, idea 6): guess a number, then see
+// [CODE] "Guess first" (docs/research/live-and-for-everyone.md, idea 6): guess a number, then see
 // the real one. A controlled study (Kim, Reinecke & Hullman, CHI 2017) found people recall data
 // better after predicting it. The numbers are the homepage grid's own (companies that added new
 // text about a risk). Guesses stay in this component: nothing is saved or sent.

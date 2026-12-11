@@ -1,4 +1,4 @@
-// [CODE] Atom feeds (docs/research-live-and-for-everyone.md, idea 7): follow new risks in any
+// [CODE] Atom feeds (docs/research/live-and-for-everyone.md, idea 7): follow new risks in any
 // feed reader (Feedly, Inoreader, Thunderbird, Outlook...) with no account and no email.
 // Atom is the modern, stricter cousin of RSS; every feed reader understands both.
 // This file only turns a list of items into Atom XML. The routes in app/feeds/ fill it.

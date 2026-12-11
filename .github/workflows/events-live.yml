@@ -1,5 +1,5 @@
 # [CODE] + [EXTERNAL] Every hour while the SEC accepts filings: read the SEC's latest 8-Ks and add
-# the risk events to Supabase (docs/research-live-and-for-everyone.md, idea 3). The daily job
+# the risk events to Supabase (docs/research/live-and-for-everyone.md, idea 3). The daily job
 # (events-daily.yml) still re-checks every full day from the official daily index.
 #
 # Same two repository secrets as the daily job: EDGAR_IDENTITY and DATABASE_URL (events_loader).

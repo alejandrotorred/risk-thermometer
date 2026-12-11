@@ -1,7 +1,7 @@
 # 004. Scale from 30 companies to the S&P 500
 
 - **Status:** **Accepted** (2026-11-17, owner's answers below). Draft by Claude, same day.
-- **Phase:** after Sprint 1 (growth release 1 in `MASTER_PLAN.md`)
+- **Phase:** after Sprint 1 (growth release 1 in `docs/master-plan.md`)
 
 ## In one paragraph
 
@@ -62,7 +62,7 @@ How the numbers were made: database = 10.5 MB ÷ 30 ≈ 0.35 MB per company for 
 
 - **Size is OK** for 500 companies × 2 years (~42%). It is **not** OK for 5 years of history for all 500 (~100%). Decision: 2 years for everyone; more history only for the focus group, or later with a paid plan or an archive outside the database.
 - **New columns:** `companies.in_sp500`, `companies.focus_group`, `companies.cik` already exists; `filings.is_latest` (true for each company's newest 10-K), so the website can ask "latest filings" without sending 500 ids.
-- **New small summary tables, filled by the pipeline** (the `stats_topic_year` idea in `MASTER_PLAN.md`): for example "per topic: companies that mention it / added it", "3 example paragraphs per topic", "theme word counts per year". The website then reads a few hundred rows instead of every paragraph.
+- **New small summary tables, filled by the pipeline** (the `stats_topic_year` idea in `docs/master-plan.md`): for example "per topic: companies that mention it / added it", "3 example paragraphs per topic", "theme word counts per year". The website then reads a few hundred rows instead of every paragraph.
 - **Free-tier limits to watch:** 500 MB storage, about **5 GB of data downloads per month** (called "egress"), and the project pauses after 7 days without activity. Check the exact numbers on the Supabase dashboard before stage 2.
 
 ### 3. `web/lib/data.ts` (only planned here: another session is editing `web/` now)
@@ -190,7 +190,7 @@ Same 50 paragraphs, compared with the stored labels (`eval/results/batch_test.js
 
 ## Stage 2 done (2026-11-19): the database counts, the website reads small answers
 
-- `pipeline/schema_views.sql`: views `filing_rank` (rank 1 = latest 10-K, so no `is_latest` column to keep up to date), `filing_stats`, `filing_topics`, and functions `topic_examples`, `theme_counts`, `theme_paragraphs` (Postgres `regexp_count`). Views instead of summary tables: always fresh, no pipeline step to forget. Theme patterns stay in ONE place (the TypeScript theme files) and are sent as parameters; the functions refuse more than 40 patterns or patterns over 300 characters (anyone with the public key can call them; Supabase also stops visitor queries after 3 s).
+- `pipeline/sql/schema_views.sql`: views `filing_rank` (rank 1 = latest 10-K, so no `is_latest` column to keep up to date), `filing_stats`, `filing_topics`, and functions `topic_examples`, `theme_counts`, `theme_paragraphs` (Postgres `regexp_count`). Views instead of summary tables: always fresh, no pipeline step to forget. Theme patterns stay in ONE place (the TypeScript theme files) and are sent as parameters; the functions refuse more than 40 patterns or patterns over 300 characters (anyone with the public key can call them; Supabase also stops visitor queries after 3 s).
 - `web/lib/data.ts`: `getTopicGrid`, `getPipelineStats`, `getTopicExamples`, `getSupplyShift`, `getSupplyQuotes`, `getEmerging` rewritten; no more long `.in(filing ids)` lists. Texts are fetched only for the few quotes shown.
 - **Measured:** ~13.5 MB → **~225 KB** per full refresh at 30 companies (~60× less). Every page text identical to the live site, except the Methodology label count (now also counts paragraphs labelled only "other": 1,003 → 1,057).
 - Two indexes on `paragraph_diff` (old/new paragraph id).

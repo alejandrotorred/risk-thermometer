@@ -1,4 +1,4 @@
-// [CODE] The freshness badge's rules (docs/research-live-and-for-everyone.md, idea 1). Pure
+// [CODE] The freshness badge's rules (docs/research/live-and-for-everyone.md, idea 1). Pure
 // functions, no React, no database, so Node tests them directly (lib/live.test.mts).
 //
 // Honest "live": the badge only says when each automatic job last finished well

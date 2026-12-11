@@ -1,6 +1,6 @@
 """Write "this job finished well, just now" for the website's freshness badge.
 
-[CODE] One row per job in pipeline_status (pipeline/schema_live.sql). The site reads it and
+[CODE] One row per job in pipeline_status (pipeline/sql/schema_live.sql). The site reads it and
 shows "checked 12 min ago", and turns the badge amber when a job is later than expected.
 Only call it at the END of a run that worked: a failed run must not look fresh.
 """

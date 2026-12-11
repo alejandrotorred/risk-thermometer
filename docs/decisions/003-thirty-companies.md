@@ -38,5 +38,5 @@ About 3 companies per sector, all household names, so non-technical readers reco
 ## Changes
 
 - **2026-11-14, owner's choice: Linde replaces Dow.** edgartools could not find Item 1A in Dow's 10-K filed 2026-02-03: the file it reads is almost only hidden XBRL data. Linde is the largest US-listed materials company and downloads cleanly.
-- **2026-11-14, owner's answer to question 1:** keep this broad list for Week 2. Later, add a **focus group on AI hardware & infrastructure** (chips, semiconductors, robotics, cables, AI); see `MASTER_PLAN.md`, growth release 1.
+- **2026-11-14, owner's answer to question 1:** keep this broad list for Week 2. Later, add a **focus group on AI hardware & infrastructure** (chips, semiconductors, robotics, cables, AI); see `docs/master-plan.md`, growth release 1.
 - **2026-11-14: ExxonMobil is looked up by CIK 34088** (`CIK_OVERRIDES` in `pipeline/companies.py`). The ticker XOM now points to a new holding company with no 10-K yet.

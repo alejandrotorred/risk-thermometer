@@ -1,5 +1,5 @@
 """The AI quality auditor: a stronger, different model re-checks a random sample of what the other
-AI steps wrote, against the same source text ("AI that checks AI", docs/agents-roadmap.md P1).
+AI steps wrote, against the same source text ("AI that checks AI", docs/operations/agents-roadmap.md P1).
 
 Usage (from the project folder; the nightly job runs the first line):
     uv run --env-file .env python pipeline/ai_audit.py
@@ -358,7 +358,7 @@ def main() -> None:
         ).fetchone()
         ready = {k for k in list(CODE_KINDS) + list(KINDS) if rule and f"'{k}'" in rule[0]}
         for kind in [k for k in list(CODE_KINDS) + list(KINDS) if args.kind in (None, k) and k not in ready]:
-            print(f"{kind}: skipped, run pipeline/schema_ai_audits.sql in Supabase first", flush=True)
+            print(f"{kind}: skipped, run pipeline/sql/schema_ai_audits.sql in Supabase first", flush=True)
         # The plain-code checks first: free, and they still run when the AI quota is used up.
         for kind in [k for k in CODE_KINDS if args.kind in (None, k) and k in ready]:
             done = done_hashes(conn, kind)

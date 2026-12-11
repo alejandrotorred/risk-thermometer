@@ -1,4 +1,4 @@
-// [CODE] "Findings" (docs/proposal-2026-11-29.md): a dated list of one-sentence discoveries on /now,
+// [CODE] "Findings" (docs/proposals/2026-11-29-what-to-build-next.md): a dated list of one-sentence discoveries on /now,
 // each built from numbers we already compute. No AI: the sentence is a template (lib/findings-copy.ts)
 // filled with these numbers, so every finding is exact and needs no "AI-drafted" label.
 //

@@ -1,5 +1,5 @@
 "use client";
-// [CODE] The thermometer bars (docs/design.md, section 9, step 2): every risk topic
+// [CODE] The thermometer bars (docs/design/brief.md, section 9, step 2): every risk topic
 // as one thermometer, hottest first. The bar's length = the share of companies that
 // ADDED a new paragraph about the topic this year; its colour = the heat step for that
 // share (lib/heat.ts). How many mention it at all is shown in grey under the name.

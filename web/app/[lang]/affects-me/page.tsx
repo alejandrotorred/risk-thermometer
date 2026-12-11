@@ -1,4 +1,4 @@
-// "Which risks affect me?": /affects-me (docs/research-live-and-for-everyone.md, idea 2).
+// "Which risks affect me?": /affects-me (docs/research/live-and-for-everyone.md, idea 2).
 // [CODE] The server sends a small summary of our data (who mentions and who added text about
 // each risk, one quote per risk, country counts); the visitor's choices are matched in their
 // browser (components/AffectsMe.tsx), so they never reach us.

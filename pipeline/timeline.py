@@ -8,7 +8,7 @@ How it works:
                 its recent filings (up to ~1,000) with form, date, main document and 8-K items.
                 One request per company, our name + email identity, at most ~5 per second.
   2. [CODE]     Keep 10-K, 10-Q and 8-K (not amendments) filed since SINCE.
-  3. [CODE]     Upsert into company_filings (pipeline/schema_timeline.sql). Never deletes: the
+  3. [CODE]     Upsert into company_filings (pipeline/sql/schema_timeline.sql). Never deletes: the
                 SEC does not remove filings.
 No AI. A few seconds for 58 companies.
 """

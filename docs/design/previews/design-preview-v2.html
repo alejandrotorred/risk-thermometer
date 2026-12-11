@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design preview 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Design preview v2 for docs/design/brief.md. Throwaway mock-up, NOT website code. */
+  :root {
+    --paper: #f3f5f8;    /* cool filing paper */
+    --ink: #14213d;      /* deep navy */
+    --slate: #5a6478;    /* secondary text */
+    --line: #d6dce6;
+    --off: #e3e8ef;      /* a company that does NOT mention the topic */
+    --heat-1: #4a74c9;   /* Cold      under 10% */
+    --heat-2: #8fb3d9;   /* Cool      10-25%    */
+    --heat-3: #f2a93b;   /* Warm      25-50%    */
+    --heat-4: #ec5f2b;   /* Hot       50-75%    */
+    --heat-5: #c8102e;   /* Very hot  75%+      */
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --text: "Public Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); line-height: 1.55; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+  :focus-visible { outline: 3px solid var(--heat-1); outline-offset: 2px; }
+
+  /* Top bar with a tiny thermometer as the logo */
+  nav { display: flex; align-items: center; gap: 22px; padding: 18px 0; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+  .mark { position: relative; width: 12px; height: 26px; }
+  .mark::before { content: ""; position: absolute; left: 3px; top: 0; width: 6px; height: 20px; border-radius: 3px; background: linear-gradient(to top, var(--heat-5) 55%, var(--off) 55%); }
+  .mark::after { content: ""; position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--heat-5); }
+  nav a { color: var(--slate); text-decoration: none; font-size: 15px; }
+  nav a[aria-current] { color: var(--ink); font-weight: 600; }
+  .note { font-size: 13px; color: var(--slate); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 0 0 28px; }
+
+  /* Hero: the 30 companies */
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 7vw, 72px); line-height: .98; letter-spacing: -.035em; margin: 24px 0 18px; max-width: 14ch; }
+  .intro { font-size: 18px; color: var(--slate); max-width: 58ch; margin: 0 0 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip { font: 500 15px var(--text); color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip .star { color: var(--heat-3); margin-left: 4px; }
+  .answer { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.4vw, 32px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 16px; min-height: 2.3em; max-width: 30ch; }
+  .answer .count { font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+  .co { aspect-ratio: 1; border-radius: 8px; background: var(--off); color: var(--slate); display: flex; align-items: flex-end; padding: 6px; font: 600 12px var(--text); transition: background-color .35s ease, color .35s ease; transition-delay: var(--d, 0s); }
+  .co.on { background: var(--c); color: #fff; }
+  .co.on.light { color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: var(--slate); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sq { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
+  @media (max-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .co { transition: none; } }
+
+  /* Ranking as thermometer tubes */
+  h2 { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; line-height: 1.05; margin: 72px 0 8px; }
+  .sub { color: var(--slate); margin: 0 0 22px; max-width: 60ch; }
+  .tubes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .tube { display: grid; grid-template-columns: 170px 1fr 124px; align-items: center; gap: 14px; }
+  .tube .name { font-weight: 600; }
+  .glass { position: relative; height: 14px; margin-left: 11px; border-radius: 7px; background: #fff; border: 1.5px solid var(--line); }
+  .glass::before { content: ""; position: absolute; left: -12px; top: 50%; width: 24px; height: 24px; transform: translateY(-50%); border-radius: 50%; background: var(--c); }
+  .merc { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 0 5px 5px 0; background: var(--c); }
+  .val { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; line-height: 1.25; }
+  .val b { font-family: var(--display); font-size: 20px; font-weight: 700; }
+  .val small { display: block; color: var(--slate); font-size: 12px; }
+  @media (max-width: 640px) {
+    .tube { grid-template-columns: 1fr auto; row-gap: 6px; }
+    .glass { grid-column: 1 / -1; grid-row: 2; }
+  }
+
+  /* Why + evidence */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 72px; align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .two h2 { margin-top: 0; }
+  .why p { margin: 0 0 12px; max-width: 52ch; }
+  .why b { font-weight: 600; }
+  .filing { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 22px 24px 18px; box-shadow: 6px 6px 0 var(--off); }
+  .filing .who { font-weight: 600; }
+  .filing .when { color: var(--slate); font-size: 14px; }
+  .filing .tag { display: inline-block; font-size: 12px; font-weight: 600; color: #fff; background: var(--heat-4); border-radius: 4px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; }
+  .filing p { margin: 12px 0 14px; font-size: 16px; line-height: 1.65; }
+  .filing mark { background: #fde7c4; color: inherit; padding: 0 2px; }
+  .filing a { color: var(--slate); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="brand"><span class="mark" aria-hidden="true"></span>Risk Thermometer</span>
+    <a href="#">Home</a><a href="#" aria-current="page">Topics</a><a href="#">Companies</a><a href="#">Methodology</a>
+  </nav>
+
+  <p class="note">Design preview v2. <b>Which company mentions which topic is made up</b>; it only shows the look.</p>
+
+  <h1>What are big companies worried about?</h1>
+  <p class="intro">Every year, US public companies must list their risks in an annual report (the 10-K). Pick a topic and see which of 30 large companies admit to it.</p>
+
+  <div class="chips" id="chips" role="group" aria-label="Pick a risk topic"></div>
+  <p class="answer" id="answer" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <div class="legend" aria-label="Heat scale">
+    <span><i class="sq" style="background:var(--heat-1)"></i>Cold, under 10%</span>
+    <span><i class="sq" style="background:var(--heat-2)"></i>Cool, 10 to 25%</span>
+    <span><i class="sq" style="background:var(--heat-3)"></i>Warm, 25 to 50%</span>
+    <span><i class="sq" style="background:var(--heat-4)"></i>Hot, 50 to 75%</span>
+    <span><i class="sq" style="background:var(--heat-5)"></i>Very hot, 75% or more</span>
+  </div>
+
+  <h2>How hot is each risk?</h2>
+  <p class="sub">The fuller the thermometer, the more companies mention the topic. The arrow shows the change since last year's reports.</p>
+  <ul class="tubes" id="tubes"></ul>
+
+  <div class="two">
+    <div class="why">
+      <h2>Why supply chain matters</h2>
+      <p><b>What it is.</b> A company depends on other companies to make and move its products. If one supplier, port or country stops, production can stop too.</p>
+      <p><b>A real example.</b> In 2021 a shortage of computer chips stopped car factories around the world for months.</p>
+      <p><b>Why you should care.</b> Supply problems can mean empty shelves, higher prices and lower profits.</p>
+    </div>
+    <div>
+      <h2>In their own words</h2>
+      <div class="filing">
+        <span class="who">Example Corp</span><span class="tag">New this year</span>
+        <div class="when">Technology, annual report 2025</div>
+        <p>We rely on <mark>a limited number of suppliers, some located in a single region</mark>, for key components. A disruption at any of them could delay our products.</p>
+        <a href="#">Read the original filing</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Made-up example data, only for the preview.
+  const companies = ["AAPL","AMT","AMZN","BA","CAT","CVX","DIS","DOW","GOOGL","GS","IBM","INTC","JNJ","JPM","KO",
+                     "LIN","MCD","META","MSFT","NEE","NFLX","NKE","NVDA","PFE","PG","TSLA","UNH","UPS","V","WMT"];
+  const topics = [
+    { name: "Supply chain", n: 22, d: +2, featured: true },
+    { name: "Cybersecurity", n: 26, d: +1 },
+    { name: "Regulation", n: 19, d: 0 },
+    { name: "Tariffs and trade", n: 14, d: +4 },
+    { name: "AI", n: 11, d: +3 },
+    { name: "Climate", n: 6, d: -1 },
+    { name: "Pandemics", n: 2, d: -3 },
+  ];
+  const steps = [[75, 5, "Very hot"], [50, 4, "Hot"], [25, 3, "Warm"], [10, 2, "Cool"], [0, 1, "Cold"]];
+  const heat = pct => steps.find(s => pct >= s[0]);
+  const pctOf = t => Math.round(t.n / companies.length * 100);
+  const lower = name => name === "AI" ? name : name.toLowerCase(); // keep "AI" in capitals
+
+  // Pick which companies "mention" a topic, the same way every time (seeded shuffle).
+  function members(t) {
+    let seed = [...t.name].reduce((a, ch) => a + ch.charCodeAt(0), 7);
+    const order = companies.map(c => [c, (seed = (seed * 9301 + 49297) % 233280) / 233280]);
+    return new Set(order.sort((a, b) => a[1] - b[1]).slice(0, t.n).map(x => x[0]));
+  }
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = companies.map((c, i) => `<div class="co" style="--d:${(i % 10) * 0.03 + Math.floor(i / 10) * 0.05}s">${c}</div>`).join("");
+
+  function show(t) {
+    const [, step, word] = heat(pctOf(t));
+    const on = members(t);
+    [...grid.children].forEach(el => {
+      const lit = on.has(el.textContent);
+      el.classList.toggle("on", lit);
+      el.classList.toggle("light", step === 2 || step === 3);
+      el.style.setProperty("--c", `var(--heat-${step})`);
+      el.setAttribute("aria-label", `${el.textContent}: ${lit ? "mentions" : "does not mention"} ${lower(t.name)}`);
+    });
+    document.getElementById("answer").innerHTML =
+      `<span class="count">${t.n} of ${companies.length}</span> companies mention ${lower(t.name)} risks. That is ${word.toLowerCase()}.`;
+    document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === t.name));
+  }
+
+  document.getElementById("chips").innerHTML = topics.map(t =>
+    `<button class="chip" data-name="${t.name}" aria-pressed="false">${t.name}${t.featured ? '<span class="star" aria-label="featured">★</span>' : ""}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => show(topics.find(t => t.name === b.dataset.name))));
+  show(topics[0]);
+
+  const delta = d => d > 0 ? `▲ ${d} more` : d < 0 ? `▼ ${-d} fewer` : "no change";
+  document.getElementById("tubes").innerHTML = [...topics].sort((a, b) => b.n - a.n).map(t => {
+    const p = pctOf(t), [, step, word] = heat(p);
+    return `<li class="tube" style="--c:var(--heat-${step})">
+      <span class="name">${t.name}</span>
+      <span class="glass"><span class="merc" style="width:${p}%"></span></span>
+      <span class="val"><b>${p}%</b> ${word}<small>${delta(t.d)}</small></span>
+    </li>`;
+  }).join("");
+</script>
+</body>
+</html>

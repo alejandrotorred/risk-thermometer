@@ -90,7 +90,7 @@ export type TopicGrid = {
   total: number; // ...out of all risk paragraphs in these reports (honesty note)
 };
 
-// The counting happens INSIDE the database (pipeline/schema_views.sql, decision 004 stage 2):
+// The counting happens INSIDE the database (pipeline/sql/schema_views.sql, decision 004 stage 2):
 // views and functions send a few hundred small rows instead of every paragraph.
 // rank 1 = a company's latest 10-K, rank 2 = the one before.
 
@@ -333,7 +333,7 @@ export async function getTopicExamples(): Promise<Record<string, Example[]>> {
   "use cache";
   cacheLife("hours");
 
-  // The database picks them (topic_examples in pipeline/schema_views.sql), best first.
+  // The database picks them (topic_examples in pipeline/sql/schema_views.sql), best first.
   const { data, error } = await db.rpc("topic_examples", { per_topic: EXAMPLES_PER_TOPIC });
   if (error) throw new Error(`getTopicExamples: ${error.message}`);
   const result: Record<string, Example[]> = {};
@@ -451,7 +451,7 @@ export async function getSupplyShift(): Promise<{ themes: ThemeShift[]; companie
 
 /**
  * Word-pattern themes, counted by the database (theme_counts / theme_paragraphs in
- * pipeline/schema_views.sql). The patterns stay HERE, in the TypeScript theme files; we send
+ * pipeline/sql/schema_views.sql). The patterns stay HERE, in the TypeScript theme files; we send
  * their text. theme = position in the list, starting at 1. "\b" (word edge in JavaScript) is
  * "\y" in Postgres, so it is translated (none of today's patterns use it).
  */
@@ -461,7 +461,7 @@ type ThemeCount = { theme: number; filing_id: number; ticker: string; rank: numb
 
 function themeCounts(patterns: RegExp[], bodyOnly: boolean): Promise<ThemeCount[]> {
   return allRows<ThemeCount>("themeCounts", (from, to) =>
-    // Cached copy (pipeline/schema_theme_cache.sql): the nightly job recounts after new 10-Ks,
+    // Cached copy (pipeline/sql/schema_theme_cache.sql): the nightly job recounts after new 10-Ks,
     // so builds never run the slow scan (it once timed out and failed a deploy).
     db.rpc("theme_counts_cached", { patterns: toPostgres(patterns), body_only: bodyOnly })
       .order("theme").order("filing_id").range(from, to),
@@ -777,7 +777,7 @@ export async function getPipelineStatus(): Promise<JobStatus[]> {
 
 /**
  * Every filing with its sample size, plus per filing and topic the trend signals
- * (view filing_topic_trends in pipeline/schema_views.sql). ~90 + ~1,500 small rows.
+ * (view filing_topic_trends in pipeline/sql/schema_views.sql). ~90 + ~1,500 small rows.
  * Topic names are in English here; the page translates them.
  */
 export async function getTrendData(): Promise<TrendData> {
@@ -857,7 +857,7 @@ export async function getLastAlertRun(): Promise<string | null> {
   cacheLife("hours");
   const { data, error } = await db.from("alert_runs").select("finished_at")
     // n_new is set only by a run that finished well. The `error` column is not readable by
-    // visitors on purpose (pipeline/schema_alerts.sql).
+    // visitors on purpose (pipeline/sql/schema_alerts.sql).
     .not("n_new", "is", null).order("finished_at", { ascending: false }).limit(1);
   if (error) throw new Error(`getLastAlertRun: ${error.message}`);
   return data[0]?.finished_at ?? null;

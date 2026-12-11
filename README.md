@@ -108,11 +108,12 @@ pipeline/           Python: download, paragraphs, compare, classify, load, daily
   tenk_nightly.py   the nightly 10-K job (check → compare → label → load)
   events_daily.py   the daily 8-K job
   llm_client.py     the ONLY place that talks to an LLM
-  schema*.sql       database tables; roles_*.sql the limited job users
+  sql/              database tables (schema*.sql) and limited job users (roles_*.sql)
+  tests/            unit tests
 web/                Next.js website (EN + ES)
 eval/               test set and scoring scripts
 timer/              Cloudflare Worker that starts the GitHub jobs on time
-docs/               learning log, decisions (docs/decisions/), lessons, design
+docs/               plan, learning log, decisions, design, research (see docs/README.md)
 .github/workflows/  daily automation
 ```
 

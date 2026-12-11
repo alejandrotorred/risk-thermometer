@@ -63,7 +63,7 @@ jobs:
       # package, including their own dependencies, at the exact version and hash in
       # uv.lock. --frozen = never update the lock: if a package on PyPI changes, this
       # job does not pick it up. The full project would also install PyTorch (GBs).
-      # DATABASE_URL logs in as events_loader (pipeline/roles_events.sql), a user that
+      # DATABASE_URL logs in as events_loader (pipeline/sql/roles_events.sql), a user that
       # can only read and upsert the three 8-K tables, never the owner "postgres".
       - name: Find, fetch and load the missing days
         env:
@@ -88,7 +88,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Watchdog (docs/hosting-and-independence.md): fails this run, so GitHub emails the
+      # Watchdog (docs/operations/hosting-and-independence.md): fails this run, so GitHub emails the
       # owner, if the hourly 8-K job or the nightly 10-K job has stopped finishing well.
       # Last step, so a late job never stops today's 8-K loading.
       - name: Are the other jobs on time?

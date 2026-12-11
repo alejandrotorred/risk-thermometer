@@ -1,4 +1,4 @@
-// [CODE] "Which risks affect me?" (docs/research-live-and-for-everyone.md, idea 2). Pure functions,
+// [CODE] "Which risks affect me?" (docs/research/live-and-for-everyone.md, idea 2). Pure functions,
 // tested in lib/affects.test.mts. Runs in the visitor's browser: their choices are never sent.
 //
 // The visitor picks the sector they work in and/or companies in their life. We count, among those

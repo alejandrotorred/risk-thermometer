@@ -1,6 +1,6 @@
 // [EXTERNAL] The one connection to Supabase for the whole website.
 //
-// It uses the PUBLISHABLE key: thanks to Row Level Security (pipeline/schema.sql)
+// It uses the PUBLISHABLE key: thanks to Row Level Security (pipeline/sql/schema.sql)
 // it can only READ. Writing is done by the Python loader, never by the website.
 // The variables have no NEXT_PUBLIC_ prefix, so Next.js keeps them on the server:
 // they never reach a visitor's browser.

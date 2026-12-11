@@ -1,5 +1,5 @@
 "use client";
-// [CODE] The thermal grid (docs/design.md, sections 5.1 and 8c): one square per company.
+// [CODE] The thermal grid (docs/design/brief.md, sections 5.1 and 8c): one square per company.
 // Pick a topic and the companies that mention it light up in that topic's heat colour.
 // The heat = how many companies ADDED new text about the topic this year (lib/heat.ts,
 // topicHeat); a white dot marks those companies (white = "new", design.md 8c).

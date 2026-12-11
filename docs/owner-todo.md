@@ -2,7 +2,7 @@
 
 Things only the owner can do (accounts, settings, posts). Claude adds items here and ticks them when you say they are done.
 
-## Vercel (5 minutes, from `docs/hosting-and-independence.md`)
+## Vercel (5 minutes, from `docs/operations/hosting-and-independence.md`)
 - [x] Project → Settings → Build and Deployment → **Deployment Retention Policy**: Canceled, Errored, Pre-Production = shortest option; Production = 7 days. Done 2026-11-30: 1 day, 1 day, 1 day, Production 1 week.
 - [x] Project → Settings → Environment Variables: check **"Automatically expose System Environment Variables"** is on (needed to skip builds when `web/` did not change). (confirmed 2026-11-30: the skip check read VERCEL_GIT_PREVIOUS_SHA and skipped abe8eb5)
 

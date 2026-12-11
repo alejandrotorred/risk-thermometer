@@ -1,6 +1,6 @@
 """Label copying by similarity: could a new paragraph take the topics of a near copy for free?
 
-Plan step 4 (docs/proposal-direction-2026-12.md). Growth to new companies means labelling many
+Plan step 4 (docs/proposals/2026-12-product-direction.md). Growth to new companies means labelling many
 paragraphs that are almost the same as ones already labelled (standard risk wording). If a new
 paragraph's meaning vector is very close to a labelled one, copy those labels and skip the AI call.
 

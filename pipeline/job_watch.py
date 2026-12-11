@@ -1,6 +1,6 @@
-"""Watchdog: did every automatic job finish well recently? (docs/hosting-and-independence.md)
+"""Watchdog: did every automatic job finish well recently? (docs/operations/hosting-and-independence.md)
 
-[CODE] Reads pipeline_status (pipeline/schema_live.sql), the same rows behind the website's
+[CODE] Reads pipeline_status (pipeline/sql/schema_live.sql), the same rows behind the website's
 freshness badge. If a job is late, this script exits with an error, so the GitHub workflow
 that runs it fails and GitHub emails the repository owner. Nobody has to look at the site
 or open the laptop to notice that a job stopped.

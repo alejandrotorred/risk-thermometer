@@ -1,6 +1,6 @@
 # Decision 008: Search by meaning
 
-Status: ACCEPTED (2026-11-20). Chosen by the owner from `docs/ideas-value-2026-11-17.md` (idea 1), including the npm package and storing vectors in Supabase.
+Status: ACCEPTED (2026-11-20). Chosen by the owner from `docs/research/ideas-value-2026-11-17.md` (idea 1), including the npm package and storing vectors in Supabase.
 
 ## What
 
@@ -10,7 +10,7 @@ Status: ACCEPTED (2026-11-20). Chosen by the owner from `docs/ideas-value-2026-1
 
 | Step | Where | Type |
 |---|---|---|
-| Vector per body paragraph of each LATEST 10-K | `pipeline/embed_db.py` -> table `paragraph_vectors` (`pipeline/schema_search.sql`, pgvector) | [AI - embeddings], same local model and chunking as `compare.py` (all-MiniLM-L6-v2, 384 numbers) |
+| Vector per body paragraph of each LATEST 10-K | `pipeline/embed_db.py` -> table `paragraph_vectors` (`pipeline/sql/schema_search.sql`, pgvector) | [AI - embeddings], same local model and chunking as `compare.py` (all-MiniLM-L6-v2, 384 numbers) |
 | Question -> vector | the visitor's browser (`web/lib/embed-browser.ts`, transformers.js + ONNX runtime) | [AI - embeddings], 8-bit version of the same model (~23 MB), matches the pipeline at ~0.99 cosine |
 | Closest paragraphs | `POST /api/search` -> `search_paragraphs()` (exact scan, cosine) | [CODE] |
 

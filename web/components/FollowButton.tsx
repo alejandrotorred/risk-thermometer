@@ -1,5 +1,5 @@
 "use client";
-// [CODE] Follow a company (docs/research-live-and-for-everyone.md, idea 4). Adds it to the alerts
+// [CODE] Follow a company (docs/research/live-and-for-everyone.md, idea 4). Adds it to the alerts
 // watchlist that already lives in this browser (lib/alert-store.ts): no account, nothing sent.
 // Followed companies get priority in the alerts and are counted in "Since your last visit".
 import { Check, Plus } from "lucide-react";

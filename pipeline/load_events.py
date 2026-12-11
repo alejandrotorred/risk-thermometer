@@ -6,7 +6,7 @@ Usage (from the project folder):
 
 [CODE] No AI, no SEC requests. Reads data/processed/events/<day>.json and fills
   event_types (from RISK_ITEMS in events.py), risk_events and event_days.
-The tables must exist first (pipeline/schema_events.sql).
+The tables must exist first (pipeline/sql/schema_events.sql).
 
 Safe to run again (lesson 05): upserts on the SEC's IDs, and each day is ONE
 transaction, so a failure never leaves half a day behind.

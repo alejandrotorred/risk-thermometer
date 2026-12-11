@@ -1,4 +1,4 @@
-// [CODE] The homepage hero (Redline look, docs/redesign-brief.md): one REAL risk paragraph that a
+// [CODE] The homepage hero (Redline look, docs/design/redesign-brief.md): one REAL risk paragraph that a
 // company rewrote this year, shown as a lawyer's blackline. On load, last year's words get struck
 // out and this year's new words appear underlined, one after the other: the whole method in one
 // look. A margin note gives the real count for the paragraph's topic. Several paragraphs play

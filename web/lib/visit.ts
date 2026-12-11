@@ -1,4 +1,4 @@
-// [CODE] "Since your last visit" (docs/research-live-and-for-everyone.md, idea 4): what is new
+// [CODE] "Since your last visit" (docs/research/live-and-for-everyone.md, idea 4): what is new
 // in our data since this browser last opened the homepage. Pure functions, tested in
 // lib/visit.test.mts. The memory lives ONLY in this browser (localStorage, see VisitBanner).
 //

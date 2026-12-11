@@ -19,7 +19,7 @@ Run:      uv run --env-file .env python pipeline/backup.py
           --db-only: only the database (no data/ folder). The weekly GitHub job
           (.github/workflows/backup-weekly.yml) uses it, so backups no longer need
           this laptop; BACKUP_DIR then points to a folder the job uploads.
-Restore:  see docs/backup.md
+Restore:  see docs/operations/backup.md
 """
 
 import csv
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent  # the project folder
 KEEP = 8  # about two months of weekly backups
 
 # Never exported (security review 2026-11-24): analyst_config holds the analyst's secret
-# rate-limit token (set again by hand after a restore, see pipeline/schema_analyst.sql), and
+# rate-limit token (set again by hand after a restore, see pipeline/sql/schema_analyst.sql), and
 # analyst_calls only holds hashed visitor IDs for the hourly limit (no value in a backup).
 # The weekly zips are uploaded to GitHub, so no secret may be inside.
 SKIP_TABLES = {"analyst_config", "analyst_calls"}
@@ -158,7 +158,7 @@ def make_backup(partial: Path) -> None:
     with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         files = 0 if "--db-only" in sys.argv else add_data_folder(zf)
         database = add_database(zf)
-        for sql in sorted((ROOT / "pipeline").glob("*.sql")):
+        for sql in sorted((ROOT / "pipeline" / "sql").glob("*.sql")):
             zf.write(sql, f"db/sql/{sql.name}")
         manifest = {
             "project": PROJECT_NAME,

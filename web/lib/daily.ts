@@ -1,4 +1,4 @@
-// [CODE] "Risk of the day" (docs/research-live-and-for-everyone.md, idea 5): one risk a day,
+// [CODE] "Risk of the day" (docs/research/live-and-for-everyone.md, idea 5): one risk a day,
 // picked by the date from our own data, so the homepage has a visible daily rhythm.
 // No AI text: the headline is a template filled with live numbers, the explanation is the
 // same reviewed copy as the Topics and Emerging pages. So no "AI-drafted" label is needed.

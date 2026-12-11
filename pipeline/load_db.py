@@ -12,7 +12,7 @@ Usage (from the project folder):
 
 Safe to run again (lesson 05): upserts, a clean slate per company (step 2b), and each company
 is saved as ONE transaction, so a failure never leaves half a company behind.
-The tables must exist first (pipeline/schema.sql).
+The tables must exist first (pipeline/sql/schema.sql).
 """
 
 import json

@@ -13,7 +13,7 @@ Status: ACCEPTED (2026-11-22). Proposed by Claude, approved by the owner ("build
 | Count the month's facts; each fact = one sentence in EN + ES (F1, F2…) | `pipeline/monthly_report.py` `gather()` + `build_facts()` | [CODE] |
 | Write the summary from the facts only, EN + ES, every sentence lists the facts it uses | same file, `ask_json(model=REPORT_MODEL)` | [AI] |
 | Check: cited facts exist, every number in a sentence is in the facts it cites, headline numbers are in the facts, 2+ sentences left; else a code-written summary | `check_summary()` / `code_summary()` | [CODE] |
-| Save: `monthly_reports` (one row per month, `facts_hash`) | `pipeline/schema_reports.sql` | [CODE] |
+| Save: `monthly_reports` (one row per month, `facts_hash`) | `pipeline/sql/schema_reports.sql` | [CODE] |
 | Show it | `web/components/MonthlyReport.tsx`, `web/app/[lang]/reports/` | [CODE] |
 
 ## Choices

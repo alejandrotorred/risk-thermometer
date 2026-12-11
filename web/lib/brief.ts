@@ -1,4 +1,4 @@
-// [CODE] The company brief (docs/proposal-direction-2026-12.md, step 2): two facts at the top of a
+// [CODE] The company brief (docs/proposals/2026-12-product-direction.md, step 2): two facts at the top of a
 // company page, before the risk cards. What most of this year's new risk text is about, and the
 // latest event worth knowing (an 8-K), with the AI reading "did they warn about it?" when there is one.
 // No AI here: it picks from data the page already loads (the 10-K paragraphs and the timeline).

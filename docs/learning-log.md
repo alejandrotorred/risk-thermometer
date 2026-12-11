@@ -7,7 +7,7 @@ One entry per session: what we did, what I learned, and what comes next.
 ## 2026-11-14 · Sprint 1, Week 1 · Session 1: Project setup
 
 ### What we did
-- Read the project plan (`MASTER_PLAN.md`) and the working rules (`CLAUDE.md`).
+- Read the project plan (`docs/master-plan.md`) and the working rules (`CLAUDE.md`).
 - Checked my tools: git, gh, Python 3.13, Node.js 26 and npm are installed. `uv` is missing.
 - Created the folder structure: `docs/`, `pipeline/`, `web/`, `eval/`, `.github/workflows/`.
 - Wrote a first `README.md` and a `.gitignore`.
@@ -29,7 +29,7 @@ One entry per session: what we did, what I learned, and what comes next.
 Only 5–15% of Apple's risk paragraphs will be completely new. Most is reused legal text. To check when we run it.
 
 ### Python first steps (same day, later)
-I discovered I'm a complete Python beginner, so we slowed down. Noted in `MASTER_PLAN.md` and `CLAUDE.md`: every new step starts with a short lesson.
+I discovered I'm a complete Python beginner, so we slowed down. Noted in `docs/master-plan.md` and `CLAUDE.md`: every new step starts with a short lesson.
 
 - **Terminal vs. Python:** `PS C:\...>` is PowerShell (commands like `python file.py`, `cd`). `>>>` is Python (code like `company = "Apple"`). I mixed them up twice; the error messages told me where I was.
 - **Variable, string, function, import:** practiced each one in `>>>`.
@@ -106,9 +106,9 @@ uv run python pipeline/compare.py AAPL 2025 2026
 | [decisions/001](decisions/001-reuse-labels-for-minor-changes.md) | Added my amount-change limitation | Read it, check it says what I meant |
 | [lessons/02-reading-paragraphs-py.md](lessons/02-reading-paragraphs-py.md) | Guided review of `paragraphs.py`: 9 concepts with examples, questions, answer key | Do it in `>>>` (30–40 min) |
 | [lessons/03-reading-compare-py.md](lessons/03-reading-compare-py.md) | Guided review of `compare.py`: 10 concepts, questions, and a small coding exercise (rewrite line 116) | Do it after lesson 02 (40 min) |
-| [calibration/AAPL_2025_2026.md](calibration/AAPL_2025_2026.md) | 20 pairs near `MINOR` (0.95), 8 near `CHANGED` (0.50), 8 "new" paragraphs with their closest old one, each with a word diff and tick boxes | Be the judge: tick the boxes, then choose the thresholds |
+| [calibration/AAPL_2025_2026.md](research/calibration-aapl-2025-2026.md) | 20 pairs near `MINOR` (0.95), 8 near `CHANGED` (0.50), 8 "new" paragraphs with their closest old one, each with a word diff and tick boxes | Be the judge: tick the boxes, then choose the thresholds |
 | [decisions/002-topic-list.md](decisions/002-topic-list.md) | **Proposed** list of 15 topics + `other` for the LLM | Accept, change or reject; answer the 3 questions |
-| [linkedin/week-1-draft.md](linkedin/week-1-draft.md) | Demo recording script + post #1 draft | Rewrite in my words; post only when I can explain every number |
+| `linkedin/week-1-draft.md` (now private) | Demo recording script + post #1 draft | Rewrite in my words; post only when I can explain every number |
 
 ### Things Claude noticed (not fixed, for me to look at)
 - **A wrong match, found by the calibration sheet.** Look at Part B, pair 4 (score 0.582). Why did the code pair those two paragraphs? Hint: in 2026 Apple split one paragraph into two. Which part of the text do they share? (Ties to Lesson 03, question 4: greedy matching.)
@@ -270,7 +270,7 @@ No time for a lesson today, so Claude worked and explained briefly. The page fil
 ### End of session 4: embeddings ready, supply chain focus
 - **Installed `sentence-transformers`** (with my OK, after checking memory, disk and Python 3.13 support). It brings PyTorch (CPU version), 24 packages, about 1 GB on disk. Recorded in `pyproject.toml` / `uv.lock`.
 - **[AI] First embedding test** with the small model `all-MiniLM-L6-v2` (vectors of 384 numbers): two reputation sentences with almost no shared words got similarity **0.70**; reputation vs tariffs got **0.35**. Used about 455 MB of memory. This is why embeddings should fix JPMorgan's "everything changed" result: they compare meaning, not words.
-- **My focus for the future:** supply chain is my main interest (CV experience, maybe a master's). Recorded in `MASTER_PLAN.md` ("Supply chain lens"): a supply chain chart in Week 2, a supply chain topic page in Week 3, and after v1 a focus group on the **AI hardware supply chain** (chips, chip equipment, robotics, data-center cables, AI). Decision 003: the broad 30 stay for Week 2.
+- **My focus for the future:** supply chain is my main interest (CV experience, maybe a master's). Recorded in `docs/master-plan.md` ("Supply chain lens"): a supply chain chart in Week 2, a supply chain topic page in Week 3, and after v1 a focus group on the **AI hardware supply chain** (chips, chip equipment, robotics, data-center cables, AI). Decision 003: the broad 30 stay for Week 2.
 
 ### What comes next (new chat)
 1. Use embeddings in `compare.py` (instead of, or next to, word matching); re-run the 30; compare "to LLM" numbers before/after, JPMorgan especially.
@@ -384,7 +384,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Lessons:** `docs/lessons/04-databases-sql.md` (tables, primary/foreign keys, JOIN, GROUP BY: practised in SQLite) and `docs/lessons/05-loading-data-safely.md` (connections, parameters vs SQL injection, commit/rollback, upsert + RETURNING).
 - **My design decision:** topics go in their own table, one row per paragraph–topic pair (option C, "many-to-many"), because the WHERE stays simple and there is no fixed limit of topics.
 - **[EXTERNAL] Supabase** project created (free plan, region **EU West / Ireland**, not East US as first suggested: fine, choose Vercel's Dublin region later). Connection via the **session pooler** (works without IPv6). `DATABASE_URL` lives only in `.env`; `.env.example` documents it.
-- **`pipeline/schema.sql`**: 6 tables (companies, filings, paragraphs, paragraph_diff, topics, paragraph_topics) with rules (one 10-K per company per year, unique positions, allowed statuses only, labels only with real topics). **RLS on**, "anyone can read" only: the public key can read but never change data. Run once in the SQL Editor. Changes from the plan: no `confidence` (Gemini gives none), `model` added, topic slug as key; embeddings, stats tables, monthly reports and pipeline runs postponed.
+- **`pipeline/sql/schema.sql`**: 6 tables (companies, filings, paragraphs, paragraph_diff, topics, paragraph_topics) with rules (one 10-K per company per year, unique positions, allowed statuses only, labels only with real topics). **RLS on**, "anyone can read" only: the public key can read but never change data. Run once in the SQL Editor. Changes from the plan: no `confidence` (Gemini gives none), `model` added, topic slug as key; embeddings, stats tables, monthly reports and pipeline runs postponed.
 - **Errors met:** `relation "companies" already exists` (42P07) = the script had already run once; the second run changed nothing because a multi-command run is one transaction. `failed to resolve host 'postgres.xxxx'` = the connection line had the example `xxxx` and no `@`, so Python read the user name as the server. Fixed by copying Supabase's own line.
 - **New package:** `psycopg[binary]` 3.3.9 (Postgres connector, free).
 - **`pipeline/load_db.py`** [CODE]: loads the JSON files with upserts, one transaction per company, batched (`executemany`) because each round trip to Ireland is slow. Tested on Nike first, then **re-ran Nike: same counts, no duplicates**. All 30 loaded: 30 companies, 60 filings, **5,555 paragraphs, 2,947 comparison rows**, 18 topics, 1,236 labels.
@@ -475,9 +475,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### Session 8: design brief and two previews [CODE]
 - **Why now:** the Topics page comes next and post #3 shows the live site. Deciding the look first avoids building pages twice.
 - **My decisions:** the "thermometer" is a cold-to-hot **colour scale** (not a drawn thermometer), takeaway sentence first on every page, supply chain = featured topic.
-- **v1** (`docs/design-preview.html`): calm newspaper look. I liked it but found it boring. Lesson: cream paper + serif headline + orange-brown accent is a "default" look that many AI-generated sites share.
-- **v2** (`docs/design-preview-v2.html`), **chosen**: a grid of 30 squares (one per company) that light up for the selected topic ("22 of 30 companies mention supply chain risks"), thermometer bars with a bulb, bold *Bricolage Grotesque* headlines, *Public Sans* text (the US government's typeface), blue-to-crimson heat scale.
-- The brief lives in `docs/design.md`.
+- **v1** (`docs/design/previews/design-preview.html`): calm newspaper look. I liked it but found it boring. Lesson: cream paper + serif headline + orange-brown accent is a "default" look that many AI-generated sites share.
+- **v2** (`docs/design/previews/design-preview-v2.html`), **chosen**: a grid of 30 squares (one per company) that light up for the selected topic ("22 of 30 companies mention supply chain risks"), thermometer bars with a bulb, bold *Bricolage Grotesque* headlines, *Public Sans* text (the US government's typeface), blue-to-crimson heat scale.
+- The brief lives in `docs/design/brief.md`.
 
 ### Concepts
 - **Design token / CSS variable:** a named value (`--heat-4: #ec5f2b`) defined once and reused everywhere. Change it in one place, every page changes.
@@ -485,19 +485,19 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **One memorable thing per page**, everything else quiet.
 
 ### What comes next
-1. I send websites I like → update `docs/design.md`.
+1. I send websites I like → update `docs/design/brief.md`.
 2. Lesson on CSS variables, then put the colours and fonts into `web/app/globals.css`.
 3. Daily labels after 08:00 Irish time: `label_all.py PFE BA`, then `--all`, then `load_db.py`.
 
 ### Session 9: the 30-company grid on a real Topics page [CODE]
-- **Moodboard → decisions:** `docs/design.md` section 8b says, for each moodboard idea, take / skip / open. Taken: big type and space, data as the hero, movement with a purpose, one meaningful accent (our heat scale). Skipped: green/red price colours (we show risk, not prices, and it breaks the colour-blind rule). **Open: dark mode** as the main look or later.
+- **Moodboard → decisions:** `docs/design/brief.md` section 8b says, for each moodboard idea, take / skip / open. Taken: big type and space, data as the hero, movement with a purpose, one meaningful accent (our heat scale). Skipped: green/red price colours (we show risk, not prices, and it breaks the colour-blind rule). **Open: dark mode** as the main look or later.
 - **New files:** `web/lib/heat.ts` (heat band limits in ONE place), `web/components/CompanyGrid.tsx` (the grid, a Client Component), `web/app/topics/page.tsx` (the page, a Server Component), `getTopicGrid()` in `web/lib/data.ts`. Home links to `/topics`.
 - **How "mentions" is counted:** a company mentions a topic if at least one body paragraph of its LATEST 10-K has that label. The database sends at most 1,000 rows per answer, so the query asks page by page (`.range`).
 - **Honesty note on the page:** only part of the paragraphs have labels yet (1,057 of 2,113 at the time of writing, still growing with the daily `--all` runs), so every count is a minimum. The page shows this and the note disappears when labelling is complete.
 - **Bug caught while checking:** the website counted labelled headings too, but the total counted only body paragraphs (809 vs 697). Fixed: both count body paragraphs only. The internal "other" topic is no longer sent to the browser.
 - **My own mistake (Claude):** a test command started with `cat > file` with no input, so it waited for the keyboard forever. Lesson: a command that reads input with nothing to read just hangs.
 - **Checked:** `/topics` answers 200, Supply chain starts selected, `tsc` and ESLint pass. Not checked by eye in the browser pane: another session's dev server owned port 3000.
-- **Decision (owner):** light is the main look now, dark mode later (`docs/design.md` 8b). Removed the starter dark-background block from `globals.css`, so dark-mode computers no longer get a half-dark page.
+- **Decision (owner):** light is the main look now, dark mode later (`docs/design/brief.md` 8b). Removed the starter dark-background block from `globals.css`, so dark-mode computers no longer get a half-dark page.
 - **After looking at the real page (3 fixes):** (1) 17 topic buttons pushed the grid a whole screen down on a phone: now Supply chain + the 6 most mentioned, the rest behind "More topics" (the selected topic always stays visible). (2) Companies were in sector order, which looks random when sectors are not shown: now A to Z by ticker. (3) The note showed an exact count that the 1-hour cache made old: now "at least 1,000", rounded DOWN, so it stays true.
 
 ### Concepts
@@ -515,7 +515,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **New:** `web/components/ThermometerBars.tsx`: one thermometer per topic (bulb + tube), hottest first, ties A to Z. Length = share of companies, colour = heat step from `lib/heat.ts`, plus the count and heat word (colour is never alone). The bars fill once when scrolled into view (`whileInView`), off for reduced motion.
 - **Risks page:** the takeaway sentence is computed from the data ("The most mentioned risk is Artificial intelligence: 27 of 30 companies. That is very hot."), then the bars, then the progress note. No new database query: it reuses `getTopicGrid()`.
 - **Checked:** `tsc` and ESLint pass; looked at it in the browser pane at desktop and phone width (no sideways scroll, no console errors). Widened the name column so long names stay on one line.
-- **Seen:** 5 topics are already "very hot" and only 3 are "warm", even with labelling unfinished. The band limits in `lib/heat.ts` may need to change once all paragraphs are labelled (open question in `docs/design.md`).
+- **Seen:** 5 topics are already "very hot" and only 3 are "warm", even with labelling unfinished. The band limits in `lib/heat.ts` may need to change once all paragraphs are labelled (open question in `docs/design/brief.md`).
 
 ### Concepts
 - **`Object.entries` → `map` → `sort`:** turn an object into a list, reshape each item, order the list (`b.n - a.n` = biggest first).
@@ -547,7 +547,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Problem found by measuring:** with heat = "share of companies that mention a risk", all 17 topics were 37–90% (5 very hot, 9 hot, 3 warm, none cool or cold). It would only get worse: only 29% of unchanged paragraphs are labelled yet, and once they are, most topics reach 26–30 of 30. A **ceiling effect**: a 10-K lists almost every risk, so "mentions it" is close to 100% for nearly everything.
 - **Measured alternative:** companies that ADDED a new paragraph about the topic this year: 0 to 20 of 30 (0–67%), all five steps with the SAME band limits. Already 90% labelled (new paragraphs went first). Top: laws/lawsuits 20, money and markets 17, AI 16 (45 paragraphs). Pandemics 0.
 - **My decision:** heat = "added new text this year". "Mentioned by N of 30" stays as a plain grey number.
-- **Changed everywhere the colour appears:** `added` in `getTopicGrid()` and `topicHeat()` in `lib/heat.ts` (one place); Risks page bars, ranking, takeaway and panel (coloured chips = added new text); Home grid (white dot = added new text; "All risks" = topics each company added new text about); company page tiles ("new at 30% of companies"); Home wording; `docs/design.md` section 3.
+- **Changed everywhere the colour appears:** `added` in `getTopicGrid()` and `topicHeat()` in `lib/heat.ts` (one place); Risks page bars, ranking, takeaway and panel (coloured chips = added new text); Home grid (white dot = added new text; "All risks" = topics each company added new text about); company page tiles ("new at 30% of companies"); Home wording; `docs/design/brief.md` section 3.
 - **Honesty note on the Risks page:** small sample (25 of 30 companies added any new paragraph), so one company can move a topic one step.
 - **Checked:** `tsc` + ESLint; numbers on the page match the scratch script; Home, Risks and a company page in the browser pane. A "hydration mismatch" error appeared once: the server's HTML had the old wording and the browser had my new code because I edited while the page was open. A fresh load fixed it.
 - **Seen, not yet explained:** Apple added new text on 13 of 17 topics. Maybe it reorganised its risk section, so moved text counts as "new". Worth checking on the Apple page.
@@ -563,7 +563,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 3. Vercel deploy (needs an account: ask first), LinkedIn post #3 ("which risks companies ADDED this year").
 
 ### Session 11: 3D ring preview (kept for later) + Supply chain page, step 1 [CODE]
-- **3D ring preview:** `docs/design-preview-ring.html`, a drag-to-spin ring of the 17 risk cards (inertia, spring stop, reflection, ghost cursor). **My verdict:** it looks very good, but it shows one risk at a time, and an overview works best when you see the whole picture. Kept as a design for later (`docs/design.md`, section 8d). Checked at 1280 px only.
+- **3D ring preview:** `docs/design/previews/design-preview-ring.html`, a drag-to-spin ring of the 17 risk cards (inertia, spring stop, reflection, ghost cursor). **My verdict:** it looks very good, but it shows one risk at a time, and an overview works best when you see the whole picture. Kept as a design for later (`docs/design/brief.md`, section 8d). Checked at 1280 px only.
 - **Feature ideas compared** (delta, stress test, portfolio heatmap, $/EPS impact, alerts, radar): the year-over-year delta is already built and is what makes the site different. Stress tests and $/EPS impact would show invented numbers, so not built. Portfolio heatmap after the S&P 500 scale-up, alerts after the nightly automation.
 - **New page `/topics/supply-chain`** (`web/app/topics/supply-chain/page.tsx`): takeaway built from the numbers ("23 of 30 companies mention supply chain risks, but only 9 wrote something new about them this year"), what it is / why it matters, and **all 30 companies by sector** in three looks: added new text (heat colour), mentions it (outline), does not mention it (dashed). Sectors with the most new text come first. Reuses `getTopicGrid()`: no new query.
 - **Link:** the Supply chain panel on the Risks page now has "Open the full supply chain page →".
@@ -614,7 +614,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 1. After 08:00 Irish time: `uv run --env-file .env python eval/batch_test.py` (~57 requests) to finish the batch test, then decide batch vs single (rule in decision 004).
 2. Look at the companies flagged by `uv run python pipeline/health.py` (WFC, ETN, UNP), then decide whether to load the 100 companies into Supabase (`load_db.py --group` does not exist yet; pass tickers).
 3. Answer the 4 questions in decision 004.
-4. Read `docs/security-review-2026-11-17.md` (no serious problems; fix A = remove unused write grants, 5 minutes) and `docs/ideas-value-2026-11-17.md` (top 5 ideas: search by meaning, My companies, AI hardware page, Methodology with accuracy, share cards). Pick what to do.
+4. Read `docs/operations/security-review-2026-11-17.md` (no serious problems; fix A = remove unused write grants, 5 minutes) and `docs/research/ideas-value-2026-11-17.md` (top 5 ideas: search by meaning, My companies, AI hardware page, Methodology with accuracy, share cards). Pick what to do.
 
 ### Session 12b: English / Español switch on the website (built by Claude while I was away) [CODE]
 - **What:** a switch "EN | ES" in the header. English keeps its addresses (`/topics`); Spanish (Latin America) is under `/es` (`/es/topics`). The switch keeps you on the same page. The 10-K quotes stay in English (the companies' own words), with a short note in Spanish saying so.
@@ -685,7 +685,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 2. 8-K feed step 2: Supabase table `risk_events` + loader.
 
 ### Session 16: 8-K feed step 2, the Supabase tables and loader [CODE]
-- **What:** three new tables (`pipeline/schema_events.sql`): `event_types` (item → label, filled from `RISK_ITEMS` in `events.py`, like `topics`), `risk_events` (one row per 8-K, unique on the SEC accession number, item numbers stored as an array like `{1.02,4.02}`), `event_days` (how many 8-Ks we checked each day, how many failed). `pipeline/load_events.py` copies `data/processed/events/*.json` into them: upserts, one transaction per day.
+- **What:** three new tables (`pipeline/sql/schema_events.sql`): `event_types` (item → label, filled from `RISK_ITEMS` in `events.py`, like `topics`), `risk_events` (one row per 8-K, unique on the SEC accession number, item numbers stored as an array like `{1.02,4.02}`), `event_days` (how many 8-Ks we checked each day, how many failed). `pipeline/load_events.py` copies `data/processed/events/*.json` into them: upserts, one transaction per day.
 - **Choice:** no ticker column. The website joins `risk_events.cik` to `companies.cik` (all 30 of our companies have a CIK in the database), so the link to "our" companies can never go stale.
 - **Security:** RLS with a read-only rule, and the public roles get only `SELECT` on these tables (fix A from the security review, for the new tables only; the old tables still have the extra grants).
 - **Checked:** 70 events loaded; a second run gave the same 70 (no duplicates); counts per item match decision 005 exactly; acting as the public role, reading works and inserting is refused ("permission denied").
@@ -729,7 +729,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### Session 16d: the daily GitHub Action for 8-K events [CODE] [EXTERNAL]
 - **What:** `pipeline/events_daily.py` asks Supabase which working days of the last 10 are missing (`event_days`), fetches them from the SEC, loads each day, and re-checks the newest loaded day once (the SEC index is about 1 working day behind, so a day read too early could be incomplete). `.github/workflows/events-daily.yml` runs it every day at 09:00 UTC, and it has a "Run workflow" button for manual runs. If more than 5% of the headers can't be read, the job fails and GitHub sends an email.
 - **Why ask the database and not the files:** a GitHub runner starts empty every time, so there is no `data/` folder there.
-- **Security:** the actions are pinned to exact commits, not tags (a tag can be moved to other code later). The job logs in as `events_loader` (`pipeline/roles_events.sql`), a database user that can only read and upsert the three 8-K tables, so a leaked GitHub secret cannot delete anything. The job installs only the `events` package group (40 packages at the exact versions in `uv.lock`) instead of PyTorch.
+- **Security:** the actions are pinned to exact commits, not tags (a tag can be moved to other code later). The job logs in as `events_loader` (`pipeline/sql/roles_events.sql`), a database user that can only read and upsert the three 8-K tables, so a leaked GitHub secret cannot delete anything. The job installs only the `events` package group (40 packages at the exact versions in `uv.lock`) instead of PyTorch.
 - **Bug found (by a second agent working in the same folder):** the first plain query opened a transaction that stayed open during the whole 15-minute SEC download. The "one day" blocks inside it became savepoints (parts of the one big transaction), so nothing was saved until the end, and the open transaction blocked other changes to the tables. Fix: `autocommit=True`.
 - **Checked:** a local run did what we predicted (9 Nov fetched; 11 Nov, Veterans Day, had 0 filings and was skipped; 16 Nov re-checked): 81 events over 5 days. The `events` group installs and imports in a clean environment.
 - **Lesson about how we work:** two agents writing in the same folder can overwrite each other's work. Parallel work goes on its own branch (worktree).
@@ -742,7 +742,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### Session 17: security fix A, the public roles may only read [CODE] [EXTERNAL]
 - **Checked first:** the npm package `cn` (used by the website for class names) has a short, generic name, which is a common sign of a supply-chain attack. It is safe: the npm registry shows the same publisher as `shadcn`, there are no install scripts (in fact no package in our lockfile has one), and its code never touches the network, the shell or environment variables.
-- **What:** `pipeline/revoke_public_writes.sql` takes away every right of `anon` and `authenticated` except `SELECT`, on all 9 tables, removes their access to the id counters (sequences), and makes future tables created by `postgres` start read-only. Applied on Supabase in one transaction.
+- **What:** `pipeline/sql/revoke_public_writes.sql` takes away every right of `anon` and `authenticated` except `SELECT`, on all 9 tables, removes their access to the id counters (sequences), and makes future tables created by `postgres` start read-only. Applied on Supabase in one transaction.
 - **Found on the way:** Row Level Security does not cover `TRUNCATE`, and the public could change the id counters. Neither was reachable through Supabase's web API, but now the database itself says no.
 - **Checked:** as `anon` (rolled back): reads work; insert, update, delete, truncate and changing a counter all give "permission denied"; row counts unchanged. With the real website key from outside: read 200, insert refused. Live site 200 (EN, ES, company page). `events_loader` kept its own rights.
 - **Small mistake of mine:** the first update test picked columns nobody may change (`id` is "generated always"), so it showed a different error instead of a result. Rerun with normal columns: all denied.
@@ -793,7 +793,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 3. Optional: run `uv audit` inside the daily GitHub Action, so new problems show up by themselves.
 
 ### Session 17e: security fix B, weekly backup [CODE] [EXTERNAL]
-- **What:** `pipeline/backup.py` puts all of `data/` (including the AI labels), every database table as CSV and the `.sql` files into one dated zip in `OneDrive\Backups\risk-thermometer\` (about 10 MB, keeps the newest 8). A Windows Task Scheduler task runs it every Sunday at 12:00. How to restore: `docs/backup.md`.
+- **What:** `pipeline/backup.py` puts all of `data/` (including the AI labels), every database table as CSV and the `.sql` files into one dated zip in `OneDrive\Backups\risk-thermometer\` (about 10 MB, keeps the newest 8). A Windows Task Scheduler task runs it every Sunday at 12:00. How to restore: `docs/operations/backup.md`.
 - **Decisions (owner):** CSV export with psycopg instead of installing `pg_dump`; a weekly Windows task instead of running it by hand.
 - **Proof:** every table loaded back into a temporary copy, inside a transaction that was rolled back: 11,104 rows, 0 differences. All 648 data files identical to the originals.
 - **Problems found while testing, and fixed:**
@@ -954,7 +954,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
   - Nothing half-done is loaded: a failure, a strange health result or the Gemini daily limit = exit 1 (GitHub emails), and next night's check finds the company again.
 - `llm_client` now also retries Google's 500/504 (a 504 stopped the first real run). LLM calls happen before the DB transaction opens, so tables are never locked for minutes.
 - `load_db.load_company` takes labels in memory (optional), so the nightly job never overwrites local label files by accident.
-- New `pipeline/roles_tenk.sql`: a `tenk_loader` database user (only the six 10-K tables), like `events_loader`.
+- New `pipeline/sql/roles_tenk.sql`: a `tenk_loader` database user (only the six 10-K tables), like `events_loader`.
 - **First real catch: Disney's FY2026 10-K** (filed 2026-11-17). Dry run OK, then loaded for real: 2025 → 2026, 65 paragraphs, all labelled (40 reused, 25 from Gemini after several 504 retries), last year's 64 labels kept. `--check` now says 0 new. The live site shows it after its hourly cache refresh.
 
 - `tenk_loader` created (random password, only stored as a GitHub secret), secrets added, first GitHub run OK (30 checked, 0 new). Pushed.
@@ -975,7 +975,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### Session 22: V2 audit + Phase 0 started (2026-11-19)
 - **V2 technical audit** (Comparison, Trends, Portfolio, Alerts, AI Analyst), checked against the live database. Main finding: only 50% of the latest paragraphs and 2% of last year's had AI labels, so Comparison/Trends/Analyst need Phase 0 first.
-- **Database counts now (decision 004, stage 2):** `pipeline/schema_views.sql` (views + SQL functions), heavy queries in `web/lib/data.ts` rewritten. ~13.5 MB → ~225 KB per refresh; pages identical to the live site.
+- **Database counts now (decision 004, stage 2):** `pipeline/sql/schema_views.sql` (views + SQL functions), heavy queries in `web/lib/data.ts` rewritten. ~13.5 MB → ~225 KB per refresh; pages identical to the live site.
 - **Labels copied to last year** (decision 001 addendum): `load_db.py` step 6 and the nightly job. Last year's label coverage 2% → 26%, no AI calls.
 - Applied to Supabase. Website change not pushed.
 
@@ -999,7 +999,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **Emerging Risk Trend indicator**, with four separate signals: more space (share of risk paragraphs), stronger words (a fixed list of severity words, no AI), new topic, spreading (companies that started mentioning it). Status: emerging / rising / declining / persistent / stable.
 - Honest by design: before/after uses the same companies (matched pairs) and shares normalised by labelled paragraphs; a report counts only from 70% labelled. Sample size (companies + filings) and who is left out are always shown. Years without data stay empty. Sources table with real filing dates and SEC links. A note says more words ≠ more risk.
 - **Today the sample is small: 7 companies** (36 left out, mostly last year's reports not yet labelled). It grows by itself as Phase 0 labelling continues.
-- New database view `filing_topic_trends` (`pipeline/schema_views.sql`, applied to Supabase): per filing and topic, paragraphs / new / changed / removed / strong words.
+- New database view `filing_topic_trends` (`pipeline/sql/schema_views.sql`, applied to Supabase): per filing and topic, paragraphs / new / changed / removed / strong words.
 - Logic in `web/lib/trends.ts`, **first automated tests** (`npm test`, Node's built-in runner, 5 tests). Client component `components/TrendsExplorer.tsx`, loading skeleton. Header (from md), footer and sitemap links.
 - Checked in the browser pane (EN, ES, 375 / 1280 px, no sideways scroll), type check, lint, build pass. Not pushed.
 
@@ -1009,9 +1009,9 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### Session 25: Smart Risk Alerts (2026-11-19)
 - **New `pipeline/alerts.py`** (decision 006): after both nightly jobs, turns real new data into alerts. Six kinds: new 10-K, new risk, big rewrite (max 2 per 10-K), spreading in a sector, market-wide trend, 8-K event (any for our companies; cyberattack / untrustworthy accounts / bankruptcy for all). No AI score; topic alerts only when both reports are 70%+ labelled.
-- **New tables `alerts` + `alert_runs`** (`pipeline/schema_alerts.sql`, applied). `dedup_key` unique: a second run made 0 new alerts. Both job users (`tenk_loader`, `events_loader`) tested in a rolled-back transaction. Both workflows got an alert step. First run: 64 alerts (43 new 10-Ks, 16 severe 8-Ks, 4 rewrites, 1 new risk).
+- **New tables `alerts` + `alert_runs`** (`pipeline/sql/schema_alerts.sql`, applied). `dedup_key` unique: a second run made 0 new alerts. Both job users (`tenk_loader`, `events_loader`) tested in a rolled-back transaction. Both workflows got an alert step. First run: 64 alerts (43 new 10-Ks, 16 severe 8-Ks, 4 rewrites, 1 new risk).
 - **Website `/alerts`** (EN + ES): inbox / following / archived, unread only, filters (company, sector, risk, type, dates), daily / weekly grouping, mark read / archive, bell with unread count in the header. Detail page `/alerts/<id>`: why, priority breakdown, quote, SEC link. `/alerts/settings`: watchlist + preferences. Saved in the browser only (no accounts); Privacy page updated.
-- Tests: 9 Python (`uv run python -m unittest discover -s pipeline -p "test_*.py"`), 6 new web tests (`npm test`, 11 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px). Not pushed.
+- Tests: 9 Python (`uv run python -m unittest discover -s pipeline/tests -t pipeline`), 6 new web tests (`npm test`, 11 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px). Not pushed.
 
 ### What comes next
 1. Push (workflows + website).
@@ -1036,7 +1036,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ### Session 27: search by meaning (2026-11-20)
 - **New page `/search`** (EN + ES, decision 008): ask in your own words, get the closest real 10-K risk paragraphs. Filters (company, sector, risk category), match strength, "new this year", topic labels, links. Shareable with `#q=` (never sent to the server). Search icon in the header, phone menu, sitemap, Privacy page.
-- **pgvector in Supabase** (`pipeline/schema_search.sql`, applied): `paragraph_vectors` + `search_paragraphs()`. `pipeline/embed_db.py` stored 3,367 vectors (latest 10-Ks); second run: 0 to do. Added to the nightly 10-K workflow.
+- **pgvector in Supabase** (`pipeline/sql/schema_search.sql`, applied): `paragraph_vectors` + `search_paragraphs()`. `pipeline/embed_db.py` stored 3,367 vectors (latest 10-Ks); second run: 0 to do. Added to the nightly 10-K workflow.
 - **The model runs in the visitor's browser** (transformers.js, ~23 MB, served from our site): the question never leaves the browser. Same model as the pipeline; checked ~0.99 agreement.
 - Fixed: the language proxy also rewrote `/api/...` routes; they are now skipped.
 - 5 new web tests (26 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, shared link, filters, bad input refused). Not pushed.
@@ -1061,7 +1061,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - **New page `/analyst`** (EN + ES, decision 010): ask about company risks in plain words; answers come from our database with citations (counted facts F1…, real 10-K paragraphs E1… with SEC links), charts and tables drawn by code, limits, and the dataset analysed. Follow-ups keep the context; the conversation stays in the browser. Optional "Use my portfolio" (tickers only).
 - **Plan → retrieve → write → check:** Gemini plans (checked against our lists), code counts the evidence and finds paragraphs (pgvector), Gemini writes from the evidence only, and code drops any claim whose citation or number is not in the evidence. Without Gemini (busy / quota) a code planner and code-only answer take over.
 - **`web/lib/llm-client.ts`** (the website's single LLM module) uses `gemini-3.1-flash-lite`: Google's free limit is per model, so visitors never use the pipeline's quota (found today: the pipeline's model was at its 500/day limit).
-- **Rate limit** in Supabase (`pipeline/schema_analyst.sql`, applied): 10/hour per visitor (daily IP hash, never the IP), 150/day for the site, server-only token.
+- **Rate limit** in Supabase (`pipeline/sql/schema_analyst.sql`, applied): 10/hour per visitor (daily IP hash, never the IP), 150/day for the site, server-only token.
 - Header: no sideways scroll any more at 375–1536 px in EN and ES (it was 13–104 px too wide at several widths before); links appear one breakpoint later and gaps are smaller.
 - 16 new unit tests (45 in total); eval of 19 questions: 19/19 passed. Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, follow-up, citations). Not pushed.
 
@@ -1091,7 +1091,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 ### Session 32: Monthly report (2026-11-22)
 - **New page `/reports`** (EN + ES, decision 011, MASTER_PLAN growth item 7): the month's summary on top, then new 10-Ks (most rewritten first), big rewrites, serious 8-K events (by type, the most serious, ours), risks with the most new text, the numbered facts and an archive. `/reports/2026-11` for one month. Linked in the menu, footer and sitemap.
 - **`pipeline/monthly_report.py`:** code counts the facts (F1…, EN + ES), Gemini writes a headline + 3–6 sentences from them, and code drops any sentence whose numbers are not in the facts it cites (fallback: code-written summary). One AI call only when the facts change. Own model (`REPORT_MODEL = gemini-3.1-flash-lite`), so a day when the labelling used up its quota does not block it.
-- Table `monthly_reports` (`pipeline/schema_reports.sql`, applied). Nightly 10-K job: new "Monthly report" step with a light `report` dependency group; `tenk_loader` tested in a rolled-back transaction.
+- Table `monthly_reports` (`pipeline/sql/schema_reports.sql`, applied). Nightly 10-K job: new "Monthly report" step with a light `report` dependency group; `tenk_loader` tested in a rolled-back transaction.
 - First report saved: November 2026 (draft, written by AI): 4 new 10-Ks (Visa 75% rewritten), 138 serious 8-K events, 17 of the most serious kinds.
 - Tests: 12 new Python (21 total), 3 new web (50 total). Type check, lint, build pass; checked in the browser pane (EN, ES, 375 px, no sideways scroll). `CLAUDE.md` "Current phase" updated. Not pushed.
 
@@ -1119,7 +1119,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Next: the `large` group labelling and the monthly report.
 
 ### Session 36: Redesign, "Redline" look (2026-11-22)
-- Owner felt the site looked AI-made. Wrote `docs/redesign-brief.md` (why: Tailwind stock heat colours, navy + rounded-card kit, common font, no filing shown) and 3 visual directions (`docs/redesign-directions.html`). Owner chose A, Redline. Higgsfield (from a PDF guide) was rejected: paid, and it makes hosted ad pages, not our site.
+- Owner felt the site looked AI-made. Wrote `docs/design/redesign-brief.md` (why: Tailwind stock heat colours, navy + rounded-card kit, common font, no filing shown) and 3 visual directions (`docs/design/previews/redesign-directions.html`). Owner chose A, Redline. Higgsfield (from a PDF guide) was rejected: paid, and it makes hosted ad pages, not our site.
 - New tokens in `globals.css`: grey desk, white pages, ink, insert blue, delete red; heat = slate-to-navy blue ramp, so red only means "removed". Fonts: Archivo (interface, headlines, narrowed) + Source Serif 4 (filing text).
 - New homepage hero (`RedlineHero.tsx`): a REAL rewritten 10-K paragraph (AMD today), shown as a blackline that plays once on load, with the real count for its topic. Chapter numbers removed. Company-page word diff and delete buttons now use the same blue/red.
 - Checked at 1280 px and 375 px (home, company, topics, trends, sectors), no console errors, no overflow. Not pushed: waiting for the owner's OK on the preview.
@@ -1137,7 +1137,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Checked at 800 px and 375 px (home, company, compare), no console errors, no overflow. Not pushed.
 - Logo fix pushed (logos load at once; lazy loading left grid logos blank). Live check on a phone: 57/57 grid logos, 121/121 on the homepage.
 - Filing images on the About page ("Why it exists"): 3 real captures from Apple's 10-K for fiscal 2026 on SEC EDGAR (public): the cover, the "Item 1A, Risk Factors" heading, and one long supply-chain risk paragraph, each on a white page with a caption, plus a link to the filing. Taken in the browser pane, saved in `web/public/filings/`, served through next/image. Checked at 1280 px and 375 px. Not pushed.
-- Compared the site with similar tools and sites (Quiver risk dashboards, edgar.tools YoY diff, V7/Octagon, Nasdaq Lens, Bloomberg Law AI study, Simply Wall St, Our World in Data, scrollytelling). 15 ideas in `docs/ideas-from-similar-sites.md` for the owner to choose; top 5: "Just filed" strip, "Cooling down" (removed risks), weekly data insights, download buttons, risk fingerprint.
+- Compared the site with similar tools and sites (Quiver risk dashboards, edgar.tools YoY diff, V7/Octagon, Nasdaq Lens, Bloomberg Law AI study, Simply Wall St, Our World in Data, scrollytelling). 15 ideas in `docs/research/ideas-from-similar-sites.md` for the owner to choose; top 5: "Just filed" strip, "Cooling down" (removed risks), weekly data insights, download buttons, risk fingerprint.
 - Not pushed: the filing images (b1a0203) wait for the owner's OK.
 - Next: owner picks ideas from the list; push the filing images.
 
@@ -1150,7 +1150,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Step 5: `npm run demo` (web/scripts/record-demo.mjs, Playwright installed as a dev dependency with the owner's OK) records a 60 s muted video of the LIVE homepage for LinkedIn: title card, hero film, company finder, Inside one report, risk grid, live previews, Apple's page, end card with the address. 1080x1350 (4:5), phone layout at double sharpness. Saved to docs/linkedin/demo-2026-11-23.webm (7.8 MB, not committed: .gitignore). Next: owner reviews the video before any post.
 - Deploy of 24d707c failed on Vercel: during prerender, the database query `theme_counts` (Emerging page) hit Supabase's statement timeout; not caused by the new code. Fix: `allRows` in lib/data.ts now retries a statement timeout up to 3 times (waits 2 s, then 4 s). Later idea: store theme counts in a table in the nightly pipeline, so builds do not run the heavy pattern scan.
 - Tap targets: 5 kinds of short text links (No cookies, New here, Read it in the filing, Read what Nvidia changed, SEC filing) were 20 px tall; now 28 px with padding plus a negative margin, so the layout does not move. No link or button under 24 px left on the homepage at 375 px.
-- Logo ideas: the owner does not like the current logo (a heat pill; the tab icon is still Next.js's default). `docs/logo-ideas.html` (+ `.png`): 6 concepts drawn as SVG in the Redline style, each shown large, in the header, as a 16 px tab icon, on dark and as an app icon. Pick: A "Change bar" (the margin bar of a changed paragraph IS the thermometer); runner-up B "Heat T". Canva not used (its AI can use paid credits; a code logo fits the site better).
+- Logo ideas: the owner does not like the current logo (a heat pill; the tab icon is still Next.js's default). `docs/design/previews/logo-ideas.html` (+ `.png`): 6 concepts drawn as SVG in the Redline style, each shown large, in the header, as a 16 px tab icon, on dark and as an app icon. Pick: A "Change bar" (the margin bar of a changed paragraph IS the thermometer); runner-up B "Heat T". Canva not used (its AI can use paid credits; a code logo fits the site better).
 
 **Next session (plan):**
 1. Push `5661e61` (bigger tap targets) and this session's docs, with the owner's OK.
@@ -1165,47 +1165,47 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - The language proxy redirected `/apple-icon` (no dot in the name); it is now excluded in the matcher.
 - Checked in the browser pane: header, share image, icon.svg 200, apple-icon 200. Type check and lint pass. Not pushed.
 - Pushed; demo video re-recorded with logo A.
-- Owner wanted more options: `docs/logo-compare.html` (old pill vs A vs F), `docs/logo-mix.html` + `docs/logo-more.html` (9 mixes of the old pill and F's dark tile, no wave line: F looked like music), `docs/logo-round2.html` (5 marks from a short brand brief, frontend-design skill; brand-studio plugin must be installed by the owner).
+- Owner wanted more options: `docs/design/previews/logo-compare.html` (old pill vs A vs F), `docs/design/previews/logo-mix.html` + `docs/design/previews/logo-more.html` (9 mixes of the old pill and F's dark tile, no wave line: F looked like music), `docs/design/previews/logo-round2.html` (5 marks from a short brand brief, frontend-design skill; brand-studio plugin must be installed by the owner).
 - Owner chose Mix 1, "Pill tile": the heat pill glowing in a dark ink tile. `lib/logo.ts` and `app/icon.svg` updated; apple icon now fills with ink. Checked in the browser pane. Not pushed.
 - Pushed; demo re-recorded with Pill tile and converted to MP4 (ffmpeg installed with winget). LinkedIn post #3 approved (`docs/linkedin/week-3-ready/post-text.txt`, ~720 chars) but NOT posted: the owner wants to add more to the site first and will decide tomorrow.
 - Next: review the site together and pick new features; re-record the demo if the homepage changes; then post #3. Still open: theme counts in the nightly pipeline, shorter phone homepage, the `large` group and the monthly report.
 
 ### Session 39: "Just filed" and "Cooling down" (2026-11-24)
-- Ideas 1 and 2 from `docs/ideas-from-similar-sites.md`, on the homepage, in English and Spanish (`components/FreshBlocks.tsx`, `lib/fresh.ts`, `lib/fresh-copy.ts`).
+- Ideas 1 and 2 from `docs/research/ideas-from-similar-sites.md`, on the homepage, in English and Spanish (`components/FreshBlocks.tsx`, `lib/fresh.ts`, `lib/fresh-copy.ts`).
 - "Just filed" (top of "Right now"): the 5 newest annual reports, each with how many risk paragraphs are new or rewritten, linking to the company page. Today: Disney, TE Connectivity, Visa, Qualcomm, Apple.
 - "Cooling down" (under the hot-risks grid): the 3 themes companies write about less, from the Emerging page's word patterns (all 58 companies). Today: Russia and Ukraine −26%, COVID −24%, climate −13%. First try used the AI topic labels, but most previous-year reports are not labelled yet (only 7 companies qualified), so it was switched. The "fading" rule is now one shared helper (`fadingThemes`) used by the homepage and /emerging.
 - Type check, lint and 50 tests pass; checked at 1280 px (EN) and 375 px (ES), no overflow. Not pushed.
 
 ### Session 40: deep research, live feel + useful for everyone (2026-11-24)
-- Research only, nothing built: `docs/research-live-and-for-everyone.md` (who we looked at, 23 ranked ideas, top 5, "Which risks affect me?" design, legal do/don't, open questions). Six topic notes in `docs/research_notes/Live features for everyone/`.
+- Research only, nothing built: `docs/research/live-and-for-everyone.md` (who we looked at, 23 ranked ideas, top 5, "Which risks affect me?" design, legal do/don't, open questions). Six topic notes in `docs/research/live-and-for-everyone/`.
 - Key facts: no free price API clearly allows public display (TradingView widget with attribution is the safe option); SEC EDGAR is public and near-instant; honest "live" = move only on new data; EU AI Act labels for AI text since 2 Aug 2026.
 - Next: owner picks ideas; suggested order is freshness badge, follow list, "Which risks affect me?" v1, guess-first cards, 15-minute 8-K feed.
 
 ### Session 41: top 5 live and "for everyone" features (2026-11-24)
-- **Hourly 8-K check:** `pipeline/events_live.py` reads the SEC's latest-filings feed (seconds old) instead of waiting for the daily index (one working day behind). New workflow `events-live.yml`, at :20 every hour while EDGAR is open. Hourly, not 15 min: private repo, free Actions minutes. First run found 11 risk events from 23 Nov the daily job had not loaded yet. New tables `pipeline_status` + `live_checked` (`pipeline/schema_live.sql`, already run).
+- **Hourly 8-K check:** `pipeline/events_live.py` reads the SEC's latest-filings feed (seconds old) instead of waiting for the daily index (one working day behind). New workflow `events-live.yml`, at :20 every hour while EDGAR is open. Hourly, not 15 min: private repo, free Actions minutes. First run found 11 risk events from 23 Nov the daily job had not loaded yet. New tables `pipeline_status` + `live_checked` (`pipeline/sql/schema_live.sql`, already run).
 - **Freshness badge** (`LiveStatus`): "8-K risk events checked 11 min ago", amber when a job is late, grey when the SEC is closed. The three jobs write their time with `pipeline/status.py`. Live data cached 5 min; the page refreshes itself every 5 min while visible.
 - **"Which risks affect me?"** (`/affects-me`, EN + ES): sector (with example jobs), up to 5 companies, optional country. Counts, relative words, a real quote per risk, an expert table. Choices stay in the browser. Linked from the homepage and the menu.
 - **"Since your last visit"** banner + **Follow** button on company pages (reuses the alerts watchlist). **"Guess first"** cards (AI, tariffs, pandemics) on the homepage.
 - Privacy page updated (new local storage items). 62 tests pass, type check, lint and `next build` pass; checked in the browser (EN, ES, 375 px). Pushed.
 
 ### Session 42: build safety, a cache for word-pattern counts (2026-11-24)
-- The `theme_counts` scan (Emerging, Supply chain, Countries, homepage "Cooling down") once hit Supabase's statement timeout during a Vercel build. New `pipeline/schema_theme_cache.sql` (already run): `theme_counts_cached()` returns stored rows while the data version (highest paragraph id + number of filings) is unchanged, and counts once otherwise. Visitors cannot touch the tables; at most 40 pattern lists are stored.
+- The `theme_counts` scan (Emerging, Supply chain, Countries, homepage "Cooling down") once hit Supabase's statement timeout during a Vercel build. New `pipeline/sql/schema_theme_cache.sql` (already run): `theme_counts_cached()` returns stored rows while the data version (highest paragraph id + number of filings) is unchanged, and counts once otherwise. Visitors cannot touch the tables; at most 40 pattern lists are stored.
 - The nightly 10-K job has a new step, `tenk_nightly.py --warm`, that recounts stale lists after new 10-Ks, so builds only read the cache. Measured: 1.17 s scan vs 0.01 s from the cache, same 177 rows.
 - `web/lib/data.ts` now calls the cached function. 62 tests, type check pass; Emerging, Countries and Supply chain checked in the browser. Not pushed.
 - Next: push with the owner's OK; then the next research ideas (#5 "Risk of the day", #7 RSS feeds) or the `large` group + monthly report.
 - Vercel warned "75% of Deployment Storage used" (Hobby: 10 GB, free; at the limit deploys are blocked, the site stays up, nothing is charged). Main cause: 95 of the last 177 commits did not touch `web/` but each made a full build. `web/vercel.json` now skips those builds (`ignoreCommand`, builds whenever unsure).
-- `docs/hosting-and-independence.md`: action plan by level (green/amber/red/black), plan B Cloudflare + OpenNext, plan C Netlify, and a table of what runs where.
-- Site runs on its own: new `pipeline/job_watch.py` (in the daily 8-K and nightly 10-K jobs) fails the run, so GitHub emails the owner, when another job is late; new weekly cloud backup (`backup-weekly.yml`, `backup.py --db-only`, 8.3 MB zip, kept 90 days) replaces the laptop task. Needs the owner's one-time setup: `pipeline/roles_backup.sql` + secret `BACKUP_DATABASE_URL`.
+- `docs/operations/hosting-and-independence.md`: action plan by level (green/amber/red/black), plan B Cloudflare + OpenNext, plan C Netlify, and a table of what runs where.
+- Site runs on its own: new `pipeline/job_watch.py` (in the daily 8-K and nightly 10-K jobs) fails the run, so GitHub emails the owner, when another job is late; new weekly cloud backup (`backup-weekly.yml`, `backup.py --db-only`, 8.3 MB zip, kept 90 days) replaces the laptop task. Needs the owner's one-time setup: `pipeline/sql/roles_backup.sql` + secret `BACKUP_DATABASE_URL`.
 - Owner to do in Vercel: Deployment Retention Policy to the shortest values; check "Automatically expose System Environment Variables" is on.
 - `docs/owner-todo.md`: one list of things only the owner can do (Vercel settings, monthly check, LinkedIn decisions).
 - **"Risk of the day"** (research idea #5), top of "Right now" on the homepage, EN + ES: one risk a day, chosen by the UTC date from a rotation of topics and word themes (a cybersecurity 8-K on the newest day wins). Headline from live numbers, reviewed explanation, two bars, one link. No AI text, so no AI label. `lib/daily.ts` (5 tests), `lib/daily-copy.ts`, `components/RiskOfDay.tsx`, `getToday()` cached 1 h. Checked EN desktop and ES 375 px (topic and theme cards); `next build` passes. Not pushed. Later: an archive page, a share image per day.
 - **Atom feeds** (research idea #7): `/feeds/alerts.xml`, `/feeds/company/<TICKER>.xml`, `/feeds/topic/<slug>.xml` (from the alerts) and `/feeds/8k/<item>.xml` / `all.xml` (risk 8-Ks of EVERY US company, the free version of paid alert tools). No account, no email. New `/feeds` page (EN + ES) with Copy buttons (falls back to selecting the address when the browser blocks the clipboard), "RSS" link in the footer and on each company page, feed links in the page metadata so readers find them. `lib/feeds.ts` (4 tests), `lib/feed-data.ts`. Unknown names give 404. Checked: valid XML, item filter correct (4.02: 17, 2.05: 10, 1.02: 39 entries), EN desktop + ES 375 px; `next build` passes. Not pushed.
-- **"Common wording vs specific" badges** (research idea #8) on every company page, EN + ES. `pipeline/commonness.py` compares each latest-10-K paragraph's meaning vector with every other company's (3 s for 4,644 paragraphs): "Common wording" = 10+ other companies have one at similarity ≥ 0.80 (584 paragraphs; the standard cybersecurity paragraph: 52 companies), "Specific" = best match at any other company < 0.75 (1,435). Thresholds from measured percentiles. Table `paragraph_commonness` (`pipeline/schema_commonness.sql`, already run), refreshed in the nightly job after new vectors. Company page: badge per paragraph, a filter (All / Specific / Common wording) and a one-line method note ("describes wording, not how serious"). Dropped the names/numbers count: a capital-letter rule mostly counted words like "Board". Checked NVDA (new Groq/OpenAI paragraphs = specific) and AAPL in ES at 375 px; build passes. Not pushed.
+- **"Common wording vs specific" badges** (research idea #8) on every company page, EN + ES. `pipeline/commonness.py` compares each latest-10-K paragraph's meaning vector with every other company's (3 s for 4,644 paragraphs): "Common wording" = 10+ other companies have one at similarity ≥ 0.80 (584 paragraphs; the standard cybersecurity paragraph: 52 companies), "Specific" = best match at any other company < 0.75 (1,435). Thresholds from measured percentiles. Table `paragraph_commonness` (`pipeline/sql/schema_commonness.sql`, already run), refreshed in the nightly job after new vectors. Company page: badge per paragraph, a filter (All / Specific / Common wording) and a one-line method note ("describes wording, not how serious"). Dropped the names/numbers count: a capital-letter rule mostly counted words like "Board". Checked NVDA (new Groq/OpenAI paragraphs = specific) and AAPL in ES at 375 px; build passes. Not pushed.
 - **Sentence-level redline** (research idea #9) on company pages, EN + ES. `lib/sentences.ts` (3 tests) splits both years into sentences (keeps "Inc.", "U.S." inside one sentence) and matches them by shared words, best pair first: each sentence is New, Removed, Expanded / Tightened (same sentence, at least 20% and 4 words longer/shorter), Reworded or Same. No AI. Every rewritten card now shows a one-line summary ("1 new sentence · 1 expanded · 1 reworded"); open cards have three views: Word changes, By sentence (label per sentence, word marks inside edited ones), Side by side. On phones the label sits above the sentence. Checked NVDA (EN desktop) and AAPL (ES 375 px), no overflow, no console errors; 74 tests and type check pass. Not pushed.
 - **8-K explainer cards** (research idea #10) in the homepage "Right now" feed, EN + ES. Picking an event type (e.g. 4.02 "Past financial statements can't be trusted") opens a card: what it means, why it matters, what to look for in the filing, how many we saw in the checked days and their share of all 8-Ks, and a link to Investor.gov's "How to read an 8-K". Every event chip has a one-line tooltip. Text written by hand from the SEC's 8-K instructions (`lib/event-explainers.ts`), no AI text. Checked EN desktop and ES 375 px, no overflow or console errors; type check and lint pass. Not pushed.
-- **Company event timeline** (research idea #11) on every company page, EN + ES. New `pipeline/timeline.py` reads the SEC's free submissions file per company (one request each, 5 per second) and stores every 10-K, 10-Q and 8-K since 2023 in `company_filings` (`pipeline/schema_timeline.sql`, already run): 3,550 filings for the 58 companies. Runs in the nightly job (new step). The page shows one lane per kind (annual, quarterly, risk 8-Ks in heat red, results, leadership changes, deals and debt, other news), lanes can be turned off, and picking a dot (or Older / Newer) shows the date, the 8-K items in plain words, for our 10-Ks the risk-section change counts, and a link to sec.gov. No prices; "filed on", never "caused". `lib/timeline.ts` (2 tests). Checked NVDA (EN desktop) and SMCI (ES 375 px: the 2024 listing and auditor events show), no overflow or console errors; 76 tests and `next build` pass. Not pushed.
+- **Company event timeline** (research idea #11) on every company page, EN + ES. New `pipeline/timeline.py` reads the SEC's free submissions file per company (one request each, 5 per second) and stores every 10-K, 10-Q and 8-K since 2023 in `company_filings` (`pipeline/sql/schema_timeline.sql`, already run): 3,550 filings for the 58 companies. Runs in the nightly job (new step). The page shows one lane per kind (annual, quarterly, risk 8-Ks in heat red, results, leadership changes, deals and debt, other news), lanes can be turned off, and picking a dot (or Older / Newer) shows the date, the 8-K items in plain words, for our 10-Ks the risk-section change counts, and a link to sec.gov. No prices; "filed on", never "caused". `lib/timeline.ts` (2 tests). Checked NVDA (EN desktop) and SMCI (ES 375 px: the 2024 listing and auditor events show), no overflow or console errors; 76 tests and `next build` pass. Not pushed.
 - **"Risk in 30 seconds"** cards at the top of every company page, EN + ES (owner's idea: a plain synopsis before the detail). The company's 4 most-written-about risks, each with a heat thermometer, a trend tag (Growing / Updated / Steady), What it is / Why it hurts (topic explainers), one real quote (new text first, never the same paragraph twice), new + rewritten counts vs last year, and the share of all companies adding text on it. `components/RiskSnapshot.tsx`.
-- **AI "In short" line** per card: `pipeline/risk_summary.py` (one call per company, `SUMMARY_MODEL` = the report's model and quota) writes one plain sentence per top topic in third person, each topic a different point. Code keeps a line only if it is for a requested topic, 25–260 characters, and every number appears in the company's own paragraphs. `inputs_hash` skips unchanged inputs. New table `risk_summaries` (`pipeline/schema_risk_summary.sql`, already run); new nightly step. An AI note sits under the cards. Checked NVDA EN + ES in the browser. Not pushed.
+- **AI "In short" line** per card: `pipeline/risk_summary.py` (one call per company, `SUMMARY_MODEL` = the report's model and quota) writes one plain sentence per top topic in third person, each topic a different point. Code keeps a line only if it is for a requested topic, 25–260 characters, and every number appears in the company's own paragraphs. `inputs_hash` skips unchanged inputs. New table `risk_summaries` (`pipeline/sql/schema_risk_summary.sql`, already run); new nightly step. An AI note sits under the cards. Checked NVDA EN + ES in the browser. Not pushed.
 - Next: owner reviews the wording on a few companies; maybe the same cards on topic pages (one per risk across all companies).
 - **Risk pages for every topic** (`/topics/<slug>`, EN + ES; supply chain keeps its deeper page) with the same "Risk in 30 seconds" idea: a summary card (illustration, thermometer, AI "In short" across companies, What / Why, companies writing about it vs adding new text, one real quote) and **"What each company says"**: each company's checked line on that risk side by side, most paragraphs first, "Show all". Every topic on `/topics` now links to its page; sitemap lists them. `components/TopicSnapshot.tsx`, `getTopicSnapshot()`.
 - Topic lines: `pipeline/risk_summary.py --topics` (also runs after the companies in the nightly step) writes one or two sentences per risk ONLY from the checked company lines plus code-made counts; same number check; prompt forbids "most/many" (must use the counts, e.g. "47 of 58") and "record/ever". Table `topic_summaries` (already run). 16 of 22 topics have one; health crises has too few company lines. `next build` passes; checked cybersecurity (EN), supply chain, health crises (ES, 375 px, no overflow). Not pushed.
@@ -1248,8 +1248,8 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Next: owner adds a byline name in site.config.json ("author") if wanted; run Lighthouse on the live site; push after pre-push review.
 
 ## 2026-11-28 (night): design line saved + proposal
-- Owner loved the cream redesign and asked to keep this line: saved as the rule (docs/design.md status, docs/design-cream-brief.md, memory). Corners now 2px site-wide.
-- Studied Our World in Data, The Pudding, Pew, Stripe Press for ideas. Proposal for tomorrow: docs/proposal-2026-11-29.md (main idea: a dated "Findings" stream built from our own numbers, no AI, €0).
+- Owner loved the cream redesign and asked to keep this line: saved as the rule (docs/design/brief.md status, docs/design/cream-brief.md, memory). Corners now 2px site-wide.
+- Studied Our World in Data, The Pudding, Pew, Stripe Press for ideas. Proposal for tomorrow: docs/proposals/2026-11-29-what-to-build-next.md (main idea: a dated "Findings" stream built from our own numbers, no AI, €0).
 - Not pushed: 05f40e1 and this entry (unattended run rule).
 
 ## 2026-11-29: Findings list on /now
@@ -1259,7 +1259,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 
 ## 2026-11-29 (later): live check + independence fixes
 - Live: Findings shows on /now (EN + ES); main pages answer in 0.3–0.8 s (ADI 2.5 s on first visit).
-- Found: the nightly job's database user could not use the `extensions` schema (where the vector type lives), so the search-vector step failed on 25 Nov and 71 newest paragraphs had no vector (missing from search and the wording badges). Fixed with the owner's OK: `grant usage on schema extensions to tenk_loader` (saved in `pipeline/roles_tenk.sql`), vectors made (0 left), badges refreshed.
+- Found: the nightly job's database user could not use the `extensions` schema (where the vector type lives), so the search-vector step failed on 25 Nov and 71 newest paragraphs had no vector (missing from search and the wording badges). Fixed with the owner's OK: `grant usage on schema extensions to tenk_loader` (saved in `pipeline/sql/roles_tenk.sql`), vectors made (0 left), badges refreshed.
 - GitHub starts scheduled jobs late or skips them (28 Nov: daily jobs ~8 h late, a 9 h gap in the hourly job), which gave a false "late" alarm. `job_watch.py` limits now 36 h (daily jobs) and 10 h (hourly job); new test. 51 pipeline tests pass.
 - Google's AI was often "busy" (503): the AI audit saved nothing on 26 and 28 Nov. Nothing breaks; the step skips that night.
 - Next (owner's decision): an outside free timer that starts the GitHub jobs on time (needs an account).
@@ -1297,7 +1297,7 @@ Labels the new/changed paragraphs of all companies (reuses `classify()`), **save
 - Review fixes: an old paragraph whose text moved into a "sentences" match is no longer "removed" (4 stale rows deleted); `load_db.py` does not copy labels to last year for sentence matches.
 
 ## 2026-11-30: thermometer heat colours
-- Owner chose option D from `docs/design-preview-risk-colors.html` and tuned it: very hot redder (not wine), bigger gaps cool/warm (1.94:1) and hot/very hot (1.85:1, plus a hue shift). Live values in `web/app/globals.css` and `docs/design-cream-brief.md`; text on warm is now ink. Checked on the local site.
+- Owner chose option D from `docs/design/previews/design-preview-risk-colors.html` and tuned it: very hot redder (not wine), bigger gaps cool/warm (1.94:1) and hot/very hot (1.85:1, plus a hue shift). Live values in `web/app/globals.css` and `docs/design/cream-brief.md`; text on warm is now ink. Checked on the local site.
 
 ## HAND-OVER for the next session (written 2026-11-30, PC shut down at the owner's request)
 NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). Run `pre-push-reviewer` on the last two code commits, then push with the owner's OK.
@@ -1314,7 +1314,7 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Timer confirmed: 30 Nov jobs started by Cloudflare (`workflow_dispatch`). Nightly 10-K run 14 min (was 27 min on 28 Nov).
 - Checked: 462 pages crawled (EN + ES), 0 broken. Database checks: no year gaps, no wrong matches, no "new" or "removed" with identical text, all vectors present.
 - Fixed: 14 latest-year paragraphs had no topic (long paragraphs, AI listed 4+ topics, batch mode had no retry). `relabel.py` now retries such a paragraph alone; all 14 labelled.
-- Logo preview with the heat colours: `docs/logo-heat-preview.html` (owner to choose).
+- Logo preview with the heat colours: `docs/design/previews/logo-heat-preview.html` (owner to choose).
 - Small, not fixed: MPWR/TEL bullet lists are split into one-line "paragraphs"; sector "Consumer" could be "Consumer discretionary" for experts.
 
 ## 2026-11-30 (evening): home page v3
@@ -1326,7 +1326,7 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Owner to do: run `schema_ai_audits.sql` and `schema_risk_summary.sql` in Supabase, then `risk_summary.py --sources` (58 calls on the shared 500-a-day model). Until then the new parts skip themselves and the site works as before.
 
 ## 2026-11-30 (night): product direction + company brief
-- Direction talk with the owner (`docs/proposal-direction-2026-12.md`, reviewed by /criterio): no change of audience, no paying; plan = fix "In short" lines (done in dff21ec) → company brief → one home line → test label copying by similarity → grow 58 → 500 for free. Notes on usefulness and how to present the site are in the same file.
+- Direction talk with the owner (`docs/proposals/2026-12-product-direction.md`, reviewed by /criterio): no change of audience, no paying; plan = fix "In short" lines (done in dff21ec) → company brief → one home line → test label copying by similarity → grow 58 → 500 for free. Notes on usefulness and how to present the site are in the same file.
 - **Company brief** (step 2, first part, no new AI): two lines under the takeaway on every company page. "New this year": the 2 topics most of the new and rewritten text is about (≥ 2 paragraphs each). "Latest event": the newest risk 8-K the AI read in the last year, with "did they warn about it before?", else the newest risk / deal 8-K of the last 120 days; executive changes (5.02) left out as mostly routine. `lib/brief.ts` + 5 tests, `components/CompanyBrief.tsx`. Checked NVDA (EN) and MPWR (ES, 375 px): no overflow, no console errors; 93 web tests pass.
 - **Interview questions** (brief part 2): `pipeline/interview_questions.py` asks the AI for 3 questions a candidate could ask the interviewer, from the company's checked "In short" lines (one call per company, only when those lines change). Code checks: topic sent and used once, real question in both languages (Spanish "¿…?" balanced; a stray opening "¿" on the statement is removed), length, numbers from the lines only, no "we/our/nuestro" (the candidate is not an employee yet), no shares/buying/selling/salary talk; fewer than 2 good questions = nothing saved. New table `interview_questions` (`schema_interview_questions.sql`, already run). `free-tier-guardian`: Watch; model = `QUESTIONS_MODEL` (shares the report's quota), nightly step after the 8-K reader with `--max 20` (first full run over 3 nights). Saved so far: NVDA, MPWR, KO, AAPL, INTC. 4 new pipeline tests; all pipeline + web tests pass; checked INTC in the browser.
 - Pushed 5a6fcdc (pre-push review OK; fixed: failed tries remembered 7 days in `interview_question_tries`, so a failing company does not use the nightly cap). Live check: brief + questions on INTC (EN) and MPWR (ES).
@@ -1400,4 +1400,11 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Bug: "See these events" under each 8-K Finding pointed to `/now#events`, the same page, so it did nothing or showed the full unfiltered list. Now it links to `#events/<type>/<from day>`; the list filters to that type and those 7 days, scrolls there, and has a "Show all days" button.
 - Each 8-K event opens in place into a short fact card: company, date filed, how serious, and per type what happened / why it matters / what to look for, then the full filing on sec.gov and our company page when we have it. Before, the only link was the raw SEC page.
 - Checked EN and ES in the dev server, no console errors; type check and lint pass.
+- Next: owner OK, `pre-push-reviewer`, push.
+
+## 2026-12-11: Repository tidy-up
+- `docs/` grouped into `design/` (briefs + `previews/` mock-ups), `research/`, `proposals/`, `operations/`, plus a `docs/README.md` index. `MASTER_PLAN.md` moved to `docs/master-plan.md`.
+- `pipeline/sql/` holds all `.sql` files, `pipeline/tests/` the unit tests (`uv run python -m unittest discover -s pipeline/tests -t pipeline`). Python scripts stay in `pipeline/`, so workflows keep working.
+- Removed unused Next.js starter SVGs and empty `.gitkeep` files; `web/README.md` now describes the real site. Every path reference was rewritten.
+- Checked: 67 Python tests, 102 web tests, type check, lint and build pass.
 - Next: owner OK, `pre-push-reviewer`, push.

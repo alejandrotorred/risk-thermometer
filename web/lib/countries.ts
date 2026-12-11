@@ -2,7 +2,7 @@
 // sections. Plain word matching, no AI. No imports with side effects: Node tests this file
 // directly (lib/countries.test.mts).
 //
-// Patterns run in Postgres (theme_counts / theme_paragraphs, pipeline/schema_views.sql), case-
+// Patterns run in Postgres (theme_counts / theme_paragraphs, pipeline/sql/schema_views.sql), case-
 // insensitive. Rules from check_theme_patterns: no backreferences and no quantified groups like
 // "(...)?", so optional endings are written as alternatives. Lookarounds remove known false
 // hits: "New Mexico" (a US state), "Northern Ireland" is kept apart from Ireland, "British

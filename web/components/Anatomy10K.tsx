@@ -2,7 +2,7 @@
 // Left: a waterfall, last year's paragraph count -> minus removed -> plus new -> this year's.
 // Right: this year's report as a strip, one square per paragraph in reading order, coloured by
 // what happened to it. The point, said in one sentence: most of a 10-K repeats; we read the rest.
-// Idea from Simply Wall St's "what your broker tells you" waterfall (docs/ideas-from-similar-sites.md).
+// Idea from Simply Wall St's "what your broker tells you" waterfall (docs/research/ideas-from-similar-sites.md).
 import Link from "next/link";
 import CompanyLogo from "@/components/CompanyLogo";
 import type { CompanyReport } from "@/lib/data";

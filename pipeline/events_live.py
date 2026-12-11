@@ -1,4 +1,4 @@
-"""The hourly 8-K check (near-live feed, docs/research-live-and-for-everyone.md idea 3).
+"""The hourly 8-K check (near-live feed, docs/research/live-and-for-everyone.md idea 3).
 
 Usage (from the project folder; GitHub Actions runs exactly this every hour while the SEC is open):
     uv run --env-file .env python pipeline/events_live.py

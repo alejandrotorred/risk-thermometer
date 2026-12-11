@@ -16,7 +16,7 @@ Usage (from the project folder; the nightly 10-K job runs it after the alerts):
   3. [CODE] check it: every sentence must cite real facts, and every number in it must be in
             the facts it cites. Sentences that fail are dropped; if too few are left, the
             summary is written by code from the fact sentences instead (writer = 'code').
-  4. [CODE] save to monthly_reports (pipeline/schema_reports.sql). This month = 'draft',
+  4. [CODE] save to monthly_reports (pipeline/sql/schema_reports.sql). This month = 'draft',
             updated every night; last month = 'final' (made once, on the 1st).
 
 The AI uses REPORT_MODEL (another model than the labelling), so a day when the labelling

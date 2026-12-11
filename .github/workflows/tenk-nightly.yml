@@ -4,7 +4,7 @@
 # Needs three repository secrets (GitHub -> Settings -> Secrets and variables -> Actions):
 #   EDGAR_IDENTITY        "Your Name your.email@example.com" (already there for the 8-K job)
 #   TENK_DATABASE_URL     Supabase "Session pooler" string for the tenk_loader user
-#                         (pipeline/roles_tenk.sql), never the owner "postgres"
+#                         (pipeline/sql/roles_tenk.sql), never the owner "postgres"
 #   GEMINI_API_KEY        the same free key as in .env
 # If the job fails, GitHub emails the repository owner.
 #
@@ -94,7 +94,7 @@ jobs:
         run: uv run --frozen --only-group events python pipeline/commonness.py --if-needed
 
       # Word-pattern counts (Emerging, Supply chain, countries): recount the database cache
-      # after new 10-Ks (pipeline/schema_theme_cache.sql), so website builds never run the
+      # after new 10-Ks (pipeline/sql/schema_theme_cache.sql), so website builds never run the
       # slow scan. Every night; it does nothing when no 10-K changed.
       - name: Refresh the theme cache
         if: success() || failure()
@@ -176,7 +176,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Watchdog (docs/hosting-and-independence.md): fails this run, so GitHub emails the
+      # Watchdog (docs/operations/hosting-and-independence.md): fails this run, so GitHub emails the
       # owner, if the daily or hourly 8-K job has stopped finishing well. Last step.
       - name: Are the other jobs on time?
         if: success() || failure()

@@ -1,14 +1,14 @@
 # [CODE] Every Sunday: a backup of every database table, stored on GitHub for 90 days
 # (pipeline/backup.py --db-only). Replaces the laptop's weekly Windows task, so backups
-# keep happening when the laptop is off (docs/hosting-and-independence.md).
+# keep happening when the laptop is off (docs/operations/hosting-and-independence.md).
 #
 # Needs one repository secret (GitHub -> Settings -> Secrets and variables -> Actions):
 #   BACKUP_DATABASE_URL  Supabase "Session pooler" string for the backup_reader user
-#                        (pipeline/roles_backup.sql): read-only, never the owner "postgres"
+#                        (pipeline/sql/roles_backup.sql): read-only, never the owner "postgres"
 #
 # The zip appears under "Artifacts" on each run's page (the repository is private, so only
 # its owner can download it). ~13 zips of a few MB: far below the free 500 MB.
-# Restore: docs/backup.md. Actions are pinned to an exact commit, like the other jobs.
+# Restore: docs/operations/backup.md. Actions are pinned to an exact commit, like the other jobs.
 
 name: Weekly database backup
 
@@ -64,7 +64,7 @@ jobs:
       - name: Export and check every table
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "Secret BACKUP_DATABASE_URL is missing (see pipeline/roles_backup.sql)"; exit 1
+            echo "Secret BACKUP_DATABASE_URL is missing (see pipeline/sql/roles_backup.sql)"; exit 1
           fi
           uv run --frozen --only-group events python pipeline/backup.py --db-only
 

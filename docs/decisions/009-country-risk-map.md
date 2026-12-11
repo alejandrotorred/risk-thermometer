@@ -1,6 +1,6 @@
 # Decision 009: Country risk map
 
-Status: ACCEPTED (2026-11-20). Chosen by the owner from `docs/ideas-value-2026-11-17.md` (section C, "Country map").
+Status: ACCEPTED (2026-11-20). Chosen by the owner from `docs/research/ideas-value-2026-11-17.md` (section C, "Country map").
 
 ## What
 

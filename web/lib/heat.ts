@@ -1,4 +1,4 @@
-// [CODE] The heat scale from docs/design.md, section 3: share of companies -> step.
+// [CODE] The heat scale from docs/design/brief.md, section 3: share of companies -> step.
 // The band limits live ONLY here; the colours live in globals.css (--heat-1 ... --heat-5).
 import type { CSSProperties } from "react";
 

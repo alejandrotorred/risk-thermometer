@@ -1,5 +1,5 @@
 // [CODE] Two homepage blocks built from data we already have (ideas 1 and 2 in
-// docs/ideas-from-similar-sites.md):
+// docs/research/ideas-from-similar-sites.md):
 // - "Just filed": the newest annual reports, with how much of their risk section is new.
 // - "Cooling down" uses the fading themes of the Emerging page (fadingThemes in lib/data.ts):
 //   word patterns, so every company counts, not only the ones with AI labels in both years.
