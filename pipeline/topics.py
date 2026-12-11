@@ -30,7 +30,7 @@ TOPICS: dict[str, str] = {
 }
 
 # Words that NAME each risk (Postgres regex, case-insensitive). Used only to choose the
-# example quote on the website (topic_examples in schema_views.sql): a paragraph that names
+# example quote on the website (topic_examples in pipeline/sql/schema_views.sql): a paragraph that names
 # the risk near its start is a better example than one that mentions it in passing.
 QUOTE_HINTS: dict[str, str] = {
     "macroeconomy": r"recession|inflation|interest rate|economic (condition|downturn|uncertaint|slowdown)|consumer (spending|demand|confidence)|macroeconomic",

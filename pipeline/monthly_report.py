@@ -1,4 +1,4 @@
-"""Monthly report (MASTER_PLAN growth item 7, decision 011): "this month, these risks moved".
+"""Monthly report (docs/master-plan.md growth item 7, decision 011): "this month, these risks moved".
 
 Usage (from the project folder; the nightly 10-K job runs it after the alerts):
     uv run --env-file .env python pipeline/monthly_report.py               # last + this month

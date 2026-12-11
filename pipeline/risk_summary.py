@@ -178,7 +178,7 @@ def source_of(value: object, paras: list[dict]) -> int | None:
 
 
 def has_source_column(conn) -> bool:
-    """risk_summaries.source_position exists (schema_risk_summary.sql, 2026-11-30)."""
+    """risk_summaries.source_position exists (pipeline/sql/schema_risk_summary.sql, 2026-11-30)."""
     return conn.execute(
         "select 1 from information_schema.columns where table_name = 'risk_summaries' and column_name = 'source_position'"
     ).fetchone() is not None
@@ -226,9 +226,9 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
                 if cur.rowcount:
                     print(f"  removed {cur.rowcount} line(s) for topics no longer picked")
         except psycopg.errors.InsufficientPrivilege:
-            # The nightly user needs `grant delete` (schema_risk_summary.sql). Until then old lines
+            # The nightly user needs `grant delete` (pipeline/sql/schema_risk_summary.sql). Until then old lines
             # stay; never stop the step for it.
-            print("  (old lines kept: this database user may not delete; see schema_risk_summary.sql)")
+            print("  (old lines kept: this database user may not delete; see pipeline/sql/schema_risk_summary.sql)")
     if not force:
         with conn.cursor() as cur:
             cur.execute("select topic, inputs_hash from risk_summaries where filing_id = %s", (f["filing_id"],))
@@ -242,7 +242,7 @@ def run_company(conn, f: dict, dry_run: bool, force: bool) -> str:
     for topic, line in kept.items():
         print(f"  {topic} (from paragraph {line['source']}):\n    EN {line['en']}\n    ES {line['es']}")
     if not dry_run and kept:
-        # Until schema_risk_summary.sql adds source_position, lines are saved without it.
+        # Until pipeline/sql/schema_risk_summary.sql adds source_position, lines are saved without it.
         col = has_source_column(conn)
         with conn.cursor() as cur:
             for topic, line in kept.items():

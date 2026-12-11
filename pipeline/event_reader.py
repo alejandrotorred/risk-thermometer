@@ -18,7 +18,7 @@ How it works, per 8-K (company_filings rows with a risk item, see events.RISK_IT
          the agent read, the 10-K paragraph id must come from a search result, every number must
          appear in what it read, lengths and the yes/partly/no value are checked. A rejected answer
          goes back to the agent with the reason, so it can fix it (at most MAX_STEPS steps).
-  [CODE] Saved in event_readings (schema_event_readings.sql) with the list of tools used.
+  [CODE] Saved in event_readings (pipeline/sql/schema_event_readings.sql) with the list of tools used.
 
 The model only acts through these functions: it cannot open other web pages or write anywhere.
 """

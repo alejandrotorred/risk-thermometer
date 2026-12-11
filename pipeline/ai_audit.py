@@ -14,7 +14,7 @@ Each night, one batched call per kind (4 calls, AUDIT_MODEL has 20 free a day an
            web/components/RiskSnapshot.tsx) about the same risk as its "In short" line?
 [AI]   The auditor answers ok / doubtful / wrong with a short reason, as JSON.
 [CODE] The answer is checked (only the ids we sent, only the three verdicts, reason length) and saved
-       in ai_audits (schema_ai_audits.sql). The same output is never checked twice.
+       in ai_audits (pipeline/sql/schema_ai_audits.sql). The same output is never checked twice.
 Label and summary samples start with the home page's popular companies (web/lib/prebuild.ts POPULAR),
 the pages most visitors see, then go on at random.
 
@@ -241,7 +241,7 @@ def duplicate_checks(conn) -> list[dict]:
 
 
 def summary_sources(conn) -> dict[int, dict[str, int]]:
-    """filing_id -> {topic: source_position} (empty until schema_risk_summary.sql adds the column)."""
+    """filing_id -> {topic: source_position} (empty until pipeline/sql/schema_risk_summary.sql adds the column)."""
     if not has_source_column(conn):
         return {}
     out: dict[int, dict[str, int]] = {}
@@ -351,7 +351,7 @@ def main() -> None:
 
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
         saved = 0
-        # Kinds the table accepts: a new kind waits until schema_ai_audits.sql is run again, so the
+        # Kinds the table accepts: a new kind waits until pipeline/sql/schema_ai_audits.sql is run again, so the
         # nightly job never fails on it and never spends an AI call it cannot save.
         rule = conn.execute(
             "select pg_get_constraintdef(oid) from pg_constraint where conname = 'ai_audits_kind_check'"

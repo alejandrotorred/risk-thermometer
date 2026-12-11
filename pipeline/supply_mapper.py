@@ -20,7 +20,7 @@ How it works, per 10-K:
          companies are proper names (not "our suppliers"), and "sole source" needs words that say
          so (otherwise code lowers it). The first time links fail, they go back to the agent with
          the reasons; after that, failing links are dropped and counted.
-  [CODE] Saved in supply_maps + supply_links (schema_supply_map.sql).
+  [CODE] Saved in supply_maps + supply_links (pipeline/sql/schema_supply_map.sql).
 
 The model only acts through these functions: it cannot open web pages or write anywhere.
 """
