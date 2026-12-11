@@ -13,6 +13,7 @@ import type { EventReading, TimelineFiling } from "./timeline";
 import type { Dependency, SupplyKind, SupplyLink } from "./supply-map";
 import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
+import type { EventRow, FilingStat, FilingTopic, RareCandidate } from "./year";
 import type { UCompany, UFiling, Universe } from "./portfolio";
 import { COUNTRIES, countryStats, type CountryCount, type CountryData, type CountryHit } from "./countries";
 
@@ -1032,4 +1033,60 @@ export async function getRiskEventsByItem(item: string | null, limit = 100): Pro
     accession: e.accession_no, company: e.company, filed: e.filed_at, items: e.items, url: e.url,
     ticker: tickerOf.get(e.cik) ?? null,
   }));
+}
+
+/** For the year review page (/year/2026): everything it counts, in one cached call (lib/year.ts). */
+export type YearData = {
+  stats: FilingStat[];
+  topics: FilingTopic[];
+  events: EventRow[];
+  days: string[];
+  checked8k: number; // all 8-Ks filed on those days (risk or not)
+  rare: RareCandidate[];
+};
+
+export async function getYearData(year: number): Promise<YearData> {
+  "use cache";
+  cacheLife("hours");
+  const [stats, topics, events, days, latest] = await Promise.all([
+    allRows("getYearData stats", (from, to) =>
+      db.from("filing_stats").select("ticker, rank, body, labelled").in("rank", [1, 2]).order("filing_id").range(from, to)),
+    allRows("getYearData topics", (from, to) =>
+      db.from("filing_topics").select("ticker, rank, topic, paragraphs").in("rank", [1, 2])
+        .order("filing_id").order("topic").range(from, to)),
+    allRows("getYearData events", (from, to) =>
+      db.from("risk_events").select("filed_at, items").gte("filed_at", `${year}-01-01`).lt("filed_at", `${year + 1}-01-01`)
+        .order("id").range(from, to)),
+    allRows("getYearData days", (from, to) =>
+      db.from("event_days").select("day, n_8k").gte("day", `${year}-01-01`).lt("day", `${year + 1}-01-01`)
+        .order("day").range(from, to)),
+    allRows("getYearData latest", (from, to) =>
+      db.from("filing_rank").select("filing_id, ticker").eq("rank", 1).order("filing_id").range(from, to)),
+  ]);
+
+  // Rarest new wording: the most specific paragraphs (pipeline/commonness.py, latest 10-Ks only),
+  // least similar to any other company first. lib/year.ts rarest() picks one.
+  const tickerOf = new Map(latest.map((r) => [r.filing_id, r.ticker]));
+  const { data: rareRows, error } = await db
+    .from("paragraph_commonness")
+    .select(`max_sim, p:paragraphs!inner(id, text, kind, filing_id, paragraph_topics(topic),
+             diff:paragraph_diff!new_paragraph_id(status))`)
+    .eq("label", "specific")
+    .order("max_sim")
+    .limit(400);
+  if (error) throw new Error(`getYearData rare: ${error.message}`);
+  type RareRow = {
+    max_sim: number;
+    p: { id: number; text: string; kind: string; filing_id: number; paragraph_topics: { topic: string }[];
+         diff: { status: string }[] | { status: string } | null };
+  };
+  const rare: RareCandidate[] = (rareRows as unknown as RareRow[]).flatMap((r) => {
+    const ticker = tickerOf.get(r.p.filing_id);
+    if (!ticker || r.p.kind !== "body") return [];
+    const d = Array.isArray(r.p.diff) ? r.p.diff[0] : r.p.diff;
+    return [{ id: r.p.id, ticker, text: r.p.text, status: d?.status ?? null,
+              topics: r.p.paragraph_topics.map((t) => t.topic), maxSim: r.max_sim }];
+  });
+
+  return { stats, topics, events, days: days.map((d) => d.day), checked8k: days.reduce((s, d) => s + d.n_8k, 0), rare };
 }
