@@ -22,6 +22,9 @@ and never counts the same event twice.
 
 import json
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -78,6 +81,38 @@ def items_of(filing) -> list[str]:
     ]
 
 
+# Speed: each header takes ~1 s to arrive (measured from Ireland, 2026-12-11), so one at a time
+# a busy day took 4 minutes. WORKERS fetch in parallel; the limiter below keeps the total under
+# MAX_PER_SECOND, safely below the SEC's 10 requests per second (edgartools also throttles).
+WORKERS = 6
+MAX_PER_SECOND = 8
+
+
+class Limiter:
+    """At most `rate` starts per second across all threads."""
+
+    def __init__(self, rate: float):
+        self.gap, self.next, self.lock = 1 / rate, 0.0, threading.Lock()
+
+    def wait(self) -> None:
+        with self.lock:
+            now = time.monotonic()
+            start = max(now, self.next)
+            self.next = start + self.gap
+        time.sleep(max(0.0, start - now))
+
+
+LIMIT = Limiter(MAX_PER_SECOND)
+
+
+def _items_or_none(filing) -> list[str] | None:
+    LIMIT.wait()
+    try:
+        return items_of(filing)
+    except Exception:  # one broken header must not stop the whole day
+        return None
+
+
 def events_on(day: str) -> dict:
     """All risk events filed on one day, plus counts so we can check the run."""
     try:
@@ -86,11 +121,12 @@ def events_on(day: str) -> dict:
         print(f"  {day}: no daily index ({type(e).__name__})")
         filings = []
 
+    with ThreadPoolExecutor(WORKERS) as pool:
+        all_names = list(pool.map(_items_or_none, filings))  # same order as filings
+
     events, failed = [], 0
-    for f in filings:
-        try:
-            names = items_of(f)
-        except Exception:  # one broken header must not stop the whole day
+    for f, names in zip(filings, all_names):
+        if names is None:
             failed += 1
             continue
         risky = [RISK_BY_KEY[key(n)] for n in names if key(n) in RISK_BY_KEY]
