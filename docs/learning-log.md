@@ -1421,3 +1421,12 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - 8-K history for our 72 companies was already in the database: `timeline.py` loads every 8-K with its items into `company_filings` each night (since 2023), so no new download was needed. 2026: 889 8-Ks, 5 serious (MPWR 4.02, NKE 2.05 twice, CSCO 2.05, AMGN 1.05). Amgen doubled its cyberattack paragraphs (6 → 12) in Feb, then reported a material cyberattack on Jul 31.
 - Owner decided: risk of the year = Laws (41 of 72 added warnings); AI gets its own "fastest-growing risk" section (slope chart per company, tech vs everyone else: Apple 5 → 17, Chevron first time).
 - Next session: owner reviews it. Agenda (where to publish, LinkedIn, extra "companies said vs world talked about" chapter) at the end of `docs/proposals/2026-12-year-in-risk.md`; then build the real page, checks, push.
+
+## 2026-12-12 (night): plan and designs ready for the owner's review
+- **Start here next session:** `docs/design/previews/year-2026-plan.html` (open in a normal browser). Five parts, each with a recommendation and one question: build the live page, homepage band, LinkedIn, extra chapter, bigger direction. Calendar: build Sun 13, post Tue 15 Dec.
+- Extra chapter preview `docs/design/previews/year-2026-world-preview.html` ("what companies wrote vs what the world talked about"), built from `year-2026-world.template.html` with real data.
+- `pipeline/world_attention.py` (prototype, no database): GDELT news volume per risk (free, no key, slow on purpose: it throttles with HTTP 429) + Wikipedia views (not used: total Wikipedia traffic fell, so almost every topic "drops"). Output `data/processed/world/attention.json`.
+- Design rule found: a 10-K filed in early 2026 was written about 2025, so the fair comparison is 2025 news vs the newest 10-Ks, and 2026 news becomes a prediction for the Feb 2027 reports (checkable in public).
+- LinkedIn draft (private, not committed): `private/linkedin/week-4-draft/` = 7-slide carousel PDF + PNGs + post text (~690 chars).
+- To check tomorrow: the cyberattack news jump in Nov 2026 (real event or data quirk?); event names for each risk's loudest month need sources.
+- Owner feedback (not final): favourite = monthly news chart (now also a LinkedIn image, `private/linkedin/week-4-draft/world-1.png`); dot chart axes made plainer; prediction "perfect"; wants the news method explained (image `world-2.png`). Data: 13 of 14 risks (pandemics refused by GDELT). Tariffs: news +436% in 2025, companies +10%.

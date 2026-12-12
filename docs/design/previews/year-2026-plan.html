@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: the 2026 year page — for the owner to approve</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#F4EFE6; --raised:#FBF8F2; --band:#ECE5D8; --rule:#D9D0C0; --ink:#1C1A17; --ink-2:#524C44; --ink-3:#6B645A;
+          --hot:#B7461C; --warm:#CA6A2B; --cool:#D9B676; --cold:#CED8DE; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  h1, h2, h3 { font-family:"Newsreader", Georgia, serif; font-weight:400; letter-spacing:-0.015em; }
+  h1 { font-size:clamp(36px,5vw,56px); line-height:1.05; margin:16px 0; }
+  h2 { font-size:34px; margin:0 0 8px; }
+  h3 { font-size:24px; margin:28px 0 8px; font-weight:500; }
+  .mono { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--ink-3); }
+  header { padding:64px 0 40px; border-bottom:1px solid var(--ink); }
+  section { padding:56px 0; border-bottom:1px solid var(--rule); }
+  .lede { font-size:20px; color:var(--ink-2); max-width:720px; }
+  .rec { background:var(--raised); border-left:4px solid var(--hot); padding:16px 20px; margin:20px 0; }
+  .rec b:first-child { display:block; font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--hot); font-weight:500; margin-bottom:4px; }
+  .ask { border:1px solid var(--ink); padding:14px 18px; margin-top:20px; display:flex; gap:12px; align-items:flex-start; }
+  .ask::before { content:"?"; font-family:"Newsreader", serif; font-size:28px; line-height:1; color:var(--hot); }
+  .opts { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border-top:1px solid var(--ink); margin-top:16px; }
+  .opts > div { padding:16px 16px 16px 0; border-bottom:1px solid var(--rule); }
+  .opts > div + div { padding-left:16px; border-left:1px solid var(--rule); }
+  .opts .pick { color:var(--hot); font-weight:600; }
+  a { color:var(--ink); }
+  .btn { display:inline-block; background:var(--ink); color:var(--paper); padding:12px 18px; text-decoration:none; margin:8px 8px 0 0; }
+  .steps { counter-reset:s; list-style:none; padding:0; margin:16px 0 0; border-top:1px solid var(--ink); }
+  .steps li { counter-increment:s; display:grid; grid-template-columns:120px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--rule); }
+  .steps li b { font-family:"IBM Plex Mono", monospace; font-size:14px; font-weight:500; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:15px; }
+  td, th { text-align:left; padding:10px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-3); font-weight:500; border-bottom:1px solid var(--ink); }
+  /* homepage mock */
+  .mock { border:1px solid var(--rule); background:var(--paper); margin-top:16px; font-size:13px; }
+  .mock .nav { display:flex; justify-content:space-between; padding:10px 16px; border-bottom:1px solid var(--rule); }
+  .mock .nav b { font-family:"Newsreader", serif; font-size:16px; }
+  .mock .band { background:var(--ink); color:var(--paper); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .mock .band span:first-child { font-family:"Newsreader", serif; font-size:20px; }
+  .mock .band em { color:var(--cool); font-style:normal; }
+  .mock .band a { color:var(--paper); white-space:nowrap; }
+  .mock .hero { padding:24px 16px; display:grid; grid-template-columns:1.2fr 1fr; gap:16px; opacity:.45; }
+  .mock .hero .t { font-family:"Newsreader", serif; font-size:24px; line-height:1.1; }
+  .mock .grid { display:grid; grid-template-columns:repeat(16, 1fr); gap:2px; }
+  .mock .grid i { height:10px; background:var(--band); }
+  .mock .grid i:nth-child(5n) { background:var(--hot); } .mock .grid i:nth-child(7n) { background:#3F5A73; }
+  .thumbs { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; margin-top:16px; }
+  .thumbs img { width:100%; border:1px solid var(--rule); display:block; }
+  .post { white-space:pre-wrap; background:var(--raised); border:1px solid var(--rule); padding:18px; font-size:15px; margin-top:12px; }
+  .note { font-size:14px; color:var(--ink-3); }
+  @media (max-width:720px) { .opts { grid-template-columns:1fr; } .opts > div + div { padding-left:0; border-left:0; }
+    .thumbs { grid-template-columns:repeat(4,1fr); } .steps li { grid-template-columns:1fr; gap:2px; } .mock .hero { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="mono">Plan for the next session · prepared 12 Dec 2026</div>
+  <h1>The 2026 year page: what I propose, and what you need to decide</h1>
+  <p class="lede">Five short parts. Each one has my recommendation and one question for you. Nothing is published or pushed until you say yes.</p>
+  <a class="btn" href="year-2026-preview.html">Open the year page preview</a>
+  <a class="btn" href="year-2026-world-preview.html">Open the extra chapter preview</a>
+</div></header>
+
+<!-- 1 -->
+<section><div class="wrap">
+  <div class="mono">Part 1 · The page itself</div>
+  <h2>The year page is ready to build</h2>
+  <p>You liked the preview. Laws is the risk of the year, AI has its own section, and "warned vs happened" uses real 8‑K filings (Amgen: more cyber text in February, cyberattack in July). All numbers come from our database.</p>
+  <div class="rec"><b>My recommendation</b>Rebuild the live <code>/year/2026</code> page from the preview, with live data and Spanish. Then the usual checks: <code>/criterio</code> (clear in 5 seconds), <code>bilingual-copy-checker</code> (EN/ES), <code>pre-push-reviewer</code>. About one working session.</div>
+  <div class="ask">Do I build the live page from the preview as it is, or do you want changes first?</div>
+</div></section>
+
+<!-- 2 -->
+<section><div class="wrap">
+  <div class="mono">Part 2 · Where people find it</div>
+  <h2>A special band on the homepage, for a few weeks</h2>
+  <div class="opts">
+    <div><span class="pick">A. Homepage band ✓</span><br>A dark strip under the menu: "2026, the year in risk". Everyone who opens the site sees it. After 31 Jan it moves to the footer and the page stays as an archive.</div>
+    <div><b>B. Only the page</b><br>Visitors arrive from LinkedIn. People who open the homepage never see it.</div>
+    <div><b>C. Replace the homepage</b><br>Strong, but it hides the daily, "live" part of the site. Not recommended.</div>
+  </div>
+  <h3>How the band would look</h3>
+  <div class="mock">
+    <div class="nav"><b>Risk Thermometer</b><span>Risks · Companies · Right now · How it works</span></div>
+    <div class="band"><span>2026, the year in risk: <em>laws</em> led, <em>AI</em> grew fastest</span><a href="year-2026-preview.html">See the review ↗</a></div>
+    <div class="hero"><div class="t">Every year, companies rewrite their list of dangers. We read the changes.</div><div class="grid"></div></div>
+  </div>
+  <p class="note">The rest of the homepage stays exactly as it is (shown faded here).</p>
+  <div class="rec"><b>My recommendation</b>Option A. It is one small block, easy to remove, and it makes the site look "alive" at the end of the year.</div>
+  <div class="ask">Homepage band (A), only the page (B), or something else?</div>
+</div></section>
+
+<!-- 3 -->
+<section><div class="wrap">
+  <div class="mono">Part 3 · LinkedIn</div>
+  <h2>A 7-slide carousel and a short post</h2>
+  <p>On LinkedIn, a PDF "carousel" (people swipe through slides) shows data better than a single image, and it does not need the reader to leave LinkedIn. The slides use the site's look.</p>
+  <div class="thumbs">
+    <img src="../../../private/linkedin/week-4-draft/slide-1.png" alt="Slide 1">
+    <img src="../../../private/linkedin/week-4-draft/slide-2.png" alt="Slide 2">
+    <img src="../../../private/linkedin/week-4-draft/slide-3.png" alt="Slide 3">
+    <img src="../../../private/linkedin/week-4-draft/slide-4.png" alt="Slide 4">
+    <img src="../../../private/linkedin/week-4-draft/slide-5.png" alt="Slide 5">
+    <img src="../../../private/linkedin/week-4-draft/slide-6.png" alt="Slide 6">
+    <img src="../../../private/linkedin/week-4-draft/slide-7.png" alt="Slide 7">
+  </div>
+  <p class="note">Files (private, not in the public repo): <code>private/linkedin/week-4-draft/</code> → <code>carousel-2026-year-in-risk.pdf</code>, the 7 PNGs, and <code>post-text-draft.txt</code>. The images only show here on your laptop.</p>
+  <h3>Post text (draft, ~690 characters, plain, no hashtags)</h3>
+  <div class="post">I put together a review of 2026 from the annual reports of 72 big US companies, comparing each one with its report from the year before.
+
+The risk most of them added new text about was laws, lawsuits and investigations (41 of 72). The one that grew fastest was AI: 33% more paragraphs, and not only at tech companies. Visa, Walmart, Nike and Chevron all wrote more about it.
+
+I also matched the reports with the 8-K filings companies must send when something big happens. Amgen doubled its text on cyberattacks in its February report and reported a material cyberattack in July.
+
+The slides have the details. The full page, with the source of every number, is on the site.
+
+risk-thermometer.vercel.app/year/2026</div>
+  <div class="rec"><b>My recommendation</b>Post on <b>Tuesday 15 December, in the morning</b>, after the page is live (so the link works). Before posting I re-check every number on the live site. Post #3 (the Nvidia video) is still not posted: if you post both, leave a few days between them, or post only this one.</div>
+  <div class="ask">Carousel + this text, or do you prefer a short video (like post #3)? And is Tuesday OK?</div>
+</div></section>
+
+<!-- 4 -->
+<section><div class="wrap">
+  <div class="mono">Part 4 · Extra material (your idea)</div>
+  <h2>"What companies wrote vs what the world talked about"</h2>
+  <p>You asked for something beyond 10‑K and 8‑K: the risks that were loudest in the news in 2026 (tariffs, wars, AI...), next to what companies wrote. I built a first version with real news data.</p>
+  <h3>Where the news data comes from</h3>
+  <table>
+    <tr><th>Source</th><th>What it measures</th><th>Cost</th><th>Use</th></tr>
+    <tr><td>GDELT (global news database)</td><td>Share of all world news articles that talk about a topic, per day, since 2024</td><td>Free, no account</td><td>Main measure</td></tr>
+    <tr><td>Wikipedia page views</td><td>How many people read the article about a topic</td><td>Free, no account</td><td>Not used: total Wikipedia traffic fell, so almost every topic "drops"</td></tr>
+    <tr><td>Our 10‑Ks and 8‑Ks</td><td>What companies wrote and reported</td><td>Already ours</td><td>The other side of the comparison</td></tr>
+  </table>
+  <h3>One honest detail that shapes the design</h3>
+  <p>A 10‑K filed in February 2026 was mostly written about 2025. So the fair comparison is: <b>news in 2025 → what companies wrote in early 2026</b>. And the news of 2026 tells us what the <b>next</b> reports (February 2027) should add. That gives the chapter a strong ending: <b>a public prediction we check in February</b>, on the same site.</p>
+  <a class="btn" href="year-2026-world-preview.html">Open the extra chapter preview</a>
+  <h3>What the data says so far (13 risks; pandemics failed to download)</h3>
+  <ul>
+    <li><b>Tariffs:</b> news about tariffs grew 436% in 2025. Companies followed: +10% tariff text in their newest reports. In 2026 the news cooled (−55%).</li>
+    <li><b>AI:</b> loud in both. News +33% in 2025 and +56% in 2026; companies +33%. The prediction for 2027 reports: even more AI text.</li>
+    <li><b>Cyberattacks, laws, the economy, money:</b> companies wrote more even while the news talked less. They were ahead of the news.</li>
+    <li><b>Workers and talent:</b> news jumped 64% in 2025 (layoffs) but companies barely changed (+2.5%).</li>
+  </ul>
+  <h3>Your favourite chart as a LinkedIn image, plus a "how we built this" image</h3>
+  <div class="thumbs" style="grid-template-columns:repeat(2, minmax(0, 260px))">
+    <img src="../../../private/linkedin/week-4-draft/world-1.png" alt="How loud each risk was in the world's news">
+    <img src="../../../private/linkedin/week-4-draft/world-2.png" alt="How we built this: three free public sources">
+  </div>
+  <p class="note">Files: <code>private/linkedin/week-4-draft/world-1.png</code> and <code>world-2.png</code>. The second one explains where every number comes from, so it can go with any post.</p>
+  <h3>To check before this goes public</h3>
+  <ul>
+    <li>Energy and raw materials: news +254% in 2026, with a big peak. Is it a real event, or does the search ("oil prices", "rare earths", "copper prices") catch something else? I will read sample articles from that month.</li>
+    <li>Cyberattacks: a sharp jump in November 2026. Same check.</li>
+    <li>Name the event behind each risk's loudest month, each with a source (not from memory).</li>
+    <li>Pandemics: download again (GDELT kept refusing, "too many requests").</li>
+  </ul>
+  <div class="rec"><b>My recommendation</b>Publish the year page first (Part 1). Add this chapter a few days later as <code>/year/2026/world</code>, linked at the end of the year page. It can be a second LinkedIn post in early January ("our prediction for the 2027 reports"), and a third one in February when the reports arrive and we check it.</div>
+  <div class="ask">Do you like the extra chapter and the "prediction we check in February" idea?</div>
+</div></section>
+
+<!-- 5 -->
+<section><div class="wrap">
+  <div class="mono">Part 5 · The bigger direction (for a later session)</div>
+  <h2>From yearly reports to risks happening now</h2>
+  <p>You said the future is not only 10‑Ks that few people read, but the risks happening right now, in the news. The news data from Part 4 can become a permanent part of the site:</p>
+  <ul>
+    <li><b>Risk news radar:</b> for each of our risks, how loud it is in the news this week, next to what companies wrote and what they reported (8‑K). Updated every day by the jobs we already have, free.</li>
+    <li><b>Company pages:</b> "this company warned about X; X is in the news now".</li>
+    <li>This shows real data-engineering skills: three sources, daily automation, honest comparison.</li>
+  </ul>
+  <p class="note">Not for this week. It only needs a decision later; nothing to do now.</p>
+</div></section>
+
+<!-- timeline -->
+<section style="border-bottom:0"><div class="wrap">
+  <div class="mono">Calendar</div>
+  <h2>If you approve everything</h2>
+  <ol class="steps">
+    <li><b>Sun 13 Dec</b><span>You review this plan. I build the live year page (EN + ES) and the homepage band, run the checks, and push with your OK.</span></li>
+    <li><b>Mon 14 Dec</b><span>I re-check the live page and the numbers in the carousel. You read the post text.</span></li>
+    <li><b>Tue 15 Dec</b><span>You post on LinkedIn (carousel + text).</span></li>
+    <li><b>Week of 21 Dec</b><span>Extra chapter "companies vs the world" goes live (if approved).</span></li>
+    <li><b>Early Jan</b><span>Optional post #2: our prediction for the 2027 reports.</span></li>
+    <li><b>Feb 2027</b><span>New 10‑Ks arrive: we check the prediction in public.</span></li>
+  </ol>
+</div></section>
+
+<script>
+  // fill the faded Nvidia-style grid in the homepage mock
+  document.querySelectorAll(".mock .grid").forEach((g) => { g.innerHTML = "<i></i>".repeat(96); });
+</script>
+</body>
+</html>

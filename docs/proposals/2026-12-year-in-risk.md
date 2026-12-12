@@ -65,3 +65,7 @@ Owner decisions: risk of the year = Laws (41 of 72); AI gets its own "fastest-gr
    Can be extra material (its own page or a final chapter), without changing the current page.
 4. **Then build:** real page from the preview (live data), Spanish, `/criterio`, `bilingual-copy-checker`,
    `pre-push-reviewer`, push (6 commits waiting).
+
+**2026-12-12 night: prepared for review.** Plan page `docs/design/previews/year-2026-plan.html`;
+extra chapter preview `docs/design/previews/year-2026-world-preview.html` (data: `pipeline/world_attention.py`);
+LinkedIn carousel + post draft in `private/linkedin/week-4-draft/`.

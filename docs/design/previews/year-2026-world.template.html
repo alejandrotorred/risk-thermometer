@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: companies vs the world, 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#F4EFE6; --raised:#FBF8F2; --band:#ECE5D8; --rule:#D9D0C0; --ink:#1C1A17; --ink-2:#524C44; --ink-3:#6B645A;
+          --cold:#CED8DE; --cool:#D9B676; --warm:#CA6A2B; --hot:#B7461C; --veryhot:#86120F; --news:#3F5A73; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  .note { background:var(--ink); color:var(--paper); font-size:13px; padding:8px 24px; text-align:center; }
+  .mono { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--ink-3); }
+  h1, h2 { font-family:"Newsreader", Georgia, serif; font-weight:400; letter-spacing:-0.015em; }
+  h1 { font-size:clamp(40px,6vw,72px); line-height:1.04; margin:12px 0 16px; }
+  h2 { font-size:clamp(28px,4vw,40px); line-height:1.15; margin:8px 0 12px; }
+  .lede { color:var(--ink-2); max-width:680px; font-size:18px; }
+  section { padding:88px 0; border-bottom:1px solid var(--rule); }
+  .hero { padding:96px 0 72px; }
+  .legend { display:flex; gap:24px; flex-wrap:wrap; font-size:14px; color:var(--ink-2); margin:12px 0 0; }
+  .legend i { display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-1px; }
+  /* scatter */
+  #scatter { width:100%; height:auto; max-width:900px; display:block; overflow:visible; }
+  #scatter text { font-family:"IBM Plex Sans", sans-serif; font-size:12px; fill:var(--ink); }
+  #scatter .ax { font-family:"IBM Plex Mono", monospace; font-size:11px; fill:var(--ink-3); }
+  #scatter .q { font-family:"Newsreader", serif; font-size:15px; fill:var(--ink-3); opacity:.7; }
+  #scatter .axl { font-family:"IBM Plex Sans", sans-serif; font-size:14px; font-weight:600; fill:var(--ink-2); }
+  #scatter circle { transition:r .3s, opacity .6s; cursor:pointer; }
+  #scatter g.pt:hover circle { r:9; }
+  .tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--paper); padding:10px 12px; font-size:13px; max-width:300px; opacity:0; transition:opacity .15s; z-index:9; }
+  /* small multiples */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:0; border-top:1px solid var(--ink); margin-top:24px; }
+  .cell { padding:16px 16px 16px 0; border-bottom:1px solid var(--rule); }
+  .cell h3 { font-size:15px; font-weight:600; margin:0; }
+  .cell .chg { font-family:"IBM Plex Mono", monospace; font-size:13px; }
+  .cell svg { width:100%; height:70px; display:block; margin-top:6px; }
+  .up { color:var(--hot); } .down { color:var(--ink-3); }
+  /* prediction */
+  .pred { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--ink); margin-top:24px; }
+  .pred > div { padding:20px 24px 20px 0; }
+  .pred > div + div { padding-left:24px; border-left:1px solid var(--rule); }
+  .pred ol { margin:8px 0 0; padding-left:22px; }
+  .pred li { margin:10px 0; }
+  .pred li b { font-family:"Newsreader", serif; font-size:22px; font-weight:500; }
+  .stamp { display:inline-block; border:1px solid var(--ink); padding:8px 14px; font-family:"IBM Plex Mono", monospace; font-size:13px; margin-top:20px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:12px; }
+  td, th { text-align:left; border-bottom:1px solid var(--rule); padding:8px 6px; vertical-align:top; }
+  th { font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-3); font-weight:500; border-bottom:1px solid var(--ink); }
+  .reveal { opacity:0; transform:translateY(14px); transition:opacity .7s, transform .7s; }
+  .reveal.in { opacity:1; transform:none; }
+  @media (max-width:720px) { .pred { grid-template-columns:1fr; } .pred > div + div { padding-left:0; border-left:0; } }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .reveal { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="note">Design preview of an extra chapter, not the live site. Real data: news from GDELT (fetched 12 Dec 2026), company text from our database.</div>
+
+<section class="hero"><div class="wrap">
+  <div class="mono">2026 in review · extra chapter</div>
+  <h1>What companies wrote, and what the world talked about</h1>
+  <p class="lede">Companies write their list of risks once a year. The news talks about risks every day. We put the two side by side, for 14 risks, using the share of all the world's news articles that mention each one.</p>
+  <p class="lede" style="font-size:16px">One thing to keep in mind: an annual report filed in early 2026 was written about 2025. So we compare <b>2025's news</b> with <b>what companies wrote in their newest reports</b>, and we use <b>2026's news</b> to guess what their <b>next</b> reports will say.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="mono">1 · Did companies follow the news?</div>
+  <h2 id="scTitle">Each dot is one risk</h2>
+  <p class="lede"><b>Across:</b> did the world's news talk more or less about this risk in 2025 than in 2024?<br><b>Up and down:</b> did companies write more or less about it in their newest annual report?<br>Top right means both grew. Hover or tap a dot for the numbers.</p>
+  <svg id="scatter" viewBox="0 0 900 585" role="img" aria-label="News change vs company text change, per risk"></svg>
+  <p class="lede" id="scRead" style="font-size:16px;margin-top:20px"></p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="mono">2 · 2026 in the news</div>
+  <h2>How loud each risk was, month by month</h2>
+  <p class="lede">Share of all news articles in the world that mention the risk, Jan 2024 to Dec 2026. 2026 is the dark part of each line; the dot is its loudest month.</p>
+  <div class="legend"><span><i style="background:var(--rule)"></i>2024–2025</span><span><i style="background:var(--news)"></i>2026</span></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="mono">3 · Our prediction</div>
+  <h2>What the 2027 annual reports should add</h2>
+  <p class="lede">If companies follow the news with about a year of delay, these are the risks their next reports (most arrive in February 2027) should write more about, and the ones that should cool down. We will check this on this site when the reports come in.</p>
+  <div class="pred reveal">
+    <div><div class="mono">Should get more text</div><ol id="predUp"></ol></div>
+    <div><div class="mono">Should cool down</div><ol id="predDown"></ol></div>
+  </div>
+  <div class="stamp">Prediction made 12 Dec 2026 · to check in Feb–Mar 2027</div>
+</div></section>
+
+<section style="border-bottom:0"><div class="wrap">
+  <div class="mono">How we measured</div>
+  <h2>The news searches behind each risk</h2>
+  <p class="lede" style="font-size:15px">GDELT reads news from around the world and counts how many articles match a search. The number is the share of all articles that day, so a busy news day does not inflate it. Three risks (competition, innovation, patents) are left out: no search finds them without catching lots of unrelated news. Not a buy or sell signal.</p>
+  <table id="method"><tr><th>Risk</th><th>News search</th><th>2025 vs 2024</th><th>2026 vs 2025</th></tr></table>
+</div></section>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const W = /*DATA*/null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+const pct = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)) + "%";
+const onView = (el, fn, t = 0.25) => { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fn(); io.disconnect(); } }), { threshold: t }); io.observe(el); };
+document.querySelectorAll(".reveal").forEach((el) => onView(el, () => el.classList.add("in")));
+const tip = $("#tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.left = Math.min(e.clientX + 14, innerWidth - 320) + "px"; tip.style.top = e.clientY + 14 + "px"; tip.style.opacity = 1; };
+const hideTip = () => (tip.style.opacity = 0);
+
+/* 1. scatter */
+const T = W.topics;
+const svg = $("#scatter"), L = 70, R = 860, TOP = 44, B = 500;
+const CAP = 90; // news change above this sits at the right edge, with its real value in the label
+const cx = (t) => Math.min(t.news25, CAP);
+const xs = T.map(cx), ys = T.map((t) => t.tenk);
+const pad = (a, b) => [Math.min(-5, a) - 8, Math.max(5, b) + 8];
+const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+const X = (v) => L + ((v - x0) / (x1 - x0)) * (R - L), Y = (v) => B - ((v - y0) / (y1 - y0)) * (B - TOP);
+let h = `<line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--ink-3)"/><line x1="${X(0)}" y1="${TOP}" x2="${X(0)}" y2="${B}" stroke="var(--ink-3)"/>
+  <text class="q" x="${R - 6}" y="${TOP + 18}" text-anchor="end">Both louder</text>
+  <text class="q" x="${X(0) - 8}" y="${TOP + 18}" text-anchor="end">Companies ahead</text>
+  <text class="q" x="${R - 6}" y="${B - 10}" text-anchor="end">News ahead of companies</text>
+  <text class="q" x="${X(0) - 8}" y="${B - 10}" text-anchor="end">Both quieter</text>
+  <text class="axl" x="${R}" y="${B + 46}" text-anchor="end">More news →</text>
+  <text class="axl" x="${L}" y="${B + 46}">← Less news</text>
+  <text class="axl" x="${X(0) + 8}" y="${TOP - 18}">↑ Companies wrote more</text>
+  <text class="axl" x="${X(0) + 8}" y="${B + 4}">↓ Companies wrote less</text>
+  <text class="ax" x="${(L + R) / 2}" y="${B + 68}" text-anchor="middle">News: share of world articles, 2025 vs 2024 · Companies: risk paragraphs, newest annual report vs the one before</text>`;
+const ticks = (a, b, step) => { const t = []; for (let v = Math.ceil(a / step) * step; v <= b; v += step) t.push(v); return t; };
+for (const v of ticks(x0, x1, 20)) h += `<text class="ax" x="${X(v)}" y="${B + 24}" text-anchor="middle">${pct(v)}</text>`;
+for (const v of ticks(y0, y1, 10)) h += `<text class="ax" x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${pct(v)}</text>`;
+const heat = (t) => t.tenk >= 20 ? "var(--veryhot)" : t.tenk >= 8 ? "var(--hot)" : t.tenk >= 3 ? "var(--warm)" : t.tenk > 0 ? "var(--cool)" : "var(--cold)";
+// labels: right of the dot, moved down (or to the left) until they overlap no other label or dot
+const placed = [], dotsXY = T.map((t) => [X(cx(t)), Y(t.tenk)]);
+const hits = (b) => placed.some((p) => b.x < p.x + p.w && b.x + b.w > p.x && b.y < p.y + p.h && b.y + b.h > p.y)
+  || dotsXY.some(([cx, cy]) => cx > b.x - 7 && cx < b.x + b.w + 7 && cy > b.y - 7 && cy < b.y + b.h + 7);
+const order = T.map((t, i) => i).sort((a, b) => dotsXY[a][1] - dotsXY[b][1]);
+const lab = [];
+for (const i of order) {
+  const [px0, cy] = dotsXY[i], w = (T[i].name.length + (T[i].news25 > CAP ? 9 : 0)) * 6.3, hgt = 14;
+  let best = null;
+  for (let k = 0; k < 12 && !best; k++) for (const side of [1, -1]) {
+    const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 15;
+    const b = { x: side > 0 ? px0 + 10 : px0 - 10 - w, y: cy - 10 + dy, w, h: hgt };
+    if (b.x > L - 40 && b.x + b.w < R + 40 && !hits(b)) { best = b; break; }
+  }
+  best = best || { x: px0 - 10 - w, y: cy - 10, w, h: hgt };
+  placed.push(best); lab[i] = best;
+}
+T.forEach((t, i) => {
+  const [dx, cy] = dotsXY[i], b = lab[i], lx = b.x < dx ? b.x + b.w : b.x;
+  const name = t.news25 > CAP ? `${t.name} (${pct(t.news25)} →)` : t.name;
+  h += `<g class="pt" data-i="${i}"><line x1="${dx}" y1="${cy}" x2="${lx}" y2="${b.y + 10}" stroke="var(--rule)"/>
+        <circle cx="${dx}" cy="${cy}" r="0" fill="${heat(t)}" stroke="var(--ink)" stroke-width=".6" style="transition-delay:${reduce ? 0 : i * 60}ms"/>
+        <text x="${lx}" y="${b.y + 11}" text-anchor="${b.x < dx ? "end" : "start"}">${name}</text></g>`;
+});
+svg.innerHTML = h;
+svg.querySelectorAll("g.pt").forEach((g) => {
+  const t = T[g.dataset.i];
+  const html = `<b>${t.name}</b><br>News, 2025 vs 2024: ${pct(t.news25)}<br>Company text: ${pct(t.tenk)} (${t.before} → ${t.after} paragraphs)<br>News, 2026 vs 2025: ${pct(t.news26)}`;
+  g.addEventListener("mousemove", (e) => showTip(e, html)); g.addEventListener("mouseleave", hideTip); g.addEventListener("click", (e) => showTip(e, html));
+});
+onView(svg, () => svg.querySelectorAll("circle").forEach((c) => c.setAttribute("r", 7)));
+const both = T.filter((t) => t.news25 > 0 && t.tenk > 0).map((t) => t.name);
+const gap = T.filter((t) => t.news25 > 0 && t.tenk <= 0).map((t) => t.name);
+const ahead = T.filter((t) => t.news25 <= 0 && t.tenk > 0).map((t) => t.name);
+$("#scRead").innerHTML = [
+  both.length ? `<b>Both got louder:</b> ${both.join(", ")}.` : "",
+  ahead.length ? `<b>Companies wrote more while the news talked less:</b> ${ahead.join(", ")}.` : "",
+  gap.length ? `<b>The news talked more, companies did not follow:</b> ${gap.join(", ")}.` : "",
+].filter(Boolean).join(" ");
+
+/* 2. small multiples */
+const grid = $("#grid");
+[...T].sort((a, b) => b.news26 - a.news26).forEach((t) => {
+  const pts = W.months.map((m) => t.monthly[m] ?? null);
+  const max = Math.max(...pts.filter((v) => v != null)), n = pts.length;
+  const px = (i) => (i / (n - 1)) * 220, py = (v) => 64 - (v / max) * 58;
+  const line = (from, to) => pts.slice(from, to).map((v, j) => v == null ? "" : `${px(from + j)},${py(v)}`).filter(Boolean).join(" ");
+  const s26 = W.months.indexOf("2026-01");
+  let peak = s26; for (let i = s26; i < n; i++) if (pts[i] != null && pts[i] > pts[peak]) peak = i;
+  const el = document.createElement("div"); el.className = "cell";
+  el.innerHTML = `<h3>${t.name}</h3><span class="chg ${t.news26 > 0 ? "up" : "down"}">${pct(t.news26)} in 2026 · loudest: ${W.monthName[W.months[peak]]}</span>
+    <svg viewBox="0 0 220 70" preserveAspectRatio="none"><polyline points="${line(0, s26 + 1)}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+    <polyline points="${line(s26, n)}" fill="none" stroke="var(--news)" stroke-width="2"/><circle cx="${px(peak)}" cy="${py(pts[peak])}" r="3.5" fill="var(--hot)"/></svg>`;
+  grid.appendChild(el);
+});
+
+/* 3. prediction: biggest news change in 2026 vs 2025 */
+const byNews = [...T].sort((a, b) => b.news26 - a.news26);
+$("#predUp").innerHTML = byNews.filter((t) => t.news26 > 0).slice(0, 3).map((t) => `<li><b>${t.name}</b><br><span class="mono">news ${pct(t.news26)} in 2026</span></li>`).join("") || "<li>No risk got clearly louder.</li>";
+$("#predDown").innerHTML = byNews.filter((t) => t.news26 < 0).slice(-3).reverse().map((t) => `<li><b>${t.name}</b><br><span class="mono">news ${pct(t.news26)} in 2026</span></li>`).join("");
+
+/* method table */
+$("#method").insertAdjacentHTML("beforeend", T.map((t) => `<tr><td>${t.name}</td><td class="mono">${t.query.replace(/</g, "&lt;")}</td><td>${pct(t.news25)}</td><td>${pct(t.news26)}</td></tr>`).join(""));
+</script>
+</body>
+</html>
