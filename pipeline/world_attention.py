@@ -44,8 +44,8 @@ UA = "RiskThermometer/0.1 (https://risk-thermometer.vercel.app)"
 START, END = "20240101000000", "20261210000000"
 YEARS = {"2024": ("2024-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"),
          "2026": ("2026-01-01", "2026-12-09")}  # 2026 = up to the last full day fetched
-GDELT_PAUSE = 25  # seconds: GDELT asks for one request every 5 seconds, and throttles bursts anyway
-OUTLETS = ["reuters.com", "apnews.com", "bbc.com", "cnbc.com"]  # named outlets counted through GDELT
+GDELT_PAUSE = 60  # seconds: GDELT asks for one request every 5 seconds, and throttles bursts anyway
+OUTLETS = ["bbc.com", "cnbc.com"]  # named outlets counted through GDELT (Reuters and AP: GDELT has almost none of their recent articles)
 
 # topic slug -> news search (same words for GDELT and the Guardian, so they can be compared)
 SEARCHES = {

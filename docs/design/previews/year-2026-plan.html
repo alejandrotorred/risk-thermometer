@@ -132,19 +132,23 @@ risk-thermometer.vercel.app/year/2026</div>
   <h3>Where the news data comes from</h3>
   <table>
     <tr><th>Source</th><th>What it measures</th><th>Cost</th><th>Use</th></tr>
-    <tr><td>GDELT (global news database)</td><td>Share of all world news articles that talk about a topic, per day, since 2024</td><td>Free, no account</td><td>Main measure</td></tr>
-    <tr><td>Wikipedia page views</td><td>How many people read the article about a topic</td><td>Free, no account</td><td>Not used: total Wikipedia traffic fell, so almost every topic "drops"</td></tr>
+    <tr><td>GDELT (global news database)</td><td>Share of all world news articles that talk about a topic, per day, since 2024. Used by universities and international bodies</td><td>Free, no account</td><td>Main measure (monthly charts)</td></tr>
+    <tr><td>The Guardian (own archive)</td><td>Articles about a topic as a share of all Guardian articles, per year</td><td>Free developer key</td><td>Check: does a named newspaper agree?</td></tr>
+    <tr><td>BBC, CNBC (through GDELT)</td><td>The same, one outlet at a time. Reuters and AP were tried: GDELT has almost none of their recent articles</td><td>Free, no account</td><td>Check: do single outlets agree?</td></tr>
+    <tr><td>Trade Policy Uncertainty Index</td><td>Federal Reserve Board economists, monthly, from newspapers</td><td>Free public file</td><td>Official check for tariffs</td></tr>
+    <tr><td>Economic Policy Uncertainty Index</td><td>Baker, Bloom and Davis, monthly, from newspapers</td><td>Free public file</td><td>Official measure of policy uncertainty</td></tr>
     <tr><td>Our 10‑Ks and 8‑Ks</td><td>What companies wrote and reported</td><td>Already ours</td><td>The other side of the comparison</td></tr>
   </table>
   <h3>One honest detail that shapes the design</h3>
   <p>A 10‑K filed in February 2026 was mostly written about 2025. So the fair comparison is: <b>news in 2025 → what companies wrote in early 2026</b>. And the news of 2026 tells us what the <b>next</b> reports (February 2027) should add. That gives the chapter a strong ending: <b>a public prediction we check in February</b>, on the same site.</p>
   <a class="btn" href="year-2026-world-preview.html">Open the extra chapter preview</a>
-  <h3>What the data says so far (13 risks; pandemics failed to download)</h3>
+  <h3>What the data says so far (13 risks)</h3>
+  <p>New: every risk is checked in up to four sources (GDELT, the Guardian, BBC, CNBC). They agree on the direction for 10 of 13 risks; the preview shows the full table.</p>
   <ul>
-    <li><b>Tariffs:</b> news about tariffs grew 436% in 2025. Companies followed: +10% tariff text in their newest reports. In 2026 the news cooled (−55%).</li>
-    <li><b>AI:</b> loud in both. News +33% in 2025 and +56% in 2026; companies +33%. The prediction for 2027 reports: even more AI text.</li>
-    <li><b>Cyberattacks, laws, the economy, money:</b> companies wrote more even while the news talked less. They were ahead of the news.</li>
-    <li><b>Workers and talent:</b> news jumped 64% in 2025 (layoffs) but companies barely changed (+2.5%).</li>
+    <li><b>Tariffs:</b> tariffs' share of world news grew 370% in 2025 (the Guardian +494%, BBC +437%, CNBC +647%, the Federal Reserve trade index +307%: every source agrees). Companies followed: +10% tariff text in their newest reports. In 2026 the news cooled (−54%).</li>
+    <li><b>AI:</b> loud in both. News +35% in 2025 and +62% in 2026 (the Guardian: +42%, +18%); companies +33%. The prediction for 2027 reports: even more AI text.</li>
+    <li><b>Laws, the economy, money:</b> companies wrote more even while the news talked less, and the Guardian agrees. They were ahead of the news. (Cyberattacks: GDELT says less news, the Guardian says more, so we do not claim anything.)</li>
+    <li><b>Workers and talent:</b> news jumped 58% in 2025 (layoffs; the Guardian: +202%) but companies barely changed (+2.5%).</li>
   </ul>
   <h3>Your favourite chart as a LinkedIn image, plus a "how we built this" image</h3>
   <div class="thumbs" style="grid-template-columns:repeat(2, minmax(0, 260px))">
@@ -154,10 +158,10 @@ risk-thermometer.vercel.app/year/2026</div>
   <p class="note">Files: <code>private/linkedin/week-4-draft/world-1.png</code> and <code>world-2.png</code>. The second one explains where every number comes from, so it can go with any post.</p>
   <h3>To check before this goes public</h3>
   <ul>
-    <li>Energy and raw materials: news +254% in 2026, with a big peak. Is it a real event, or does the search ("oil prices", "rare earths", "copper prices") catch something else? I will read sample articles from that month.</li>
+    <li>Energy and raw materials: news +239% in 2026. The Guardian shows the same jump (+279%), so it is real; we still name the event with a source.</li>
     <li>Cyberattacks: a sharp jump in November 2026. Same check.</li>
     <li>Name the event behind each risk's loudest month, each with a source (not from memory).</li>
-    <li>Pandemics: download again (GDELT kept refusing, "too many requests").</li>
+    <li>Pandemics: news now downloaded; company numbers still to add.</li>
   </ul>
   <div class="rec"><b>My recommendation</b>Publish the year page first (Part 1). Add this chapter a few days later as <code>/year/2026/world</code>, linked at the end of the year page. It can be a second LinkedIn post in early January ("our prediction for the 2027 reports"), and a third one in February when the reports arrive and we check it.</div>
   <div class="ask">Do you like the extra chapter and the "prediction we check in February" idea?</div>

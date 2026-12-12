@@ -1439,3 +1439,6 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Preview: new section 3 "Do different sources tell the same story?" (per-risk table, "x of y agree") and the official indices; method section lists every source.
 - Findings: the Guardian agrees with GDELT on direction for 10 of 13 risks (not cyberattacks, taxes, product recalls). Energy +279% in 2026 in the Guardian too, so the spike is real. Tariffs in 2025 are now +370% (average share 2025 vs 2024, clearly defined); the old "+436%" in the plan and LinkedIn drafts must be updated.
 - Next: finish outlet download, update plan page and LinkedIn draft numbers, owner review.
+- Outlet download finished (GDELT throttles hard: three runs, pauses up to 60 s). Reuters and AP dropped: GDELT has almost none of their recent articles (AP: 0 in 2026). BBC and CNBC kept; cells with fewer than 30 articles in a year show "—" (BBC AI search never got through).
+- Tariffs 2025 agree in all four sources (GDELT +370%, Guardian +494%, BBC +437%, CNBC +647%) plus the Fed trade index (+307%). 10 of 13 risks agree in direction across sources; cyberattacks, taxes and product recalls do not, so the page makes no claim on them.
+- Plan page and private LinkedIn images (`world-1.png`, `world-2.png`) updated with the new sources. Not pushed: owner OK + `pre-push-reviewer` still needed.
