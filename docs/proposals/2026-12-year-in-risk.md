@@ -1,7 +1,7 @@
 # Proposal: "2026: The Year in Risk" (/year/2026)
 
 Year-end page, one fact per screen, for everyone and for experts. Ship before the last week of December
-(LinkedIn post #4). Status: reviewed by Criterio 2026-12-11 (5 changes applied below), not built yet.
+(LinkedIn post #4). Status: first version built 2026-12-11 (not pushed); clickable redesign preview 2026-12-12 in `docs/design/previews/year-2026-preview.html` (owner likes it). Plan for the next session at the end of this file.
 
 ## Data it needs
 - Year over year per topic: needs last year's 10-K paragraphs labelled. 2026-12-11: 2,812 unchanged/minor
@@ -30,3 +30,38 @@ Cut after review: "who rewrote the most" (repeats the homepage Nvidia wall), AI 
 - One N of companies, the same as the homepage. Ranks and "X of Y companies", no false decimals.
 - Share cards: 2 at most (risk of the year; 3 up / 3 down), generated on request (no build-time images: Vercel storage).
 - EN + ES, display name from the config file, `bilingual-copy-checker` after the text is written.
+
+## 2026-12-12: where we are, and the agenda for the next session
+
+**Done.** Preview with real data: guess first → AI spotlight → 17-risk race → 10-K calendar →
+warned vs happened (our 72 companies' 8-Ks from `company_filings`: 889 in 2026, 5 serious; Amgen
+doubled cyber text in Feb, reported a material cyberattack Jul 31) → rarest sentence → 2027 watch.
+Owner decisions: risk of the year = Laws (41 of 72); AI gets its own "fastest-growing" section.
+
+**Agenda (owner asked for a recommendation on each):**
+
+1. **Where to publish.** Options:
+   - A. Homepage: a temporary "2026 in risk" band near the top (until ~Jan 31), linking to `/year/2026`;
+     after that the link moves to the footer index. The page stays forever as an archive.
+   - B. Only the page, promoted from LinkedIn.
+   - C. A + an extra chapter (idea 3 below) as `/year/2026/world`.
+   - Proposal to discuss: **A now, C if the extra chapter is ready by ~Dec 20.**
+2. **LinkedIn.** Ideas: a PDF carousel (document post) of 6–8 slides taken from the page (risk of the
+   year, AI tech vs everyone else, Amgen warned → happened, the guess); or a 30–45 s scroll video with
+   `npm run demo`. Text: short and plain (memory: LinkedIn post style). Timing: before the
+   Christmas week. One post, page link in the first comment or the post itself.
+3. **Extra chapter: "What companies said vs what the world talked about".** Owner's idea: compare the
+   risks companies wrote about with the risks that were loudest in 2026 (tariffs, wars, AI,
+   blockades...). Possible free data, to check tomorrow (ask before using any new service):
+   - Wikipedia page views (official free API, per article per day): public attention per topic.
+   - GDELT (free news database, no key): number of news articles per theme per month.
+   - A short timeline of the year's big events, each with a source and checked by the owner. Do not
+     write it from memory.
+   - Our own data: 10-K change per topic (have), 8-K events (have for our 72 companies; all-US 8-Ks
+     need a one-time 2–3 h download).
+   Possible visual: map each of the 17 risks to 1–3 news searches, then a chart with x = change in news
+   attention, y = change in 10-K text. Four corners: "both hot", "companies ahead of the news",
+   "news ahead of companies", "quiet". Plus a month strip with the big events above the 8-K lane.
+   Can be extra material (its own page or a final chapter), without changing the current page.
+4. **Then build:** real page from the preview (live data), Spanish, `/criterio`, `bilingual-copy-checker`,
+   `pre-push-reviewer`, push (6 commits waiting).
