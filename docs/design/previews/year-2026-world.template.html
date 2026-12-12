@@ -55,7 +55,7 @@
 </style>
 </head>
 <body>
-<div class="note">Design preview of an extra chapter, not the live site. Real data: news from GDELT (fetched 12 Dec 2026), company text from our database.</div>
+<div class="note">Design preview of an extra chapter, not the live site. Real data: news from GDELT, The Guardian and named outlets, two official risk indices, company text from our database. Fetched <span id="fetched"></span>.</div>
 
 <section class="hero"><div class="wrap">
   <div class="mono">2026 in review · extra chapter</div>
@@ -81,7 +81,18 @@
 </div></section>
 
 <section><div class="wrap">
-  <div class="mono">3 · Our prediction</div>
+  <div class="mono">3 · Checking the news numbers</div>
+  <h2>Do different sources tell the same story?</h2>
+  <p class="lede">One news database could be wrong. So we counted the same searches in other places: The Guardian's own archive, and single outlets one at a time. Each number is that source's share of articles about the risk in 2025, compared with 2024. When they all point the same way, the trend is real.</p>
+  <div style="overflow-x:auto"><table id="agree"></table></div>
+  <p class="mono" style="margin-top:10px">▲ more coverage · ▼ less coverage · "—" too few articles to compare. Source counts: The Guardian's archive search; Reuters, AP, BBC and CNBC through GDELT, outlet by outlet.</p>
+  <h2 style="margin-top:56px;font-size:28px">What official risk indices say</h2>
+  <p class="lede" style="font-size:16px">Economists at the US Federal Reserve and at universities publish monthly risk indices built from newspapers. 100 = normal level. They are a check made by someone else, with their own method. The trade index moves almost exactly like our tariff numbers. The policy index measures uncertainty about government decisions, so it rose in 2025 while news about recession and inflation fell: uncertain rules are not the same as a weak economy.</p>
+  <div class="grid" id="official"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="mono">4 · Our prediction</div>
   <h2>What the 2027 annual reports should add</h2>
   <p class="lede">If companies follow the news with about a year of delay, these are the risks their next reports (most arrive in February 2027) should write more about, and the ones that should cool down. We will check this on this site when the reports come in.</p>
   <div class="pred reveal">
@@ -94,7 +105,15 @@
 <section style="border-bottom:0"><div class="wrap">
   <div class="mono">How we measured</div>
   <h2>The news searches behind each risk</h2>
-  <p class="lede" style="font-size:15px">GDELT reads news from around the world and counts how many articles match a search. The number is the share of all articles that day, so a busy news day does not inflate it. Three risks (competition, innovation, patents) are left out: no search finds them without catching lots of unrelated news. Not a buy or sell signal.</p>
+  <p class="lede" style="font-size:15px">Every news number is a <b>share</b>: articles about the risk divided by all articles from the same source, so a busier news year does not inflate it. Three risks (competition, innovation, patents) are left out: no search finds them without catching lots of unrelated news. Not a buy or sell signal.</p>
+  <table><tr><th>Source</th><th>What it is</th><th>What we count</th></tr>
+  <tr><td><b>GDELT</b></td><td>A free research database that reads news websites from almost every country, every 15 minutes. Used by universities and international bodies.</td><td>Share of all world news articles that match the search, per day</td></tr>
+  <tr><td><b>The Guardian</b></td><td>UK newspaper with a free, open archive search (Open Platform)</td><td>Matching articles as a share of all Guardian articles, per year</td></tr>
+  <tr><td><b>Reuters, AP, BBC, CNBC</b></td><td>Major news outlets, counted one at a time through GDELT</td><td>Matching articles as a share of that outlet's articles, per year</td></tr>
+  <tr><td><b>Trade Policy Uncertainty Index</b></td><td>Caldara, Iacoviello and others, Federal Reserve Board</td><td>Share of newspaper articles about trade policy uncertainty, monthly</td></tr>
+  <tr><td><b>Economic Policy Uncertainty Index</b></td><td>Baker, Bloom and Davis (policyuncertainty.com)</td><td>US newspaper articles about economic policy uncertainty, monthly</td></tr>
+  <tr><td><b>Our 10-Ks</b></td><td>Annual reports of 72 US companies, from SEC EDGAR</td><td>Risk paragraphs per topic, newest report vs the one before</td></tr></table>
+  <h2 style="margin-top:40px;font-size:24px">The search behind each risk</h2>
   <table id="method"><tr><th>Risk</th><th>News search</th><th>2025 vs 2024</th><th>2026 vs 2025</th></tr></table>
 </div></section>
 
@@ -194,6 +213,31 @@ const grid = $("#grid");
 const byNews = [...T].sort((a, b) => b.news26 - a.news26);
 $("#predUp").innerHTML = byNews.filter((t) => t.news26 > 0).slice(0, 3).map((t) => `<li><b>${t.name}</b><br><span class="mono">news ${pct(t.news26)} in 2026</span></li>`).join("") || "<li>No risk got clearly louder.</li>";
 $("#predDown").innerHTML = byNews.filter((t) => t.news26 < 0).slice(-3).reverse().map((t) => `<li><b>${t.name}</b><br><span class="mono">news ${pct(t.news26)} in 2026</span></li>`).join("");
+
+/* 3. sources agree? */
+$("#fetched").textContent = W.fetched;
+const cols = W.outletsUsed.sort((a, b) => (a.startsWith("GDELT") ? -1 : b.startsWith("GDELT") ? 1 : a === "The Guardian" ? -1 : b === "The Guardian" ? 1 : a.localeCompare(b)));
+const cell = (v) => `<td class="mono">${v == null ? "—" : `<span class="${v > 0 ? "up" : "down"}">${v > 0 ? "▲" : "▼"} ${pct(v)}</span>`}</td>`;
+let ag = `<tr><th>Risk</th>${cols.map((c) => `<th>${c}</th>`).join("")}<th>Agree?</th></tr>`;
+[...T].sort((a, b) => b.news25 - a.news25).forEach((t) => {
+  const vals = cols.map((c) => (t.sources[c] || [null])[0]);
+  const known = vals.filter((v) => v != null), same = known.filter((v) => Math.sign(v) === Math.sign(t.news25)).length;
+  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono">${same} of ${known.length}</td></tr>`;
+});
+$("#agree").innerHTML = ag;
+const og = $("#official");
+Object.entries(W.official).forEach(([name, o]) => {
+  const ms = Object.keys(o.monthly), vs = ms.map((m) => o.monthly[m]), max = Math.max(...vs), n = vs.length;
+  const px = (i) => (i / (n - 1)) * 220, py = (v) => 64 - (v / max) * 58;
+  const y = (yr) => { const a = ms.filter((m) => m.startsWith(yr)).map((m) => o.monthly[m]); return a.reduce((s, v) => s + v, 0) / a.length; };
+  const rel = T.find((t) => t.slug === o.risk);
+  const el = document.createElement("div"); el.className = "cell";
+  el.innerHTML = `<h3>${name}</h3><span class="chg ${y("2025") > y("2024") ? "up" : "down"}">${pct((y("2025") / y("2024") - 1) * 100)} in 2025 · ${pct((y("2026") / y("2025") - 1) * 100)} in 2026</span>
+    <svg viewBox="0 0 220 70" preserveAspectRatio="none"><line x1="0" x2="220" y1="${py(100)}" y2="${py(100)}" stroke="var(--rule)" stroke-dasharray="3 3"/>
+    <polyline points="${vs.map((v, i) => `${px(i)},${py(v)}`).join(" ")}" fill="none" stroke="var(--news)" stroke-width="2"/></svg>
+    <span class="mono">Jan 2024 – ${W.monthName[ms[n - 1]] || ms[n - 1]}${rel ? ` · compare: ${rel.name}, news ${pct(rel.news25)} in 2025` : ""}</span>`;
+  og.appendChild(el);
+});
 
 /* method table */
 $("#method").insertAdjacentHTML("beforeend", T.map((t) => `<tr><td>${t.name}</td><td class="mono">${t.query.replace(/</g, "&lt;")}</td><td>${pct(t.news25)}</td><td>${pct(t.news26)}</td></tr>`).join(""));

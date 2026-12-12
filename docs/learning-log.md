@@ -1430,3 +1430,12 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - LinkedIn draft (private, not committed): `private/linkedin/week-4-draft/` = 7-slide carousel PDF + PNGs + post text (~690 chars).
 - To check tomorrow: the cyberattack news jump in Nov 2026 (real event or data quirk?); event names for each risk's loudest month need sources.
 - Owner feedback (not final): favourite = monthly news chart (now also a LinkedIn image, `private/linkedin/week-4-draft/world-1.png`); dot chart axes made plainer; prediction "perfect"; wants the news method explained (image `world-2.png`). Data: 13 of 14 risks (pandemics refused by GDELT). Tariffs: news +436% in 2025, companies +10%.
+
+## 2026-12-12 (day): better news sources for the "companies vs the world" chapter
+- Owner: Wikipedia can never be a source; wants named, credible news sources. Wikipedia removed from `pipeline/world_attention.py` (it was never in a chart).
+- New sources: **The Guardian** Open Platform (free developer key, `GUARDIAN_API_KEY` in `.env`, 500 calls/day), **Reuters, AP, BBC, CNBC** counted one outlet at a time through GDELT, and two official monthly indices: **Trade Policy Uncertainty** (Federal Reserve Board economists) and **Economic Policy Uncertainty** (Baker, Bloom, Davis). Every news number is a share of that source's articles.
+- NYT developer sign-up refused the owner's email ("not allowlisted"); Google News has no API; Google Trends has no official free API (later, maybe). FRED did not answer from here.
+- `pipeline/xlsx_lite.py`: reads .xlsx files with the standard library (no new install). `pipeline/world_preview.py`: builds the preview from `data/processed/world/` (the builder was missing before).
+- Preview: new section 3 "Do different sources tell the same story?" (per-risk table, "x of y agree") and the official indices; method section lists every source.
+- Findings: the Guardian agrees with GDELT on direction for 10 of 13 risks (not cyberattacks, taxes, product recalls). Energy +279% in 2026 in the Guardian too, so the spike is real. Tariffs in 2025 are now +370% (average share 2025 vs 2024, clearly defined); the old "+436%" in the plan and LinkedIn drafts must be updated.
+- Next: finish outlet download, update plan page and LinkedIn draft numbers, owner review.
