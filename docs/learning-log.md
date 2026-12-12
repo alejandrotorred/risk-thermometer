@@ -1415,3 +1415,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - New `/year/2026` review page: risk of the year, hotter/cooler, 8-Ks by month, rarest new sentence, what to watch.
 - `pre-push-reviewer`: OK, no bugs. Small fix from its notes: the rarest-sentence query now filters body paragraphs in the database, so headings don't use up its 400 rows. Python tests, type check, lint, web tests pass; page checked in the dev server.
 - Next: owner OK to push; `/year/2027` will need a new route next year.
+
+## 2026-12-12: year page preview, "warned vs happened"
+- `docs/design/previews/year-2026-preview.html`: a clickable scroll-story mock of `/year/2026` with real data (guess first, 17-risk race with two views, 10-K calendar, warned vs happened, rarest sentence, 2027 cards).
+- 8-K history for our 72 companies was already in the database: `timeline.py` loads every 8-K with its items into `company_filings` each night (since 2023), so no new download was needed. 2026: 889 8-Ks, 5 serious (MPWR 4.02, NKE 2.05 twice, CSCO 2.05, AMGN 1.05). Amgen doubled its cyberattack paragraphs (6 → 12) in Feb, then reported a material cyberattack on Jul 31.
+- Open decision: risk of the year = Laws (most companies adding) or AI (fastest growth)?
+- Next: owner picks the design, then rebuild the real page from it (data from `company_filings`), `/criterio` + `bilingual-copy-checker`, push.
