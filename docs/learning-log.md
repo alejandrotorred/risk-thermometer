@@ -1408,3 +1408,10 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Removed unused Next.js starter SVGs and empty `.gitkeep` files; `web/README.md` now describes the real site. Every path reference was rewritten.
 - Checked: 67 Python tests, 102 web tests, type check, lint and build pass.
 - Next: owner OK, `pre-push-reviewer`, push.
+
+## 2026-12-11/12: last year's labels, faster 8-K fetch, /year/2026
+- `relabel.py --prior`: labels last year's 10-K paragraphs (copies labels from unchanged/minor twins, AI only for the rest), for the 44 companies without them.
+- `events.py`: 8-K headers fetched by 6 workers, shared limit of 8 requests/s (SEC limit is 10).
+- New `/year/2026` review page: risk of the year, hotter/cooler, 8-Ks by month, rarest new sentence, what to watch.
+- `pre-push-reviewer`: OK, no bugs. Small fix from its notes: the rarest-sentence query now filters body paragraphs in the database, so headings don't use up its 400 rows. Python tests, type check, lint, web tests pass; page checked in the dev server.
+- Next: owner OK to push; `/year/2027` will need a new route next year.

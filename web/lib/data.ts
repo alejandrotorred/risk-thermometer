@@ -1072,6 +1072,7 @@ export async function getYearData(year: number): Promise<YearData> {
     .select(`max_sim, p:paragraphs!inner(id, text, kind, filing_id, paragraph_topics(topic),
              diff:paragraph_diff!new_paragraph_id(status))`)
     .eq("label", "specific")
+    .eq("p.kind", "body")
     .order("max_sim")
     .limit(400);
   if (error) throw new Error(`getYearData rare: ${error.message}`);
