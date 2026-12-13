@@ -61,6 +61,10 @@
   .reveal.in { opacity:1; transform:none; }
   @media (max-width:720px) { .pred { grid-template-columns:1fr; } .pred > div + div { padding-left:0; border-left:0; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .reveal { opacity:1; transform:none; } }
+  #agreeChart { width:100%; height:auto; display:block; margin-top:18px; overflow:visible; }
+  #agreeChart .rl { font-size:16px; fill:var(--ink); } #agreeChart .verdict { font-family:"IBM Plex Mono", monospace; font-size:13px; }
+  #agreeChart .ax { font-family:"IBM Plex Mono", monospace; font-size:11px; fill:var(--ink-3); } #agreeChart .axl { font-size:13px; font-weight:600; fill:var(--ink-2); }
+  #agreeChart .dot { cursor:pointer; }
 </style>
 </head>
 <body>
@@ -92,9 +96,10 @@
 <section><div class="wrap">
   <div class="mono">3 · Checking the news numbers</div>
   <h2>Do different sources tell the same story?</h2>
-  <p class="lede">One news database could be wrong. So we counted the same searches in other places: The Guardian's own archive, and single outlets one at a time. Each number is that source's share of articles about the risk in 2025, compared with 2024. When they all point the same way, the trend is real.</p>
-  <div style="overflow-x:auto"><table id="agree"></table></div>
-  <p class="mono" style="margin-top:10px">▲ more coverage · ▼ less coverage · "—" too few articles to compare. Source counts: The Guardian's archive search; BBC and CNBC through GDELT, outlet by outlet. Reuters and AP are not shown: GDELT has almost none of their recent articles.</p>
+  <p class="lede">One news database could be wrong, so we counted the same searches in other places too. <b>Each dot is one source.</b> Right of the middle line: that source wrote more about the risk in 2025 than in 2024. Left: less. When all the dots of a risk sit on the same side, the sources agree.</p>
+  <div class="legend"><span><i style="background:var(--ink);border-radius:50%"></i>GDELT, world news</span><span><i style="background:var(--paper);border:2px solid var(--ink);border-radius:50%"></i>The Guardian, BBC, CNBC</span></div>
+  <svg id="agreeChart" role="img" aria-label="Change in news coverage per risk, one dot per source"></svg>
+  <p class="mono" style="margin-top:10px">Hover or tap a dot for the source and number. The Guardian: its own archive search. BBC and CNBC: through GDELT, outlet by outlet. Reuters and AP are not shown: GDELT has almost none of their recent articles.</p>
   <h2 style="margin-top:56px;font-size:28px">What official risk indices say</h2>
   <p class="lede" style="font-size:16px">Economists at the US Federal Reserve and at universities publish monthly risk indices built from newspapers. 100 = normal level. They are a check made by someone else, with their own method. The trade index moves almost exactly like our tariff numbers. The policy index measures uncertainty about government decisions, so it rose in 2025 while news about recession and inflation fell: uncertain rules are not the same as a weak economy.</p>
   <div class="grid" id="official"></div>
@@ -234,14 +239,42 @@ $("#predDown").innerHTML = byNews.filter((t) => t.news26 < 0).slice(-3).reverse(
 /* 3. sources agree? */
 $("#fetched").textContent = W.fetched;
 const cols = W.outletsUsed.sort((a, b) => (a.startsWith("GDELT") ? -1 : b.startsWith("GDELT") ? 1 : a === "The Guardian" ? -1 : b === "The Guardian" ? 1 : a.localeCompare(b)));
-const cell = (v) => `<td class="mono">${v == null ? `<span style="color:var(--ink-3)">—</span>` : `<span class="${v > 0 ? "up" : "dn"}">${v > 0 ? "▲" : "▼"} ${pct(v)}</span>`}</td>`;
-let ag = `<tr><th>Risk</th>${cols.map((c) => `<th>${c}</th>`).join("")}<th>Agree?</th></tr>`;
-[...T].sort((a, b) => b.news25 - a.news25).forEach((t) => {
-  const vals = cols.map((c) => (t.sources[c] || [null])[0]);
-  const known = vals.filter((v) => v != null), same = known.filter((v) => Math.sign(v) === Math.sign(t.news25)).length;
-  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono">${same} of ${known.length}</td></tr>`;
-});
-$("#agree").innerHTML = ag;
+{
+  const svg = $("#agreeChart");
+  const valsOf = (t) => cols.map((c) => (t.sources[c] || [null])[0]).filter((v) => v != null);
+  const group = (t) => { const vs = valsOf(t), up = vs.filter((v) => v > 0).length, dn = vs.length - up;
+    return up === vs.length ? 0 : dn === vs.length ? 2 : up > dn ? 1 : dn > up ? 3 : 4; }; // all more, mostly more, all less, mostly less, split
+  const rows = [...T].sort((a, b) => group(a) - group(b) || b.news25 - a.news25);
+  const RH = 42, TOP = 34, W0 = 250, W1 = 720, H = TOP + rows.length * RH + 34;
+  svg.setAttribute("viewBox", `0 0 900 ${H}`);
+  const f = (v) => Math.sign(v) * Math.sqrt(Math.abs(v)); // square-root scale: small and huge changes both stay readable
+  const all = rows.flatMap((t) => cols.map((c) => (t.sources[c] || [null])[0]).filter((v) => v != null));
+  const lo = Math.min(-50, ...all), hi = Math.max(100, ...all);
+  const X = (v) => W0 + ((f(v) - f(lo)) / (f(hi) - f(lo))) * (W1 - W0);
+  let h = `<rect x="${X(0)}" y="${TOP - 6}" width="${W1 - X(0)}" height="${rows.length * RH}" fill="var(--hot)" opacity=".05"/>
+    <rect x="${W0}" y="${TOP - 6}" width="${X(0) - W0}" height="${rows.length * RH}" fill="var(--news)" opacity=".05"/>
+    <text class="axl" x="${X(0) + 8}" y="16">More news →</text><text class="axl" x="${X(0) - 8}" y="16" text-anchor="end">← Less news</text>`;
+  for (const v of [-40, -10, 0, 10, 50, 100, 250, 500]) if (v >= lo && v <= hi)
+    h += `<line x1="${X(v)}" x2="${X(v)}" y1="${TOP - 6}" y2="${TOP - 6 + rows.length * RH}" stroke="${v === 0 ? "var(--ink)" : "var(--rule)"}" stroke-width="${v === 0 ? 1.2 : 1}"/>
+      <text class="ax" x="${X(v)}" y="${H - 8}" text-anchor="middle">${v === 0 ? "0" : pct(v)}</text>`;
+  rows.forEach((t, r) => {
+    const y = TOP + r * RH + RH / 2 - 6;
+    const pts = cols.map((c) => ({ c, v: (t.sources[c] || [null])[0] })).filter((p) => p.v != null);
+    const vs = pts.map((p) => p.v), agree = vs.every((v) => Math.sign(v) === Math.sign(vs[0]));
+    const up = vs.filter((v) => v > 0).length, dn = vs.length - up;
+    const col = up >= dn ? "var(--hot)" : "var(--news)", strong = agree || up !== dn;
+    h += `<text x="0" y="${y + 5}" class="rl">${t.name}</text>
+      <line x1="${X(Math.min(...vs))}" x2="${X(Math.max(...vs))}" y1="${y}" y2="${y}" stroke="${strong ? col : "var(--ink-3)"}" stroke-width="3" opacity=".35"/>`;
+    pts.forEach((p, i) => {
+      const main = p.c.startsWith("GDELT");
+      h += `<circle class="dot" data-tip="${p.c}: ${pct(p.v)}" cx="${X(p.v)}" cy="${y}" r="${main ? 6.5 : 5.5}" fill="${main ? "var(--ink)" : "var(--paper)"}" stroke="${main ? "var(--ink)" : (p.v > 0 ? "var(--hot)" : "var(--news)")}" stroke-width="2"/>`;
+    });
+    h += `<text x="${W1 + 16}" y="${y + 5}" class="verdict" fill="${strong ? col : "var(--ink-3)"}" font-weight="${agree ? 600 : 400}">${agree ? (up ? `All ${vs.length} agree: more` : `All ${vs.length} agree: less`) : up > dn ? `Mostly more (${up} of ${vs.length})` : dn > up ? `Mostly less (${dn} of ${vs.length})` : "Sources split"}</text>`;
+  });
+  svg.innerHTML = h;
+  svg.querySelectorAll(".dot").forEach((d) => { const s = `<b>${d.dataset.tip}</b><br>share of its articles, 2025 vs 2024`;
+    d.addEventListener("mousemove", (e) => showTip(e, s)); d.addEventListener("mouseleave", hideTip); d.addEventListener("click", (e) => showTip(e, s)); });
+}
 const og = $("#official");
 Object.entries(W.official).forEach(([name, o]) => {
   const ms = Object.keys(o.monthly), vs = ms.map((m) => o.monthly[m]), max = Math.max(...vs), n = vs.length;
