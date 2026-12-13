@@ -5,6 +5,7 @@
 // [AI] topic labels (made earlier in the pipeline), [CODE] all counting (lib/year.ts). Pre-built.
 // This file counts on the server; components/year/YearStory.tsx only draws.
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getEmerging, getTopicGrid, getTopicNames, getYearData, risingThemes } from "@/lib/data";
 import { EMERGING_THEMES } from "@/lib/emerging-themes";
 import { localePath, NUMBER_LOCALE, topicName } from "@/lib/i18n";
@@ -52,6 +53,7 @@ export default async function YearPage() {
     before: x.before, after: x.after, more: x.more, fewer: x.fewer, pct: pctChange(x),
   }));
   const fastest = race.filter((r) => r.before >= 50).toSorted((a, b) => b.pct - a.pct)[0];
+  if (!fastest || !top) notFound(); // no data yet (e.g. an empty build)
   const options = [fastest.slug, ...DECOYS.filter((s) => s !== fastest.slug).slice(0, 3)]
     .toSorted((a, b) => a.localeCompare(b)).map((slug) => ({ slug, name: name(slug) }));
   const ai = aiSpotlight(data.stats, data.topics, data.companies);

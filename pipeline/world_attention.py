@@ -8,7 +8,7 @@ Usage (from the project folder):
 
 Sources (all free). Every news number is a share, so a busier news year does not inflate it:
   1. [EXTERNAL] GDELT DOC API (no key): share of all news articles in the world that match a
-                search, per day -> monthly averages. Main measure. One request every 5 s.
+                search, per day -> monthly averages. Main measure. One request a minute (GDELT throttles bursts).
   2. [EXTERNAL] GDELT, one named outlet at a time (Reuters, AP, BBC, CNBC...): matching articles
                 as a share of that outlet's articles, per year. Shows who is behind the numbers.
   3. [EXTERNAL] The Guardian Open Platform (free developer key, GUARDIAN_API_KEY in .env):
@@ -156,7 +156,7 @@ def load_env() -> None:
         for line in env.read_text().splitlines():
             k, _, v = line.partition("=")
             if k.strip() and not line.startswith("#"):
-                os.environ.setdefault(k.strip(), v.strip())
+                os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
 
 
 def save(out: dict) -> None:
