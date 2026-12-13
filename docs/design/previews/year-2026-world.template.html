@@ -36,7 +36,16 @@
   .cell h3 { font-size:15px; font-weight:600; margin:0; }
   .cell .chg { font-family:"IBM Plex Mono", monospace; font-size:13px; }
   .cell svg { width:100%; height:70px; display:block; margin-top:6px; }
-  .up { color:var(--hot); } .down { color:var(--ink-3); }
+  .up { color:var(--hot); } .down { color:var(--news); }
+  .cell h3 { display:flex; justify-content:space-between; gap:8px; }
+  .hm { text-align:center; font-family:"IBM Plex Mono", monospace; font-size:13px; }
+  .hm.h5 { background:var(--veryhot); color:var(--paper); } .hm.h4 { background:var(--hot); color:var(--paper); }
+  .hm.h3 { background:var(--warm); color:var(--ink); } .hm.h2 { background:var(--cool); color:var(--ink); }
+  .hm.c1 { background:var(--cold); color:var(--ink); } .hm.c2 { background:var(--news); color:var(--paper); }
+  .agree-all { color:var(--hot); font-weight:600; }
+  .pred li b { color:var(--hot); } .pred > div + div li b { color:var(--news); }
+  .heatkey { display:flex; flex-wrap:wrap; gap:0; margin-top:14px; font-family:"IBM Plex Mono", monospace; font-size:12px; }
+  .heatkey span { padding:4px 10px; }
   /* prediction */
   .pred { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--ink); margin-top:24px; }
   .pred > div { padding:20px 24px 20px 0; }
@@ -75,8 +84,8 @@
 <section><div class="wrap">
   <div class="mono">2 · 2026 in the news</div>
   <h2>How loud each risk was, month by month</h2>
-  <p class="lede">Share of all news articles in the world that mention the risk, Jan 2024 to Dec 2026. 2026 is the dark part of each line; the dot is its loudest month.</p>
-  <div class="legend"><span><i style="background:var(--rule)"></i>2024–2025</span><span><i style="background:var(--news)"></i>2026</span></div>
+  <p class="lede">Share of all news articles in the world that mention the risk, Jan 2024 to Dec 2026. 2026 is the coloured part of each line: warm colours mean the risk got louder than in 2025, blue-grey means quieter. The dot is its loudest month.</p>
+  <div class="legend"><span><i style="background:var(--rule)"></i>2024–2025</span><span><i style="background:var(--hot)"></i>2026, louder</span><span><i style="background:var(--cold)"></i>2026, quieter</span><span><i style="background:var(--ink);border-radius:50%"></i>loudest month</span></div>
   <div class="grid" id="grid"></div>
 </div></section>
 
@@ -85,6 +94,7 @@
   <h2>Do different sources tell the same story?</h2>
   <p class="lede">One news database could be wrong. So we counted the same searches in other places: The Guardian's own archive, and single outlets one at a time. Each number is that source's share of articles about the risk in 2025, compared with 2024. When they all point the same way, the trend is real.</p>
   <div style="overflow-x:auto"><table id="agree"></table></div>
+  <div class="heatkey"><span class="hm c2">−20% or less</span><span class="hm c1">down</span><span class="hm h2">up to +10%</span><span class="hm h3">+10–30%</span><span class="hm h4">+30–100%</span><span class="hm h5">+100% or more</span></div>
   <p class="mono" style="margin-top:10px">▲ more coverage · ▼ less coverage · "—" too few articles to compare. Source counts: The Guardian's archive search; BBC and CNBC through GDELT, outlet by outlet. Reuters and AP are not shown: GDELT has almost none of their recent articles.</p>
   <h2 style="margin-top:56px;font-size:28px">What official risk indices say</h2>
   <p class="lede" style="font-size:16px">Economists at the US Federal Reserve and at universities publish monthly risk indices built from newspapers. 100 = normal level. They are a check made by someone else, with their own method. The trade index moves almost exactly like our tariff numbers. The policy index measures uncertainty about government decisions, so it rose in 2025 while news about recession and inflation fell: uncertain rules are not the same as a weak economy.</p>
@@ -139,7 +149,9 @@ const xs = T.map(cx), ys = T.map((t) => t.tenk);
 const pad = (a, b) => [Math.min(-5, a) - 8, Math.max(5, b) + 8];
 const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
 const X = (v) => L + ((v - x0) / (x1 - x0)) * (R - L), Y = (v) => B - ((v - y0) / (y1 - y0)) * (B - TOP);
-let h = `<line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--ink-3)"/><line x1="${X(0)}" y1="${TOP}" x2="${X(0)}" y2="${B}" stroke="var(--ink-3)"/>
+let h = `<rect x="${X(0)}" y="${TOP}" width="${R - X(0)}" height="${Y(0) - TOP}" fill="var(--hot)" opacity=".07"/>
+  <rect x="${L}" y="${Y(0)}" width="${X(0) - L}" height="${B - Y(0)}" fill="var(--news)" opacity=".07"/>
+  <line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--ink-3)"/><line x1="${X(0)}" y1="${TOP}" x2="${X(0)}" y2="${B}" stroke="var(--ink-3)"/>
   <text class="q" x="${R - 6}" y="${TOP + 18}" text-anchor="end">Both louder</text>
   <text class="q" x="${X(0) - 8}" y="${TOP + 18}" text-anchor="end">Companies ahead</text>
   <text class="q" x="${R - 6}" y="${B - 10}" text-anchor="end">News ahead of companies</text>
@@ -193,6 +205,11 @@ $("#scRead").innerHTML = [
   gap.length ? `<b>The news talked more, companies did not follow:</b> ${gap.join(", ")}.` : "",
 ].filter(Boolean).join(" ");
 
+/* heat colour of a change in news: louder = warmer, quieter = blue-grey */
+const heatOf = (v) => v >= 100 ? "var(--veryhot)" : v >= 30 ? "var(--hot)" : v >= 10 ? "var(--warm)" : v > 0 ? "var(--cool)" : v > -20 ? "var(--cold)" : "var(--news)";
+const textOf = (v) => v >= 100 ? "var(--veryhot)" : v > 0 ? "var(--hot)" : "var(--news)";
+const hmClass = (v) => v >= 100 ? "h5" : v >= 30 ? "h4" : v >= 10 ? "h3" : v > 0 ? "h2" : v > -20 ? "c1" : "c2";
+
 /* 2. small multiples */
 const grid = $("#grid");
 [...T].sort((a, b) => b.news26 - a.news26).forEach((t) => {
@@ -202,10 +219,11 @@ const grid = $("#grid");
   const line = (from, to) => pts.slice(from, to).map((v, j) => v == null ? "" : `${px(from + j)},${py(v)}`).filter(Boolean).join(" ");
   const s26 = W.months.indexOf("2026-01");
   let peak = s26; for (let i = s26; i < n; i++) if (pts[i] != null && pts[i] > pts[peak]) peak = i;
+  const col = heatOf(t.news26), area = `${px(s26)},64 ${line(s26, n)} ${px(n - 1)},64`;
   const el = document.createElement("div"); el.className = "cell";
-  el.innerHTML = `<h3>${t.name}</h3><span class="chg ${t.news26 > 0 ? "up" : "down"}">${pct(t.news26)} in 2026 · loudest: ${W.monthName[W.months[peak]]}</span>
-    <svg viewBox="0 0 220 70" preserveAspectRatio="none"><polyline points="${line(0, s26 + 1)}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
-    <polyline points="${line(s26, n)}" fill="none" stroke="var(--news)" stroke-width="2"/><circle cx="${px(peak)}" cy="${py(pts[peak])}" r="3.5" fill="var(--hot)"/></svg>`;
+  el.innerHTML = `<h3>${t.name}</h3><span class="chg" style="color:${textOf(t.news26)}">${pct(t.news26)} in 2026 · loudest: ${W.monthName[W.months[peak]]}</span>
+    <svg viewBox="0 0 220 70" preserveAspectRatio="none"><polygon points="${area}" fill="${col}" opacity=".28"/><polyline points="${line(0, s26 + 1)}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+    <polyline points="${line(s26, n)}" fill="none" stroke="${col}" stroke-width="2.2"/><circle cx="${px(peak)}" cy="${py(pts[peak])}" r="3.5" fill="var(--ink)"/></svg>`;
   grid.appendChild(el);
 });
 
@@ -217,12 +235,12 @@ $("#predDown").innerHTML = byNews.filter((t) => t.news26 < 0).slice(-3).reverse(
 /* 3. sources agree? */
 $("#fetched").textContent = W.fetched;
 const cols = W.outletsUsed.sort((a, b) => (a.startsWith("GDELT") ? -1 : b.startsWith("GDELT") ? 1 : a === "The Guardian" ? -1 : b === "The Guardian" ? 1 : a.localeCompare(b)));
-const cell = (v) => `<td class="mono">${v == null ? "—" : `<span class="${v > 0 ? "up" : "down"}">${v > 0 ? "▲" : "▼"} ${pct(v)}</span>`}</td>`;
+const cell = (v) => v == null ? `<td class="hm">—</td>` : `<td class="hm ${hmClass(v)}">${v > 0 ? "▲" : "▼"} ${pct(v)}</td>`;
 let ag = `<tr><th>Risk</th>${cols.map((c) => `<th>${c}</th>`).join("")}<th>Agree?</th></tr>`;
 [...T].sort((a, b) => b.news25 - a.news25).forEach((t) => {
   const vals = cols.map((c) => (t.sources[c] || [null])[0]);
   const known = vals.filter((v) => v != null), same = known.filter((v) => Math.sign(v) === Math.sign(t.news25)).length;
-  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono">${same} of ${known.length}</td></tr>`;
+  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono ${same === known.length ? "agree-all" : ""}">${same === known.length ? "✓ " : ""}${same} of ${known.length}</td></tr>`;
 });
 $("#agree").innerHTML = ag;
 const og = $("#official");
@@ -234,7 +252,8 @@ Object.entries(W.official).forEach(([name, o]) => {
   const el = document.createElement("div"); el.className = "cell";
   el.innerHTML = `<h3>${name}</h3><span class="chg ${y("2025") > y("2024") ? "up" : "down"}">${pct((y("2025") / y("2024") - 1) * 100)} in 2025 · ${pct((y("2026") / y("2025") - 1) * 100)} in 2026</span>
     <svg viewBox="0 0 220 70" preserveAspectRatio="none"><line x1="0" x2="220" y1="${py(100)}" y2="${py(100)}" stroke="var(--rule)" stroke-dasharray="3 3"/>
-    <polyline points="${vs.map((v, i) => `${px(i)},${py(v)}`).join(" ")}" fill="none" stroke="var(--news)" stroke-width="2"/></svg>
+    <polygon points="0,64 ${vs.map((v, i) => `${px(i)},${py(v)}`).join(" ")} 220,64" fill="var(--hot)" opacity=".18"/>
+    <polyline points="${vs.map((v, i) => `${px(i)},${py(v)}`).join(" ")}" fill="none" stroke="var(--hot)" stroke-width="2"/></svg>
     <span class="mono">Jan 2024 – ${W.monthName[ms[n - 1]] || ms[n - 1]}${rel ? ` · compare: ${rel.name}, news ${pct(rel.news25)} in 2025` : ""}</span>`;
   og.appendChild(el);
 });
