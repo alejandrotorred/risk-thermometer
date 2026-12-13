@@ -1442,3 +1442,8 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Outlet download finished (GDELT throttles hard: three runs, pauses up to 60 s). Reuters and AP dropped: GDELT has almost none of their recent articles (AP: 0 in 2026). BBC and CNBC kept; cells with fewer than 30 articles in a year show "—" (BBC AI search never got through).
 - Tariffs 2025 agree in all four sources (GDELT +370%, Guardian +494%, BBC +437%, CNBC +647%) plus the Fed trade index (+307%). 10 of 13 risks agree in direction across sources; cyberattacks, taxes and product recalls do not, so the page makes no claim on them.
 - Plan page and private LinkedIn images (`world-1.png`, `world-2.png`) updated with the new sources. Not pushed: owner OK + `pre-push-reviewer` still needed.
+
+## 2026-12-13: world chapter design round
+- Heat colours on the monthly small multiples (warm = louder, blue-grey = quieter): owner loved it; also in `world-1.png`.
+- Chart 3 (do the sources agree?) went table → heat-map table (rejected: "too many colours") → dot chart (rejected: unclear) → 3 options page `docs/design/previews/year-2026-sources-options.html`. Owner picked **C**: tariff bars per source (+ Fed index), then a count of risks where all / most / no sources agree.
+- Next: owner answers the 4 plan questions (live page, homepage band, LinkedIn Tue 15, world chapter timing).
