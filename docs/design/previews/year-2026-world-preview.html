@@ -62,11 +62,12 @@
   @media (max-width:720px) { .pred { grid-template-columns:1fr; } .pred > div + div { padding-left:0; border-left:0; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .reveal { opacity:1; transform:none; } }
   .bars { margin-top:24px; max-width:760px; }
-  .bar { display:grid; grid-template-columns:260px 1fr 70px; align-items:center; gap:12px; margin:10px 0; }
+  .bar { display:grid; grid-template-columns:260px 1fr 110px; align-items:center; gap:12px; margin:10px 0; }
   .bar .track { height:26px; background:var(--band); }
   .bar .fill { height:100%; background:var(--hot); width:0; transition:width 1s; }
   .bar .fill.fed { background:var(--ink); }
-  .bar b { font-family:"Newsreader", serif; font-size:24px; font-weight:500; }
+  .bar b { font-family:"Newsreader", serif; font-size:24px; font-weight:500; line-height:1.1; }
+  .bar b .x { display:block; font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:400; color:var(--ink-3); }
   .tally { display:grid; grid-template-columns:repeat(3, 1fr); border-top:1px solid var(--ink); margin-top:40px; }
   .tally > div { padding:18px 20px 18px 0; }
   .tally > div + div { padding-left:20px; border-left:1px solid var(--rule); }
@@ -104,7 +105,7 @@
 <section><div class="wrap">
   <div class="mono">3 · Checking the news numbers</div>
   <h2>Tariffs: every source saw the same jump</h2>
-  <p class="lede">One news database could be wrong, so we counted the same searches in other places too. Here is how much more each source wrote about tariffs in 2025 than in 2024.</p>
+  <p class="lede">One news database could be wrong, so we counted the same searches in other places too. Here is how much more each source wrote about tariffs in 2025 than in 2024. <b>+100% means twice as much; +370% means 4.7 times as much.</b> We count each source's share of all its articles, so a busier news year does not inflate the number.</p>
   <div class="bars" id="barsC"></div>
   <div class="tally" id="tallyC"></div>
   <p class="mono" style="margin-top:10px">Sources: GDELT (world news); The Guardian's own archive search; BBC and CNBC through GDELT, outlet by outlet. Reuters and AP are not shown: GDELT has almost none of their recent articles.</p>
@@ -254,7 +255,7 @@ const cols = W.outletsUsed.sort((a, b) => (a.startsWith("GDELT") ? -1 : b.starts
   rows.push(["Federal Reserve trade uncertainty index", (yr("2025") / yr("2024") - 1) * 100, "fed"]);
   const mx = Math.max(...rows.map((r) => r[1]));
   const bars = $("#barsC");
-  bars.innerHTML = rows.map(([n, v, c]) => `<div class="bar"><div>${n}</div><div class="track"><div class="fill ${c}" data-w="${(v / mx) * 100}"></div></div><b>${pct(v)}</b></div>`).join("");
+  bars.innerHTML = rows.map(([n, v, c]) => `<div class="bar"><div>${n}</div><div class="track"><div class="fill ${c}" data-w="${(v / mx) * 100}"></div></div><b>${pct(v)}<span class="x">${(1 + v / 100).toFixed(1)}× as much</span></b></div>`).join("");
   onView(bars, () => bars.querySelectorAll(".fill").forEach((f) => (f.style.width = f.dataset.w + "%")));
   const verdict = (t) => { const vs = cols.map((c) => (t.sources[c] || [null])[0]).filter((v) => v != null), up = vs.filter((v) => v > 0).length;
     return up === vs.length || up === 0 ? "all" : up * 2 !== vs.length ? "most" : "split"; };
