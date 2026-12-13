@@ -122,3 +122,109 @@ export function rarest(cands: RareCandidate[], rising: string[]): RareCandidate 
   const fromRising = readable.filter((c) => c.topics.some((t) => rising.includes(t))).toSorted(order);
   return fromRising[0] ?? readable.toSorted(order)[0] ?? null;
 }
+
+// ---- The 2026 story page: AI spotlight, report calendar, warned vs happened -----------------
+
+export type FiledRow = { ticker: string; form: string; filed_at: string; items: string[]; url: string };
+export type YearCompany = { ticker: string; name: string; sector: string };
+export type CoChange = { ticker: string; name: string; before: number; after: number };
+
+/** Risk 8-K items (pipeline/events.py RISK_ITEMS, same as lib/timeline.ts). Serious = not routine. */
+export const RISK_8K = new Set(["1.02", "1.03", "1.05", "2.04", "2.05", "2.06", "3.01", "4.01", "4.02"]);
+export const isSerious = (items: string[]) => items.some((i) => RISK_8K.has(i) && !ROUTINE_8K.has(i));
+/** Sectors shown as "tech and internet" in the AI spotlight. */
+export const TECH_SECTORS = new Set(["Technology", "Communication"]);
+const AI = "artificial-intelligence";
+
+/** One topic's paragraphs per comparable company: previous vs newest 10-K. */
+export function perCompany(stats: FilingStat[], rows: FilingTopic[], topic: string, companies: YearCompany[]): CoChange[] {
+  const keep = new Set(comparableTickers(stats));
+  const nameOf = new Map(companies.map((c) => [c.ticker, c.name]));
+  const pairs = new Map<string, [number, number]>([...keep].map((t) => [t, [0, 0]]));
+  for (const r of rows) {
+    const p = pairs.get(r.ticker);
+    if (!p || r.topic !== topic || (r.rank !== 1 && r.rank !== 2)) continue;
+    p[r.rank === 2 ? 0 : 1] += r.paragraphs;
+  }
+  return [...pairs].map(([ticker, [before, after]]) => ({ ticker, name: nameOf.get(ticker) ?? ticker, before, after }));
+}
+
+export type AiSpotlight = {
+  before: number; after: number; more: number; fewer: number; comparable: number;
+  mentionNow: number; total: number; tech: CoChange[]; rest: CoChange[];
+};
+
+/** The AI section: totals at comparable companies, how many mention AI now, and the companies to
+ *  draw (tech: the biggest AI writers; everyone else: the biggest risers). */
+export function aiSpotlight(stats: FilingStat[], rows: FilingTopic[], companies: YearCompany[]): AiSpotlight {
+  const cos = perCompany(stats, rows, AI, companies);
+  const sectorOf = new Map(companies.map((c) => [c.ticker, c.sector]));
+  const mentioning = new Set(rows.filter((r) => r.rank === 1 && r.topic === AI && r.paragraphs > 0).map((r) => r.ticker));
+  const moved = cos.filter((c) => c.after !== c.before);
+  const isTech = (c: CoChange) => TECH_SECTORS.has(sectorOf.get(c.ticker) ?? "");
+  return {
+    before: cos.reduce((s, c) => s + c.before, 0),
+    after: cos.reduce((s, c) => s + c.after, 0),
+    more: cos.filter((c) => c.after > c.before).length,
+    fewer: cos.filter((c) => c.after < c.before).length,
+    comparable: cos.length,
+    mentionNow: mentioning.size,
+    total: new Set(stats.filter((s) => s.rank === 1).map((s) => s.ticker)).size,
+    tech: moved.filter(isTech).toSorted((a, b) => Math.max(b.before, b.after) - Math.max(a.before, a.after)).slice(0, 8),
+    rest: moved.filter((c) => !isTech(c)).toSorted((a, b) => b.after - b.before - (a.after - a.before) || b.after - a.after).slice(0, 9),
+  };
+}
+
+/** Newest 10-K per company, by filing month: 13 slots, December of the year before to December. */
+export function tenkCalendar(filed: FiledRow[], year: number): { month: string; tickers: string[] }[] {
+  const newest = new Map<string, string>();
+  for (const f of filed) if (f.form === "10-K" && f.filed_at > (newest.get(f.ticker) ?? "")) newest.set(f.ticker, f.filed_at);
+  const slots = [`${year - 1}-12`, ...Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`)];
+  return slots.map((month) => ({
+    month,
+    tickers: [...newest].filter(([, d]) => d.startsWith(month)).toSorted((a, b) => a[1].localeCompare(b[1])).map(([t]) => t),
+  }));
+}
+
+export type SeriousFiling = { ticker: string; name: string; filed_at: string; items: string[]; url: string };
+/** Per month of `year`: our companies' 10-Ks and 8-Ks, and the serious 8-Ks themselves. */
+export function warnedHappened(filed: FiledRow[], year: number, companies: YearCompany[]) {
+  const nameOf = new Map(companies.map((c) => [c.ticker, c.name]));
+  const months = Array.from({ length: 12 }, (_, i) => ({ month: `${year}-${String(i + 1).padStart(2, "0")}`, tenk: 0, eightK: 0, serious: [] as SeriousFiling[] }));
+  let routine = 0;
+  for (const f of filed) {
+    if (!f.filed_at.startsWith(`${year}-`)) continue;
+    const m = months[Number(f.filed_at.slice(5, 7)) - 1];
+    if (f.form === "10-K") m.tenk++;
+    if (f.form !== "8-K") continue;
+    m.eightK++;
+    if (isSerious(f.items)) m.serious.push({ ticker: f.ticker, name: nameOf.get(f.ticker) ?? f.ticker, filed_at: f.filed_at, items: f.items, url: f.url });
+    else if (f.items.some((i) => ROUTINE_8K.has(i))) routine++;
+  }
+  return { months, routine, total8k: months.reduce((s, m) => s + m.eightK, 0), serious: months.flatMap((m) => m.serious) };
+}
+
+/** The topic an annual report would warn under for a serious 8-K item (none for restructuring). */
+export const ITEM_TOPIC: Record<string, string> = {
+  "1.05": "cybersecurity", "4.02": "financial", "2.06": "financial", "1.03": "financial", "2.04": "financial",
+};
+
+export type WarnedPair = { event: SeriousFiling; item: string; topic: string; paragraphs: number; total: number; tenkFiled: string };
+/** "Warned vs happened": for each serious 8-K, the annual report (10-K) the company filed before (not on the day of)
+ *  the event (its newest one, or the one before) and how many of its risk paragraphs were on the
+ *  matching topic. Only fully labelled reports, and only if the topic was there (it warned). */
+export function warnedPairs(serious: SeriousFiling[], filed: FiledRow[], stats: FilingStat[], rows: FilingTopic[]): WarnedPair[] {
+  const out: WarnedPair[] = [];
+  for (const e of serious) {
+    const item = e.items.find((i) => ITEM_TOPIC[i]);
+    if (!item) continue;
+    const tenks = filed.filter((f) => f.ticker === e.ticker && f.form === "10-K").map((f) => f.filed_at).toSorted().toReversed();
+    const rank = tenks[0] && tenks[0] < e.filed_at ? 1 : tenks[1] && tenks[1] < e.filed_at ? 2 : 0; // filed the same day is not a warning
+    const st = stats.find((r) => r.ticker === e.ticker && r.rank === rank);
+    if (!rank || !st || st.body === 0 || st.labelled < LABELLED_SHARE * st.body) continue;
+    const topic = ITEM_TOPIC[item];
+    const paragraphs = rows.filter((r) => r.ticker === e.ticker && r.rank === rank && r.topic === topic).reduce((s, r) => s + r.paragraphs, 0);
+    if (paragraphs > 0) out.push({ event: e, item, topic, paragraphs, total: st.body, tenkFiled: tenks[rank - 1] });
+  }
+  return out.toSorted((a, b) => b.paragraphs / b.total - a.paragraphs / a.total);
+}

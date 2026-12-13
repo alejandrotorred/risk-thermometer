@@ -1447,3 +1447,8 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Heat colours on the monthly small multiples (warm = louder, blue-grey = quieter): owner loved it; also in `world-1.png`.
 - Chart 3 (do the sources agree?) went table → heat-map table (rejected: "too many colours") → dot chart (rejected: unclear) → 3 options page `docs/design/previews/year-2026-sources-options.html`. Owner picked **C**: tariff bars per source (+ Fed index), then a count of risks where all / most / no sources agree.
 - Next: owner answers the 4 plan questions (live page, homepage band, LinkedIn Tue 15, world chapter timing).
+
+## 2026-12-13 (evening): live /year/2026 page
+- Shipped (local, not pushed): /year/2026 rebuilt as the scroll tour from the approved preview, EN+ES, live data: hero count + risk of the year, guess quiz, AI spotlight (slope chart, tech/rest), 17-risk race, 10-K calendar, warned vs happened (8-K lanes + pairs), rarest sentence, what to watch. Homepage band until 31 Jan.
+- Reviews: Criterio (5 fixes: band as one question, empty warned pairs, cut-off names, ES errors, counters showing 0 without JS) and bilingual-copy-checker; all applied.
+- Next: owner checks the page, then push (pre-push-reviewer first); Mon 14 re-check carousel numbers; Tue 15 LinkedIn post; ~21 Dec /year/2026/world.

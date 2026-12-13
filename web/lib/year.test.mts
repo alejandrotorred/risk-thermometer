@@ -1,7 +1,9 @@
 // Tests for lib/year.ts (run: npm test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comparableTickers, eventsByMonth, perDay, rarest, risersAndFallers, seriousItems, topicShifts } from "./year.ts";
+import {
+  aiSpotlight, comparableTickers, eventsByMonth, perDay, rarest, risersAndFallers, seriousItems, tenkCalendar, topicShifts, warnedHappened, warnedPairs,
+} from "./year.ts";
 
 const STATS = [
   { ticker: "A", rank: 1, body: 100, labelled: 100 },
@@ -68,4 +70,53 @@ test("the rarest sentence is new, readable and from a rising topic when one exis
   assert.equal(rarest(cands, ["ai"])?.id, 2);
   assert.equal(rarest(cands, [])?.id, 1);
   assert.equal(rarest([], ["ai"]), null);
+});
+
+const COS = [
+  { ticker: "A", name: "Alpha", sector: "Technology" },
+  { ticker: "B", name: "Beta", sector: "Energy" },
+  { ticker: "C", name: "Gamma", sector: "Energy" },
+];
+const AI_ROWS = [
+  { ticker: "A", rank: 2, topic: "artificial-intelligence", paragraphs: 5 },
+  { ticker: "A", rank: 1, topic: "artificial-intelligence", paragraphs: 17 },
+  { ticker: "C", rank: 1, topic: "artificial-intelligence", paragraphs: 1 },
+  { ticker: "B", rank: 1, topic: "artificial-intelligence", paragraphs: 3 }, // B not comparable, but mentions AI now
+  { ticker: "C", rank: 2, topic: "cybersecurity", paragraphs: 6 },
+  { ticker: "C", rank: 1, topic: "cybersecurity", paragraphs: 12 },
+];
+
+test("AI spotlight: totals at comparable companies, tech vs the rest", () => {
+  const s = aiSpotlight(STATS, AI_ROWS, COS);
+  assert.deepEqual([s.before, s.after, s.more, s.fewer, s.comparable, s.mentionNow, s.total], [5, 18, 2, 0, 2, 3, 3]);
+  assert.deepEqual(s.tech.map((c) => c.ticker), ["A"]);
+  assert.deepEqual(s.rest.map((c) => [c.ticker, c.before, c.after]), [["C", 0, 1]]);
+});
+
+const FILED = [
+  { ticker: "A", form: "10-K", filed_at: "2025-12-03", items: [], url: "u0" },
+  { ticker: "C", form: "10-K", filed_at: "2026-02-20", items: [], url: "u1" },
+  { ticker: "C", form: "8-K", filed_at: "2026-07-31", items: ["1.05", "9.01"], url: "u2" },
+  { ticker: "C", form: "8-K", filed_at: "2026-08-02", items: ["2.02"], url: "u3" },
+  { ticker: "A", form: "8-K", filed_at: "2026-03-01", items: ["1.02"], url: "u4" },
+];
+
+test("10-K calendar puts each company's newest 10-K in its month, Dec of last year first", () => {
+  const cal = tenkCalendar(FILED, 2026);
+  assert.equal(cal.length, 13);
+  assert.deepEqual(cal[0], { month: "2025-12", tickers: ["A"] });
+  assert.deepEqual(cal[2].tickers, ["C"]);
+});
+
+test("warned vs happened counts 8-Ks per month and keeps only serious ones", () => {
+  const w = warnedHappened(FILED, 2026, COS);
+  assert.equal(w.total8k, 3);
+  assert.equal(w.routine, 1);
+  assert.deepEqual(w.serious.map((e) => e.ticker), ["C"]);
+  assert.equal(w.months[6].eightK, 1);
+  const pairs = warnedPairs(w.serious, FILED, STATS, AI_ROWS);
+  assert.deepEqual(pairs.map((p) => [p.event.ticker, p.topic, p.paragraphs, p.total, p.tenkFiled]), [["C", "cybersecurity", 12, 50, "2026-02-20"]]);
+  // the 10-K came after the event: use the one before it (here not in the list, so no pair)
+  const late = [...FILED.filter((f) => f.form !== "10-K"), { ticker: "C", form: "10-K", filed_at: "2026-09-01", items: [], url: "u5" }];
+  assert.deepEqual(warnedPairs(w.serious, late, STATS, AI_ROWS), []);
 });

@@ -13,7 +13,7 @@ import type { EventReading, TimelineFiling } from "./timeline";
 import type { Dependency, SupplyKind, SupplyLink } from "./supply-map";
 import type { JobKey, JobStatus } from "./live";
 import type { Report, ReportListItem } from "./reports";
-import type { EventRow, FilingStat, FilingTopic, RareCandidate } from "./year";
+import type { EventRow, FiledRow, FilingStat, FilingTopic, RareCandidate } from "./year";
 import type { UCompany, UFiling, Universe } from "./portfolio";
 import { COUNTRIES, countryStats, type CountryCount, type CountryData, type CountryHit } from "./countries";
 
@@ -1043,12 +1043,14 @@ export type YearData = {
   days: string[];
   checked8k: number; // all 8-Ks filed on those days (risk or not)
   rare: RareCandidate[];
+  filed: FiledRow[]; // our companies' own 10-Ks and 8-Ks, Dec of the year before to the end of the year
+  companies: Company[];
 };
 
 export async function getYearData(year: number): Promise<YearData> {
   "use cache";
   cacheLife("hours");
-  const [stats, topics, events, days, latest] = await Promise.all([
+  const [stats, topics, events, days, latest, filed, companies] = await Promise.all([
     allRows("getYearData stats", (from, to) =>
       db.from("filing_stats").select("ticker, rank, body, labelled").in("rank", [1, 2]).order("filing_id").range(from, to)),
     allRows("getYearData topics", (from, to) =>
@@ -1062,6 +1064,11 @@ export async function getYearData(year: number): Promise<YearData> {
         .order("day").range(from, to)),
     allRows("getYearData latest", (from, to) =>
       db.from("filing_rank").select("filing_id, ticker").eq("rank", 1).order("filing_id").range(from, to)),
+    allRows("getYearData filed", (from, to) =>
+      db.from("company_filings").select("ticker, form, filed_at, items, url").in("form", ["10-K", "8-K"])
+        .gte("filed_at", `${year - 1}-12-01`).lt("filed_at", `${year + 1}-01-01`)
+        .order("filed_at").order("accession_no").range(from, to)),
+    getCompanies(),
   ]);
 
   // Rarest new wording: the most specific paragraphs (pipeline/commonness.py, latest 10-Ks only),
@@ -1089,5 +1096,6 @@ export async function getYearData(year: number): Promise<YearData> {
               topics: r.p.paragraph_topics.map((t) => t.topic), maxSim: r.max_sim }];
   });
 
-  return { stats, topics, events, days: days.map((d) => d.day), checked8k: days.reduce((s, d) => s + d.n_8k, 0), rare };
+  return { stats, topics, events, days: days.map((d) => d.day), checked8k: days.reduce((s, d) => s + d.n_8k, 0), rare,
+           filed: filed.map((f) => ({ ...f, items: f.items ?? [] })), companies };
 }

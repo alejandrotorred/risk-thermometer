@@ -24,6 +24,7 @@ import { HOME_COPY } from "@/lib/home-copy";
 import { dict, localePath, NUMBER_LOCALE, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { POPULAR } from "@/lib/prebuild";
+import { yearCopy } from "@/lib/year-copy";
 import { ArrowRight } from "lucide-react";
 
 const WALL = "NVDA"; // the site's focus: AI hardware
@@ -68,8 +69,24 @@ export default async function Home() {
   const yoy = riskOfDay?.kind === "topic" ? mentionsYoY(trend.filings, trend.rows, riskOfDay.slug) : undefined;
   const fc = FRESH_COPY[lang].filed;
 
+  // The year review band: shown until 31 January, then /year/2026 stays as an archive (plan 2026-12-13).
+  const REVIEW_YEAR = 2026;
+  const showBand = today >= `${REVIEW_YEAR}-12-01` && today <= `${REVIEW_YEAR + 1}-01-31`;
+  const y = yearCopy(lang);
+
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pb-8 sm:px-6">
+      {showBand && (
+        <Link
+          href={localePath(lang, `/year/${REVIEW_YEAR}`)}
+          className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-ink px-5 py-3.5 text-paper hover:bg-ink-2"
+        >
+          <span className="font-display text-lg leading-snug">{y.band(REVIEW_YEAR)}</span>
+          <span className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap underline underline-offset-4">
+            {y.bandLink} <ArrowRight className="icon-inline" aria-hidden />
+          </span>
+        </Link>
+      )}
       {/* 1. Hero: one idea, one main button. Right: the paragraph wall, the page's one visual. */}
       <section className="grid gap-12 pt-14 pb-20 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
         <div className="flex min-w-0 flex-col">
