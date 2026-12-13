@@ -42,7 +42,7 @@
   .hm.h5 { background:var(--veryhot); color:var(--paper); } .hm.h4 { background:var(--hot); color:var(--paper); }
   .hm.h3 { background:var(--warm); color:var(--ink); } .hm.h2 { background:var(--cool); color:var(--ink); }
   .hm.c1 { background:var(--cold); color:var(--ink); } .hm.c2 { background:var(--news); color:var(--paper); }
-  .agree-all { color:var(--hot); font-weight:600; }
+  .dn { color:var(--ink-3); }
   .pred li b { color:var(--hot); } .pred > div + div li b { color:var(--news); }
   .heatkey { display:flex; flex-wrap:wrap; gap:0; margin-top:14px; font-family:"IBM Plex Mono", monospace; font-size:12px; }
   .heatkey span { padding:4px 10px; }
@@ -94,7 +94,6 @@
   <h2>Do different sources tell the same story?</h2>
   <p class="lede">One news database could be wrong. So we counted the same searches in other places: The Guardian's own archive, and single outlets one at a time. Each number is that source's share of articles about the risk in 2025, compared with 2024. When they all point the same way, the trend is real.</p>
   <div style="overflow-x:auto"><table id="agree"></table></div>
-  <div class="heatkey"><span class="hm c2">−20% or less</span><span class="hm c1">down</span><span class="hm h2">up to +10%</span><span class="hm h3">+10–30%</span><span class="hm h4">+30–100%</span><span class="hm h5">+100% or more</span></div>
   <p class="mono" style="margin-top:10px">▲ more coverage · ▼ less coverage · "—" too few articles to compare. Source counts: The Guardian's archive search; BBC and CNBC through GDELT, outlet by outlet. Reuters and AP are not shown: GDELT has almost none of their recent articles.</p>
   <h2 style="margin-top:56px;font-size:28px">What official risk indices say</h2>
   <p class="lede" style="font-size:16px">Economists at the US Federal Reserve and at universities publish monthly risk indices built from newspapers. 100 = normal level. They are a check made by someone else, with their own method. The trade index moves almost exactly like our tariff numbers. The policy index measures uncertainty about government decisions, so it rose in 2025 while news about recession and inflation fell: uncertain rules are not the same as a weak economy.</p>
@@ -235,12 +234,12 @@ $("#predDown").innerHTML = byNews.filter((t) => t.news26 < 0).slice(-3).reverse(
 /* 3. sources agree? */
 $("#fetched").textContent = W.fetched;
 const cols = W.outletsUsed.sort((a, b) => (a.startsWith("GDELT") ? -1 : b.startsWith("GDELT") ? 1 : a === "The Guardian" ? -1 : b === "The Guardian" ? 1 : a.localeCompare(b)));
-const cell = (v) => v == null ? `<td class="hm">—</td>` : `<td class="hm ${hmClass(v)}">${v > 0 ? "▲" : "▼"} ${pct(v)}</td>`;
+const cell = (v) => `<td class="mono">${v == null ? `<span style="color:var(--ink-3)">—</span>` : `<span class="${v > 0 ? "up" : "dn"}">${v > 0 ? "▲" : "▼"} ${pct(v)}</span>`}</td>`;
 let ag = `<tr><th>Risk</th>${cols.map((c) => `<th>${c}</th>`).join("")}<th>Agree?</th></tr>`;
 [...T].sort((a, b) => b.news25 - a.news25).forEach((t) => {
   const vals = cols.map((c) => (t.sources[c] || [null])[0]);
   const known = vals.filter((v) => v != null), same = known.filter((v) => Math.sign(v) === Math.sign(t.news25)).length;
-  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono ${same === known.length ? "agree-all" : ""}">${same === known.length ? "✓ " : ""}${same} of ${known.length}</td></tr>`;
+  ag += `<tr><td>${t.name}</td>${vals.map(cell).join("")}<td class="mono">${same} of ${known.length}</td></tr>`;
 });
 $("#agree").innerHTML = ag;
 const og = $("#official");
