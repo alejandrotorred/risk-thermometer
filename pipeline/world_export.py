@@ -15,7 +15,7 @@ OUT = Path("web/lib/world-news.json")
 
 
 def main() -> None:
-    att = json.loads(SRC.read_text())
+    att = json.loads(SRC.read_text(encoding="utf-8"))
     months = sorted({m for t in att["topics"].values() for m in t.get("news", {})})
     topics = {
         slug: {"query": t["query"], "monthly": [t["news"].get(m) for m in months]}
