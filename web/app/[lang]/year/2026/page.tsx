@@ -1,6 +1,7 @@
 // The year review page: /year/2026, a scroll tour (docs/design/previews/year-2026-preview.html,
 // approved by the owner 2026-12-13; plan in docs/proposals/2026-12-year-in-risk.md).
 // 1 risk of the year · 2 guess · 3 AI, the fastest-growing risk · 4 all risks hotter / cooler ·
+// 4b how loud each risk was in the world's news (GDELT, lib/world-news.json) ·
 // 5 when the 10-Ks came out · 6 warned vs happened (8-Ks) · 7 rarest new sentence · 8 what to watch.
 // [AI] topic labels (made earlier in the pipeline), [CODE] all counting (lib/year.ts). Pre-built.
 // This file counts on the server; components/year/YearStory.tsx only draws.
@@ -13,8 +14,9 @@ import { getLang } from "@/lib/i18n-server";
 import { TIMELINE_COPY } from "@/lib/timeline-copy";
 import { explainerFor } from "@/lib/topic-explainers";
 import { yearCopy } from "@/lib/year-copy";
+import WORLD from "@/lib/world-news.json";
 import {
-  aiSpotlight, pctChange, rarest, risersAndFallers, tenkCalendar, topicShifts, warnedHappened, warnedPairs,
+  aiSpotlight, newsYear, pctChange, rarest, risersAndFallers, tenkCalendar, topicShifts, warnedHappened, warnedPairs,
 } from "@/lib/year";
 import YearStory, { type StoryData } from "@/components/year/YearStory";
 
@@ -58,6 +60,19 @@ export default async function YearPage() {
     .toSorted((a, b) => a.localeCompare(b)).map((slug) => ({ slug, name: name(slug) }));
   const ai = aiSpotlight(data.stats, data.topics, data.companies);
   const short = (n: string) => n.replace(/,? (Inc\.|Corporation|Corp\.|Company|Co\.|Incorporated|plc|N\.V\.|Ltd\.?)$/i, "").replace(/^The /, "");
+
+  // 4b. World news per risk, loudest change first (snapshot from pipeline/world_export.py).
+  const monthLong = (m: string) => day(`${m}-15`, { month: "short", year: "numeric" });
+  const news = Object.entries(WORLD.topics as Record<string, { monthly: (number | null)[] }>).flatMap(([slug, x]) => {
+    const y = newsYear(x.monthly, WORLD.months, YEAR);
+    return y ? [{ slug, name: name(slug), monthly: x.monthly, pct: y.pct, peak: monthLong(WORLD.months[y.peak]), peakAt: y.peak }] : [];
+  }).toSorted((a, b) => b.pct - a.pct);
+  const newsMeta = {
+    from: day(`${WORLD.months[0]}-15`, { month: "long", year: "numeric" }),
+    to: day(`${WORLD.months.at(-1)}-15`, { month: "long", year: "numeric" }),
+    start: WORLD.months.indexOf(`${YEAR}-01`),
+    fetched: day(WORLD.fetched, { day: "numeric", month: "long", year: "numeric" }),
+  };
 
   // 5. When the 10-Ks came out.
   const cal = tenkCalendar(data.filed, YEAR);
@@ -104,6 +119,7 @@ export default async function YearPage() {
     },
     race,
     raceCompanies: shifts.companies,
+    news, newsMeta,
     calendar,
     peakMonth: day(`${peak.month}-15`, { month: "long" }),
     warned: {

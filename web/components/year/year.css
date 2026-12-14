@@ -124,3 +124,15 @@
   .ys-page * { transition: none !important; }
   .ys-reveal { opacity: 1; transform: none; }
 }
+
+/* 4b. world news, small multiples (one line chart per risk) */
+.ys-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
+.ys-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ys-legend i { display: inline-block; width: 18px; height: 3px; }
+.ys-news { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 32px; border-top: 1px solid var(--ink); margin-top: 20px; }
+.ys-newsCell { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
+.ys-newsCell h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.ys-newsPlot { position: relative; margin-top: 6px; }
+.ys-newsCell svg { display: block; width: 100%; height: 70px; }
+.ys-newsDot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ink); }
+.ys-newsPeak { margin-top: 6px; font-size: 12px; }

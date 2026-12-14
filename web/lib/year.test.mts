@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aiSpotlight, comparableTickers, eventsByMonth, perDay, rarest, risersAndFallers, seriousItems, tenkCalendar, topicShifts, warnedHappened, warnedPairs,
+  aiSpotlight, comparableTickers, eventsByMonth, newsYear, perDay, rarest, risersAndFallers, seriousItems, tenkCalendar, topicShifts, warnedHappened, warnedPairs,
 } from "./year.ts";
 
 const STATS = [
@@ -119,4 +119,11 @@ test("warned vs happened counts 8-Ks per month and keeps only serious ones", () 
   // the 10-K came after the event: use the one before it (here not in the list, so no pair)
   const late = [...FILED.filter((f) => f.form !== "10-K"), { ticker: "C", form: "10-K", filed_at: "2026-09-01", items: [], url: "u5" }];
   assert.deepEqual(warnedPairs(w.serious, late, STATS, AI_ROWS), []);
+});
+
+test("news year: average vs last year, loudest month of this year", () => {
+  const months = ["2025-01", "2025-02", "2026-01", "2026-02"];
+  assert.deepEqual(newsYear([1, 1, 1.5, 2.5], months, 2026), { pct: 100, peak: 3 });
+  assert.deepEqual(newsYear([2, null, 1, null], months, 2026), { pct: -50, peak: 2 }); // missing months skipped
+  assert.equal(newsYear([null, null, 1, 1], months, 2026), null); // nothing to compare with
 });

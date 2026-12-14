@@ -9,6 +9,7 @@ import { yearCopy } from "@/lib/year-copy";
 import "./year.css";
 
 export type RaceRow = { slug: string; name: string; desc: string; before: number; after: number; more: number; fewer: number; pct: number };
+export type NewsRow = { slug: string; name: string; monthly: (number | null)[]; pct: number; peak: string; peakAt: number };
 export type SlopeCo = { name: string; before: number; after: number };
 export type StoryData = {
   year: number;
@@ -18,6 +19,8 @@ export type StoryData = {
         mentionNow: number; total: number; tech: SlopeCo[]; rest: SlopeCo[] };
   race: RaceRow[];
   raceCompanies: number;
+  news: NewsRow[];
+  newsMeta: { from: string; to: string; start: number; fetched: string };
   calendar: { label: string; tickers: string[] }[];
   peakMonth: string;
   warned: {
@@ -103,6 +106,7 @@ export default function YearStory({ d, lang }: { d: StoryData; lang: Locale }) {
       <Guess d={d} lang={lang} />
       <AiSpot d={d} lang={lang} />
       <Race d={d} lang={lang} showTip={showTip} hideTip={() => setTip(null)} />
+      {d.news.length > 0 && <News d={d} lang={lang} />}
       <Calendar d={d} lang={lang} />
       <Warned d={d} lang={lang} />
       {d.rare && <Rare rare={d.rare} lang={lang} />}
@@ -298,6 +302,55 @@ function Race({ d, lang, showTip, hideTip }: { d: StoryData; lang: Locale; showT
         })}
       </div>
       <p className="ys-calm">{t.calm}</p>
+    </Section>
+  );
+}
+
+/** Change in news, as heat: louder = warmer, quieter = blue-grey (same steps as the owner-approved preview). */
+const newsFill = (v: number) =>
+  v >= 100 ? "var(--heat-5)" : v >= 30 ? "var(--heat-4)" : v >= 10 ? "var(--heat-3)" : v > 0 ? "var(--heat-2)" : v > -20 ? "var(--heat-1)" : "var(--rewritten)";
+const newsText = (v: number) => (v >= 100 ? "var(--heat-5)" : v > 0 ? "var(--heat-4)" : "var(--rewritten)");
+
+function News({ d, lang }: { d: StoryData; lang: Locale }) {
+  const t = yearCopy(lang);
+  const m = d.newsMeta;
+  const [ref, seen] = useSeen<HTMLDivElement>(0.15);
+  const reduced = useReduced();
+  const [old, now, quiet, loud] = t.newsLegend(d.year);
+  return (
+    <Section id="news" eyebrow={t.newsEyebrow} title={t.newsTitle}>
+      <p className="ys-lede">{t.newsText(m.from, m.to, d.year)}</p>
+      <div className="ys-legend ys-mono" aria-hidden>
+        <span><i style={{ background: "var(--rule)" }} />{old}</span>
+        <span><i style={{ background: "var(--heat-4)" }} />{now}</span>
+        <span><i style={{ background: "var(--heat-1)" }} />{quiet}</span>
+        <span><i style={{ background: "var(--ink)", borderRadius: "50%", width: 8, height: 8 }} />{loud}</span>
+      </div>
+      <div ref={ref} className="ys-news">
+        {d.news.map((r, k) => {
+          const vals = r.monthly.filter((v): v is number => v != null);
+          const max = Math.max(...vals), n = r.monthly.length, s = m.start;
+          const px = (i: number) => (i / (n - 1)) * 220, py = (v: number) => 64 - (v / max) * 58;
+          const line = (a: number, b: number) => r.monthly.slice(a, b).flatMap((v, j) => (v == null ? [] : [`${px(a + j)},${py(v)}`])).join(" ");
+          const col = newsFill(r.pct);
+          const pctTxt = pctText(r.pct);
+          return (
+            <div key={r.slug} className={`ys-reveal ${seen ? "ys-in" : ""} ys-newsCell`} style={{ transitionDelay: reduced ? "0ms" : `${k * 50}ms` }}>
+              <h3><span>{r.name}</span><span className="ys-mono" style={{ color: newsText(r.pct) }}>{pctTxt}</span></h3>
+              <div className="ys-newsPlot">
+              <svg viewBox="0 0 220 70" preserveAspectRatio="none" role="img" aria-label={`${r.name}: ${t.newsChange(pctTxt, d.year, r.peak)}`}>
+                <polygon points={`${px(s)},64 ${line(s, n)} ${px(n - 1)},64`} fill={col} opacity={0.28} />
+                <polyline points={line(0, s + 1)} fill="none" stroke="var(--rule)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+                <polyline points={line(s, n)} fill="none" stroke={col} strokeWidth={2.2} vectorEffect="non-scaling-stroke" />
+              </svg>
+              <span className="ys-newsDot" style={{ left: `${(r.peakAt / (n - 1)) * 100}%`, top: `${(py(r.monthly[r.peakAt] ?? 0) / 70) * 100}%` }} aria-hidden />
+              </div>
+              <div className="ys-mono ys-newsPeak">{t.newsPeak(r.peak)}</div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="ys-mono" style={{ marginTop: 20 }}>{t.newsSource(m.fetched)}</p>
     </Section>
   );
 }

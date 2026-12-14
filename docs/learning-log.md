@@ -1452,3 +1452,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Shipped (local, not pushed): /year/2026 rebuilt as the scroll tour from the approved preview, EN+ES, live data: hero count + risk of the year, guess quiz, AI spotlight (slope chart, tech/rest), 17-risk race, 10-K calendar, warned vs happened (8-K lanes + pairs), rarest sentence, what to watch. Homepage band until 31 Jan.
 - Reviews: Criterio (5 fixes: band as one question, empty warned pairs, cut-off names, ES errors, counters showing 0 without JS) and bilingual-copy-checker; all applied.
 - Next: owner checks the page, then push (pre-push-reviewer first); Mon 14 re-check carousel numbers; Tue 15 LinkedIn post; ~21 Dec /year/2026/world.
+
+## 2026-12-14: news chart on the year page + carousel from the page
+- Shipped (local): "How loud each risk was in the world's news" (monthly small multiples, heat colours, loudest month) is now section 4b of /year/2026, EN+ES. Data: `pipeline/world_export.py` copies the GDELT snapshot (fetched 2026-12-12) to `web/lib/world-news.json`; `newsYear()` in `lib/year.ts` (tested) gives the % and peak month.
+- LinkedIn carousel (private): `private/linkedin/week-4-page-carousel/`: `shoot.mjs` screenshots the live page sections, `build.mjs` cuts them into 1080×1350 slides + PDF.
+- Numbers changed since the draft post text: 77 companies, AI +34%, laws 45 of 77.
+- Next: push (pre-push-reviewer first); after deploy re-run shoot.mjs + build.mjs so slide 6 comes from the live page; fix post text; Tue 15 post.

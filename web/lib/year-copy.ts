@@ -95,6 +95,15 @@ const en = {
   calTitle: (month: string) => `Most big companies publish their annual report in ${month}`,
   calText: "One mark per company, by the month its newest annual report (10‑K) was filed. Tap a month.",
   calPicked: (month: string, n: number) => (n ? `${month}: ${n} ${n === 1 ? "report" : "reports"}` : `${month}: none`),
+  newsEyebrow: "Meanwhile, in the news",
+  newsTitle: "How loud each risk was in the world's news",
+  newsText: (from: string, to: string, year: number) =>
+    `Share of all news articles in the world that mention each risk, month by month, ${from} to ${to}. The % compares ${year} with ${year - 1}: warm colours mean louder, blue-grey means quieter.`,
+  newsLegend: (year: number) => [`${year - 2}–${year - 1}`, `${year}, louder`, `${year}, quieter`, `loudest month of ${year}`],
+  newsChange: (pct: string, year: number, month: string) => `${pct} in ${year} · loudest: ${month}`,
+  newsPeak: (month: string) => `Loudest: ${month}`,
+  newsSource: (date: string) =>
+    `News: GDELT, a free, public database of news from around the world. Data up to ${date}, so the last month is not complete.`,
   calMonth: (month: string, n: number) => `${month}: ${n} ${n === 1 ? "report" : "reports"}`,
 
   whEyebrow: "Warned vs happened",
@@ -219,6 +228,15 @@ const es: Copy = {
   calTitle: (month) => `La mayoría de las grandes empresas publica su informe anual en ${month}`,
   calText: "Una marca por empresa, según el mes en que presentó su informe anual (10‑K) más reciente. Toca un mes.",
   calPicked: (month, n) => (n ? `${month}: ${n} ${n === 1 ? "informe" : "informes"}` : `${month}: ninguno`),
+  newsEyebrow: "Mientras tanto, en las noticias",
+  newsTitle: "Cuánto se habló de cada riesgo en las noticias del mundo",
+  newsText: (from, to, year) =>
+    `Porcentaje de todas las noticias del mundo que mencionan cada riesgo, mes a mes, de ${from} a ${to}. El % compara ${year} con ${year - 1}: los colores cálidos indican que se habló más; el gris azulado, que se habló menos.`,
+  newsLegend: (year) => [`${year - 2}–${year - 1}`, `${year}, se habló más`, `${year}, se habló menos`, `mes más mencionado de ${year}`],
+  newsChange: (pct, year, month) => `${pct} en ${year} · más mencionado: ${month}`,
+  newsPeak: (month) => `Más mencionado: ${month}`,
+  newsSource: (date) =>
+    `Noticias: GDELT, una base de datos gratuita y pública de noticias de todo el mundo. Datos hasta el ${date}, así que el último mes no está completo.`,
   calMonth: (month, n) => `${month}: ${n} ${n === 1 ? "informe" : "informes"}`,
 
   whEyebrow: "Lo advertido y lo que pasó",
