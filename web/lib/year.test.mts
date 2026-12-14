@@ -121,9 +121,10 @@ test("warned vs happened counts 8-Ks per month and keeps only serious ones", () 
   assert.deepEqual(warnedPairs(w.serious, late, STATS, AI_ROWS), []);
 });
 
-test("news year: average vs last year, loudest month of this year", () => {
+test("news year: average vs last year, loudest month of the whole series", () => {
   const months = ["2025-01", "2025-02", "2026-01", "2026-02"];
   assert.deepEqual(newsYear([1, 1, 1.5, 2.5], months, 2026), { pct: 100, peak: 3 });
-  assert.deepEqual(newsYear([2, null, 1, null], months, 2026), { pct: -50, peak: 2 }); // missing months skipped
+  assert.deepEqual(newsYear([4, 2, 1.5, 1.5], months, 2026), { pct: -50, peak: 0 }); // peaked last year
+  assert.deepEqual(newsYear([2, null, 1, null], months, 2026), { pct: -50, peak: 0 }); // missing months skipped
   assert.equal(newsYear([null, null, 1, 1], months, 2026), null); // nothing to compare with
 });

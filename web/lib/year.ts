@@ -230,7 +230,8 @@ export function warnedPairs(serious: SeriousFiling[], filed: FiledRow[], stats: 
 }
 
 /** World news per risk (lib/world-news.json, GDELT share of all articles, one value per month).
- *  pct = this year's monthly average vs last year's, in whole %; peak = index of this year's loudest month. */
+ *  pct = this year's monthly average vs last year's, in whole %; peak = index of the loudest month of the
+ *  whole series (all years), so a risk that peaked before this year shows its peak in the grey part. */
 export function newsYear(monthly: (number | null)[], months: string[], year: number): { pct: number; peak: number } | null {
   const avg = (y: number) => {
     const v = months.flatMap((m, i) => (m.startsWith(`${y}-`) && monthly[i] != null ? [monthly[i] as number] : []));
@@ -239,8 +240,8 @@ export function newsYear(monthly: (number | null)[], months: string[], year: num
   const before = avg(year - 1), now = avg(year);
   if (!before || !now) return null;
   let peak = -1;
-  months.forEach((m, i) => {
-    if (m.startsWith(`${year}-`) && monthly[i] != null && (peak < 0 || (monthly[i] as number) > (monthly[peak] as number))) peak = i;
+  months.forEach((_, i) => {
+    if (monthly[i] != null && (peak < 0 || (monthly[i] as number) > (monthly[peak] as number))) peak = i;
   });
   return { pct: Math.round((now / before - 1) * 100), peak };
 }

@@ -99,7 +99,7 @@ const en = {
   newsTitle: "How loud each risk was in the world's news",
   newsText: (from: string, to: string, year: number) =>
     `Share of all news articles in the world that mention each risk, month by month, ${from} to ${to}. The % compares ${year} with ${year - 1}: warm colours mean louder, blue-grey means quieter.`,
-  newsLegend: (year: number) => [`${year - 2}–${year - 1}`, `${year}, louder`, `${year}, quieter`, `loudest month of ${year}`],
+  newsLegend: (year: number) => [`${year - 2}–${year - 1}`, `${year}, louder`, `${year}, quieter`, `loudest month, ${year - 2}–${year}`],
   newsChange: (pct: string, year: number, month: string) => `${pct} in ${year} · loudest: ${month}`,
   newsPeak: (month: string) => `Loudest: ${month}`,
   newsSource: (date: string) =>
@@ -232,7 +232,7 @@ const es: Copy = {
   newsTitle: "Cuánto se habló de cada riesgo en las noticias del mundo",
   newsText: (from, to, year) =>
     `Porcentaje de todas las noticias del mundo que mencionan cada riesgo, mes a mes, de ${from} a ${to}. El % compara ${year} con ${year - 1}: los colores cálidos indican que se habló más; el gris azulado, que se habló menos.`,
-  newsLegend: (year) => [`${year - 2}–${year - 1}`, `${year}, se habló más`, `${year}, se habló menos`, `mes más mencionado de ${year}`],
+  newsLegend: (year) => [`${year - 2}–${year - 1}`, `${year}, se habló más`, `${year}, se habló menos`, `mes más mencionado, ${year - 2}–${year}`],
   newsChange: (pct, year, month) => `${pct} en ${year} · más mencionado: ${month}`,
   newsPeak: (month) => `Más mencionado: ${month}`,
   newsSource: (date) =>
