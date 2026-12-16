@@ -1,6 +1,11 @@
 // [CODE] All text of the year review page (/year/2026), English and Spanish.
 // Structure reviewed by Criterio 2026-12-11 (docs/proposals/2026-12-year-in-risk.md).
 import type { Locale } from "./i18n";
+import { share, type Share } from "./plain-numbers";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const shareEn = (s: Share) => `${s.q === "almost" ? "almost " : s.q === "over" ? "over " : ""}${s.x} in ${s.den}`;
+const shareEs = (s: Share) => `${s.q === "almost" ? "casi " : s.q === "over" ? "más de " : ""}${s.x} de cada ${s.den}`;
 
 const en = {
   meta: (year: number) => `${year}: the year in risk`,
@@ -51,7 +56,7 @@ const en = {
   // Story page (2026-12-13, from docs/design/previews/year-2026-preview.html)
   countLine: (cos: number, year: number) => `risk paragraphs read in the annual reports of ${cos} big US companies. This is what worried them most in ${year}.`,
   riskOfYear: "The risk of the year",
-  addedLine: (n: number, total: number) => `${n} of ${total} companies added new warnings about it.`,
+  addedLine: (n: number, total: number) => `${cap(shareEn(share(n, total)))} companies (${n} of ${total}) added new warnings about it.`,
   startTour: "Start the tour",
 
   guessEyebrow: "Guess first",
@@ -69,7 +74,8 @@ const en = {
   aiWroteMore: "companies wrote more about it",
   aiWroteMoreSub: (f: number) => (f === 1 ? "only 1 wrote less" : `only ${f} wrote less`),
   aiMention: "companies now mention AI",
-  aiMentionSub: "in their newest annual report",
+  aiMentionSub: (n: number, total: number) => `that is ${shareEn(share(n, total))}, in their newest annual report`,
+  aiEvery: (b: number, a: number) => `For every ${b === 1 ? "paragraph" : `${b} paragraphs`} on AI in the last report, there are now ${a}.`,
   of: (n: number) => ` of ${n}`,
   tabTech: "Tech and internet",
   tabRest: "Everyone else",
@@ -108,8 +114,9 @@ const en = {
 
   whEyebrow: "Warned vs happened",
   whTitle: "What companies warned about, and what actually happened",
-  whText: (cos: number, year: number, total: string, serious: number) =>
-    `Annual reports say what could go wrong. A form 8‑K must be filed within 4 working days when something big does go wrong: a cyberattack, a restructuring, numbers that were wrong. Our ${cos} companies filed ${total} 8‑Ks in ${year}. Only ${serious} ${serious === 1 ? "was" : "were"} serious.`,
+  whText: (cos: number, year: number, total: string, serious: number, oneIn: number | null) =>
+    `Annual reports say what could go wrong. A form 8‑K must be filed within 4 working days when something big does go wrong: a cyberattack, a restructuring, numbers that were wrong. Our ${cos} companies filed ${total} 8‑Ks in ${year}. Only ${serious} ${serious === 1 ? "was" : "were"} serious` +
+    (oneIn ? `, about 1 in ${oneIn}.` : "."),
   laneWarned: "Warned",
   laneWarnedSub: "annual reports",
   laneHappened: "Happened",
@@ -184,7 +191,7 @@ const es: Copy = {
     `Para esta página comparamos ${paragraphs} párrafos de riesgo en ${filings} informes anuales y revisamos ${eightK} formularios 8‑K.`,
   countLine: (cos, year) => `párrafos de riesgo leídos en los informes anuales de ${cos} grandes empresas de EE. UU. Esto es lo que más les preocupó en ${year}.`,
   riskOfYear: "El riesgo del año",
-  addedLine: (n, total) => `${n} de ${total} empresas agregaron nuevas advertencias sobre él.`,
+  addedLine: (n, total) => `${cap(shareEs(share(n, total)))} empresas (${n} de ${total}) agregaron nuevas advertencias sobre él.`,
   startTour: "Empezar el recorrido",
 
   guessEyebrow: "Adivina primero",
@@ -202,7 +209,8 @@ const es: Copy = {
   aiWroteMore: "empresas escribieron más sobre ella",
   aiWroteMoreSub: (f) => (f === 1 ? "solo 1 escribió menos" : `solo ${f} escribieron menos`),
   aiMention: "empresas ya mencionan la IA",
-  aiMentionSub: "en su informe anual más reciente",
+  aiMentionSub: (n, total) => `es decir, ${shareEs(share(n, total))}, en su informe anual más reciente`,
+  aiEvery: (b, a) => `Por cada ${b === 1 ? "párrafo" : `${b} párrafos`} sobre IA en el informe anterior, ahora hay ${a}.`,
   of: (n) => ` de ${n}`,
   tabTech: "Tecnología e internet",
   tabRest: "Todas las demás",
@@ -241,8 +249,9 @@ const es: Copy = {
 
   whEyebrow: "Lo advertido y lo que pasó",
   whTitle: "Sobre qué advirtieron las empresas, y qué pasó de verdad",
-  whText: (cos, year, total, serious) =>
-    `Los informes anuales dicen qué podría salir mal. Cuando algo importante sí sale mal, hay que presentar un formulario 8‑K en 4 días hábiles: un ciberataque, una reestructuración, cifras que estaban mal. Nuestras ${cos} empresas presentaron ${total} formularios 8‑K en ${year}. Solo ${serious} ${serious === 1 ? "fue grave" : "fueron graves"}.`,
+  whText: (cos, year, total, serious, oneIn) =>
+    `Los informes anuales dicen qué podría salir mal. Cuando algo importante sí sale mal, hay que presentar un formulario 8‑K en 4 días hábiles: un ciberataque, una reestructuración, cifras que estaban mal. Nuestras ${cos} empresas presentaron ${total} formularios 8‑K en ${year}. Solo ${serious} ${serious === 1 ? "fue grave" : "fueron graves"}` +
+    (oneIn ? `, más o menos 1 de cada ${oneIn}.` : "."),
   laneWarned: "Advertido",
   laneWarnedSub: "informes anuales",
   laneHappened: "Pasó",

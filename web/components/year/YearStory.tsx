@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import Link from "next/link";
 import { localePath, NUMBER_LOCALE, type Locale } from "@/lib/i18n";
 import { yearCopy } from "@/lib/year-copy";
+import { everyPair, oneIn } from "@/lib/plain-numbers";
 import "./year.css";
 
 export type RaceRow = { slug: string; name: string; desc: string; before: number; after: number; more: number; fewer: number; pct: number };
@@ -196,6 +197,7 @@ function AiSpot({ d, lang }: { d: StoryData; lang: Locale }) {
   const [group, setGroup] = useState<"tech" | "rest">("tech");
   const [statsRef, statsSeen] = useSeen<HTMLDivElement>(0.3);
   const pct = a.before ? Math.round((a.after / a.before - 1) * 100) : 0;
+  const pair = everyPair(a.before, a.after);
   const cos = a[group];
   const fell = a.tech.filter((c) => c.after < c.before).map((c) => c.name);
   const first = a.rest.filter((c) => c.before === 0 && c.after > 0).map((c) => c.name);
@@ -205,11 +207,11 @@ function AiSpot({ d, lang }: { d: StoryData; lang: Locale }) {
     <Section id="ai" eyebrow={t.aiEyebrow} title={a.fastest ? t.aiTitle(d.year) : t.aiTitlePlain}>
       <div ref={statsRef} className={`ys-reveal ${statsSeen ? "ys-in" : ""} ys-stats`}>
         <div><div className={`ys-serif ys-big`}>{pct > 0 ? "+" : ""}<CountUp to={pct} run={statsSeen} lang={lang} />%</div>
-          <div>{t.aiMore}<br /><span className="ys-mono">{t.aiMoreSub(a.before, a.after, a.comparable)}</span></div></div>
+          <div>{t.aiMore}<br /><span className="ys-mono">{t.aiMoreSub(a.before, a.after, a.comparable)}</span>{pair && <><br /><span className="ys-soft">{t.aiEvery(pair[0], pair[1])}</span></>}</div></div>
         <div><div className={`ys-serif ys-big`}><CountUp to={a.more} run={statsSeen} lang={lang} />{t.of(a.comparable)}</div>
           <div>{t.aiWroteMore}<br /><span className="ys-mono">{t.aiWroteMoreSub(a.fewer)}</span></div></div>
         <div><div className={`ys-serif ys-big`}><CountUp to={a.mentionNow} run={statsSeen} lang={lang} />{t.of(a.total)}</div>
-          <div>{t.aiMention}<br /><span className="ys-mono">{t.aiMentionSub}</span></div></div>
+          <div>{t.aiMention}<br /><span className="ys-mono">{t.aiMentionSub(a.mentionNow, a.total)}</span></div></div>
       </div>
       <div className="ys-toolbar" role="group" style={{ marginTop: 48 }}>
         {(["tech", "rest"] as const).map((g) => (
@@ -394,7 +396,7 @@ function Warned({ d, lang }: { d: StoryData; lang: Locale }) {
   const maxTenk = Math.max(1, ...w.months.map((m) => m.tenk)), max8k = Math.max(1, ...w.months.map((m) => m.eightK));
   return (
     <Section id="warned" eyebrow={t.whEyebrow} title={t.whTitle}>
-      <p className="ys-lede">{t.whText(d.hero.companies, d.year, w.total8k.toLocaleString(NUMBER_LOCALE[lang]), w.serious)}</p>
+      <p className="ys-lede">{t.whText(d.hero.companies, d.year, w.total8k.toLocaleString(NUMBER_LOCALE[lang]), w.serious, oneIn(w.serious, w.total8k))}</p>
       <div ref={ref} className="ys-lanes">
         <span />
         {w.months.map((m) => <span key={m.label} className="ys-mono" style={{ textAlign: "center" }}>{m.label}</span>)}
