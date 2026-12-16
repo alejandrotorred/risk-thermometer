@@ -4,11 +4,14 @@
 export type Share = { x: number; den: number; q: "" | "almost" | "over" };
 
 // n of total as "x in 10" (or "x in 20" near the ends, where tenths are too rough).
-export function share(n: number, total: number): Share {
-  const r = total ? n / total : 0;
-  const den = r >= 0.9 || r <= 0.1 ? 20 : 10;
+// null when the plain reading would be silly ("0 in 20", "20 in 20"): the exact count is enough then.
+export function share(n: number, total: number): Share | null {
+  if (total <= 0 || n <= 0 || n >= total) return null;
+  const r = n / total;
+  const den = r > 0.9 || r < 0.1 ? 20 : 10;
   const exact = r * den;
   const x = Math.round(exact);
+  if (x === 0 || x === den) return null;
   const gap = exact - x;
   return { x, den, q: Math.abs(gap) < 0.05 ? "" : gap < 0 ? "almost" : "over" };
 }
@@ -29,6 +32,7 @@ export function everyPair(before: number, after: number): [number, number] | nul
 export function oneIn(n: number, total: number): number | null {
   if (n <= 0 || total <= n) return null;
   const k = total / n;
+  if (k < 1.5) return null;
   if (k < 20) return Math.round(k);
   const mag = 10 ** (Math.floor(Math.log10(k)) - 1);
   return Math.round(k / mag) * mag;

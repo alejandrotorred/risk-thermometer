@@ -31,3 +31,15 @@ test("oneIn: 5 of 983 is about 1 in 200", () => {
   assert.equal(oneIn(1, 7), 7);
   assert.equal(oneIn(0, 10), null);
 });
+
+test("share: silly readings are dropped", () => {
+  assert.equal(share(1, 78), null); // would be "0 in 20"
+  assert.equal(share(77, 78), null); // would be "almost 20 in 20"
+  assert.equal(share(78, 78), null);
+  assert.equal(share(0, 0), null);
+  assert.deepEqual(share(10, 100), { x: 1, den: 10, q: "" });
+});
+
+test("oneIn: no '1 in 1'", () => {
+  assert.equal(oneIn(5, 6), null);
+});
