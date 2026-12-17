@@ -1458,3 +1458,7 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - LinkedIn carousel (private): `private/linkedin/week-4-page-carousel/`: `shoot.mjs` screenshots the live page sections, `build.mjs` cuts them into 1080×1350 slides + PDF.
 - Numbers changed since the draft post text: 77 companies, AI +34%, laws 45 of 77.
 - Next: push (pre-push-reviewer first); after deploy re-run shoot.mjs + build.mjs so slide 6 comes from the live page; fix post text; Tue 15 post.
+
+## 2026-12-17: nightly 10-K fix (HPE)
+- Fixed: HPE's new 10-K writes each supply-chain risk as a full-paragraph "•" bullet; `paragraphs.py` glued all 8 to their intro (12,577 chars), so the health check blocked HPE and the nightly job failed since Dec 15. Bullets are now glued only while the paragraph stays under 8,000 chars (only HPE, V, ACN, SPGI, BLK change, +1 paragraph each). Test: `pipeline/tests/test_paragraphs.py`.
+- Next: owner OKs the push; the next nightly run should load HPE.

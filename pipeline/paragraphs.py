@@ -31,6 +31,11 @@ PAGE_HEADER = re.compile(r"^(Part [IV]+|Table of Contents\b.*)$")
 # Bullet characters seen at the start of list items ("▪" is Intel's).
 BULLETS = ("•", "▪")
 
+# Bullets are glued to their intro only while the paragraph stays below this size.
+# HPE (2026 10-K) writes each supply-chain risk as a full-paragraph bullet; glued
+# together they made one 12,577-character "paragraph" and the health check failed.
+MAX_GLUED_CHARS = 8_000
+
 # A block that ends a sentence (so it is not cut by a page break).
 SENTENCE_END = (".", ":", ";", "?", "!", '"', "”")
 
@@ -69,7 +74,7 @@ def split_paragraphs(section_text: str) -> list[dict]:
             joined[-1] = previous + " " + block
         elif previous and block.startswith(BULLETS) and (
             previous.endswith(SENTENCE_END) or any(b in previous for b in BULLETS)
-        ):
+        ) and len(previous) + len(block) < MAX_GLUED_CHARS:
             joined[-1] = previous + "\n" + block
         else:
             joined.append(block)
