@@ -23,10 +23,12 @@ It never writes event_days: a day only counts as "checked" once the daily job ha
 
 import os
 import sys
+import time
 from datetime import date
 
 import psycopg
 from edgar import get_all_current_filings
+from edgar.exceptions import TransportError
 
 from events import RISK_BY_KEY, RISK_ITEMS, items_of, key
 from load_events import UPSERT_EVENT, UPSERT_TYPE
@@ -34,11 +36,37 @@ from status import mark_ok
 
 MAX_FAILED = 0.05  # more than 5% unreadable headers = something is wrong
 KEEP_DAYS = 5  # live_checked rows older than this are deleted
+RETRY_WAITS = (30, 90)  # seconds to wait before the 2nd and 3rd try when EDGAR is slow
+GRACE_HOURS = 3  # a slow EDGAR only fails the run if the last good run is older than this
+
+
+def fetch_feed(conn: psycopg.Connection) -> list | None:
+    """The latest-filings feed, tried 3 times. None = EDGAR is down but a recent run worked, so skip
+    quietly (the next hour catches up, because the feed covers several days). If EDGAR has been
+    failing for longer than GRACE_HOURS, raise so the run turns red."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return get_all_current_filings(form="8-K")
+        except TransportError as e:
+            if wait is None:
+                last_ok = conn.execute(
+                    "select now() - last_ok_at < make_interval(hours => %s) from pipeline_status where job = '8k-live'",
+                    (GRACE_HOURS,),
+                ).fetchone()
+                if last_ok and last_ok[0]:
+                    print(f"::warning::EDGAR feed unreachable after 3 tries, skipping this hour: {e}", flush=True)
+                    return None
+                raise
+            print(f"EDGAR feed slow ({e}); trying again in {wait}s", flush=True)
+            time.sleep(wait)
+    return None
 
 
 def main() -> None:
-    feed = get_all_current_filings(form="8-K")
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+        feed = fetch_feed(conn)
+        if feed is None:
+            return
         with conn.transaction(), conn.cursor() as cur:
             cur.executemany(UPSERT_TYPE, list(RISK_ITEMS.values()))
         newest = conn.execute("select max(day) from event_days").fetchone()[0] or date.min

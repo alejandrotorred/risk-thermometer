@@ -1462,3 +1462,7 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 ## 2026-12-17: nightly 10-K fix (HPE)
 - Fixed: HPE's new 10-K writes each supply-chain risk as a full-paragraph "•" bullet; `paragraphs.py` glued all 8 to their intro (12,577 chars), so the health check blocked HPE and the nightly job failed since Dec 15. Bullets are now glued only while the paragraph stays under 8,000 chars (only HPE, V, ACN, SPGI, BLK change, +1 paragraph each). Test: `pipeline/tests/test_paragraphs.py`.
 - Next: owner OKs the push; the next nightly run should load HPE.
+
+## 2026-12-18: soft retry for the hourly 8-K check
+- Fixed: one hourly run failed today (18:20 UTC) because the SEC feed timed out. `events_live.py` now tries the feed 3 times (waits 30 s, then 90 s). If EDGAR is still down and the last good run was under 3 hours ago, it logs a GitHub warning and exits OK (the next hour catches up). After 3 hours of failures the run turns red again.
+- Next: owner OKs the push.
