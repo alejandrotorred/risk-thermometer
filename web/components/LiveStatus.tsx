@@ -1,8 +1,8 @@
 "use client";
 // [CODE] The freshness badge (docs/research/live-and-for-everyone.md, idea 1): when each automatic
 // job last finished well, as "checked 14 min ago". Honest "live": the clock text updates every
-// 30 seconds, and the page asks the server for fresh data every 5 minutes while the tab is
-// visible (router.refresh). Nothing else moves: no fake counters, no pulsing for decoration.
+// 30 seconds, and the page asks the server again every 5 minutes while the tab is visible
+// (router.refresh); the server's data is at most 15 minutes old ("live" in next.config.ts). Nothing else moves: no fake counters, no pulsing for decoration.
 //  teal dot  on time · amber dot  late (something may be broken) · grey dot  SEC closed now
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -47,7 +47,7 @@ export default function LiveStatus({
   const newest = jobs.map((j) => j.lastOk).toSorted().at(-1) ?? "2026-01-01T00:00:00Z";
   const now = useClock(newest);
 
-  // Fresh data every 5 minutes, only while someone is looking at the page.
+  // Ask again every 5 minutes, only while someone is looking (server data: at most 15 min old).
   useEffect(() => {
     const id = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
