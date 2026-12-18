@@ -44,6 +44,14 @@ const nextConfig: NextConfig = {
     ]);
   },
   cacheComponents: true,
+  // Cache times (2026-12-18). Vercel's free plan allows 200,000 "ISR writes" a month (each time a
+  // cached page or answer is rebuilt), and at 100% it PAUSES the site. Most data changes once a
+  // day (nightly jobs), so "daily" rebuilds at most every 6 hours instead of every hour.
+  // "live" is for the hourly 8-K data on the homepage and /now: every 15 minutes, not 5.
+  cacheLife: {
+    daily: { stale: 300, revalidate: 6 * 3600, expire: 2 * 86400 },
+    live: { stale: 300, revalidate: 900, expire: 3600 },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -1,7 +1,7 @@
 // [CODE] All the questions the website asks the database live here, so pages
 // stay simple and every query is in one place.
 //
-// "use cache" + cacheLife("hours"): the data changes at most once a day, so
+// "use cache" + cacheLife("daily"): the data changes at most once a day, so
 // Next.js keeps each answer for hours instead of asking Ireland on every visit.
 import { cacheLife } from "next/cache";
 import { db } from "./supabase";
@@ -59,7 +59,7 @@ function one<T>(x: T | T[] | null | undefined): T | undefined {
 /** All companies in the database, sorted by sector then name. */
 export async function getCompanies(): Promise<Company[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db
     .from("companies")
     .select("ticker, name, sector")
@@ -72,7 +72,7 @@ export async function getCompanies(): Promise<Company[]> {
 /** Topic slug -> display name, e.g. "supply-chain" -> "Supply chain". */
 export async function getTopicNames(): Promise<Record<string, string>> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("topics").select("slug, name");
   if (error) throw new Error(`getTopicNames: ${error.message}`);
   return Object.fromEntries(data.map((t) => [t.slug, t.name]));
@@ -124,7 +124,7 @@ type LatestStats = { body: number; labelled: number } & Record<"unchanged" | "mi
 
 async function getLatestStats(): Promise<LatestStats> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const rows = await allRows("getLatestStats", (from, to) =>
     db.from("filing_stats").select("body, labelled, unchanged, minor, changed, new")
       .eq("rank", 1).order("filing_id").range(from, to),
@@ -157,7 +157,7 @@ async function textsOf(ids: number[]): Promise<Map<number, string>> {
 
 export async function getTopicGrid(): Promise<TopicGrid> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // Per company and topic (latest 10-K): does it mention it, and did it ADD a new paragraph?
   const [rows, stats] = await Promise.all([
@@ -208,7 +208,7 @@ export type TopicSnapshotData = {
 /** For every risk page: the topic's AI line and each company's line on it. */
 export async function getTopicSnapshot(slug: string): Promise<TopicSnapshotData> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [rows, companies, top] = await Promise.all([
     allRows("getTopicSnapshot", (from, to) =>
       db.from("filing_topics").select("filing_id, ticker, paragraphs, added")
@@ -249,7 +249,7 @@ export type PipelineStats = {
 
 export async function getPipelineStats(): Promise<PipelineStats> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [companies, s] = await Promise.all([getCompanies(), getLatestStats()]);
   return {
     companies: companies.length,
@@ -268,7 +268,7 @@ export type AuditStats = {
 
 export async function getAuditStats(): Promise<AuditStats> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const rows = await allRows("getAuditStats", (from, to) =>
     db.from("ai_audits").select("kind, verdict, model, checked_at").order("checked_at", { ascending: false }).order("id").range(from, to),
   );
@@ -290,7 +290,7 @@ export async function getAuditStats(): Promise<AuditStats> {
  */
 export async function getSupplyLinks(): Promise<{ links: SupplyLink[]; mapped: Record<string, number> }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [rows, maps] = await Promise.all([
     allRows("getSupplyLinks", (from, to) =>
       db.from("supply_links").select("ticker, fiscal_year, kind, entity, dependency, role_en, role_es, quote").order("id").range(from, to),
@@ -332,7 +332,7 @@ const EXAMPLES_PER_TOPIC = 3;
  */
 export async function getTopicExamples(): Promise<Record<string, Example[]>> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // The database picks them (topic_examples in pipeline/sql/schema_views.sql), best first.
   const { data, error } = await db.rpc("topic_examples", { per_topic: EXAMPLES_PER_TOPIC });
@@ -347,7 +347,7 @@ export async function getTopicExamples(): Promise<Record<string, Example[]>> {
 /** One company's two latest 10-Ks, compared paragraph by paragraph. null = unknown ticker. */
 export async function getCompanyReport(ticker: string): Promise<CompanyReport | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // 1. The company and its filings, newest first.
   const { data: company, error: e1 } = await db
@@ -434,7 +434,7 @@ export type ThemeShift = { name: string; plain: string; before: number; after: n
  */
 export async function getSupplyShift(): Promise<{ themes: ThemeShift[]; companies: number }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // The database counts each pattern in every paragraph (headings too) of the latest and
   // previous 10-K, only for companies with BOTH years, so the comparison is fair.
@@ -498,7 +498,7 @@ const QUOTES_PER_THEME = 2;
  */
 export async function getSupplyQuotes(): Promise<ThemeQuotes[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // 1. Body paragraphs of the latest 10-Ks that match a theme's words, with their comparison
   //    status and topic labels [AI] (no text yet).
@@ -572,7 +572,7 @@ export type ThemeTrend = {
  */
 export async function getEmerging(): Promise<{ themes: ThemeTrend[]; companies: number }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
 
   // 1. The database counts each theme in the body paragraphs of the latest (rank 1) and
   //    previous (rank 2) 10-Ks of companies with both, and lists this year's matching paragraphs.
@@ -646,8 +646,6 @@ export async function getToday(): Promise<string> {
 
 // ---- Live 8-K risk events (decision 005) ----
 
-/** Cache time for the "live" data: served for up to 5 min, then refreshed in the background. */
-const LIVE = { stale: 300, revalidate: 300, expire: 3600 };
 
 export type RiskEvent = {
   accession: string;
@@ -671,7 +669,7 @@ export type EventFeed = {
  */
 export async function getCompanyTimeline(ticker: string): Promise<{ filings: TimelineFiling[]; today: string }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const t = ticker.toUpperCase();
   const [rows, filings, stats, readings] = await Promise.all([
     allRows("getCompanyTimeline", (from, to) =>
@@ -728,10 +726,10 @@ export async function getCompanyTimeline(ticker: string): Promise<{ filings: Tim
 
 export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
   "use cache";
-  // Refreshed at most every 5 minutes: the hourly job (pipeline/events_live.py) adds events during
-  // the day, and visitors should see them soon after, not up to an hour later. Not every minute:
-  // each refresh rebuilds the homepage, and Vercel's free plan limits those writes.
-  cacheLife(LIVE);
+  // Refreshed at most every 15 minutes: the hourly job (pipeline/events_live.py) adds events during
+  // the day, and visitors should see them soon after. Not more often: each refresh rebuilds the
+  // homepage, and Vercel's free plan pauses the site after 200,000 writes a month.
+  cacheLife("live");
   const [days, types, companies] = await Promise.all([
     db.from("event_days").select("day, n_8k").order("day", { ascending: false }).limit(daysBack),
     db.from("event_types").select("item, label").order("item"),
@@ -768,7 +766,7 @@ export async function getEventFeed(daysBack = 30): Promise<EventFeed> {
 /** When each automatic job last finished well (pipeline_status, pipeline/status.py). */
 export async function getPipelineStatus(): Promise<JobStatus[]> {
   "use cache";
-  cacheLife(LIVE);
+  cacheLife("live");
   const { data, error } = await db.from("pipeline_status").select("job, last_ok_at, detail");
   if (error) throw new Error(`getPipelineStatus: ${error.message}`);
   return data.map((r) => ({ job: r.job as JobKey, lastOk: r.last_ok_at, detail: r.detail ?? {} }));
@@ -783,7 +781,7 @@ export async function getPipelineStatus(): Promise<JobStatus[]> {
  */
 export async function getTrendData(): Promise<TrendData> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [filings, stats, rows, names] = await Promise.all([
     allRows("getTrendData filings", (from, to) =>
       db.from("filings").select("id, form, fiscal_year, filed_at, url, companies(ticker, name, sector)")
@@ -836,7 +834,7 @@ const toAlert = (r: AlertRow): Alert => ({
 /** The newest alerts made by pipeline/alerts.py (real filings only), newest filing first. */
 export async function getAlerts(limit = 400): Promise<Alert[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("alerts").select(ALERT_COLUMNS)
     .order("event_date", { ascending: false }).order("id", { ascending: false }).limit(limit);
   if (error) throw new Error(`getAlerts: ${error.message}`);
@@ -846,7 +844,7 @@ export async function getAlerts(limit = 400): Promise<Alert[]> {
 /** One alert for its detail page (also older ones that fell out of the list). */
 export async function getAlert(id: number): Promise<Alert | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("alerts").select(ALERT_COLUMNS).eq("id", id).maybeSingle();
   if (error) throw new Error(`getAlert: ${error.message}`);
   return data ? toAlert(data as AlertRow) : null;
@@ -855,7 +853,7 @@ export async function getAlert(id: number): Promise<Alert | null> {
 /** When alerts were last generated (alert_runs): "checked" even when nothing was new. */
 export async function getLastAlertRun(): Promise<string | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("alert_runs").select("finished_at")
     // n_new is set only by a run that finished well. The `error` column is not readable by
     // visitors on purpose (pipeline/sql/schema_alerts.sql).
@@ -873,7 +871,7 @@ export async function getLastAlertRun(): Promise<string | null> {
  */
 export async function getPortfolioUniverse(): Promise<Universe> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [trend, stats, emerging] = await Promise.all([
     getTrendData(),
     allRows("getPortfolioUniverse stats", (from, to) =>
@@ -930,7 +928,7 @@ async function countryGroups() {
 
 export async function getCountryData(): Promise<CountryData & { quotes: Record<string, CountryQuote> }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [groups, companies, total, matched] = await Promise.all([countryGroups(), getCompanies(), countLatest(), countWithBothYears()]);
   const results = groups.map(({ offset, hits, counts }) => {
       return {
@@ -971,7 +969,7 @@ async function countLatest(): Promise<number> {
 /** Per filing: new and rewritten paragraphs vs the previous 10-K (from comparing the texts, not AI labels). */
 export async function getFilingChanges(): Promise<Record<number, { new: number; changed: number }>> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const rows = await allRows("getFilingChanges", (from, to) =>
     db.from("filing_stats").select("filing_id, new, changed").order("filing_id").range(from, to),
   );
@@ -983,7 +981,7 @@ export async function getFilingChanges(): Promise<Record<number, { new: number; 
 /** The months that have a report, newest first (for the archive list). */
 export async function getReportMonths(): Promise<ReportListItem[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("monthly_reports").select("month, status, summary")
     .order("month", { ascending: false });
   if (error) throw new Error(`getReportMonths: ${error.message}`);
@@ -997,7 +995,7 @@ export async function getReportMonths(): Promise<ReportListItem[]> {
 /** One month's report ("2026-11"), or null. */
 export async function getReport(month: string): Promise<Report | null> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("monthly_reports")
     .select("month, status, generated_at, facts, summary, writer, model")
     .eq("month", `${month}-01`).maybeSingle();
@@ -1010,7 +1008,7 @@ export async function getReport(month: string): Promise<Report | null> {
 /** 8-K item -> English name, e.g. "1.05" -> "Material cyberattack". */
 export async function getEventTypeNames(): Promise<Record<string, string>> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const { data, error } = await db.from("event_types").select("item, label");
   if (error) throw new Error(`getEventTypeNames: ${error.message}`);
   return Object.fromEntries(data.map((t) => [t.item, t.label]));
@@ -1019,7 +1017,7 @@ export async function getEventTypeNames(): Promise<Record<string, string>> {
 /** The newest risk 8-Ks of ALL US companies with one item (or any item), for the Atom feeds. */
 export async function getRiskEventsByItem(item: string | null, limit = 100): Promise<RiskEvent[]> {
   "use cache";
-  cacheLife(LIVE);
+  cacheLife("live");
   let q = db.from("risk_events").select("accession_no, cik, company, filed_at, items, url");
   if (item) q = q.contains("items", [item]);
   const [{ data, error }, companies] = await Promise.all([
@@ -1049,7 +1047,7 @@ export type YearData = {
 
 export async function getYearData(year: number): Promise<YearData> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("daily");
   const [stats, topics, events, days, latest, filed, companies] = await Promise.all([
     allRows("getYearData stats", (from, to) =>
       db.from("filing_stats").select("ticker, rank, body, labelled").in("rank", [1, 2]).order("filing_id").range(from, to)),

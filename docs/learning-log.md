@@ -1466,3 +1466,5 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 ## 2026-12-18: soft retry for the hourly 8-K check
 - Fixed: one hourly run failed today (18:20 UTC) because the SEC feed timed out. `events_live.py` now tries the feed 3 times (waits 30 s, then 90 s). If EDGAR is still down and the last good run was under 3 hours ago, it logs a GitHub warning and exits OK (the next hour catches up). After 3 hours of failures the run turns red again.
 - Next: owner OKs the push.
+- Vercel emailed (15 Dec): 75% of the free 200,000 ISR writes used; at 100% the site is PAUSED. Cause: page caches renewed every hour (every 5 min on the homepage and /now) while data changes about once a day. Now two cache profiles in `web/next.config.ts`: `daily` (6 h) for all data, `live` (15 min) for the 8-K feed and job status. Build shows homepage 15m, company pages 6h.
+- Next: owner checks Vercel Usage (ISR writes number and reset date); if still too high, on-demand refresh (the nightly job tells the site to renew, cache 1 day+). free-tier-guardian should also check ISR writes.
