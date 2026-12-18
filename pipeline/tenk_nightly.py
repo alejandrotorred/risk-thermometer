@@ -89,8 +89,8 @@ def check(conn: psycopg.Connection) -> list[str]:
 GROW_PER_NIGHT = 2
 # A not-yet-loaded company only starts while this run has used fewer label calls than this.
 # One company costs about 100 calls (largest seen: 224); the supply mapper later takes up
-# to about 50 of the same 500 a day. Worst case 199 + 224 + 50 = 473. (free-tier-guardian)
-GROW_LABEL_CAP = 200
+# to about 25 of the same 500 a day. Worst case 149 + 224 + 25 = 398. (free-tier-guardian, 2026-12-18)
+GROW_LABEL_CAP = 150
 
 
 def pick_growth(missing: list[str], new_count: int, today: date) -> list[str]:

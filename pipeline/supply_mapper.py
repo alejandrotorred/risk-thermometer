@@ -35,7 +35,7 @@ import psycopg
 
 from text_check import clean, match_quote, numbers_ok, words
 
-MAX_PER_RUN = 10    # 10-Ks per night: ~2-5 model calls each (new 10-Ks are rare after the backfill)
+MAX_PER_RUN = 5     # 10-Ks per night: ~2-5 model calls each, so at most ~25 (free-tier-guardian, 2026-12-18)
 MAX_STEPS = 8
 MAX_LINKS = 25
 PROMPT_CHARS = 60_000  # candidate paragraphs sent at the start (~15k tokens)
