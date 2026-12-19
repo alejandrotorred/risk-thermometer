@@ -136,3 +136,44 @@
 .ys-newsCell svg { display: block; width: 100%; height: 70px; }
 .ys-newsDot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ink); }
 .ys-newsPeak { margin-top: 6px; font-size: 12px; }
+
+/* /year/2026/world: companies vs the world (components/year/WorldStory.tsx) */
+.ys-wTitle { font-size: clamp(38px, 6vw, 68px); line-height: 1.05; margin: 12px 0 16px; max-width: 900px; }
+.ys-h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; margin: 48px 0 12px; color: var(--ink); }
+.ys-scatter { width: 100%; max-width: 900px; height: auto; display: block; overflow: visible; }
+.ys-scatter text { font-family: var(--font-sans); font-size: 12px; fill: var(--ink); }
+.ys-scatter .ys-ax { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-3); }
+.ys-scatter .ys-q { font-family: var(--font-display); font-size: 15px; fill: var(--ink-3); }
+.ys-scatter .ys-axl { font-size: 14px; font-weight: 600; fill: var(--ink-2); }
+.ys-scatter circle { transition: r .3s; }
+.ys-pt { cursor: pointer; outline: none; }
+.ys-pt:hover circle, .ys-pt:focus-visible circle { r: 9; }
+.ys-pt:focus-visible text { text-decoration: underline; }
+.ys-bars { margin-top: 8px; max-width: 780px; }
+.ys-srcBar { display: grid; grid-template-columns: 260px 1fr 120px; align-items: center; gap: 12px; margin: 10px 0; }
+.ys-barTrack { height: 26px; background: var(--band); }
+.ys-barFill { height: 100%; background: var(--heat-4); transition: width 1s ease; }
+.ys-barFill.ys-fed { background: var(--ink); }
+.ys-srcBar b { font-size: 24px; font-weight: 400; line-height: 1.1; }
+.ys-srcBar b .ys-mono { display: block; font-size: 12px; }
+.ys-tally { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+.ys-tally > div { padding: 18px 20px 0 0; }
+.ys-tally > div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+.ys-tallyBig { font-size: 56px; line-height: 1; }
+.ys-tally ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); }
+.ys-pred { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+.ys-pred > div { padding: 20px 24px 0 0; }
+.ys-pred > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+.ys-pred ol { margin: 8px 0 0; padding-left: 22px; }
+.ys-pred li { margin: 12px 0; }
+.ys-pred li b { font-size: 24px; font-weight: 400; }
+.ys-stamp { display: inline-block; border: 1px solid var(--ink); padding: 8px 14px; margin-top: 24px; color: var(--ink); }
+.ys-tableWrap { overflow-x: auto; }
+.ys-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ys-table td, .ys-table th { text-align: left; border-bottom: 1px solid var(--rule); padding: 8px 6px; vertical-align: top; }
+.ys-table th { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--ink); }
+@media (max-width: 720px) {
+  .ys-srcBar { grid-template-columns: 1fr; gap: 4px; }
+  .ys-tally, .ys-pred { grid-template-columns: 1fr; }
+  .ys-tally > div + div, .ys-pred > div + div { padding-left: 0; border-left: 0; }
+}

@@ -1469,3 +1469,11 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Vercel emailed (15 Dec): 75% of the free 200,000 ISR writes used; at 100% the site is PAUSED. Cause: page caches renewed every hour (every 5 min on the homepage and /now) while data changes about once a day. Now two cache profiles in `web/next.config.ts`: `daily` (6 h) for all data, `live` (15 min) for the 8-K feed and job status. Build shows homepage 15m, company pages 6h.
 - Next: owner checks Vercel Usage (ISR writes number and reset date); if still too high, on-demand refresh (the nightly job tells the site to renew, cache 1 day+). free-tier-guardian should also check ISR writes.
 - Gemini caps lowered (free-tier-guardian): website Analyst 110 → 50 questions a day (shared flash-lite model worst case 400 → 280 of 500); nightly labelling GROW_LABEL_CAP 200 → 150 and supply mapper 10 → 5 10-Ks a night (other flash-lite worst case 473 → 398). Growth to new companies may take a few more nights.
+
+## 2026-12-19: /year/2026/world extra chapter
+- 8-K retry note in `docs/to-review.md` was stale (fixed on Dec 5–6 by `event_read_failures`); removed.
+- Shipped (local): `/year/2026/world`, EN+ES, from the approved preview: hero with a data-built "short answer", scatter (2025 news vs newest 10-Ks), tariff bars per source + Fed index (option C), agree tally, official indices, prediction for the 2027 10-Ks, method tables. Linked from the news section of `/year/2026` and in the sitemap.
+- Data: `pipeline/world_export.py` now also exports Guardian/BBC/CNBC yearly shares (≥30 articles a year) and the two official indices to `web/lib/world-news.json`. Counting in `web/lib/world.ts` (tested).
+- Prediction uses only risks where most news sources agree on the 2026 direction, so cyberattacks (unverified Nov jump, sources split) is out: up = energy, AI, supply chain; down = tariffs, workers, taxes.
+- Reviews: Criterio (hero answer, conditional tariff title) and bilingual-copy-checker (ES wording, 10‑K hyphen, removed unbacked GDELT claim), applied. Fixed a CSS class clash (`.ys-bar`) that drew the bars in the header.
+- Next: owner checks the page; then `pre-push-reviewer` and push. Mobile: scatter labels are small on phones (check).

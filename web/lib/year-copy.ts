@@ -114,6 +114,7 @@ const en = {
   newsLegend: (year: number) => [`${year - 2}–${year - 1}`, `${year}, louder`, `${year}, quieter`, `loudest month, ${year - 2}–${year}`],
   newsChange: (pct: string, year: number, month: string) => `${pct} in ${year} · loudest: ${month}`,
   newsPeak: (month: string) => `Loudest: ${month}`,
+  newsMore: "Did companies follow the news? See the extra chapter",
   newsSource: (date: string) =>
     `News: GDELT, a free, public database of news from around the world. Data up to ${date}, so the last month is not complete.`,
   calMonth: (month: string, n: number) => `${month}: ${n} ${n === 1 ? "report" : "reports"}`,
@@ -255,6 +256,7 @@ const es: Copy = {
   newsLegend: (year) => [`${year - 2}–${year - 1}`, `${year}, se habló más`, `${year}, se habló menos`, `mes más mencionado, ${year - 2}–${year}`],
   newsChange: (pct, year, month) => `${pct} en ${year} · más mencionado: ${month}`,
   newsPeak: (month) => `Más mencionado: ${month}`,
+  newsMore: "¿Las empresas siguieron a las noticias? Mira el capítulo extra",
   newsSource: (date) =>
     `Noticias: GDELT, una base de datos gratuita y pública de noticias de todo el mundo. Datos hasta el ${date}, así que el último mes no está completo.`,
   calMonth: (month, n) => `${month}: ${n} ${n === 1 ? "informe" : "informes"}`,

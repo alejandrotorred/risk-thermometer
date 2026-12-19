@@ -21,7 +21,7 @@ export type StoryData = {
   race: RaceRow[];
   raceCompanies: number;
   news: NewsRow[];
-  newsMeta: { from: string; to: string; start: number; fetched: string };
+  newsMeta: { from: string; to: string; start: number; fetched: string; worldHref: string };
   calendar: { label: string; tickers: string[] }[];
   peakMonth: string;
   warned: {
@@ -34,12 +34,12 @@ export type StoryData = {
   foot: { scope: string; notAdvice: string; counter: string; methodHref: string; methodLink: string };
 };
 
-const pctText = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}%`;
+export const pctText = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}%`;
 const heat = (share: number) =>
   share >= 0.75 ? "var(--heat-5)" : share >= 0.5 ? "var(--heat-4)" : share >= 0.25 ? "var(--heat-3)" : share >= 0.1 ? "var(--heat-2)" : "var(--heat-1)";
 
 const RM = "(prefers-reduced-motion: reduce)";
-function useReduced() {
+export function useReduced() {
   return useSyncExternalStore(
     (cb) => { const m = matchMedia(RM); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
     () => matchMedia(RM).matches,
@@ -48,7 +48,7 @@ function useReduced() {
 }
 
 /** True once the element has been on screen (then stays true). */
-function useSeen<T extends Element>(threshold = 0.3): [React.RefObject<T | null>, boolean] {
+export function useSeen<T extends Element>(threshold = 0.3): [React.RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -82,7 +82,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   return <div ref={ref} className={`ys-reveal ${seen ? "ys-in" : ""} ${className}`}>{children}</div>;
 }
 
-function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: string; title: string; children: ReactNode }) {
+export function Section({ id, eyebrow, title, children }: { id?: string; eyebrow: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="ys-section" aria-labelledby={id ? `${id}-t` : undefined}>
       <div className="ys-wrap">
@@ -309,9 +309,9 @@ function Race({ d, lang, showTip, hideTip }: { d: StoryData; lang: Locale; showT
 }
 
 /** Change in news, as heat: louder = warmer, quieter = blue-grey (same steps as the owner-approved preview). */
-const newsFill = (v: number) =>
+export const newsFill = (v: number) =>
   v >= 100 ? "var(--heat-5)" : v >= 30 ? "var(--heat-4)" : v >= 10 ? "var(--heat-3)" : v > 0 ? "var(--heat-2)" : v > -20 ? "var(--heat-1)" : "var(--rewritten)";
-const newsText = (v: number) => (v >= 100 ? "var(--heat-5)" : v > 0 ? "var(--heat-4)" : "var(--rewritten)");
+export const newsText = (v: number) => (v >= 100 ? "var(--heat-5)" : v > 0 ? "var(--heat-4)" : "var(--rewritten)");
 
 function News({ d, lang }: { d: StoryData; lang: Locale }) {
   const t = yearCopy(lang);
@@ -353,6 +353,7 @@ function News({ d, lang }: { d: StoryData; lang: Locale }) {
         })}
       </div>
       <p className="ys-mono" style={{ marginTop: 20 }}>{t.newsSource(m.fetched)}</p>
+      <Link href={m.worldHref} className="ys-cue">{t.newsMore} →</Link>
     </Section>
   );
 }

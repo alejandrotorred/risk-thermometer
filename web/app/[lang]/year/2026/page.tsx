@@ -72,6 +72,7 @@ export default async function YearPage() {
     to: day(`${WORLD.months.at(-1)}-15`, { month: "long", year: "numeric" }),
     start: WORLD.months.indexOf(`${YEAR}-01`),
     fetched: day(WORLD.fetched, { day: "numeric", month: "long", year: "numeric" }),
+    worldHref: localePath(lang, `/year/${YEAR}/world`),
   };
 
   // 5. When the 10-Ks came out.
