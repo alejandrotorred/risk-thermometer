@@ -18,6 +18,7 @@ Things only the owner can do (accounts, settings, posts). Claude adds items here
 ## Waiting for your decision
 - [x] Outside timer for the GitHub jobs: done 2026-11-29 (Cloudflare Worker `jobs-timer`, timer/README.md).
 - [ ] **Before 2027-11-29:** renew the timer's GitHub token (timer/README.md, "New token").
+- [ ] **Mon 21 Dec, LinkedIn post idea (Max, 2026-12-19, owner liked it):** the source check from /year/2026/world. One question ("is the tariff jump real or one database's error?"), the bars (GDELT +370%, Guardian +494%, BBC +437%, CNBC +647%, Fed index +307%), and the honest part: on 3 risks the sources split, so the page makes no claim. Image: the tariff bars section. Re-check numbers on the day; draft in private/linkedin/.
 - [ ] LinkedIn post #3 (`private/linkedin/week-3-ready/post-text.txt`): approved, not posted. Re-record the demo first if the homepage changed (`npm run demo`).
 - [ ] Contact link + LinkedIn launch post: say when the site feels ready.
 - [ ] Reconnect Google Calendar in Claude's connector settings with write access, so Claude can add the token-renewal reminder (22 Nov 2027).

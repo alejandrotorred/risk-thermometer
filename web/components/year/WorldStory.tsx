@@ -1,7 +1,7 @@
 "use client";
 // The "companies vs the world" chapter (/year/2026/world), from docs/design/previews/year-2026-world-preview.html.
 // [CODE] only: app/[lang]/year/2026/world/page.tsx counts on the server (lib/world.ts); this file draws.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { NUMBER_LOCALE, type Locale } from "@/lib/i18n";
 import { worldCopy } from "@/lib/world-copy";
@@ -66,7 +66,18 @@ export default function WorldStory({ d, lang }: { d: WorldData; lang: Locale }) 
   );
 }
 
-const L = 70, R = 860, TOP = 44, B = 500;
+/** Two chart sizes: wide screens get names next to the dots; phones get a narrower chart with a
+ *  number in each dot and a numbered list below (names at phone size would be about 5px tall). */
+const WIDE = { W: 900, H: 585, L: 70, R: 860, TOP: 44, B: 500, r: 7 };
+const NARROW = { W: 360, H: 470, L: 40, R: 350, TOP: 36, B: 410, r: 7.5 };
+const PHONE = "(max-width: 640px)";
+function useCompact() {
+  return useSyncExternalStore(
+    (cb) => { const m = matchMedia(PHONE); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+    () => matchMedia(PHONE).matches,
+    () => false,
+  );
+}
 const CAP = 90; // a news change above this sits at the right edge, with its real value in the label
 
 function Scatter({ d, lang, showTip, hideTip }: { d: WorldData; lang: Locale; showTip: (e: React.MouseEvent, h: ReactNode) => void; hideTip: () => void }) {
@@ -74,7 +85,9 @@ function Scatter({ d, lang, showTip, hideTip }: { d: WorldData; lang: Locale; sh
   const [ref, seen] = useSeen<SVGSVGElement>(0.25);
   const reduced = useReduced();
   const full = !useArmed() || seen || reduced;
-  const T = d.rows;
+  const compact = useCompact();
+  const { W, H, L, R, TOP, B, r: dotR } = compact ? NARROW : WIDE;
+  const T = d.rows.toSorted((a, b) => b.news25 - a.news25); // numbered by news change on phones
   const cx = (r: WorldRow) => Math.min(r.news25, CAP);
   const xs = T.map(cx), ys = T.map((r) => r.tenk);
   const pad = (a: number, b: number) => [Math.min(-5, a) - 8, Math.max(5, b) + 8];
@@ -92,7 +105,7 @@ function Scatter({ d, lang, showTip, hideTip }: { d: WorldData; lang: Locale; sh
     || dots.some(([px, py]) => px > b.x - 7 && px < b.x + b.w + 7 && py > b.y - 7 && py < b.y + b.h + 7);
   const label = (r: WorldRow) => (r.news25 > CAP ? `${r.name} (${pctText(r.news25)} →)` : r.name);
   const boxes: Box[] = [];
-  for (const i of T.map((_, i) => i).toSorted((a, b) => dots[a][1] - dots[b][1])) {
+  if (!compact) for (const i of T.map((_, i) => i).toSorted((a, b) => dots[a][1] - dots[b][1])) {
     const [px, py] = dots[i], w = label(T[i]).length * 6.4, h = 14;
     let best: Box | null = null;
     for (let k = 0; k < 12 && !best; k++) for (const side of [1, -1]) {
@@ -105,6 +118,13 @@ function Scatter({ d, lang, showTip, hideTip }: { d: WorldData; lang: Locale; sh
     boxes[i] = best;
   }
 
+  // Phones: dots closer than one dot width are drawn as one mark (else their numbers hide each other).
+  const clusters: number[][] = [];
+  if (compact) for (let i = 0; i < T.length; i++) {
+    const near = clusters.find((c) => c.some((j) => Math.hypot(dots[i][0] - dots[j][0], dots[i][1] - dots[j][1]) < dotR * 2));
+    if (near) near.push(i); else clusters.push([i]);
+  }
+
   const groups: Record<Corner, string[]> = { both: [], companiesAhead: [], newsAhead: [], quiet: [] };
   for (const r of T.toSorted((a, b) => b.news25 - a.news25)) groups[corner(r.news25, r.tenk)].push(r.name);
   const reading: [string, string[]][] = [[t.readBoth, groups.both], [t.readAhead, groups.companiesAhead], [t.readGap, groups.newsAhead], [t.readQuiet, groups.quiet]];
@@ -115,35 +135,58 @@ function Scatter({ d, lang, showTip, hideTip }: { d: WorldData; lang: Locale; sh
   return (
     <Section id="followed" eyebrow={t.scEyebrow} title={t.scTitle}>
       <p className="ys-lede">{t.scAcross(d.year)}<br />{t.scUp}<br />{t.scHow}</p>
-      <svg ref={ref} className="ys-scatter" viewBox="0 0 900 585" role="img" aria-label={t.scChartLabel}>
+      <svg ref={ref} className={`ys-scatter ${compact ? "ys-compact" : ""}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.scChartLabel}>
         <rect x={X(0)} y={TOP} width={R - X(0)} height={Y(0) - TOP} fill="var(--heat-4)" opacity={0.07} />
         <rect x={L} y={Y(0)} width={X(0) - L} height={B - Y(0)} fill="var(--rewritten)" opacity={0.07} />
         <line x1={L} y1={Y(0)} x2={R} y2={Y(0)} stroke="var(--ink-3)" />
         <line x1={X(0)} y1={TOP} x2={X(0)} y2={B} stroke="var(--ink-3)" />
         <text className="ys-q" x={R - 6} y={TOP + 18} textAnchor="end">{t.corners.both}</text>
-        <text className="ys-q" x={X(0) - 8} y={TOP + 18} textAnchor="end">{t.corners.companiesAhead}</text>
+        {!compact && <text className="ys-q" x={X(0) - 8} y={TOP + 18} textAnchor="end">{t.corners.companiesAhead}</text>}
         <text className="ys-q" x={R - 6} y={B - 10} textAnchor="end">{t.corners.newsAhead}</text>
-        <text className="ys-q" x={X(0) - 8} y={B - 10} textAnchor="end">{t.corners.quiet}</text>
+        {!compact && <text className="ys-q" x={X(0) - 8} y={B - 10} textAnchor="end">{t.corners.quiet}</text>}
         <text className="ys-axl" x={R} y={B + 46} textAnchor="end">{t.moreNews}</text>
         <text className="ys-axl" x={L} y={B + 46}>{t.lessNews}</text>
         <text className="ys-axl" x={X(0) + 8} y={TOP - 18}>{t.wroteMore}</text>
         <text className="ys-axl" x={X(0) + 8} y={B + 4}>{t.wroteLess}</text>
-        <text className="ys-ax" x={(L + R) / 2} y={B + 72} textAnchor="middle">{t.axisNote(d.year)}</text>
+        {!compact && <text className="ys-ax" x={(L + R) / 2} y={B + 72} textAnchor="middle">{t.axisNote(d.year)}</text>}
         {ticks(x0, x1, xStep).map((v) => <text key={`x${v}`} className="ys-ax" x={X(v)} y={B + 24} textAnchor="middle">{pctText(v)}</text>)}
         {ticks(y0, y1, 10).map((v) => <text key={`y${v}`} className="ys-ax" x={L - 8} y={Y(v) + 4} textAnchor="end">{pctText(v)}</text>)}
-        {T.map((r, i) => {
+        {compact && clusters.map((c, k) => {
+          // Phones: one mark per group of touching dots, numbered like the list below ("4·5").
+          const text = c.map((i) => i + 1).join("·"), first = T[c[0]];
+          const px = c.reduce((s, i) => s + dots[i][0], 0) / c.length, py = c.reduce((s, i) => s + dots[i][1], 0) / c.length;
+          const w = Math.max(dotR * 2, text.length * 6 + 6);
+          const tip = <>{c.map((i, j) => <span key={T[i].slug}>{j > 0 && <><br /><br /></>}{tipFor(T[i])}</span>)}</>;
+          return (
+            <g key={first.slug} className="ys-pt" aria-hidden onMouseMove={(e) => showTip(e, tip)} onMouseLeave={hideTip} onClick={(e) => showTip(e, tip)}
+              style={{ opacity: full ? 1 : 0, transition: "opacity .4s", transitionDelay: reduced ? "0ms" : `${k * 60}ms` }}>
+              <rect x={px - w / 2} y={py - dotR} width={w} height={dotR * 2} rx={dotR} fill={heat(first.tenk)} stroke="var(--ink)" strokeWidth={0.6} />
+              <text x={px} y={py + 3.5} textAnchor="middle" className="ys-dotNum" style={{ fill: first.tenk >= 8 ? "#fff" : "var(--ink)" }}>{text}</text>
+            </g>
+          );
+        })}
+        {!compact && T.map((r, i) => {
           const [px, py] = dots[i], b = boxes[i], left = b.x < px, lx = left ? b.x + b.w : b.x;
           return (
             <g key={r.slug} className="ys-pt" tabIndex={0} aria-label={`${r.name}: ${t.tipNews(d.year - 1, pctText(r.news25))}; ${t.tipCo(pctText(r.tenk), r.before, r.after)}`}
               onMouseMove={(e) => showTip(e, tipFor(r))} onMouseLeave={hideTip} onClick={(e) => showTip(e, tipFor(r))}>
               <line x1={px} y1={py} x2={lx} y2={b.y + 10} stroke="var(--rule)" />
-              <circle cx={px} cy={py} r={full ? 7 : 0} fill={heat(r.tenk)} stroke="var(--ink)" strokeWidth={0.6}
-                style={{ transitionDelay: reduced ? "0ms" : `${i * 60}ms` }} />
+              <circle cx={px} cy={py} r={full ? dotR : 0} fill={heat(r.tenk)} stroke="var(--ink)" strokeWidth={0.6} style={{ transitionDelay: reduced ? "0ms" : `${i * 60}ms` }} />
               <text x={lx} y={b.y + 11} textAnchor={left ? "end" : "start"}>{label(r)}</text>
             </g>
           );
         })}
       </svg>
+      {compact && (
+        <>
+          <p className="ys-mono" style={{ marginTop: 8 }}>{t.axisNote(d.year)}</p>
+          <ol className="ys-dotKey">
+            {T.map((r) => (
+              <li key={r.slug}><span>{r.name}</span><span className="ys-mono">{t.keyLine(pctText(r.news25), pctText(r.tenk))}</span></li>
+            ))}
+          </ol>
+        </>
+      )}
       <p className="ys-lede" style={{ marginTop: 20 }}>
         {reading.filter(([, list]) => list.length).map(([head, list]) => <span key={head}><b>{head}</b> {list.join(", ")}. </span>)}
       </p>

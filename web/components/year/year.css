@@ -177,3 +177,12 @@
   .ys-tally, .ys-pred { grid-template-columns: 1fr; }
   .ys-tally > div + div, .ys-pred > div + div { padding-left: 0; border-left: 0; }
 }
+/* phones: smaller chart, a number in each dot, numbered list below */
+.ys-scatter.ys-compact text { font-size: 11px; }
+.ys-scatter.ys-compact .ys-axl { font-size: 12px; }
+.ys-scatter.ys-compact .ys-q { font-size: 12px; }
+.ys-scatter text.ys-dotNum { font-family: var(--font-mono); font-size: 9px; font-weight: 600; pointer-events: none; }
+.ys-dotKey { margin: 16px 0 0; padding-left: 26px; font-size: 14px; }
+.ys-dotKey li { padding: 6px 0; border-bottom: 1px solid var(--band); }
+.ys-dotKey li span { display: block; }
+.ys-dotKey li .ys-mono { font-size: 12px; }
