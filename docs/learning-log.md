@@ -1478,3 +1478,4 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Reviews: Criterio (hero answer, conditional tariff title) and bilingual-copy-checker (ES wording, 10‑K hyphen, removed unbacked GDELT claim), applied. Fixed a CSS class clash (`.ys-bar`) that drew the bars in the header.
 - Next: owner checks the page; then `pre-push-reviewer` and push. Mobile: scatter labels are small on phones (check).
 - Later (19 Dec): phone layout for the dot chart: on screens ≤640px a narrower chart with a number in each dot (touching dots merge, e.g. "4·5") and a numbered list with both % below. Fixed two more CSS class clashes (`.ys-key`, `.ys-num`). LinkedIn idea parked for Mon 21 Dec in `docs/owner-todo.md`.
+- Hand-over: `df2b9e8` (phone dot chart) passed `pre-push-reviewer` (OK, one cosmetic note: a dot between two groups joins only the first group) but is NOT pushed; owner OK needed. Laptop shut down after this session.
