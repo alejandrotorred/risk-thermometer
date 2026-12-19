@@ -98,7 +98,7 @@ const en = {
     },
     find: "or find a company",
     // The line under the hero buttons. No cookie banner: the site has no cookies (see /privacy).
-    reassure: ["Free", "Official SEC filings", "No cookies, no tracking"] as [string, string, string],
+    reassure: ["Free", "Official SEC filings", "No cookies, no ads"] as [string, string, string],
     // The "start here" block: find a company, or start from a risk.
     finder: {
       title: "Which company are you curious about?",
@@ -1118,13 +1118,13 @@ const en = {
   privacy: {
     title: "Privacy",
     h1: "We don't know who you are.",
-    lead: "No accounts, no cookies, no tracking, no ads. Here is everything that happens when you visit.",
-    updated: "Last updated: 24 November 2026",
+    lead: "No accounts, no cookies, no ads. Here is everything that happens when you visit.",
+    updated: "Last updated: 19 December 2026",
     // The short version, shown as a checklist at the top.
     shortTitle: "The short version",
     short: [
       ["No cookies.", "Some features save things in your own browser (local storage), never sent to us: your watchlist and read marks (Alerts, the Follow button), your portfolios, your choices on “Which risks affect me?”, and which filings were on the homepage at your last visit (for “Since your last visit”). You can delete the first two on the alerts settings page and the portfolio page, or all of them by clearing this site’s data in your browser."],
-      ["No tracking.", "No analytics, no ad networks, no social media buttons that follow you."],
+      ["Anonymous visit counts.", "Vercel Web Analytics counts page views, so we can see how many people visit and which pages they read. It uses no cookies and does not know who you are: it tells visits apart with a code made from your request, reset every day, so you cannot be followed from one day to the next or to other sites. No ad networks, no social media buttons that follow you."],
       ["Private search.", "When you search the filings, a small AI model in your browser turns your question into numbers. Only the numbers reach our server, never your words, and they are not stored. The model is downloaded from this site, not from another company."],
       ["AI Risk Analyst.", "If you use the AI Risk Analyst, your question is sent to our server and to Google's Gemini AI to write the answer. On Gemini's free plan Google may use it to improve its products, so don't type personal information. We do not store or log questions. To limit use of the free AI plan we keep, for up to 2 days, a scrambled code made from your IP address and the date (not the IP itself). Your conversation stays in your browser; “New investigation” deletes it. If you choose “Use my portfolio”, only the tickers are sent, never amounts."],
       ["No accounts.", "There is nothing to sign up for, so we hold no names, emails or passwords."],
@@ -1164,7 +1164,7 @@ const en = {
         title: "Your rights",
         body: [
           "This site is run from Ireland, so EU data protection law (the GDPR) applies. You can ask what data we hold about you, or ask us to delete it. The honest answer today is: none. But you can always ask through the Contact page.",
-          "If anything here changes, for example if we add visitor statistics, we will update this page and its date first.",
+          "If anything here changes, for example if we add a form, we will update this page and its date first.",
         ],
       },
     ] as { title: string; body: string[]; link?: { href: string; label: string }; onlyWithContact?: boolean }[],
@@ -1296,7 +1296,7 @@ const es: Dict = {
       of: "de",
     },
     find: "o busca una empresa",
-    reassure: ["Gratis", "Documentos oficiales de la SEC", "Sin cookies, sin rastreo"],
+    reassure: ["Gratis", "Documentos oficiales de la SEC", "Sin cookies, sin anuncios"],
     finder: {
       title: "¿Qué empresa te da curiosidad?",
       label: "Nombre o ticker de la empresa",
@@ -2327,14 +2327,14 @@ const es: Dict = {
   privacy: {
     title: "Privacidad",
     h1: "No sabemos quién eres.",
-    lead: "Sin cuentas, sin cookies, sin rastreo, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
-    updated: "Última actualización: 24 de noviembre de 2026",
+    lead: "Sin cuentas, sin cookies, sin anuncios. Esto es todo lo que pasa cuando visitas el sitio.",
+    updated: "Última actualización: 19 de diciembre de 2026",
     shortTitle: "En pocas palabras",
     short: [
       ["Búsqueda privada.", "Cuando buscas en los informes, un pequeño modelo de IA en tu navegador convierte tu pregunta en números. A nuestro servidor solo llegan los números, nunca tus palabras, y no se guardan. El modelo se descarga de este sitio, no de otra empresa."],
       ["Analista de riesgos con IA.", "Si usas el analista con IA, tu pregunta se envía a nuestro servidor y a la IA Gemini de Google para escribir la respuesta. En el plan gratuito de Gemini, Google puede usarla para mejorar sus productos, así que no escribas datos personales. No guardamos ni registramos las preguntas. Para limitar el uso del plan gratuito de IA guardamos, hasta 2 días, un código cifrado hecho con tu dirección IP y la fecha (no la IP en sí). Tu conversación se queda en tu navegador; “Nueva investigación” la borra. Si eliges “Usar mi cartera”, solo se envían los tickers, nunca los montos."],
       ["Sin cookies.", "Algunas funciones guardan datos en tu propio navegador (almacenamiento local), nunca se nos envían: tu lista de seguimiento y lo que marcaste como leído (Alertas, el botón Seguir), tus carteras, tus elecciones en “¿Qué riesgos me afectan?” y qué documentos había en la portada en tu última visita (para “Desde tu última visita”). Puedes borrar los dos primeros en la página de ajustes de alertas y en la de la cartera, o todo borrando los datos de este sitio en tu navegador."],
-      ["Sin rastreo.", "Sin estadísticas de visitas, sin redes de anuncios, sin botones de redes sociales que te sigan."],
+      ["Conteo anónimo de visitas.", "Vercel Web Analytics cuenta las páginas vistas, para que sepamos cuántas personas visitan el sitio y qué páginas leen. No usa cookies y no sabe quién eres: distingue las visitas con un código hecho a partir de tu solicitud, que se reinicia cada día, así que no se te puede seguir de un día a otro ni a otros sitios. Sin redes de anuncios, sin botones de redes sociales que te sigan."],
       ["Sin cuentas.", "No hay nada en lo que registrarse, así que no tenemos nombres, correos ni contraseñas."],
       ["Sin ventas.", "No tenemos datos tuyos para vender ni compartir."],
     ],
@@ -2372,7 +2372,7 @@ const es: Dict = {
         title: "Tus derechos",
         body: [
           "Este sitio se gestiona desde Irlanda, así que se aplica la ley europea de protección de datos (el RGPD). Puedes preguntar qué datos tenemos sobre ti o pedir que los borremos. La respuesta honesta hoy es: ninguno. Pero siempre puedes preguntar desde la página de Contacto.",
-          "Si algo de esto cambia, por ejemplo si agregamos estadísticas de visitas, primero actualizaremos esta página y su fecha.",
+          "Si algo de esto cambia, por ejemplo si agregamos un formulario, primero actualizaremos esta página y su fecha.",
         ],
       },
     ],

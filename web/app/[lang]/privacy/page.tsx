@@ -1,7 +1,7 @@
 // The Privacy page: /privacy (English) and /es/privacy (Spanish).
-// Plain and honest: the site has no cookies, no analytics and no accounts. The only
-// visitor data is the hosting company's short-lived technical logs.
-// All text lives in `privacy` in lib/i18n.tsx. If the site ever adds analytics,
+// Plain and honest: the site has no cookies and no accounts. The only visitor data is the
+// hosting company's short-lived technical logs and Vercel Web Analytics' anonymous visit counts.
+// All text lives in `privacy` in lib/i18n.tsx. If the site ever adds other analytics,
 // cookies or a form, this page (and its date) must change first.
 import type { Metadata } from "next";
 import Link from "next/link";
