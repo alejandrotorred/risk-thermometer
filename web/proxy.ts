@@ -19,7 +19,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js's own files (_next), API routes (/api/..., they have no language) and any
+  // Skip Next.js's own files (_next), Vercel's own paths (_vercel, e.g. Web Analytics), API routes (/api/..., they have no language) and any
   // file with a dot, like icon.svg. apple-icon (the iPhone home-screen icon) has no dot, so it is named.
-  matcher: ["/((?!_next|api/|apple-icon|.*\\..*).*)"],
+  matcher: ["/((?!_next|_vercel|api/|apple-icon|.*\\..*).*)"],
 };

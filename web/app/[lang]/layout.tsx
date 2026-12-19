@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import "../globals.css";
 import site from "@/site.config.json";
@@ -53,6 +54,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <SiteHeader />
         {children}
         <SiteFooter />
+        {/* [EXTERNAL] Vercel Web Analytics: counts visits, free on Hobby, no cookies (no consent banner). */}
+        <Analytics />
       </body>
     </html>
   );
