@@ -1,6 +1,6 @@
 # CLAUDE.md: Risk Thermometer
 
-The full plan is in `docs/master-plan.md`. Read it at the start of every new session.
+The full plan is in `docs/master-plan.md`. Do not read it whole at the start of a session: find where we are in the last 40 lines of `docs/learning-log.md` (never the whole log, it is very long), then open only the section of the plan that the task needs.
 
 ## Language
 - **English is the default for everything:** your replies, explanations, code, comments, commit messages, docs and the learning log.
