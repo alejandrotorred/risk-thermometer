@@ -66,6 +66,7 @@ flowchart LR
 | **Risks** | everyone | All 17 risk topics, hottest to coldest: how many companies added new text about each, with real quotes. One page per risk, plus a supply-chain deep dive |
 | **Companies** | everyone | One company's two latest 10-Ks compared paragraph by paragraph (new, rewritten, removed), a plain-language summary, and a link to the original SEC filing |
 | **Compare** | everyone | Two companies side by side |
+| **Bank market risk** | everyone, analysts | Six big banks (JPM, GS, BAC, WFC, MS, C): the VaR tables from their 10-Ks (average, low, high, period-end by risk type), how each bank's average VaR changed, the sentence where it explains why, and new / rewritten / removed text in the market risk section. Numbers are read by code and checked against each table's own sums |
 | **Right now** | everyone | Serious events companies must announce (8-K filings), checked every hour |
 | **Search** | everyone | Ask in your own words; finds the closest real paragraphs by meaning. The question becomes numbers in your browser, so the text never reaches the server |
 | **Monthly report** | everyone | What moved this month; an AI summary where code checks every sentence against counted facts |
@@ -106,6 +107,7 @@ Two AIs agreeing is not proof: they can share blind spots. Human labels are the 
 ```
 pipeline/           Python: download, paragraphs, compare, classify, load, daily jobs
   tenk_nightly.py   the nightly 10-K job (check → compare → label → load)
+  market_risk.py    bank VaR tables and market risk text → web/lib/market-risk.json (code only, no AI; `--fetch` downloads from SEC EDGAR)
   events_daily.py   the daily 8-K job
   llm_client.py     the ONLY place that talks to an LLM
   sql/              database tables (schema*.sql) and limited job users (roles_*.sql)

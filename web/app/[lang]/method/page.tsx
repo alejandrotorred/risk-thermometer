@@ -12,6 +12,7 @@ import { getAuditStats, getPipelineStats, getTopicGrid, getTopicNames } from "@/
 import { AUDIT_COPY, type AuditKind, type Verdict } from "@/lib/audit-copy";
 import { NUMBER_LOCALE, dict, localePath, topicName } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
+import { marketCopy } from "@/lib/market-risk-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: dict(await getLang()).meta.method };
@@ -351,6 +352,18 @@ export default async function MethodologyPage() {
             ))}
           </dl>
           <p className="text-sm text-ink-soft">{t.toolsNote}</p>
+        </div>
+      </PageSection>
+
+      <PageSection id="bank-var" title={marketCopy(lang).methodTitle}>
+        <div className="flex max-w-[62ch] flex-col gap-3 text-ink-soft">
+          <p>{marketCopy(lang).methodText}</p>
+          <Link
+            href={localePath(lang, "/bank-market-risk")}
+            className="text-ink underline underline-offset-4"
+          >
+            {marketCopy(lang).methodLink}
+          </Link>
         </div>
       </PageSection>
 

@@ -8,7 +8,7 @@ import { pairSlug, SUGGESTED } from "@/lib/compare";
 import { getCompanies, getTopicGrid } from "@/lib/data";
 import { HTML_LANG, localePath } from "@/lib/i18n";
 
-const PAGES = ["/", "/affects-me", "/risks", "/risks/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/search", "/analyst", "/reports", "/year/2026", "/year/2026/world", "/sectors", "/countries", "/compare", "/companies", "/now", "/feeds", "/method", "/about", "/privacy", "/contact"];
+const PAGES = ["/", "/affects-me", "/risks", "/risks/supply-chain", "/emerging", "/trends", "/alerts", "/portfolio", "/search", "/analyst", "/reports", "/year/2026", "/year/2026/world", "/bank-market-risk", "/sectors", "/countries", "/compare", "/companies", "/now", "/feeds", "/method", "/about", "/privacy", "/contact"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [companies, grid] = await Promise.all([getCompanies(), getTopicGrid()]);

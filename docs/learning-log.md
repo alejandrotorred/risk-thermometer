@@ -1479,3 +1479,9 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Next: owner checks the page; then `pre-push-reviewer` and push. Mobile: scatter labels are small on phones (check).
 - Later (19 Dec): phone layout for the dot chart: on screens ≤640px a narrower chart with a number in each dot (touching dots merge, e.g. "4·5") and a numbered list with both % below. Fixed two more CSS class clashes (`.ys-key`, `.ys-num`). LinkedIn idea parked for Mon 21 Dec in `docs/owner-todo.md`.
 - Hand-over: `df2b9e8` (phone dot chart) passed `pre-push-reviewer` (OK, one cosmetic note: a dot between two groups joins only the first group) but is NOT pushed; owner OK needed. Laptop shut down after this session.
+
+## 2026-12-23: bank market risk page (local, not pushed)
+- Shipped (local): `/bank-market-risk` (EN + ES) for JPM, GS, BAC, WFC, MS and C: VaR tables from the FY2025 10-Ks (average, low, high, period-end by risk type, 2025 and 2024), average total VaR change, the report sentence that explains it, and new / rewritten / removed text in the market risk section. Linked from /method.
+- Data: `pipeline/market_risk.py` reads each table row by code, checks components + diversification = total (failed tables are blanked), and writes `web/lib/market-risk.json`. Tests: `pipeline/tests/test_market_risk.py`, `web/lib/market-risk.test.mts`.
+- Findings: no bank writes VaR in Item 7A (all point to the MD&A; Wells Fargo to its Exhibit 13). Confidence is 95% (JPM, GS, MS) or 99% (BAC, WFC, C); all use a 1-day holding period. WFC changed its risk-category allocation in Q2 2025. BAC and WFC give no reason for their change in the text.
+- Next: owner OK for push; `pre-push-reviewer` and `bilingual-copy-checker` before push; check the page on the live site after deploy.
