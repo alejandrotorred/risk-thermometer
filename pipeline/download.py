@@ -15,10 +15,19 @@ from pathlib import Path
 from edgar import Company
 
 from companies import CIK_OVERRIDES
+from exhibit13 import is_reference_note, risk_factors_from_exhibit
 
 # Where we save the text files. The data/ folder is in .gitignore,
 # so downloaded filings never go into git.
 DATA_DIR = Path("data/raw")
+
+
+def from_annual_report(filing) -> str | None:
+    """Risk Factors from Exhibit 13, for a 10-K whose Item 1A only points there."""
+    for attachment in filing.attachments:
+        if attachment.document_type == "EX-13":
+            return risk_factors_from_exhibit(attachment.content)
+    return None
 
 
 def download_risk_factors(ticker: str, how_many: int = 2) -> list[Path]:
@@ -33,6 +42,14 @@ def download_risk_factors(ticker: str, how_many: int = 2) -> list[Path]:
     for filing in filings:
         tenk = filing.obj()  # turn the raw filing into a 10-K object
         text = tenk.risk_factors  # the "Item 1A. Risk Factors" section
+
+        if text and is_reference_note(text):
+            text = from_annual_report(filing)
+            if not text:  # never save the note (or half a section) as if it were the risks
+                print(f"  ! Item 1A of {filing.accession_no} points to the Annual Report and "
+                      "its section could not be read, skipped")
+                continue
+            print("  Item 1A points to the Annual Report: read from Exhibit 13")
 
         if not text:
             print(f"  ! No Risk Factors found in filing {filing.accession_no}, skipped")

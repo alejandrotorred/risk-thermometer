@@ -43,6 +43,7 @@ TIMEOUT_MS = 60_000         # never wait more than 60 s for one answer
 # Total seconds ONE run may spend sleeping between retries (2026-11-29). On 28 Nov Google was
 # busy all evening: 27 retries cost ~10 paid GitHub minutes for little work. After this budget
 # a busy answer stops the step at once (LLMBusyError); the next night tries again.
+# The nightly 10-K labelling sets a larger budget (tenk-nightly.yml).
 MAX_RETRY_WAIT = int(os.environ.get("LLM_MAX_RETRY_WAIT", "180"))
 _waited = 0  # seconds slept so far in this process
 

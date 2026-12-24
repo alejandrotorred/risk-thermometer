@@ -76,6 +76,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TICKERS: ${{ steps.check.outputs.tickers }}
+          # Seconds the whole step may wait on "Google is busy" answers (default 180). Labelling
+          # makes hundreds of calls, and about 12 short hiccups used up 180 (21-23 Dec), which
+          # threw away a half-labelled company and its calls. At most ~7 more minutes a night.
+          LLM_MAX_RETRY_WAIT: "600"
         run: uv run --frozen python pipeline/tenk_nightly.py $TICKERS
 
       # Search by meaning (decision 008): vectors for the new 10-Ks' paragraphs (same local
