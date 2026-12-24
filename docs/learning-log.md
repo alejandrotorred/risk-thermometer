@@ -1486,3 +1486,4 @@ NOT PUSHED (4 commits: 1c4f92f, 37fa339, 41da7d7, a4b6443 + this docs commit). R
 - Findings: no bank writes VaR in Item 7A (all point to the MD&A; Wells Fargo to its Exhibit 13). Confidence is 95% (JPM, GS, MS) or 99% (BAC, WFC, C); all use a 1-day holding period. WFC changed its risk-category allocation in Q2 2025. BAC and WFC give no reason for their change in the text.
 - Next: owner OK for push; `pre-push-reviewer` and `bilingual-copy-checker` before push; check the page on the live site after deploy.
 - 2026-12-24, after `pre-push-reviewer`: Spanish notes and horizon translated, "Changed" column added, JPM's headline Total VaR now sum-checked, BAC marked "no cause", Citi section start and "removed" count fixed.
+- 2026-12-24, after `bilingual-copy-checker`: plain explanation of VaR in the intro, corrected total-VaR and table descriptions, Goldman credit-spread note, Latin American Spanish terms, dates and lang tags.

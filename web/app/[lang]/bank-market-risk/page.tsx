@@ -27,6 +27,7 @@ export default async function BankMarketRiskPage() {
   const signed = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString(loc);
   const pct = (v: number | null) => (v == null ? t.noMove : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}%`);
 
+  const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const measuredAs = (b: Bank) => (b.confidence && b.horizon ? t.confidenceLabel(t.pctText(b.confidence), t.horizonDay) : t.confidenceMissing);
 
   return (
@@ -64,7 +65,7 @@ export default async function BankMarketRiskPage() {
                       <b className="font-semibold text-ink">{b.name}</b>
                       <div className="text-[13px] text-ink-soft">{b.ticker}</div>
                       <a className="text-[13px] underline underline-offset-2" href={b.filings["2025"].url} target="_blank" rel="noopener noreferrer">
-                        {t.sourceLabel} · {t.filed} {b.filings["2025"].filed}
+                        {t.sourceLabel} · {t.filed} {date(b.filings["2025"].filed)}
                       </a>
                     </td>
                     <td className="py-3 pr-3 text-ink-soft">{measuredAs(b)}</td>
@@ -127,7 +128,7 @@ export default async function BankMarketRiskPage() {
                   <summary className="cursor-pointer text-ink underline underline-offset-2">{t.source}</summary>
                   <ul className="mt-2 flex flex-col gap-2">
                     {sources.map((r, i) => (
-                      <li key={i} className="font-mono text-[12px] leading-snug break-words">
+                      <li key={i} lang="en" className="font-mono text-[12px] leading-snug break-words">
                         <span className="text-ink">{t.line(r.line ?? 0)}:</span> {r.source}
                       </li>
                     ))}
@@ -215,7 +216,7 @@ function TableBlock({ name, recs, blanked, t, num }: { name: string; recs: Rec[]
           <tbody>
             {recs.map((r, i) => (
               <tr key={i} className={`border-b border-rule ${r.category === "total" ? "font-semibold" : r.category === "subtotal" ? "text-ink-soft" : ""}`}>
-                <td className="py-2 pr-3">{r.label ?? "—"}</td>
+                <td className="py-2 pr-3" lang="en">{r.label ?? "—"}</td>
                 <td className="py-2 pr-3 text-ink-soft">{t.cats[r.category] ?? r.category}</td>
                 {cols.map((c) => (
                   <td key={c} className="py-2 pr-3 text-right tabular-nums">{num(r.values[c])}</td>
@@ -235,7 +236,7 @@ function ParaList({ title, items }: { title: string; items: string[] }) {
     <div className="flex flex-col gap-2">
       <h5 className="font-semibold">{title} ({items.length})</h5>
       <ul className="flex flex-col gap-2 text-ink-soft">
-        {items.slice(0, SHOW_LIMIT).map((p, i) => <li key={i} className="leading-snug">{p}</li>)}
+        {items.slice(0, SHOW_LIMIT).map((p, i) => <li key={i} lang="en" className="leading-snug">{p}</li>)}
       </ul>
     </div>
   );
