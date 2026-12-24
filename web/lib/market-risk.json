@@ -18,7 +18,7 @@
    "confidence": "95%",
    "confidence_source": {
     "text": "The Firm’s Risk Management VaR is calculated assuming a one-day holding period and an expected tail-loss methodology which approximates a 95% confidence level.",
-    "line": 94
+    "line": 4753
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -29,7 +29,6 @@
     "text": "Refer to the Market Risk Management section of Management’s discussion and analysis on pages 133-142 for a discussion of quantitative and qualitative disclosures about market risk.",
     "line": 1080
    },
-   "note": "Fixed income combines interest rate and credit spread risk. Credit Portfolio VaR is credit risk on derivative CVA and hedges, not on loans.",
    "tables": {
     "JPM trading table": [
      {
@@ -138,6 +137,126 @@
       "line": 4778
      },
      {
+      "category": "subtotal",
+      "label": "Diversification benefit to CIB VaR",
+      "pattern": "^Diversification benefit to CIB VaR",
+      "values": {
+       "2025.avg": -18,
+       "2025.low": null,
+       "2025.high": null,
+       "2024.avg": -16,
+       "2024.low": null,
+       "2024.high": null
+      },
+      "source": "Diversification benefit to CIB VaR(a) | (18) | NM | NM | (16) | NM | NM |",
+      "line": 4780
+     },
+     {
+      "category": "segment",
+      "label": "CIB VaR",
+      "pattern": "^CIB VaR \\|",
+      "values": {
+       "2025.avg": 37,
+       "2025.low": 23,
+       "2025.high": 133,
+       "2024.avg": 39,
+       "2024.low": 27,
+       "2024.high": 52
+      },
+      "source": "CIB VaR | 37 | 23 | 133 | 39 | 27 | 52 |",
+      "line": 4782
+     },
+     {
+      "category": "segment",
+      "label": "CCB VaR",
+      "pattern": "^CCB VaR \\|",
+      "values": {
+       "2025.avg": 4,
+       "2025.low": 2,
+       "2025.high": 7,
+       "2024.avg": 3,
+       "2024.low": 1,
+       "2024.high": 6
+      },
+      "source": "CCB VaR | 4 | 2 | 7 | 3 | 1 | 6 |",
+      "line": 4784
+     },
+     {
+      "category": "segment",
+      "label": "AWM VaR",
+      "pattern": "^AWM VaR",
+      "values": {
+       "2025.avg": 9,
+       "2025.low": 8,
+       "2025.high": 12,
+       "2024.avg": 9,
+       "2024.low": 5,
+       "2024.high": 10
+      },
+      "source": "AWM VaR(c) | 9 | 8 | 12 | 9 | 5 | 10 |",
+      "line": 4786
+     },
+     {
+      "category": "segment",
+      "label": "Corporate VaR",
+      "pattern": "^Corporate VaR",
+      "values": {
+       "2025.avg": 10,
+       "2025.low": 9,
+       "2025.high": 12,
+       "2024.avg": 23,
+       "2024.low": 7,
+       "2024.high": 102
+      },
+      "source": "Corporate VaR(d) | 10 | 9 | 12 | 23 | 7 | 102 |",
+      "line": 4788
+     },
+     {
+      "category": "subtotal",
+      "label": "Diversification benefit to other VaR",
+      "pattern": "^Diversification benefit to other VaR",
+      "values": {
+       "2025.avg": -11,
+       "2025.low": null,
+       "2025.high": null,
+       "2024.avg": -10,
+       "2024.low": null,
+       "2024.high": null
+      },
+      "source": "Diversification benefit to other VaR(a) | (11) | NM | NM | (10) | NM | NM |",
+      "line": 4790
+     },
+     {
+      "category": "segment",
+      "label": "Other VaR",
+      "pattern": "^Other VaR \\|",
+      "values": {
+       "2025.avg": 12,
+       "2025.low": 10,
+       "2025.high": 14,
+       "2024.avg": 25,
+       "2024.low": 10,
+       "2024.high": 101
+      },
+      "source": "Other VaR | 12 | 10 | 14 | 25 | 10 | 101 |",
+      "line": 4792
+     },
+     {
+      "category": "subtotal",
+      "label": "Diversification benefit to CIB and other VaR",
+      "pattern": "^Diversification benefit to CIB and other VaR",
+      "values": {
+       "2025.avg": -9,
+       "2025.low": null,
+       "2025.high": null,
+       "2024.avg": -17,
+       "2024.low": null,
+       "2024.high": null
+      },
+      "source": "Diversification benefit to CIB and other VaR(a) | (9) | NM | NM | (17) | NM | NM |",
+      "line": 4793
+     },
+     {
       "category": "total",
       "label": "Total VaR",
       "pattern": "^Total VaR \\|",
@@ -168,13 +287,56 @@
      "sum": 33,
      "total": 33,
      "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2025.avg",
+     "sum": 37,
+     "total": 37,
+     "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2024.avg",
+     "sum": 39,
+     "total": 39,
+     "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2025.avg",
+     "sum": 12,
+     "total": 12,
+     "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2024.avg",
+     "sum": 25,
+     "total": 25,
+     "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2025.avg",
+     "sum": 40,
+     "total": 40,
+     "passed": true
+    },
+    {
+     "table": "JPM trading table",
+     "column": "2024.avg",
+     "sum": 47,
+     "total": 47,
+     "passed": true
     }
    ],
    "failed_tables": [],
    "total_line": 4795,
    "why": {
     "text": "Average Total VaR decreased by $7 million for the year ended December 31, 2025 when compared with the prior year driven by decreased exposure to Visa Class C common shares in Corporate VaR and market volatility rolling out of the one-year historical look-back period in the foreign exchange and fixed income risk types.",
-    "line": 4810
+    "line": 4810,
+    "no_cause": false
    },
    "text": {
     "section_2025": {
@@ -190,7 +352,7 @@
      "changed": 25,
      "rewritten": 5,
      "new": 3,
-     "removed": 6,
+     "removed": 4,
      "new_items": [
       "Effective April 1, 2025, the Firm refined the historical proxy time series inputs to one of its VaR models to more appropriately reflect the risk exposure from certain securitization warehousing loan positions. If this refined time series was effective at the beginning of each year presented, the average Total VaR and each of the components would have been lower by the amounts reported in the following table:",
       "(In millions) | Amounts by which reported average VaR would have been lower for the years ended:",
@@ -207,9 +369,7 @@
       "•Credit risk component of CVA and associated hedges for counterparties with credit spreads that have widened to elevated levels",
       "•Trading assets/liabilities - derivatives that hedge the retained loan portfolio",
       "protection purchased against certain retained loans and lending-related commitments within Credit Portfolio VaR and AWM VaR, largely offset by market volatility rolling out of the one-year historical look-back period impacting the Fixed income risk type.",
-      "The Firm's earnings-at-risk scenarios are periodically evaluated and enhanced in response to changes in the composition of the Firm's balance sheet, changes in market conditions, improvements in the Firm's simulation and other factors. In the second quarter of 2024, the Firm updated certain deposit rates paid assumptions which take into account observed pricing and client and customer behavior during the most recent economic cycle. These updated deposit rates paid assumptions impacted the U.S. dollar scenarios, resulting in an increase in positive sensitivity in higher interest rate scenarios, and an increase in negative sensitivity in lower interest rate scenarios.",
-      "The change in the Firm's sensitivities as of December 31, 2024, compared to December 31, 2023, were primarily driven by Treasury and CIO balance sheet actions where the Firm added duration through investment securities activity, cash flow hedges of retained loans and fair value hedges of Firm debt. The impact on the sensitivities of the Treasury and CIO balance sheet actions were largely offset by the impact of deposits, primarily from the second quarter of 2024 update of the deposit rates paid assumptions for certain consumer and wholesale deposit products. Additionally, the results as of December 31, 2024 reflected the update to include hedges of the Firm's non-U.S. dollar capital investments. Although total results were not impacted, these hedges increase U.S. dollar sensitivities and decrease non-U.S. dollar sensitivities. In the absence of these updates the Firm's sensitivities as of December 31, 2024, would have been different by the amounts reported in the following table:",
-      "The increase in exposure to Germany when compared to December 31, 2023, was driven by an increase in cash placed with the central bank of Germany, predominantly due to client-driven market-making activities and higher client deposits."
+      "The change in the Firm's sensitivities as of December 31, 2024, compared to December 31, 2023, were primarily driven by Treasury and CIO balance sheet actions where the Firm added duration through investment securities activity, cash flow hedges of retained loans and fair value hedges of Firm debt. The impact on the sensitivities of the Treasury and CIO balance sheet actions were largely offset by the impact of deposits, primarily from the second quarter of 2024 update of the deposit rates paid assumptions for certain consumer and wholesale deposit products. Additionally, the results as of December 31, 2024 reflected the update to include hedges of the Firm's non-U.S. dollar capital investments. Although total results were not impacted, these hedges increase U.S. dollar sensitivities and decrease non-U.S. dollar sensitivities. In the absence of these updates the Firm's sensitivities as of December 31, 2024, would have been different by the amounts reported in the following table:"
      ],
      "paragraphs_now": 115,
      "paragraphs_before": 117
@@ -232,7 +392,7 @@
    "confidence": "95%",
    "confidence_source": {
     "text": "For assets and liabilities included in VaR, see “Financial Statement Linkages to Market Risk Measures.” We typically employ a one-day time horizon with a 95% confidence level.",
-    "line": 21
+    "line": 3019
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -243,7 +403,6 @@
     "text": "Quantitative and qualitative disclosures about market risk are set forth in “Management’s Discussion and Analysis of Financial Condition and Results of Operations — Risk Management” in Part II, Item 7 of this Form 10-K.",
     "line": 3844
    },
-   "note": "Goldman Sachs shows no separate credit line in this table; its credit exposure is inside the other categories.",
    "tables": {
     "GS average": [
      {
@@ -483,7 +642,8 @@
    "total_line": 3073,
    "why": {
     "text": "Our average daily VaR decreased to $90 million for 2025 from $92 million for 2024, due to lower levels of volatility.",
-    "line": 3074
+    "line": 3074,
+    "no_cause": false
    },
    "text": {
     "section_2025": {
@@ -529,7 +689,7 @@
    "confidence": "99%",
    "confidence_source": {
     "text": "Our primary VaR statistic is equivalent to a 99 percent confidence level, which means that for a VaR with a one-day holding period, there should not be losses in excess of VaR, on average, 99 out of 100 trading days.",
-    "line": 26
+    "line": 2628
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -540,7 +700,6 @@
     "text": "See Market Risk Management on page 75 in the MD&A and the sections referenced therein for Quantitative and Qualitative Disclosures about Market Risk.",
     "line": 2942
    },
-   "note": "The 10-K also gives a regulatory VaR with a 10-day holding period. The table on this page is the 1-day trading VaR.",
    "tables": {
     "BAC Table 42": [
      {
@@ -715,7 +874,8 @@
    "total_line": 2664,
    "why": {
     "text": "The annual average of total trading positions portfolio VaR marginally increased for 2025 compared to 2024, with modest changes across asset classes.",
-    "line": 2642
+    "line": 2642,
+    "no_cause": true
    },
    "text": {
     "section_2025": {
@@ -775,7 +935,7 @@
    "confidence": "99%",
    "confidence_source": {
     "text": "Our Trading General VaR is calculated using a simulation model based on historical changes in market values, which estimates the potential loss on the portfolio over a one-day time interval at a 99% confidence level.",
-    "line": 56
+    "line": 1768
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -783,7 +943,6 @@
     "line": 1768
    },
    "item_7a": null,
-   "note": "In Q2 2025 Wells Fargo changed how it allocates VaR to risk categories. Category figures are not fully comparable with earlier reports. Its total is an average only.",
    "tables": {
     "WFC Table 29": [
      {
@@ -918,7 +1077,7 @@
      "changed": 17,
      "rewritten": 10,
      "new": 2,
-     "removed": 6,
+     "removed": 4,
      "new_items": [
       "Management – Asset/Liability Management – Market Risk – Trading Activities\" section in this Report.",
       "Note 1 (Summary of Significant Accounting Policies) to Financial Statements in this Report. For additional information on the income from these trading activities, see Note 20 (Revenue and Expenses) to Financial Statements in this Report."
@@ -938,10 +1097,8 @@
      "removed_items": [
       "•The funding forecast in our base scenario incorporates deposit mix changes and market funding levels consistent",
       "Interest rate sensitive noninterest income is also impacted by changes in earnings credit for noninterest-bearing deposits that reduce treasury management deposit-related service fees on commercial accounts, and by trading assets. In addition, the impact to net interest income does not include the fair value changes of trading securities, which, along with the effects of related economic hedges, are recorded in noninterest income. In addition to changes in interest rates, net interest income and noninterest income from trading securities may be impacted by the actual composition of the trading portfolio. For additional information on our trading assets and liabilities, see Note 2 (Trading Activities) to Financial Statements in this Report.",
-      "Value-at-risk (VaR) is a statistical risk measure used to estimate the potential loss from adverse moves in the financial markets, and Trading VaR is a measure used to provide insight",
       "Table 29 shows the Company's Trading General VaR by risk category. Our Trading General VaR uses a historical simulation model which assumes that historical changes in market values are representative of the potential future outcomes and measures the expected earnings loss of the Company over a",
-      "1-day time interval at a 99% confidence level. Our historical simulation model is based on equally weighted data from a",
-      "An inventory of scenarios is maintained representing both historical and hypothetical stress events that affect a broad"
+      "1-day time interval at a 99% confidence level. Our historical simulation model is based on equally weighted data from a"
      ],
      "paragraphs_now": 44,
      "paragraphs_before": 46
@@ -964,7 +1121,7 @@
    "confidence": "95%",
    "confidence_source": {
     "text": "However, VaR has various limitations, which include, but are not limited to: use of historical changes in market risk factors, which may not be accurate predictors of future market conditions and may not fully incorporate the risk of extreme market events that are outsized relative to observed historical market behavior or reflect the historical distribution of results beyond the 95% confidence interval; and reporting of losses in a single day, which does not reflect the risk of positions that cannot be liquidated or hedged in one day.",
-    "line": 38
+    "line": 2387
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -972,7 +1129,6 @@
     "line": 2377
    },
    "item_7a": null,
-   "note": "Morgan Stanley puts interest rate and credit spread risk in one line. Its high and low may come from different days, so they do not add up.",
    "tables": {
     "MS 2025 block": [
      {
@@ -1275,7 +1431,8 @@
    "total_line": 2410,
    "why": {
     "text": "Average Total Management VaR and average Management VaR for the Primary Risk Categories increased from 2024, primarily driven by increased exposure in the equity price category.",
-    "line": 2429
+    "line": 2429,
+    "no_cause": false
    },
    "text": {
     "section_2025": {
@@ -1291,7 +1448,7 @@
      "changed": 1,
      "rewritten": 6,
      "new": 0,
-     "removed": 2,
+     "removed": 1,
      "new_items": [],
      "rewritten_items": [
       "Average Total Management VaR and average Management VaR for the Primary Risk Categories increased from 2024, primarily driven by increased exposure in the equity price category.",
@@ -1302,7 +1459,6 @@
       "We have exposure to public and private companies through direct investments, as well as through funds that invest in these assets. These investments are predominantly equity positions with long investment horizons, a portion of which is for business facilitation purposes. The market risk related to these investments is measured by estimating the potential reduction in net revenues associated with a reasonably possible 10% decline in investment values and related impact on performance-based income, as applicable. The measures reflected in the table above do not reflect the effect of any economic hedges or diversification that may reduce the risk of loss."
      ],
      "removed_items": [
-      "sensitivity analyses cover substantially all of the non-trading market risk in our portfolio.",
       "1. The prior period has been revised to conform to the current period presentation."
      ],
      "paragraphs_now": 41,
@@ -1326,7 +1482,7 @@
    "confidence": "99%",
    "confidence_source": {
     "text": "VaR estimates, at a 99% confidence level, the potential decline in the value of a position or a portfolio under normal market conditions assuming a one-day holding period.",
-    "line": 395
+    "line": 3444
    },
    "horizon": "1 day",
    "horizon_source": {
@@ -1334,7 +1490,6 @@
     "line": 3444
    },
    "item_7a": null,
-   "note": "Citi's table lists risk factors and covariance adjustments, not a plain sum. The 2025 high and low are a range by factor and are not added up.",
    "tables": {
     "Citi year-end and average": [
      {
@@ -1557,23 +1712,24 @@
    "total_line": 3464,
    "why": {
     "text": "As presented in the table below, Citi’s average trading VaR decreased $6 million from 2024 to 2025 due to inventory changes and volatility updates.",
-    "line": 3448
+    "line": 3448,
+    "no_cause": false
    },
    "text": {
     "section_2025": {
-     "from_line": 3050,
+     "from_line": 3051,
      "to_line": 3514
     },
     "section_2024": {
-     "from_line": 3193,
+     "from_line": 3194,
      "to_line": 3626
     },
     "diff": {
      "unchanged": 33,
      "changed": 17,
-     "rewritten": 12,
+     "rewritten": 11,
      "new": 12,
-     "removed": 4,
+     "removed": 3,
      "new_items": [
       "•a parallel shift involving changes to both short-term and long-term rates by an equal amount",
       "•a steeper yield curve involving holding short-term rates constant and increasing long-term rates or holding long-term rates constant and decreasing short term rates",
@@ -1589,7 +1745,6 @@
       "Total Citi—Year-end and Average Trading VaR and Trading and Credit Portfolio VaR"
      ],
      "rewritten_items": [
-      "In addition to the above-referenced liquidity resources of certain Citibank entities, Citibank could reduce the funding and liquidity risk, if any, of the potential downgrades described above through mitigating actions, including repricing certain commitments to commercial paper conduits. In the event of the potential downgrades described above, Citi believes that certain corporate customers could reduce borrowing through these conduits, which would result in a reduced amount of ABCP issuance.",
       "In addition to IRE, Citi analyzes economic value sensitivity (EVS) as a longer-term interest rate risk metric. EVS is a net present value (NPV)–based measure of the lifetime cash flows of Citi's Banking Book. It estimates the interest rate sensitivity of the Banking Book's economic value",
       "from longer-term assets being potentially funded with shorter-term liabilities, or vice versa. Citi manages EVS within risk limits approved by Citigroup's Board of Directors that are aligned with Citi's risk appetite.",
       "In a 100 bps upward rate shock scenario, Citi expects that the approximate $2.6 billion initial negative impact to AOCI could potentially be offset in shareholders' equity through the forecasted interest income and paydowns from Citi's investment portfolio over a period of approximately 14 months.",
@@ -1605,11 +1760,10 @@
      "removed_items": [
       "All other currencies of $1.1 billion as of December 31, 2024 in the table above includes the impact from the following top five non-U.S. dollar currencies by absolute size: approximately $(0.2) billion from the euro, $0.2 billion from the British pound sterling, and approximately $0.1 billion each from the Chinese yuan, Swiss franc and Indian rupee. The remaining impact is spread across more than 30 additional currencies.",
       "The increase in non-Markets net interest income was largely due to loan growth in cards in USPB and maturing assets in Citi's securities portfolio being reinvested at higher yields, partially offset by net investment securities losses reflecting the repositioning of the investment securities portfolio.",
-      "Citi's net interest income for 2024 decreased 1%, or approximately $0.8 billion, to $54.1 billion ($54.2 billion on a taxable equivalent basis) versus the prior year. The decrease was primarily due to a decrease in non-Markets net interest income, largely driven by higher funding costs in the mortgage-backed securities portfolio in Corporate Treasury within All Other and lower revenue from Citi's net investment in Argentina, partially offset by growth in USPB and Wealth.",
-      "sensitivities of positions to changes in market prices) of various asset classes/risk types (such as interest rate, credit spread, foreign exchange, equity and commodity risks). Citi's VaR includes positions that are measured at fair value; it does not include investment securities classified as AFS or HTM. See Note 14 for information on these securities."
+      "Citi's net interest income for 2024 decreased 1%, or approximately $0.8 billion, to $54.1 billion ($54.2 billion on a taxable equivalent basis) versus the prior year. The decrease was primarily due to a decrease in non-Markets net interest income, largely driven by higher funding costs in the mortgage-backed securities portfolio in Corporate Treasury within All Other and lower revenue from Citi's net investment in Argentina, partially offset by growth in USPB and Wealth."
      ],
-     "paragraphs_now": 74,
-     "paragraphs_before": 64
+     "paragraphs_now": 73,
+     "paragraphs_before": 63
     }
    }
   }

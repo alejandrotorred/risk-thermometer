@@ -30,12 +30,11 @@ export type Bank = {
   confidence_source: Quote | null;
   horizon: string | null;
   horizon_source: Quote | null;
-  note: string;
   tables: Record<string, Rec[]>;
   checks: Check[];
   failed_tables: string[];
   total_line: number | null;
-  why: Quote | null;
+  why: (Quote & { no_cause: boolean }) | null;
   text: {
     section_2025: { from_line: number; to_line: number };
     section_2024: { from_line: number; to_line: number };

@@ -22,6 +22,8 @@ import urllib.request
 from difflib import SequenceMatcher
 from pathlib import Path
 
+from config import PROJECT_NAME
+
 DATA_DIR = Path("data/raw/market")
 OUT = Path("web/lib/market-risk.json")
 
@@ -48,7 +50,7 @@ SECTION_LINES = {
     "BAC": {"2025": (2603, 2778), "2024": (2568, 2744)},
     "WFC": {"2025": (1713, 1800), "2024": (1801, 1887)},
     "MS": {"2025": (2350, 2497), "2024": (2315, 2464)},
-    "C": {"2025": (3050, 3514), "2024": (3193, 3626)},
+    "C": {"2025": (3051, 3514), "2024": (3194, 3626)},
 }
 YEARS = ("2025", "2024")
 
@@ -56,6 +58,7 @@ YEARS = ("2025", "2024")
 CATEGORIES = ("interest_rate", "credit", "fx", "equity", "commodity")
 
 BAC8 = ["2025.period_end", "2025.avg", "2025.high", "2025.low", "2024.period_end", "2024.avg", "2024.high", "2024.low"]
+JPM6 = ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]
 WFC6 = ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]
 
 # One VaR table per anchor. rows: (category, label regex, [column names]); the column names say what each
@@ -69,8 +72,16 @@ TABLES = {
             ("commodity", r"^Commodities and other \|", ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]),
             ("subtotal", r"^Diversification benefit to CIB trading VaR", ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]),
             ("cib_total", r"^CIB trading VaR \|", ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]),
-            ("credit", r"^Credit Portfolio VaR", ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]),
-            ("total", r"^Total VaR \|", ["2025.avg", "2025.low", "2025.high", "2024.avg", "2024.low", "2024.high"]),
+            ("credit", r"^Credit Portfolio VaR", JPM6),
+            ("subtotal", r"^Diversification benefit to CIB VaR", JPM6),
+            ("segment", r"^CIB VaR \|", JPM6),
+            ("segment", r"^CCB VaR \|", JPM6),
+            ("segment", r"^AWM VaR", JPM6),
+            ("segment", r"^Corporate VaR", JPM6),
+            ("subtotal", r"^Diversification benefit to other VaR", JPM6),
+            ("segment", r"^Other VaR \|", JPM6),
+            ("subtotal", r"^Diversification benefit to CIB and other VaR", JPM6),
+            ("total", r"^Total VaR \|", JPM6),
         ]),
     ],
     "GS": [
@@ -176,18 +187,11 @@ WHY = {
     "C": r"Citi.s average trading VaR decreased",
     "WFC": None,
 }
+# Banks whose sentence comments on the change but names no cause. The page says so.
+NO_CAUSE = {"BAC"}
 # Sentences that state the confidence level and the holding period (searched in the 2025 text, first hit).
 CONF_RE = r"\b(95|99)(%| percent) confidence"
 HORIZON_RE = r"\b(one-day|one day|1-day|10-day|ten-day|10 day) (holding period|time horizon|time interval|holding|horizon)|\b(one-day|1-day|10-day) (VaR|time)"
-
-NOTES = {
-    "JPM": "Fixed income combines interest rate and credit spread risk. Credit Portfolio VaR is credit risk on derivative CVA and hedges, not on loans.",
-    "GS": "Goldman Sachs shows no separate credit line in this table; its credit exposure is inside the other categories.",
-    "BAC": "The 10-K also gives a regulatory VaR with a 10-day holding period. The table on this page is the 1-day trading VaR.",
-    "MS": "Morgan Stanley puts interest rate and credit spread risk in one line. Its high and low may come from different days, so they do not add up.",
-    "C": "Citi's table lists risk factors and covariance adjustments, not a plain sum. The 2025 high and low are a range by factor and are not added up.",
-    "WFC": "In Q2 2025 Wells Fargo changed how it allocates VaR to risk categories. Category figures are not fully comparable with earlier reports. Its total is an average only.",
-}
 
 FOOTNOTE_TOKEN = re.compile(r"^\([a-z]\)$")
 NUMBER_TOKEN = re.compile(r"^\(?\s*[\d,]+\s*\)?$")
@@ -199,7 +203,7 @@ def _get(url: str) -> bytes:
     ident = os.environ.get("EDGAR_IDENTITY")
     if not ident:
         raise SystemExit("EDGAR_IDENTITY is not set. Run with: uv run --env-file .env python pipeline/market_risk.py --fetch")
-    req = urllib.request.Request(url, headers={"User-Agent": f"RiskThermometer research {ident}"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"{PROJECT_NAME.replace(' ', '')} research {ident}"})
     with urllib.request.urlopen(req, timeout=120) as r:
         data = r.read()
     time.sleep(0.2)  # SEC asks for at most 10 requests a second
@@ -347,7 +351,10 @@ def text_of(rows, j: int) -> str:
 # Sum checks, by record position in each table (the order is the order of TABLES above).
 # (parts, adjustments, total): sum of the parts + adjustments must equal the total, column by column.
 CHECKS = {
-    "JPM trading table": [([0, 1, 2, 3], [4], 5)],        # CIB trading VaR = four risk types + diversification
+    "JPM trading table": [([0, 1, 2, 3], [4], 5),        # CIB trading VaR = four risk types + diversification
+                          ([5, 6], [7], 8),                # CIB VaR = trading + credit portfolio
+                          ([9, 10, 11], [12], 13),         # Other VaR = CCB + AWM + Corporate
+                          ([8, 13], [14], 15)],            # Total VaR = CIB + Other
     "GS average": [([0, 1, 2, 3], [4], 5)],
     "GS period-end": [([0, 1, 2, 3], [4], 5)],
     "BAC Table 42": [([0, 1, 2, 3, 4, 5], [6], 7)],
@@ -431,6 +438,8 @@ def var_notes(ticker: str, lines: list[str], section: tuple[int, int]) -> dict:
     """Confidence level and holding period, from the sentences of the market risk section only."""
     part = lines[section[0] - 1:section[1] - 1]
     conf = first_sentence_with(part, CONF_RE)
+    if conf:
+        conf["line"] += section[0] - 1  # count from the start of the file, like horizon
     conf_value = re.search(CONF_RE, conf["text"]).group(1) + "%" if conf else None
     horizon = None
     for no, line in enumerate(part, start=section[0]):
@@ -496,9 +505,8 @@ def classify(current: list[str], previous: list[str]) -> dict:
 
     out = {"unchanged": 0, "changed": 0, "rewritten": 0, "new": 0, "removed": 0,
            "new_items": [], "rewritten_items": [], "removed_items": []}
-    matched_prev = set()
     for text, words in zip(current, cur):
-        r, j = best(words, prev)
+        r, _ = best(words, prev)
         if r >= 0.98:
             out["unchanged"] += 1
         elif r >= 0.8:
@@ -509,10 +517,8 @@ def classify(current: list[str], previous: list[str]) -> dict:
         else:
             out["new"] += 1
             out["new_items"].append(text[:1200])
-        if r >= 0.4 and j is not None:
-            matched_prev.add(j)
-    for j, text in enumerate(previous):
-        if j not in matched_prev:
+    for text, words in zip(previous, prev):
+        if best(words, cur)[0] < 0.4:
             out["removed"] += 1
             out["removed_items"].append(text[:1200])
     out["paragraphs_now"] = len(current)
@@ -530,6 +536,7 @@ def bank_record(ticker: str) -> dict:
     why = None
     if WHY[ticker]:
         why = first_sentence_with(lines25, WHY[ticker])
+        why["no_cause"] = ticker in NO_CAUSE
     s25 = SECTION_LINES[ticker]["2025"]
     s24 = SECTION_LINES[ticker]["2024"]
     now = paragraphs(lines25, *s25)
@@ -546,7 +553,6 @@ def bank_record(ticker: str) -> dict:
         "horizon": notes["horizon"],
         "horizon_source": notes["horizon_source"],
         "item_7a": item_7a_text(lines25),
-        "note": NOTES[ticker],
         "tables": var["tables"],
         "checks": var["checks"],
         "failed_tables": var["failed"],

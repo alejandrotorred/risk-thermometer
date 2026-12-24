@@ -27,6 +27,8 @@ export default async function BankMarketRiskPage() {
   const signed = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString(loc);
   const pct = (v: number | null) => (v == null ? t.noMove : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}%`);
 
+  const measuredAs = (b: Bank) => (b.confidence && b.horizon ? t.confidenceLabel(t.pctText(b.confidence), t.horizonDay) : t.confidenceMissing);
+
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-16 px-4 pt-16 pb-24 sm:px-6 md:pt-20">
       <header className="flex flex-col gap-6">
@@ -56,7 +58,6 @@ export default async function BankMarketRiskPage() {
                 const avg = totalAverages(b);
                 const change = pctChange(avg.prev, avg.now);
                 const move = biggestMove(b);
-                const measure = b.confidence && b.horizon ? t.confidenceLabel(b.confidence, b.horizon) : t.confidenceMissing;
                 return (
                   <tr key={b.ticker} className="border-b border-rule align-top">
                     <td className="py-3 pr-3">
@@ -66,7 +67,7 @@ export default async function BankMarketRiskPage() {
                         {t.sourceLabel} · {t.filed} {b.filings["2025"].filed}
                       </a>
                     </td>
-                    <td className="py-3 pr-3 text-ink-soft">{measure}</td>
+                    <td className="py-3 pr-3 text-ink-soft">{measuredAs(b)}</td>
                     <td className="py-3 pr-3 text-right tabular-nums">{num(avg.prev)}</td>
                     <td className="py-3 pr-3 text-right tabular-nums">{num(avg.now)}</td>
                     <td className="py-3 pr-3 text-right font-semibold tabular-nums">{pct(change)}</td>
@@ -86,7 +87,8 @@ export default async function BankMarketRiskPage() {
                     <td className="py-3 text-[14px] leading-snug">
                       {b.why ? (
                         <>
-                          <q>{b.why.text}</q>
+                          {b.why.no_cause ? <div className="mb-1 text-ink-soft">{t.noCause}</div> : null}
+                          <q lang="en">{b.why.text}</q>
                           <div className="mt-1 text-[12px] text-ink-soft">
                             {t.line(b.why.line)} · <a className="underline underline-offset-2" href={b.filings["2025"].url} target="_blank" rel="noopener noreferrer">{t.sourceLabel}</a>
                           </div>
@@ -113,10 +115,10 @@ export default async function BankMarketRiskPage() {
               <article key={b.ticker} id={`bank-${b.ticker.toLowerCase()}`} className="flex flex-col gap-4">
                 <h3 className="text-[22px] font-semibold tracking-tight">{b.name} <span className="text-ink-soft">({b.ticker})</span></h3>
                 <p className="text-[14px] text-ink-soft">
-                  {b.confidence && b.horizon ? t.confidenceLabel(b.confidence, b.horizon) : t.confidenceMissing}
+                  {measuredAs(b)}
                   {" · "}{t.pointer[b.ticker]}
                 </p>
-                {b.note ? <p className="max-w-[66ch] text-[14px] text-ink-soft">{b.note}</p> : null}
+                <p className="max-w-[66ch] text-[14px] text-ink-soft">{t.notes[b.ticker]}</p>
                 {Object.entries(b.tables).map(([name, recs]) => (
                   <TableBlock key={name} name={t.tableNames[name] ?? name} recs={recs} blanked={b.failed_tables.includes(name)} t={t} num={num} />
                 ))}
@@ -145,6 +147,7 @@ export default async function BankMarketRiskPage() {
               <tr className="border-b border-rule text-[13px] text-ink-soft">
                 <th className="py-2 pr-3 font-semibold">{t.colTextBank}</th>
                 <th className="py-2 pr-3 text-right font-semibold">{t.colUnchanged}</th>
+                <th className="py-2 pr-3 text-right font-semibold">{t.colChanged}</th>
                 <th className="py-2 pr-3 text-right font-semibold">{t.colNew}</th>
                 <th className="py-2 pr-3 text-right font-semibold">{t.colRewritten}</th>
                 <th className="py-2 text-right font-semibold">{t.colRemoved}</th>
@@ -157,6 +160,7 @@ export default async function BankMarketRiskPage() {
                   <tr key={b.ticker} className="border-b border-rule align-top">
                     <td className="py-3 pr-3"><b className="font-semibold">{b.name}</b></td>
                     <td className="py-3 pr-3 text-right tabular-nums">{d.unchanged}</td>
+                    <td className="py-3 pr-3 text-right tabular-nums">{d.changed}</td>
                     <td className="py-3 pr-3 text-right tabular-nums">{d.new}</td>
                     <td className="py-3 pr-3 text-right tabular-nums">{d.rewritten}</td>
                     <td className="py-3 text-right tabular-nums">{d.removed}</td>
@@ -203,8 +207,8 @@ function TableBlock({ name, recs, blanked, t, num }: { name: string; recs: Rec[]
         <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
           <thead>
             <tr className="border-b border-rule text-[12px] text-ink-soft">
-              <th className="py-2 pr-3 font-semibold">{t.colBank}</th>
-              <th className="py-2 pr-3 font-semibold">{t.colMeasure}</th>
+              <th className="py-2 pr-3 font-semibold">{t.colLabel}</th>
+              <th className="py-2 pr-3 font-semibold">{t.colCategory}</th>
               {cols.map((c) => <th key={c} className="py-2 pr-3 text-right font-semibold">{t.cols[c] ?? c}</th>)}
             </tr>
           </thead>
